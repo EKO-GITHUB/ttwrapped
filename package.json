@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "schema:check": "tsx scripts/check_schema.ts",
-    "schema:generate": "tsx scripts/generate_schema.ts"
+    "schema:generate": "tsx scripts/generate_schema.ts",
+    "test": "tsx --tsconfig tests/tsconfig.json --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "@faker-js/faker": "^10.1.0",

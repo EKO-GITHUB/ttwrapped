@@ -1,0 +1,230 @@
+import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
+import { build_report } from "@/lib/schema_report/build_report";
+import { render_row } from "@/lib/schema_report/render_rows";
+import { MAX_REPORT_BYTES, SECTION_NAMES } from "@/lib/schema_report/report_constants";
+import { Report_Request_Schema, is_valid_envelope } from "@/lib/schema_report/report_wire_schema";
+import { check_report_item } from "@/lib/schema_report/schema_walker";
+import type { Schema_Issue } from "@/stores/schema_drift";
+import { validate_sections } from "@/stores/validate_sections";
+import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { z } from "zod";
+
+describe("build_report", () => {
+  test("demo data yields no items", () => {
+    const report = build_report(validate_sections(generate_demo_data()).schema_issues);
+    assert.equal(report.items.length, 0);
+    assert.equal(report.truncated, false);
+  });
+
+  test("maps real drift into a request the server accepts, without unknown key names", () => {
+    const report = build_report(validate_sections(create_drifted_export()).schema_issues);
+    const serialized = JSON.stringify(report);
+
+    assert.ok(Report_Request_Schema.safeParse(report).success);
+    assert.ok(is_valid_envelope(report.items));
+    for (const item of report.items) assert.equal(check_report_item(item, report.schema_fp), "valid");
+
+    for (const secret of ["NewKey", "OtherKey", "Brand New", "also new", "alice", "user_"]) {
+      assert.ok(!serialized.includes(secret), secret);
+    }
+
+    assert.deepEqual(report.items, [
+      { kind: "missing_section", section: "Comment", received: "undefined" },
+      {
+        kind: "invalid_subsection",
+        section: "Direct Message",
+        path: ["Direct Messages", "ChatHistory", "*", "[]", "Content"],
+        received: "number",
+      },
+      {
+        kind: "invalid_subsection",
+        section: "TikTok Shop",
+        path: ["Current Payment Information", "PayCard"],
+        received: "string",
+      },
+      { kind: "unknown_key", section: "Your Activity", path: ["Follower"], count: 2 },
+      {
+        kind: "invalid_subsection",
+        section: "Your Activity",
+        path: ["Watch History", "VideoList", "[]", "Date"],
+        received: "number",
+      },
+      { kind: "unknown_section", count: 2 },
+    ]);
+
+    assert.deepEqual(
+      report.items.map((item) => render_row(item)),
+      [
+        "Comment: section missing",
+        "Direct Message > Direct Messages > ChatHistory > * > [] > Content: expected string, got number",
+        "TikTok Shop > Current Payment Information > PayCard: expected array | object | null, got string",
+        "Your Activity > Follower: 2 unrecognised fields",
+        "Your Activity > Watch History > VideoList > [] > Date: expected string, got number",
+        "Top level: 2 unrecognised sections",
+      ],
+    );
+  });
+
+  test("drops unknown key names and buckets counts per parent path", () => {
+    const issues: Schema_Issue[] = [
+      ...["A", "B", "C", "D", "E"].map((name) => unknown_key("Your Activity", ["Follower", name])),
+      unknown_key("Your Activity", ["Follower", "*"]),
+      unknown_key("Your Activity", ["Following", "*"]),
+      unknown_key("Your Activity", ["Brand new subsection"]),
+      unknown_key("Your Activity", ["Watch History", "VideoList", "[]", "Extra"]),
+    ];
+    const report = build_report(issues);
+    assert.deepEqual(report.items, [
+      { kind: "unknown_key", section: "Your Activity", path: [], count: 1 },
+      { kind: "unknown_key", section: "Your Activity", path: ["Follower"], count: 4 },
+      { kind: "unknown_key", section: "Your Activity", path: ["Following"], count: 4 },
+      { kind: "unknown_key", section: "Your Activity", path: ["Watch History", "VideoList", "[]"], count: 1 },
+    ]);
+    assert.ok(!JSON.stringify(report).includes("Brand new subsection"));
+  });
+
+  test("keys whose names the store hides count as 4 or more, not as one", () => {
+    const rows_for = (edit: (data: Record<string, Record<string, Record<string, unknown>>>) => void) => {
+      const data = generate_demo_data() as unknown as Record<string, Record<string, Record<string, unknown>>>;
+      edit(data);
+      return build_report(validate_sections(data).schema_issues).items.map((item) => render_row(item));
+    };
+
+    assert.deepEqual(
+      rows_for((data) => ["NewA", "NewB", "NewC"].forEach((key) => (data["Your Activity"].Follower[key] = 1))),
+      ["Your Activity > Follower: 3 unrecognised fields"],
+    );
+    assert.deepEqual(
+      rows_for((data) => {
+        for (let index = 0; index < 21; index++) data["Your Activity"].Follower[`NewKey${index}`] = index;
+      }),
+      ["Your Activity > Follower: 4 or more unrecognised fields"],
+    );
+    assert.deepEqual(
+      rows_for((data) => ["1abc", "2abc"].forEach((key) => (data["Your Activity"].Follower[key] = 1))),
+      ["Your Activity > Follower: 4 or more unrecognised fields"],
+    );
+    assert.deepEqual(
+      rows_for((data) => {
+        for (let index = 0; index < 30; index++) (data as Record<string, unknown>)[`Extra Section ${index}`] = {};
+      }),
+      ["Top level: 4 or more unrecognised sections"],
+    );
+  });
+
+  test("maps unknown top-level keys to one unknown_section count", () => {
+    const issues: Schema_Issue[] = ["Some Section", "Other", "*", "Fourth", "Fifth"].map((name) => ({
+      section: name,
+      kind: "unknown_key",
+      path: [],
+      expected: ["undefined"],
+      received: "object",
+    }));
+    assert.deepEqual(build_report(issues).items, [{ kind: "unknown_section", count: 4 }]);
+    assert.deepEqual(build_report(issues.slice(0, 1)).items, [{ kind: "unknown_section", count: 1 }]);
+  });
+
+  test("six or more missing sections collapse into unrecognised_export", () => {
+    const all_missing = SECTION_NAMES.map(
+      (section): Schema_Issue => ({
+        section,
+        kind: "missing_section",
+        path: [],
+        expected: ["object"],
+        received: "undefined",
+      }),
+    );
+    const extra = unknown_key("Your Activity", ["Follower", "X"]);
+    assert.deepEqual(build_report([...all_missing, extra]).items, [
+      { kind: "unrecognised_export", sections_found: "0" },
+    ]);
+    assert.deepEqual(build_report(all_missing.slice(0, 6)).items, [
+      { kind: "unrecognised_export", sections_found: "1-5" },
+    ]);
+    assert.equal(build_report(all_missing.slice(0, 5)).items.length, 5);
+  });
+
+  test("an invalid_subsection with an empty path becomes a missing section", () => {
+    const issue: Schema_Issue = {
+      section: "Post",
+      kind: "invalid_subsection",
+      path: [],
+      expected: ["object"],
+      received: "array",
+    };
+    assert.deepEqual(build_report([issue]).items, [{ kind: "missing_section", section: "Post", received: "array" }]);
+  });
+
+  test("leaves out items the server would reject", () => {
+    const issues: Schema_Issue[] = [
+      invalid("Your Activity", ["Watch History", "VideoList", "0", "Date"]),
+      invalid("Your Activity", ["Collection", "*"]),
+      invalid("Not A Section", ["X"]),
+      unknown_key("Direct Message", ["Direct Messages", "ChatHistory", "alice"]),
+      invalid("Your Activity", ["Watch History", "VideoList", "[]", "Date"], "string"),
+    ];
+    assert.deepEqual(build_report(issues).items, []);
+  });
+
+  test("caps at 50 items and marks the report truncated", () => {
+    const issues = SECTION_NAMES.flatMap((section) =>
+      collect_object_paths(TikTok_Data_Schema.shape[section]).map((path) => unknown_key(section, [...path, "X"])),
+    );
+    const report = build_report(issues);
+    assert.ok(issues.length > 50);
+    assert.equal(report.items.length, 50);
+    assert.equal(report.truncated, true);
+    assert.ok(new TextEncoder().encode(JSON.stringify(report)).length <= MAX_REPORT_BYTES);
+    assert.ok(Report_Request_Schema.safeParse(report).success);
+    assert.deepEqual(
+      report.items.map((item) => ("section" in item ? SECTION_NAMES.indexOf(item.section) : -1)),
+      report.items.map((item) => ("section" in item ? SECTION_NAMES.indexOf(item.section) : -1)).sort((a, b) => a - b),
+    );
+  });
+});
+
+function create_drifted_export() {
+  const data = generate_demo_data() as unknown as Record<string, Record<string, Record<string, unknown>>>;
+  const activity = data["Your Activity"];
+  (activity["Watch History"].VideoList as Record<string, unknown>[])[0].Date = 5;
+  activity.Follower.NewKey = 1;
+  activity.Follower.OtherKey = "x";
+  data["TikTok Shop"]["Current Payment Information"].PayCard = "card";
+  const chats = data["Direct Message"]["Direct Messages"].ChatHistory as Record<string, Record<string, unknown>[]>;
+  chats[Object.keys(chats)[0]][0].Content = 3;
+  delete (data as Record<string, unknown>).Comment;
+  (data as Record<string, unknown>)["Brand New"] = {};
+  (data as Record<string, unknown>)["also new"] = 1;
+  return data;
+}
+
+function unknown_key(section: string, path: string[]): Schema_Issue {
+  return { section, kind: "unknown_key", path, expected: ["undefined"], received: "string" };
+}
+
+function invalid(section: string, path: string[], received: Schema_Issue["received"] = "number"): Schema_Issue {
+  return { section, kind: "invalid_subsection", path, expected: ["string"], received };
+}
+
+function collect_object_paths(node: z.ZodType, path: string[] = []): string[][] {
+  switch (node.def.type) {
+    case "object":
+      return [
+        path,
+        ...Object.entries((node as z.ZodObject).shape).flatMap(([key, child]) =>
+          collect_object_paths(child as z.ZodType, [...path, key]),
+        ),
+      ];
+    case "array":
+      return collect_object_paths((node as z.ZodArray).element as z.ZodType, [...path, "[]"]);
+    case "record":
+      return collect_object_paths((node as z.ZodRecord).valueType as z.ZodType, [...path, "*"]);
+    case "nullable":
+    case "optional":
+      return collect_object_paths((node as z.ZodNullable).unwrap() as z.ZodType, path);
+    default:
+      return [];
+  }
+}

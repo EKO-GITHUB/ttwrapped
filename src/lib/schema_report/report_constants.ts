@@ -1,0 +1,45 @@
+import type { Json_Type_Name, Section_Name } from "@/stores/schema_drift";
+import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
+
+/** The 11 top-level export sections, in schema key order. Published verbatim, so they double as the wire enum. */
+export const SECTION_NAMES = Object.keys(TikTok_Data_Schema.shape) as [Section_Name, ...Section_Name[]];
+
+export const JSON_TYPES = [
+  "string",
+  "number",
+  "boolean",
+  "null",
+  "array",
+  "object",
+  "undefined",
+] as const satisfies readonly Json_Type_Name[];
+
+export const REPORT_VERSION = 1;
+/** Bump whenever the client-side mapping in build_report changes, so old tabs' count-only items become stale. */
+export const REPORT_LOGIC_VERSION = 1;
+
+export const EXPORT_LAYOUT_SLUG = "export-layout";
+
+export const MAX_REPORT_BYTES = 16384;
+export const MAX_REPORT_ITEMS = 50;
+export const MAX_PATH_SEGMENTS = 8;
+export const MAX_SEGMENT_LENGTH = 96;
+export const MAX_MISSING_SECTIONS = 5;
+export const MAX_UNKNOWN_COUNT = 4;
+
+/** A path segment on the wire: an array position, a record position, or a field name with a publishable charset. */
+export const SEGMENT_PATTERN = /^(\[\]|\*|[A-Za-z0-9][A-Za-z0-9 _-]*)$/;
+/** Every key in TikTok_Data_Schema must match this, because schema keys are published verbatim. */
+export const SCHEMA_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 _-]*$/;
+
+/** Issue slugs in processing order: the 11 sections, then the export layout pseudo-section. */
+export const ISSUE_SLUGS: readonly string[] = [...SECTION_NAMES.map(section_slug), EXPORT_LAYOUT_SLUG];
+
+/** "Your Activity" -> "your-activity", "Tiktok Live" -> "tiktok-live". */
+export function section_slug(section: Section_Name): string {
+  return section.toLowerCase().replace(/ /g, "-");
+}
+
+export function section_from_slug(slug: string): Section_Name | null {
+  return SECTION_NAMES.find((section) => section_slug(section) === slug) ?? null;
+}

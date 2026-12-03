@@ -1,0 +1,339 @@
+import type { Section_Name } from "@/stores/schema_drift";
+import "server-only";
+import { z } from "zod";
+import { render_row } from "../render_rows";
+import { EXPORT_LAYOUT_SLUG, ISSUE_SLUGS, MAX_PATH_SEGMENTS, section_from_slug } from "../report_constants";
+import {
+  Json_Type_Schema,
+  Missing_Section_Received_Schema,
+  type Report_Item,
+  Sections_Found_Schema,
+  Segment_Schema,
+  Unknown_Count_Schema,
+} from "../report_wire_schema";
+import { describe_expected, fnv1a_64, resolve_path } from "../schema_walker";
+
+export const MAX_ROWS = 100;
+export const MAX_NEW_ROWS_PER_WRITE = 20;
+export const MAX_BODY_CHARS = 30000;
+export const MAX_HIDDEN_ROWS = 100;
+const MAX_BUILDS = 10;
+const ROW_TEXT_PAD_LIMIT = 100;
+
+const MARKER_PATTERN = /^<!-- ttwrapped:schema-drift:v1 section=([a-z0-9-]{1,64}) -->/;
+const STATE_PATTERN = /<!-- ttwrapped-drift-state:v1 ([A-Za-z0-9+/]{1,80000}={0,2}) -->/;
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const TYPE_NAME = "(string|number|boolean|array|object|null|undefined)";
+const EXPECTED_PATTERN = new RegExp(`^${TYPE_NAME}( \\| ${TYPE_NAME}){0,6}$`);
+
+const Day_Schema = z.string().regex(DAY_PATTERN);
+const Build_Schema = z.string().regex(/^([0-9a-f]{7}|dev)$/);
+const Days_Schema = z.number().int().min(1).max(1_000_000);
+const Path_Schema = z.array(Segment_Schema).max(MAX_PATH_SEGMENTS);
+const Row_Id_Schema = z.string().regex(/^[0-9a-f]{16}$/);
+const Row_Base = { id: Row_Id_Schema, first: Day_Schema, last: Day_Schema, days: Days_Schema };
+
+const Drift_Row_Schema = z.discriminatedUnion("kind", [
+  z.strictObject({ ...Row_Base, kind: z.literal("missing_section"), received: Missing_Section_Received_Schema }),
+  z.strictObject({
+    ...Row_Base,
+    kind: z.literal("invalid_subsection"),
+    path: Path_Schema.min(1),
+    received: Json_Type_Schema,
+    expected: z.string().max(100).regex(EXPECTED_PATTERN),
+  }),
+  z.strictObject({ ...Row_Base, kind: z.literal("unknown_key"), path: Path_Schema, count_max: Unknown_Count_Schema }),
+  z.strictObject({ ...Row_Base, kind: z.literal("unknown_section"), count_max: Unknown_Count_Schema }),
+  z.strictObject({ ...Row_Base, kind: z.literal("unrecognised_export"), sections_found: Sections_Found_Schema }),
+]);
+
+const Drift_State_Schema = z.strictObject({
+  v: z.literal(1),
+  section: z.string().refine((slug) => ISSUE_SLUGS.includes(slug)),
+  first_seen: Day_Schema,
+  last_seen: Day_Schema,
+  days_seen: Days_Schema,
+  builds: z.array(Build_Schema).max(MAX_BUILDS),
+  reopened_builds: z.array(Build_Schema).max(MAX_BUILDS),
+  rows: z.array(Drift_Row_Schema).max(MAX_ROWS),
+  hidden: z.array(Row_Id_Schema).max(MAX_HIDDEN_ROWS),
+});
+
+export type Drift_Row = z.infer<typeof Drift_Row_Schema>;
+export type Drift_State = z.infer<typeof Drift_State_Schema>;
+export type Issue_Document = { state: Drift_State; body: string };
+
+export function issue_marker(slug: string): string {
+  return `<!-- ttwrapped:schema-drift:v1 section=${slug} -->`;
+}
+
+/** The section slug from the body marker, or null when the body is not one of ours. */
+export function parse_issue_slug(body: string): string | null {
+  const slug = MARKER_PATTERN.exec(body)?.[1];
+  return slug && ISSUE_SLUGS.includes(slug) ? slug : null;
+}
+
+/** Issue titles are built from constants only. */
+export function issue_title(slug: string): string {
+  const section = section_from_slug(slug);
+  return section ? `Schema drift: ${section}` : "Schema drift: export layout";
+}
+
+export function get_row_id(item: Report_Item): string {
+  switch (item.kind) {
+    case "missing_section":
+      return hash_row_identity(item.kind, item.section, [], item.received);
+    case "invalid_subsection":
+      return hash_row_identity(item.kind, item.section, item.path, item.received);
+    case "unknown_key":
+      return hash_row_identity(item.kind, item.section, item.path, "");
+    case "unknown_section":
+      return hash_row_identity(item.kind, EXPORT_LAYOUT_SLUG, [], "");
+    case "unrecognised_export":
+      return hash_row_identity(item.kind, EXPORT_LAYOUT_SLUG, [], item.sections_found);
+  }
+}
+
+/** Rows the issue has neither listed nor hidden (see `hidden` in merge_state). */
+export function count_new_rows(state: Drift_State | null, items: Report_Item[]): number {
+  const known_ids = new Set([...(state?.rows.map((row) => row.id) ?? []), ...(state?.hidden ?? [])]);
+  return new Set(items.map(get_row_id).filter((id) => !known_ids.has(id))).size;
+}
+
+/**
+ * Whether `next` (merged and rendered from `previous`) shows something new: a new day, a new build or a row that
+ * was not listed. Rows that only end up hidden, for lack of room or by the body limit, are not news.
+ */
+export function has_visible_change(previous: Drift_State | null, next: Drift_State): boolean {
+  if (!previous) return true;
+  const listed_ids = new Set(previous.rows.map((row) => row.id));
+  return (
+    next.last_seen !== previous.last_seen ||
+    next.builds.join() !== previous.builds.join() ||
+    next.rows.some((row) => !listed_ids.has(row.id))
+  );
+}
+
+/**
+ * Folds validated report items into the issue state (or a fresh one when `previous` is null or undecodable).
+ * Per row and per issue it tracks first/last UTC day and the number of distinct days seen, never report counts.
+ * At most 20 new rows per write; when the issue holds 100 rows the oldest single-day row is evicted, otherwise
+ * the new row is dropped. The ids of evicted or dropped rows (here or by the body limit) go into `hidden`, which
+ * stops growing at 100 ids, so each such row is counted once as not shown and is never added back.
+ */
+export function merge_state(
+  previous: Drift_State | null,
+  slug: string,
+  items: Report_Item[],
+  today: string,
+  build: string,
+): Drift_State {
+  const state: Drift_State = previous ? structuredClone(previous) : create_empty_state(slug, today);
+
+  if (state.last_seen !== today) {
+    state.last_seen = today;
+    state.days_seen += 1;
+  }
+  if (!state.builds.includes(build)) state.builds = [...state.builds, build].slice(-MAX_BUILDS);
+
+  let added = 0;
+  for (const item of items) {
+    const row = create_row(item, today);
+    if (state.hidden.includes(row.id)) continue;
+    const existing = state.rows.find((candidate) => candidate.id === row.id);
+    if (existing) {
+      touch_row(existing, row, today);
+      continue;
+    }
+    if (added >= MAX_NEW_ROWS_PER_WRITE) continue;
+    if (state.rows.length >= MAX_ROWS && !evict_row(state, true)) {
+      hide_row(state, row.id);
+      continue;
+    }
+    state.rows.push(row);
+    added += 1;
+  }
+
+  state.rows.sort(compare_rows);
+  return state;
+}
+
+export function add_reopened_build(state: Drift_State, build: string): Drift_State {
+  if (state.reopened_builds.includes(build)) return state;
+  return { ...state, reopened_builds: [...state.reopened_builds, build].slice(-MAX_BUILDS) };
+}
+
+/** Renders the body, evicting rows (single-day rows first) until it is under 30,000 characters. */
+export function render_issue_document(state: Drift_State): Issue_Document {
+  const current = structuredClone(state);
+  let body = render_issue_body(current);
+  while (body.length >= MAX_BODY_CHARS && current.rows.length) {
+    if (!evict_row(current, true)) evict_row(current, false);
+    body = render_issue_body(current);
+  }
+  return { state: current, body };
+}
+
+export function render_issue_body(state: Drift_State): string {
+  const section = section_from_slug(state.section);
+  const subject = section ?? "the export layout";
+  const rows = state.rows.map((row) => ({ row, text: render_state_row(row, section) }));
+  const width = Math.min(Math.max(0, ...rows.map(({ text }) => text.length)), ROW_TEXT_PAD_LIMIT);
+  const row_lines = rows.map(
+    ({ row, text }) => `${text.padEnd(width)}   [first ${row.first}, last ${row.last}, ${format_days(row.days)}]`,
+  );
+
+  return [
+    issue_marker(state.section),
+    `**Automated, unverified report.** Visitors' browsers found parts of their TikTok export that don't match TTWrapped's schema for **${subject}**. Reports are anonymous and can be forged; reproduce with a fresh export before changing the schema. No values from any export are included; new field names are never published, only counts.`,
+    "",
+    `- First seen: ${state.first_seen} · Last seen: ${state.last_seen} · Seen on ${format_days(state.days_seen)}`,
+    `- Builds: ${state.builds.join(", ")}`,
+    "",
+    "```text",
+    ...row_lines,
+    "```",
+    ...(state.hidden.length ? [format_not_shown(state.hidden.length)] : []),
+    "",
+    "What the server accepts: src/app/api/schema-report/route.ts",
+    `Close as "completed" when fixed (a later build that still fails reopens it once). Close as "not planned" to ignore the rows listed. Don't edit this text; comment instead.`,
+    `<!-- ttwrapped-drift-state:v1 ${encode_state(state)} -->`,
+  ].join("\n");
+}
+
+export function encode_state(state: Drift_State): string {
+  return Buffer.from(JSON.stringify(state), "utf8").toString("base64");
+}
+
+/**
+ * Reads the hidden state back from an issue body. Returns null when it is missing, edited or otherwise
+ * undecodable; the caller then rebuilds it from the current report and keeps the same issue.
+ */
+export function decode_state(body: string, slug: string): Drift_State | null {
+  const encoded = STATE_PATTERN.exec(body)?.[1];
+  if (!encoded) return null;
+
+  let json: unknown;
+  try {
+    json = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
+  } catch {
+    return null;
+  }
+
+  const parsed = Drift_State_Schema.safeParse(json);
+  if (!parsed.success || parsed.data.section !== slug) return null;
+
+  const section = section_from_slug(slug);
+  const rows: Drift_Row[] = [];
+  for (const row of parsed.data.rows) {
+    const item = to_report_item(row, section);
+    if (!item) return null;
+    const id = get_row_id(item);
+    if (!rows.some((existing) => existing.id === id)) rows.push({ ...row, id });
+  }
+  const hidden = parsed.data.hidden.filter((id) => !rows.some((row) => row.id === id));
+  return { ...parsed.data, rows, hidden };
+}
+
+function create_empty_state(slug: string, today: string): Drift_State {
+  return {
+    v: 1,
+    section: slug,
+    first_seen: today,
+    last_seen: today,
+    days_seen: 1,
+    builds: [],
+    reopened_builds: [],
+    rows: [],
+    hidden: [],
+  };
+}
+
+function create_row(item: Report_Item, today: string): Drift_Row {
+  const base = { id: get_row_id(item), first: today, last: today, days: 1 };
+  switch (item.kind) {
+    case "missing_section":
+      return { ...base, kind: item.kind, received: item.received };
+    case "invalid_subsection": {
+      const node = resolve_path(item.section, item.path);
+      const expected = node ? describe_expected(node) : "undefined";
+      return { ...base, kind: item.kind, path: item.path, received: item.received, expected };
+    }
+    case "unknown_key":
+      return { ...base, kind: item.kind, path: item.path, count_max: item.count };
+    case "unknown_section":
+      return { ...base, kind: item.kind, count_max: item.count };
+    case "unrecognised_export":
+      return { ...base, kind: item.kind, sections_found: item.sections_found };
+  }
+}
+
+function touch_row(row: Drift_Row, incoming: Drift_Row, today: string) {
+  if (row.last !== today) {
+    row.last = today;
+    row.days += 1;
+  }
+  if ("count_max" in row && "count_max" in incoming) {
+    row.count_max = Math.max(row.count_max, incoming.count_max) as Drift_Row_Count;
+  }
+}
+
+type Drift_Row_Count = Extract<Drift_Row, { kind: "unknown_key" }>["count_max"];
+
+function evict_row(state: Drift_State, single_day_only: boolean): boolean {
+  let oldest_index = -1;
+  state.rows.forEach((row, index) => {
+    if (single_day_only && row.days !== 1) return;
+    const oldest = state.rows[oldest_index];
+    if (!oldest || row.last < oldest.last || (row.last === oldest.last && row.first < oldest.first)) {
+      oldest_index = index;
+    }
+  });
+  if (oldest_index === -1) return false;
+  const [evicted] = state.rows.splice(oldest_index, 1);
+  hide_row(state, evicted.id);
+  return true;
+}
+
+function hide_row(state: Drift_State, id: string) {
+  if (state.hidden.length < MAX_HIDDEN_ROWS && !state.hidden.includes(id)) state.hidden = [...state.hidden, id];
+}
+
+function render_state_row(row: Drift_Row, section: Section_Name | null): string {
+  const item = to_report_item(row, section);
+  if (!item) return "(unreadable row)";
+  return render_row(item, row.kind === "invalid_subsection" ? row.expected : undefined);
+}
+
+function to_report_item(row: Drift_Row, section: Section_Name | null): Report_Item | null {
+  switch (row.kind) {
+    case "missing_section":
+      return section ? { kind: row.kind, section, received: row.received } : null;
+    case "invalid_subsection":
+      return section ? { kind: row.kind, section, path: row.path, received: row.received } : null;
+    case "unknown_key":
+      return section ? { kind: row.kind, section, path: row.path, count: row.count_max } : null;
+    case "unknown_section":
+      return section ? null : { kind: row.kind, count: row.count_max };
+    case "unrecognised_export":
+      return section ? null : { kind: row.kind, sections_found: row.sections_found };
+  }
+}
+
+function compare_rows(a: Drift_Row, b: Drift_Row): number {
+  const a_key = JSON.stringify(["path" in a ? a.path : [], a.kind]);
+  const b_key = JSON.stringify(["path" in b ? b.path : [], b.kind]);
+  return a_key < b_key ? -1 : a_key > b_key ? 1 : 0;
+}
+
+function hash_row_identity(kind: string, section: string, path: string[], received: string): string {
+  return fnv1a_64(JSON.stringify([kind, section, path.join("\u001f"), received]));
+}
+
+function format_not_shown(count: number): string {
+  return count >= MAX_HIDDEN_ROWS ? `(+${count} or more rows not shown)` : `(+${count} more rows not shown)`;
+}
+
+function format_days(days: number): string {
+  return days === 1 ? "1 day" : `${days} days`;
+}
