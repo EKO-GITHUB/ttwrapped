@@ -19,22 +19,10 @@ export default function Privacy_Section() {
         </p>
 
         <p>
-          <strong className="text-gray-800 dark:text-gray-200">Optional sign-in.</strong> You can use TTWrapped without
-          creating an account by manually uploading your TikTok data export. Signing in with TikTok is completely
-          optional and only required if you want to use the automatic data request feature (available to EEA/UK users).
-        </p>
-
-        <p>
-          <strong className="text-gray-800 dark:text-gray-200">Minimal data stored.</strong> If you choose to sign in,
-          we store only your TikTok profile information (display name and avatar) and the status of any data export
-          requests. Your actual TikTok activity data (watch history, comments, likes, messages) is never stored on our
-          servers - it is downloaded directly to your browser and processed locally.
-        </p>
-
-        <p>
-          <strong className="text-gray-800 dark:text-gray-200">Download or delete your data.</strong> Signed-in users
-          can download all data we store about them directly from their profile menu. You can also delete your account
-          at any time, which removes all stored information.
+          <strong className="text-gray-800 dark:text-gray-200">No accounts, no sign-in.</strong> TTWrapped has no user
+          accounts and no sign-in. You simply upload the data export you downloaded from TikTok, and it is read directly
+          in your browser. We never store your TikTok data or any personal information on a server, so there is no
+          profile for us to keep.
         </p>
 
         <p>
