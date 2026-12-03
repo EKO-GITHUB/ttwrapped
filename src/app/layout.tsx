@@ -1,8 +1,15 @@
 import Site_Nav from "@/components/layout/Site_Nav";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
+import { TikTok_Sans } from "next/font/google";
 import React from "react";
 import "./globals.css";
+
+const tiktok_sans = TikTok_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-tiktok-sans",
+});
 
 export const metadata: Metadata = {
   title: "TTWrapped - Your TikTok Year in Review",
@@ -40,24 +47,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={tiktok_sans.variable}
+    >
       <head>
         <meta
           property="og:logo"
           content="https://ttwrapped.com/logo.png"
-        />
-        <link
-          rel="preconnect"
-          href="https://fonts.googleapis.com"
-        />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
         />
       </head>
       <body className="font-tiktok">

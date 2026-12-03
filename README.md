@@ -70,7 +70,7 @@ The app will:
 
 ## Privacy
 
-Your TikTok export is analyzed entirely in your browser and is never uploaded to any server. Besides loading the site itself (hosted on Vercel) and the TikTok Sans font from Google Fonts, your browser only:
+Your TikTok export is analyzed entirely in your browser and is never uploaded to any server. Besides loading the site itself (hosted on Vercel, including its self-hosted TikTok Sans font), your browser only:
 
 - sends anonymous page-view statistics to Vercel Web Analytics;
 - loads images referenced in your export, such as your profile photo and post covers, from TikTok's servers, and opens links you click. In the dashboard, your profile photo, AI-generated profile image and connected-account photos go through Vercel's image optimization, which receives their URLs, fetches the images and caches resized copies for a limited time;

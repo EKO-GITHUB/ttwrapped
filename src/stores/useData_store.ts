@@ -1,4 +1,3 @@
-import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
 import { can_retry_report, is_report_answered, send_report } from "@/lib/schema_report/send_report";
 import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { create } from "zustand";
@@ -44,6 +43,7 @@ export const useData_store = create<UseData_store>((set, get) => ({
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     try {
+      const { generate_demo_data } = await import("@/demo_data_generator/generate_demo_data");
       const demo_data: TikTok_Data = generate_demo_data();
       const section_state = validate_sections(demo_data);
 

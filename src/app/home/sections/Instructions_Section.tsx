@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import Image from "next/image";
+import { useRef, useState } from "react";
 
 const steps = [
   {
@@ -102,8 +102,9 @@ export default function Instructions_Section() {
                 >
                   <Image
                     src={step.image}
-                    loading={"eager"}
+                    preload={index === 0}
                     alt={`Step ${index + 1}: ${step.description}`}
+                    sizes="(min-width: 640px) 280px, 160px"
                     fill
                   />
                 </button>
@@ -162,6 +163,7 @@ export default function Instructions_Section() {
                 <Image
                   src={steps[selected_step].image}
                   alt={`Step ${selected_step + 1}: ${steps[selected_step].description}`}
+                  sizes="(min-width: 480px) 448px, 95vw"
                   fill
                   className="object-contain"
                 />

@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils";
 import type { Slide } from "@/stores/types";
-import html2canvas from "html2canvas-pro";
 import React from "react";
 
 const EXPORT_WIDTH = 1080 / 2.5;
@@ -45,7 +44,10 @@ function Slide_Export_Wrapper({
 }
 
 export async function export_slide_as_image(slide: Slide, index: number): Promise<void> {
-  const { createRoot } = await import("react-dom/client");
+  const [{ createRoot }, { default: html2canvas }] = await Promise.all([
+    import("react-dom/client"),
+    import("html2canvas-pro"),
+  ]);
 
   const container = document.createElement("div");
   container.style.position = "fixed";
@@ -84,7 +86,7 @@ export async function export_slide_as_image(slide: Slide, index: number): Promis
       onclone: (cloned_document) => {
         const cloned_container = cloned_document.body.querySelector("div");
         if (cloned_container && cloned_container instanceof HTMLElement) {
-          cloned_container.style.fontFamily = "TikTok Sans, system-ui, sans-serif";
+          cloned_container.style.fontFamily = "var(--font-tiktok-sans), system-ui, sans-serif";
         }
       },
     });

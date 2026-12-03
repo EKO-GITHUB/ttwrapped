@@ -119,33 +119,35 @@ export default function Story_Slideshow() {
   const current_slide = slides[current_index];
 
   return (
-    <div className="flex h-[100dvh] w-full items-center justify-center bg-black">
-      <div
-        className="relative flex h-full w-full flex-col overflow-hidden"
-        onClick={handle_click}
-      >
-        <Animated_Background slide_id={current_slide.id} />
+    <div className="h-[100dvh]">
+      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black">
+        <div
+          className="relative flex h-full w-full flex-col overflow-hidden"
+          onClick={handle_click}
+        >
+          <Animated_Background slide_id={current_slide.id} />
 
-        <div className="relative z-10 flex flex-1 flex-col">
-          <Progress_Bar
-            total={slides.length}
-            current_index={current_index}
-            progress={progress}
-          />
+          <div className="relative z-10 flex flex-1 flex-col">
+            <Progress_Bar
+              total={slides.length}
+              current_index={current_index}
+              progress={progress}
+            />
 
-          <Close_Button
-            on_click={go_to_complete}
-            invert_colors={current_index == 0}
-          />
-          <Slide_Content>{current_slide.content}</Slide_Content>
-          <Navigation_Hints
-            show_prev={current_index > 0}
-            invert_colors={current_index == 0}
-          />
-          <Status_Text
-            is_paused={is_paused}
-            invert_colors={current_index == 0}
-          />
+            <Close_Button
+              on_click={go_to_complete}
+              invert_colors={current_index == 0}
+            />
+            <Slide_Content>{current_slide.content}</Slide_Content>
+            <Navigation_Hints
+              show_prev={current_index > 0}
+              invert_colors={current_index == 0}
+            />
+            <Status_Text
+              is_paused={is_paused}
+              invert_colors={current_index == 0}
+            />
+          </div>
         </div>
       </div>
     </div>

@@ -1,5 +1,3 @@
-import JSZip from "jszip";
-
 export async function parse_file(file: File): Promise<unknown> {
   const extension = file.name.toLowerCase().split(".").pop();
 
@@ -20,6 +18,7 @@ async function extract_json_content(file: File, extension: string): Promise<stri
 }
 
 export async function extract_from_zip(data: Blob | Uint8Array): Promise<string> {
+  const { default: JSZip } = await import("jszip");
   const zip = await JSZip.loadAsync(data);
   const json_files = Object.keys(zip.files).filter((name) => name.endsWith(".json") && !zip.files[name].dir);
 

@@ -1,24 +1,57 @@
 "use client";
 
-import File_Upload from "@/components/custom/File_Upload";
-import Demo_Button from "@/components/custom/Demo_Button";
-import { Accordion } from "@/components/ui/accordion";
 import Error_Display from "@/app/home/error/Error_Display";
-import Header from "./Header";
-import Privacy_Section from "./sections/Privacy_Section";
-import Tech_Stack_Section from "./sections/Tech_Stack_Section";
-import Open_Source_Section from "./sections/Open_Source_Section";
-import Instructions_Section from "./sections/Instructions_Section";
-import Story_Slideshow from "@/components/slideshow/Story_Slideshow";
-import Slideshow_Complete from "@/components/slideshow/Slideshow_Complete";
-import { useData_store } from "@/stores/useData_store";
 import { Disclaimer } from "@/app/home/sections/Disclaimer";
 import { Seo_Info_Section } from "@/app/home/sections/Seo_Info_Section";
-import Analytics_Dashboard from "@/components/analytics/Analytics_Dashboard";
+import Demo_Button from "@/components/custom/Demo_Button";
+import File_Upload from "@/components/custom/File_Upload";
+import { Accordion } from "@/components/ui/accordion";
+import { useData_store } from "@/stores/useData_store";
+import dynamic from "next/dynamic";
+import { useEffect, useLayoutEffect } from "react";
+import Header from "./Header";
+import Instructions_Section from "./sections/Instructions_Section";
+import Open_Source_Section from "./sections/Open_Source_Section";
+import Privacy_Section from "./sections/Privacy_Section";
+import Tech_Stack_Section from "./sections/Tech_Stack_Section";
+
+const load_slideshow = () => import("@/components/slideshow/Story_Slideshow");
+const load_complete = () => import("@/components/slideshow/Slideshow_Complete");
+const load_dashboard = () => import("@/components/analytics/Analytics_Dashboard");
+
+const Story_Slideshow = dynamic(load_slideshow, {
+  loading: () => (
+    <div className="h-[100dvh]">
+      <div className="fixed inset-0 z-[60] bg-black" />
+    </div>
+  ),
+});
+const Slideshow_Complete = dynamic(load_complete, { loading: View_Placeholder });
+const Analytics_Dashboard = dynamic(load_dashboard, { loading: View_Placeholder });
 
 export default function TTWrapped() {
   const error = useData_store((state) => state.error);
   const view_state = useData_store((state) => state.view_state);
+  const is_loading = useData_store((state) => state.is_loading);
+
+  useEffect(() => {
+    if (is_loading) {
+      void load_slideshow();
+    }
+  }, [is_loading]);
+
+  useLayoutEffect(() => {
+    if (view_state === "slideshow") {
+      window.scrollTo(0, 0);
+    }
+  }, [view_state]);
+
+  useEffect(() => {
+    if (view_state === "slideshow") {
+      void load_complete();
+      void load_dashboard();
+    }
+  }, [view_state]);
 
   if (error) {
     return (
@@ -77,4 +110,8 @@ export default function TTWrapped() {
       <Disclaimer />
     </div>
   );
+}
+
+function View_Placeholder() {
+  return <div className="min-h-[100dvh]" />;
 }

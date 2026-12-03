@@ -5,12 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 export default function Site_Nav() {
-  const view_state = useData_store((state) => state.view_state);
   const reset = useData_store((state) => state.reset);
-
-  if (view_state === "slideshow") {
-    return null;
-  }
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-black/5 bg-white/80 backdrop-blur-md">
