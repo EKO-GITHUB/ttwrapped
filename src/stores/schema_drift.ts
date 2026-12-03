@@ -28,7 +28,7 @@ export type Issue_Collector = Map<string, Schema_Issue>;
 
 type Zod_Def = z.core.$ZodTypes["_zod"]["def"];
 
-const MAX_SCHEMA_ISSUES = 200;
+export const MAX_SCHEMA_ISSUES = 200;
 const MAX_SAMPLED_ITEMS = 200;
 const MAX_NAMED_UNKNOWN_KEYS = 20;
 const FIELD_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9 _-]{0,79}$/;

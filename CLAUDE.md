@@ -48,6 +48,23 @@ Prettier configuration includes:
 - Tailwind class sorting enabled
 - LF line endings
 
+### Checking the Schema Against Real Exports
+
+Put TikTok data exports (`*.json` or `*.zip`) into `schema_samples/` in the project root. The folder is gitignored
+because exports contain personal data; never commit it.
+
+```bash
+npm run schema:check               # validate every export like the app does
+npm run -s schema:check -- --json  # same, machine-readable (-s keeps npm's banner out of stdout)
+npm run schema:generate            # infer one merged Zod schema from all exports
+```
+
+- `schema:check` lists missing sections, fallen-back subsections (expected/received types) and unknown keys, printing
+  only normalized paths and type names. Exits 1 on missing sections, fallbacks or unreadable files; unknown keys alone
+  exit 0.
+- `schema:generate` writes `schema_samples/generated/TikTok_Data_Schema.generated.ts` (quicktype). It is a reference to
+  diff against `src/types/TikTok_Data_Schema.ts` by hand; check it for personal data before copying anything.
+
 ## Technology Stack
 
 ### Core

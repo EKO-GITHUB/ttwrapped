@@ -19,8 +19,8 @@ async function extract_json_content(file: File, extension: string): Promise<stri
   }
 }
 
-async function extract_from_zip(file: File): Promise<string> {
-  const zip = await JSZip.loadAsync(file);
+export async function extract_from_zip(data: Blob | Uint8Array): Promise<string> {
+  const zip = await JSZip.loadAsync(data);
   const json_files = Object.keys(zip.files).filter((name) => name.endsWith(".json") && !zip.files[name].dir);
 
   if (json_files.length === 0) {

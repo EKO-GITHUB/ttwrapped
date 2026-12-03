@@ -1,0 +1,207 @@
+import { MAX_SCHEMA_ISSUES, Schema_Issue } from "@/stores/schema_drift";
+import { validate_sections } from "@/stores/validate_sections";
+import {
+  SCHEMA_SAMPLES_DIR,
+  get_error_message,
+  get_no_samples_message,
+  list_schema_samples,
+  read_schema_sample,
+} from "./read_schema_samples";
+
+type File_Status = "ok" | "unknown_keys_only" | "drift" | "unreadable";
+
+type File_Report = {
+  file: string;
+  status: File_Status;
+  error: string | null;
+  missing_sections: Schema_Issue[];
+  fallbacks: Schema_Issue[];
+  unknown_keys: Schema_Issue[];
+  may_be_capped: boolean;
+};
+
+type Check_Summary = { files: number } & Record<File_Status, number>;
+
+const STATUS_LABELS: Record<File_Status, string> = {
+  ok: "OK",
+  unknown_keys_only: "UNKNOWN KEYS",
+  drift: "SCHEMA DRIFT",
+  unreadable: "UNREADABLE",
+};
+
+const is_json_output = process.argv.slice(2).includes("--json");
+
+check_schema()
+  .then((exit_code) => {
+    process.exitCode = exit_code;
+  })
+  .catch((error: unknown) => {
+    console.error(`schema:check failed: ${get_error_message(error)}`);
+    process.exitCode = 1;
+  });
+
+/**
+ * Checks every export in schema_samples/ against the app's schema with the same validation the app runs.
+ * Prints only normalized paths and type names, never values. Exit code 1 when any export has missing sections,
+ * fallen-back subsections or cannot be read; unknown keys alone are listed but do not fail the check.
+ */
+async function check_schema(): Promise<number> {
+  const files = await list_schema_samples();
+
+  if (!files?.length) {
+    const message = get_no_samples_message(files);
+    if (is_json_output) print_json_report([], message);
+    else console.log(message);
+    return 0;
+  }
+
+  if (!is_json_output) {
+    console.log(
+      `Checking ${files.length} export(s) in ${SCHEMA_SAMPLES_DIR}/ against src/types/TikTok_Data_Schema.ts\n`,
+    );
+  }
+
+  const reports: File_Report[] = [];
+  for (const file of files) {
+    const report = await check_file(file);
+    reports.push(report);
+    if (!is_json_output) print_file_report(report);
+  }
+
+  if (is_json_output) print_json_report(reports, null);
+  else print_summary(reports);
+
+  return has_failed(reports) ? 1 : 0;
+}
+
+async function check_file(file: string): Promise<File_Report> {
+  let data: unknown;
+  try {
+    data = await read_schema_sample(file);
+  } catch (error) {
+    return {
+      file,
+      status: "unreadable",
+      error: get_error_message(error),
+      missing_sections: [],
+      fallbacks: [],
+      unknown_keys: [],
+      may_be_capped: false,
+    };
+  }
+
+  const issues = validate_sections(data).schema_issues;
+  const missing_sections = issues.filter((issue) => issue.kind === "missing_section");
+  const fallbacks = issues.filter((issue) => issue.kind === "invalid_subsection");
+  const unknown_keys = issues.filter((issue) => issue.kind === "unknown_key");
+
+  return {
+    file,
+    status: get_status(missing_sections.length + fallbacks.length, unknown_keys.length),
+    error: null,
+    missing_sections,
+    fallbacks,
+    unknown_keys,
+    may_be_capped: issues.length >= MAX_SCHEMA_ISSUES,
+  };
+}
+
+function get_status(drift_count: number, unknown_key_count: number): File_Status {
+  if (drift_count > 0) return "drift";
+  if (unknown_key_count > 0) return "unknown_keys_only";
+  return "ok";
+}
+
+function has_failed(reports: File_Report[]): boolean {
+  return reports.some((report) => report.status === "drift" || report.status === "unreadable");
+}
+
+function summarize(reports: File_Report[]): Check_Summary {
+  const summary: Check_Summary = { files: reports.length, ok: 0, unknown_keys_only: 0, drift: 0, unreadable: 0 };
+  reports.forEach((report) => summary[report.status]++);
+  return summary;
+}
+
+function print_json_report(reports: File_Report[], message: string | null) {
+  const report = {
+    samples_dir: SCHEMA_SAMPLES_DIR,
+    passed: !has_failed(reports),
+    summary: summarize(reports),
+    files: reports,
+    ...(message ? { message } : {}),
+  };
+  console.log(JSON.stringify(report, null, 2));
+}
+
+function print_file_report(report: File_Report) {
+  console.log(`[${STATUS_LABELS[report.status]}] ${report.file}`);
+
+  if (report.status === "unreadable") console.log(`  Could not read: ${report.error}`);
+  if (report.status === "ok") console.log("  Matches the schema.");
+
+  if (report.missing_sections.length > 0) {
+    console.log(`  Missing sections (${report.missing_sections.length}), shown as empty in the app:`);
+    report.missing_sections.forEach((issue) => console.log(`    ${issue.section}: ${format_types(issue)}`));
+  }
+
+  if (report.fallbacks.length > 0) {
+    const areas = group_by_subsection(report.fallbacks);
+    console.log(`  Fallen-back subsections (${areas.size}), replaced by empty data in the app:`);
+    areas.forEach((issues, area) => {
+      console.log(`    ${area}`);
+      issues.forEach((issue) =>
+        console.log(`      ${format_path(issue.path.slice(1)) || "(whole subsection)"}: ${format_types(issue)}`),
+      );
+    });
+  }
+
+  if (report.unknown_keys.length > 0) {
+    console.log(`  Unknown keys (${report.unknown_keys.length}), ignored by the app:`);
+    report.unknown_keys.forEach((issue) => {
+      const suffix = issue.path.length === 0 ? " (new top-level section)" : "";
+      console.log(`    ${format_path([issue.section, ...issue.path])}: ${issue.received}${suffix}`);
+    });
+  }
+
+  if (report.may_be_capped) {
+    console.log(`  Note: the issue list is capped at ${MAX_SCHEMA_ISSUES} entries, some issues may not be shown.`);
+  }
+
+  console.log("");
+}
+
+function print_summary(reports: File_Report[]) {
+  const summary = summarize(reports);
+  console.log(
+    `Summary: ${summary.files} file(s) checked: ${summary.ok} OK, ${summary.unknown_keys_only} with unknown keys only, ` +
+      `${summary.drift} with schema drift, ${summary.unreadable} unreadable.`,
+  );
+
+  if (has_failed(reports)) {
+    console.log("FAILED: missing sections, fallen-back subsections or unreadable files (see above).");
+  } else if (summary.unknown_keys_only > 0) {
+    console.log("PASSED: unknown keys only. The app ignores them; add them to the schema if they are useful.");
+  } else {
+    console.log("PASSED: every export matches the schema.");
+  }
+}
+
+function group_by_subsection(issues: Schema_Issue[]): Map<string, Schema_Issue[]> {
+  const groups = new Map<string, Schema_Issue[]>();
+  issues.forEach((issue) => {
+    const area = format_path([issue.section, issue.path[0]]);
+    groups.set(area, [...(groups.get(area) ?? []), issue]);
+  });
+  return groups;
+}
+
+function format_path(segments: string[]): string {
+  return segments.reduce((text, segment) => {
+    if (segment === "[]") return `${text}[]`;
+    return text ? `${text} > ${segment}` : segment;
+  }, "");
+}
+
+function format_types(issue: Schema_Issue): string {
+  return `expected ${issue.expected.join(" | ") || "?"}, received ${issue.received}`;
+}

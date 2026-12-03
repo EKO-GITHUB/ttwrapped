@@ -33,6 +33,9 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# real TikTok exports for the schema:check / schema:generate scripts (personal data, never commit)
+/schema_samples/
+
 # vercel
 .vercel
 
