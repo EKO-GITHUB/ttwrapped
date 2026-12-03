@@ -83,8 +83,8 @@ export default function Tech_Stack_Section() {
             <li className="flex items-start">
               <span className="mt-0.5 mr-2 text-blue-500">▸</span>
               <span>
-                <strong className="text-gray-700 dark:text-gray-300">100% client-side processing</strong> - your data
-                never leaves your browser
+                <strong className="text-gray-700 dark:text-gray-300">100% client-side analysis</strong> - your TikTok
+                export is never uploaded (optional format reports contain only known field names, data types and counts)
               </span>
             </li>
           </ul>

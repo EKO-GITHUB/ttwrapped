@@ -9,7 +9,7 @@ TTWrapped processes your TikTok data export to show you:
 - **Slideshow Experience**: An auto-playing presentation highlighting your top stats like videos watched, total watch time, engagement patterns, and a personalized profile type
 - **Analytics Dashboard**: Detailed breakdowns of your activity including login history, comments, direct messages, shopping activity, and more
 
-All data processing happens entirely in your browser. Nothing is uploaded to any server.
+Your export is analyzed entirely in your browser and is never uploaded to any server. If part of it can't be read, you can optionally send the developer an anonymous format report (known field names, data types and counts only), which is published as a public GitHub issue.
 
 ## Getting Started
 
@@ -63,17 +63,22 @@ npm start
 ### Step 3: View Your Results
 
 The app will:
+
 1. Validate your data
 2. Show you an auto-playing slideshow of your highlights
 3. Give you access to a detailed analytics dashboard
 
 ## Privacy
 
-All data processing happens locally in your browser. Your TikTok data never leaves your computer. The application does not send any information to external servers.
+Your TikTok export is analyzed entirely in your browser and is never uploaded to any server. Besides loading the site itself (hosted on Vercel) and the TikTok Sans font from Google Fonts, your browser only:
+
+- sends anonymous page-view statistics to Vercel Web Analytics;
+- loads images referenced in your export, such as your profile photo and post covers, from TikTok's servers, and opens links you click. In the dashboard, your profile photo, AI-generated profile image and connected-account photos go through Vercel's image optimization, which receives their URLs, fetches the images and caches resized copies for a limited time;
+- sends a format report, only if you click "Report to developer" and confirm. A report lists the TikTok sections and fields TTWrapped already knows that didn't match, the data types it found, and how many unrecognised fields or sections there were (never their names). Reports never include values from your export and are published as public issues in this repository; see `src/lib/schema_report/report_wire_schema.ts` and `src/app/api/schema-report/route.ts` for exactly what the server accepts.
 
 ## Contributing
 
-Contributions are welcome. Please open an issue first to discuss what you would like to change.
+Contributions are welcome. Please open an issue first to discuss what you would like to change. Issues are public, so never include any part of your TikTok export or screenshots of it.
 
 ## License
 

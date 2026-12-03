@@ -1,5 +1,5 @@
-import Link from "next/link";
 import Footer from "@/components/layout/Footer";
+import Link from "next/link";
 
 export default function Usage_Guidelines() {
   return (
@@ -101,7 +101,13 @@ export default function Usage_Guidelines() {
                 <strong>Error messages?</strong> Try refreshing the page and uploading again
               </li>
               <li>
-                <strong>Other issues?</strong> Report them on our GitHub repository
+                <strong>Some sections couldn&apos;t be read?</strong> Use the &quot;Report to developer&quot; button in
+                the notice. You&apos;ll see exactly what is sent first, and it contains only known field names, data
+                types and counts, never values from your export
+              </li>
+              <li>
+                <strong>Other issues?</strong> Report them on our GitHub repository. Issues are public, so never paste
+                any part of your export or screenshots of it
               </li>
             </ul>
           </section>
@@ -109,10 +115,12 @@ export default function Usage_Guidelines() {
           <section className="space-y-3">
             <h2 className="text-2xl font-semibold">Privacy and Analytics</h2>
             <p>
-              Your TikTok data is processed entirely in your browser and never leaves your device. However, we use
+              Your TikTok data is analyzed entirely in your browser, and your export is never uploaded. However, we use
               Vercel Web Analytics to collect anonymous usage statistics (page views, visitor counts, geographic
               regions) to help improve the service. This analytics service is privacy-friendly, does not use cookies,
-              and is GDPR compliant. For full privacy details, see the Privacy section on the homepage.
+              and is GDPR compliant. If you choose to send a format report, only known TikTok section and field names,
+              data types and counts are sent, never values from your export, and the report is published as a public
+              issue on GitHub. For full privacy details, see the Privacy section on the homepage.
             </p>
           </section>
 
@@ -120,7 +128,7 @@ export default function Usage_Guidelines() {
             <h2 className="text-2xl font-semibold">Questions?</h2>
             <p>
               If you have questions about these guidelines or how to use TTWrapped, feel free to open an issue on our
-              GitHub repository. We are happy to help!
+              GitHub repository. We are happy to help! Please don&apos;t include any part of your export in an issue.
             </p>
           </section>
         </div>

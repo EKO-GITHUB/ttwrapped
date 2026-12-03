@@ -1,5 +1,5 @@
-import Link from "next/link";
 import Footer from "@/components/layout/Footer";
+import Link from "next/link";
 
 export default function Terms_Of_Service() {
   return (
@@ -15,7 +15,7 @@ export default function Terms_Of_Service() {
         <h1 className="mb-8 text-4xl font-bold">Terms of Service</h1>
 
         <div className="space-y-6 text-gray-700">
-          <p className="text-sm text-gray-500">Last updated: January 2025</p>
+          <p className="text-sm text-gray-500">Last updated: December 2026</p>
 
           <section className="space-y-3">
             <h2 className="text-2xl font-semibold">1. Acceptance of Terms</h2>
@@ -29,8 +29,9 @@ export default function Terms_Of_Service() {
             <h2 className="text-2xl font-semibold">2. Description of Service</h2>
             <p>
               TTWrapped is a free, open-source web application that allows users to analyze their TikTok data exports
-              locally in their browser. The service processes your data entirely on your device and does not store,
-              transmit, or collect any of your personal information.
+              locally in their browser. The service analyzes your data export entirely on your device and never uploads
+              or stores it. Section 4 describes how images referenced in your export are loaded and the anonymous format
+              reports you can choose to send.
             </p>
           </section>
 
@@ -48,9 +49,23 @@ export default function Terms_Of_Service() {
           <section className="space-y-3">
             <h2 className="text-2xl font-semibold">4. Privacy and Data</h2>
             <p>
-              Your privacy is fundamental to our service. All data processing occurs locally in your browser. We do not
-              have access to your TikTok data, and we do not collect, store, or transmit any personal information from
-              your data exports.
+              Your privacy is fundamental to our service. All analysis of your data export occurs locally in your
+              browser, and your export is never uploaded. Apart from the images and format reports described below, we
+              do not collect, store, or transmit any information from your data exports.
+            </p>
+            <p>
+              <strong>Images:</strong> Images referenced in your export, such as your profile photo and post covers, are
+              loaded from TikTok&apos;s servers when they are shown. In the dashboard, your profile photo, AI-generated
+              profile image and connected-account photos are loaded through our host Vercel&apos;s image service, which
+              receives their web addresses, fetches the images and keeps resized copies in its cache for a limited time.
+            </p>
+            <p>
+              <strong>Format reports:</strong> If part of your export can&apos;t be read, you may choose to send a
+              format report. Nothing is sent unless you review the report and confirm. It contains only TikTok section
+              and field names that TTWrapped already knows, data types, how many new fields or sections were found, and
+              technical details about the report and TTWrapped itself, never values from your export, and it is
+              published publicly and permanently as an issue in our GitHub repository. Reports are anonymous, so we
+              cannot identify or delete a particular person&apos;s report.
             </p>
             <p>
               <strong>Web Analytics:</strong> We use Vercel Web Analytics to collect anonymous usage statistics
@@ -68,7 +83,8 @@ export default function Terms_Of_Service() {
               >
                 contact@ttwrapped.com
               </a>
-              .
+              . Anonymous format reports can&apos;t be linked to you, so we can&apos;t locate or delete a particular
+              report.
             </p>
           </section>
 

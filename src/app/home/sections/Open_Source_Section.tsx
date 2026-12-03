@@ -29,7 +29,10 @@ export default function Open_Source_Section() {
             </li>
             <li className="flex items-start">
               <Bug className="mt-0.5 mr-2 h-4 w-4 flex-shrink-0 text-purple-500" />
-              <span>Report bugs or request features via GitHub Issues</span>
+              <span>
+                Report bugs or request features via GitHub Issues (issues are public, so never include any part of your
+                export or screenshots of it)
+              </span>
             </li>
           </ul>
         </div>

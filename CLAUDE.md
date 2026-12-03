@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 TTWrapped is a Next.js 16 application that allows users to upload and analyze their TikTok data export (JSON or ZIP
 files). The app provides a "Spotify Wrapped"-style slideshow experience showcasing user activity insights, followed by a
-comprehensive analytics dashboard. All processing happens client-side for privacy.
+comprehensive analytics dashboard. All parsing and analysis of the export happens client-side for privacy. The only
+server route the app adds is the opt-in `/api/schema-report` for format reports; image URLs from the export also reach
+Next's image optimizer (see Data Privacy).
 
 ## Development Commands
 
@@ -64,6 +66,19 @@ npm run schema:generate            # infer one merged Zod schema from all export
   exit 0.
 - `schema:generate` writes `schema_samples/generated/TikTok_Data_Schema.generated.ts` (quicktype). It is a reference to
   diff against `src/types/TikTok_Data_Schema.ts` by hand; check it for personal data before copying anything.
+
+### Running Tests
+
+```bash
+npm test
+```
+
+- Runs `tsx --tsconfig tests/tsconfig.json --test "tests/**/*.test.ts"`: Node's built-in test runner (`node:test`,
+  `node:assert/strict`) through tsx, with no test framework dependency.
+- Tests live in `tests/` (currently `tests/schema_report/`). `tests/tsconfig.json` maps `@/*` to `src/*` and
+  `server-only` to `tests/server_only_stub.ts`, so server modules can be imported outside Next.
+- Tests never call GitHub: the client is exercised against a fake GitHub API (`tests/schema_report/fake_github.ts`)
+  through a stubbed `fetch`.
 
 ## Technology Stack
 
@@ -225,6 +240,49 @@ Algorithm:
 3. Estimate watch time per video (gap between views, capped at 3 min)
 4. Calculate totals, averages, longest session, download estimates
 
+### Schema Drift Reports (`/api/schema-report`)
+
+Opt-in "Report to developer" flow that tells the maintainer when TikTok changes its export format. Nothing is sent
+without the user's click and confirmation, and nothing is sent in demo mode.
+
+- **Client**: `Schema_Drift_Notice` renders `Schema_Report_Button`. `build_report_details()`
+  (`src/lib/schema_report/build_report.ts`) turns `schema_issues` into a value-free report: known schema paths (`[]`
+  for arrays, `*` for records), JSON type names, and count buckets (1, 2, 3, 4 or more) for unknown keys and unknown
+  top-level sections, never their names. `Schema_Report_Dialog` previews the exact payload; `send_report.ts` POSTs it
+  only on "Send report". One send per upload, and the only retry is a single user-initiated one after a network error.
+- **Route** (`src/app/api/schema-report/route.ts`): checks Content-Type, Origin/Sec-Fetch-Site, a 16 KiB ASCII-only
+  body and the strict wire schema (`report_wire_schema.ts`), then re-validates every item against `TikTok_Data_Schema`
+  (`schema_walker.ts`). It never reads IP or user-agent headers and logs one line of codes and counts per request.
+- **GitHub** (`src/lib/schema_report/server/`): files or updates one deduplicated issue per section, labelled
+  `schema-drift`, within a fixed per-request write budget. An open issue by the repo owner labelled `schema-drift` and
+  `schema-drift-paused` is a kill switch.
+- **Modes** (`server/report_config.ts`):
+  - `live`: `VERCEL_ENV=production`, `SCHEMA_REPORT_LIVE=1`, complete GitHub config and a commit SHA.
+  - `dry_run`: any non-production environment, including `next dev` and a local `next start` (`VERCEL_ENV` unset). No
+    network; the response shows the issue text that would be filed.
+  - `off` (503): production without complete config.
+  - Sandbox: a non-production deployment runs `live` only with `SCHEMA_REPORT_LIVE=1` and `SCHEMA_REPORT_GH_REPO`
+    pointing at a repo other than `EKO-GITHUB/ttwrapped`.
+
+Environment variables (values belong in Vercel or an untracked `.env.local`, never in git):
+
+- `NEXT_PUBLIC_SCHEMA_REPORT_ENABLED`: `1` shows the "Report to developer" button (inlined at build time; always
+  shown under `next dev`)
+- `SCHEMA_REPORT_LIVE`: `1` allows live mode (filing real issues) once the GitHub config is complete
+- `SCHEMA_REPORT_GH_APP_CLIENT_ID`: GitHub App client ID, used as the JWT issuer
+- `SCHEMA_REPORT_GH_APP_PRIVATE_KEY`: GitHub App private key, PEM or base64 of the PEM (secret)
+- `SCHEMA_REPORT_GH_INSTALLATION_ID`: GitHub App installation used to mint installation tokens
+- `SCHEMA_REPORT_GH_REPO_ID`: numeric ID of the repo the installation token is scoped to
+- `SCHEMA_REPORT_GH_TOKEN`: fallback fine-grained PAT, used only when the App variables are incomplete (secret)
+- `SCHEMA_REPORT_GH_REPO`: `owner/name` of the repo issues are filed in
+- `SCHEMA_REPORT_GH_BOT_LOGIN`: login that authors tracked issues (`<app-slug>[bot]`, or the PAT owner)
+- `SCHEMA_REPORT_ALLOWED_ORIGINS`: comma-separated allowed `Origin` values (default `https://ttwrapped.com`;
+  non-production also allows the Vercel deployment URLs and `http://localhost:3000`)
+- `SCHEMA_REPORT_BUILD_TIME`: set by `next.config.ts` at build time to decide whether a closed issue's fix is deployed;
+  don't set it
+- `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA`, `VERCEL_URL`, `VERCEL_BRANCH_URL`: Vercel system variables (mode, build ID
+  shown in issues, preview origins)
+
 ## Key Configuration
 
 ### Next.js Configuration
@@ -298,8 +356,17 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 
 ### Data Privacy
 
-- All processing happens client-side (browser)
-- No data sent to servers
+- All export parsing and analysis happens client-side (browser); the export is never uploaded
+- The only server route is the opt-in `/api/schema-report`: known field names, data types and counts only, sent after
+  explicit confirmation and published as public GitHub issues
+- Image URLs from the export are loaded over the network: `next/image` (profile photo, AI self, connected-platform
+  photos) goes through the host's image optimizer (`/_next/image?url=...`), which fetches the image and caches a
+  resized copy, and plain `<img>` tags (slideshow photos,
+  post covers) load straight from TikTok's CDN. The privacy copy discloses this; update it if that changes
+- Never call `@vercel/analytics` `track()` with anything derived from the export or a format report: the privacy copy
+  promises analytics is never connected to TikTok data
+- Privacy claims live in `Privacy_Section.tsx`, `Seo_Info_Section.tsx`, `Tech_Stack_Section.tsx`, `terms/page.tsx`,
+  `usage/page.tsx` and `README.md`; keep them in sync when data flows change
 - ZIP files extracted in-browser using JSZip
 
 ### Key Files
@@ -308,6 +375,7 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 - **State management**: `src/stores/app_store.ts`
 - **Slideshow controller**: `src/components/slideshow/Story_Slideshow.tsx`
 - **Profile categorization**: `src/components/slideshow/calculate_user_profile/`
+- **Format report endpoint**: `src/app/api/schema-report/route.ts` (shared logic in `src/lib/schema_report/`)
 
 ### Assets
 

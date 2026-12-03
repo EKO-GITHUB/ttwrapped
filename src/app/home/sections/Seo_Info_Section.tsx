@@ -31,10 +31,11 @@ export function Seo_Info_Section() {
         </p>
 
         <p>
-          <strong>Complete Privacy Protection:</strong> TTWrapped performs 100% client-side processing in your browser.
-          Your TikTok data never leaves your device, is never uploaded to servers, and is never stored or transmitted.
-          All analysis happens locally using JavaScript with zero data collection, no accounts required, and full GDPR
-          compliance. Open source code available for transparency and verification.
+          <strong>Complete Privacy Protection:</strong> TTWrapped analyzes your TikTok export 100% client-side in your
+          browser. Your export is never uploaded to servers or stored, and all analysis happens locally using
+          JavaScript, with no accounts required and full GDPR compliance. If part of your export cannot be read, you can
+          choose to send an anonymous format report containing only known field names, data types and counts, which is
+          published as a public GitHub issue. Open source code available for transparency and verification.
         </p>
 
         <p>
