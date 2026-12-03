@@ -6,6 +6,7 @@ import { section_configs } from "./constants";
 import { generate_slides } from "./generate_slides";
 import { initial_state } from "./initial_state";
 import { parse_file } from "./parse_file";
+import { did_subsection_fall_back } from "./schema_drift";
 import { App_State, UseData_store } from "./types";
 import { validate_sections } from "./validate_sections";
 
@@ -24,11 +25,10 @@ export const useData_store = create<UseData_store>((set, get) => ({
     try {
       const parsed_data = await parse_file(file);
       const section_state = validate_sections(parsed_data);
-      const new_state = build_state(section_state);
 
-      set(new_state);
       set({
-        slides: generate_slides(),
+        ...build_state(section_state),
+        slides: generate_slides(section_state.schema_issues),
         is_demo_mode: false,
       });
     } catch (err) {
@@ -45,11 +45,10 @@ export const useData_store = create<UseData_store>((set, get) => ({
     try {
       const demo_data: TikTok_Data = generate_demo_data();
       const section_state = validate_sections(demo_data);
-      const new_state = build_state(section_state);
 
-      set(new_state);
       set({
-        slides: generate_slides(),
+        ...build_state(section_state),
+        slides: generate_slides(section_state.schema_issues),
         is_demo_mode: true,
       });
     } catch (err) {
@@ -90,6 +89,8 @@ export const useData_store = create<UseData_store>((set, get) => ({
       total,
     };
   },
+
+  get_did_subsection_fall_back: (ref) => did_subsection_fall_back(get().schema_issues, ref),
 
   set_is_exporting: (is_exporting) => set({ is_exporting }),
 }));

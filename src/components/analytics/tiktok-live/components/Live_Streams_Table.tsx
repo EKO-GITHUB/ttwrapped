@@ -1,6 +1,5 @@
 "use client";
 
-import React, { useMemo } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -10,6 +9,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Video } from "lucide-react";
+import React, { useMemo } from "react";
 import { live_streams_table_columns } from "./Live_Streams_Table_Columns";
 
 export default function Live_Streams_Table({
@@ -24,7 +24,7 @@ export default function Live_Streams_Table({
       CommentContent: string;
       RawTime: number;
     }>;
-    Questions: null;
+    Questions: unknown;
   }[];
 }) {
   const columns = useMemo(() => live_streams_table_columns, []);

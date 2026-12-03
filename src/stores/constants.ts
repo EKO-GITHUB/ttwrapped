@@ -8,8 +8,8 @@ import {
   Post_Schema,
   Profile_Schema,
   TikTok_Data,
-  Tiktok_Live_Schema,
   TikTok_Shop_Schema,
+  Tiktok_Live_Schema,
   Your_Activity_Schema,
 } from "@/types/TikTok_Data_Schema";
 import { z } from "zod";
@@ -18,7 +18,7 @@ import { Data_Section_Key } from "./types";
 export type Section_Config = {
   key: Data_Section_Key;
   data_key: keyof TikTok_Data;
-  schema: z.ZodTypeAny;
+  schema: z.ZodObject<z.core.$ZodShape>;
 };
 
 export const section_configs: Section_Config[] = [

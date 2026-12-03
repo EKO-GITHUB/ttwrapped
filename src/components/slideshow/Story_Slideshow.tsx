@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { get_affected_areas } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -20,19 +21,8 @@ export default function Story_Slideshow() {
   const paused_progress_ref = useRef(0);
 
   const slides = useData_store((state) => state.slides);
+  const schema_issues = useData_store((state) => state.schema_issues);
   const go_to_complete = useData_store((state) => state.go_to_complete);
-
-  const profile_is_valid = useData_store((state) => state.profile_is_valid);
-  const your_activity_is_valid = useData_store((state) => state.your_activity_is_valid);
-  const comment_is_valid = useData_store((state) => state.comment_is_valid);
-  const direct_message_is_valid = useData_store((state) => state.direct_message_is_valid);
-
-  const invalid_sections = get_invalid_sections(
-    profile_is_valid,
-    your_activity_is_valid,
-    comment_is_valid,
-    direct_message_is_valid,
-  );
 
   const go_next = useCallback(() => {
     if (current_index < slides.length - 1) {
@@ -55,6 +45,8 @@ export default function Story_Slideshow() {
   }, [current_index]);
 
   useEffect(() => {
+    if (slides.length === 0) return;
+
     if (is_paused) {
       paused_progress_ref.current = progress;
       if (animation_frame_ref.current) {
@@ -104,18 +96,10 @@ export default function Story_Slideshow() {
         }
       };
     }
-  }, [current_index, is_paused, go_next]);
+  }, [current_index, is_paused, go_next, slides.length]);
 
-  if (invalid_sections.length > 0) {
-    return <Slideshow_Validation_Error invalid_sections={invalid_sections} />;
-  }
-
-  if (!slides || slides.length === 0) {
-    return (
-      <div className="flex h-[100dvh] w-full items-center justify-center bg-black">
-        <div className="text-center text-white">No slides available. Please upload a JSON file.</div>
-      </div>
-    );
+  if (slides.length === 0) {
+    return <Slideshow_Validation_Error affected_areas={get_affected_areas(schema_issues)} />;
   }
 
   const handle_click = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -235,22 +219,4 @@ function Status_Text({ is_paused, invert_colors }: { is_paused: boolean; invert_
       {is_paused ? "Paused - tap center to resume" : "Tap to navigate"}
     </div>
   );
-}
-
-function get_invalid_sections(
-  profile_is_valid: boolean,
-  your_activity_is_valid: boolean,
-  comment_is_valid: boolean,
-  direct_message_is_valid: boolean,
-) {
-  const section_checks = [
-    { is_valid: profile_is_valid, name: "profile", display_name: "Profile" },
-    { is_valid: your_activity_is_valid, name: "your_activity", display_name: "Your Activity" },
-    { is_valid: comment_is_valid, name: "comment", display_name: "Comments" },
-    { is_valid: direct_message_is_valid, name: "direct_message", display_name: "Direct Messages" },
-  ];
-
-  return section_checks
-    .filter((section) => !section.is_valid)
-    .map(({ name, display_name }) => ({ name, display_name }));
 }

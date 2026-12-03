@@ -9,7 +9,7 @@ type Live_Stream_With_ID = {
     CommentContent: string;
     RawTime: number;
   }>;
-  Questions: null;
+  Questions: unknown;
 };
 
 export default function Analytics_Section({ live_streams }: { live_streams: Live_Stream_With_ID[] }) {

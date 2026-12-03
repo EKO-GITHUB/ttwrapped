@@ -1,7 +1,7 @@
 import { calculate_stats } from "./calculate_stats";
-import { App_State } from "./types";
+import { App_State, Validated_Sections } from "./types";
 
-export function build_state(section_state: Partial<App_State>): Partial<App_State> {
+export function build_state(section_state: Validated_Sections): Partial<App_State> {
   const stats = calculate_stats(section_state);
 
   return {

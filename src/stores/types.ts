@@ -1,4 +1,5 @@
 import { Watch_Stats } from "@/stores/calculate_watch_stats";
+import { Schema_Issue, Subsection_Ref } from "@/stores/schema_drift";
 import {
   Ads_And_Data,
   App_Settings,
@@ -71,12 +72,15 @@ export type App_State = {
   tiktok_live_is_valid: boolean;
   your_activity: Your_Activity | null;
   your_activity_is_valid: boolean;
+  schema_issues: Schema_Issue[];
   error: string | null;
   view_state: View_State;
   is_loading: boolean;
   is_demo_mode: boolean;
   is_exporting: boolean;
 };
+
+export type Validated_Sections = Pick<App_State, Data_Section_Key | `${Data_Section_Key}_is_valid` | "schema_issues">;
 
 export type App_Actions = {
   set_error: (error: string | null) => void;
@@ -91,6 +95,7 @@ export type App_Actions = {
   reset: () => void;
   get_is_all_valid: () => boolean;
   get_validation_summary: () => { valid_count: number; invalid_count: number; total: number };
+  get_did_subsection_fall_back: (ref: Subsection_Ref) => boolean;
   set_is_exporting: (is_exporting: boolean) => void;
 };
 

@@ -1,14 +1,7 @@
-import { AlertCircle } from "lucide-react";
 import { useData_store } from "@/stores/useData_store";
+import { AlertCircle } from "lucide-react";
 
-export function Slideshow_Validation_Error({
-  invalid_sections,
-}: {
-  invalid_sections: {
-    name: string;
-    display_name: string;
-  }[];
-}) {
+export function Slideshow_Validation_Error({ affected_areas }: { affected_areas: string[] }) {
   const go_to_dashboard = useData_store((state) => state.go_to_dashboard);
 
   return (
@@ -19,22 +12,24 @@ export function Slideshow_Validation_Error({
         </div>
         <h1 className="text-4xl font-bold sm:text-5xl">Unable to Generate Slideshow</h1>
 
-        <p className="text-lg opacity-90">Your TikTok data export has validation issues with the following sections:</p>
+        <p className="text-lg opacity-90">
+          None of the slides could be created, because the parts of your TikTok export they are built from couldn&apos;t
+          be read. These parts are missing or in an unexpected format:
+        </p>
 
         <div className="mx-auto max-w-md space-y-3">
-          {invalid_sections.map((section) => (
+          {affected_areas.map((area) => (
             <div
-              key={section.name}
-              className="rounded-lg border-2 border-white/30 bg-white/10 p-4 backdrop-blur-sm"
+              key={area}
+              className="rounded-lg border-2 border-white/30 bg-white/10 p-4 font-semibold backdrop-blur-sm"
             >
-              <p className="font-semibold">{section.display_name}</p>
-              <p className="text-sm opacity-80">Section does not match the expected schema</p>
+              {area}
             </div>
           ))}
         </div>
 
         <p className="text-base opacity-80">
-          This may happen if your TikTok data export format has changed or if the file was modified.
+          This usually means TikTok changed its export format, or the file was modified or is not a TikTok data export.
         </p>
 
         <div className="pt-4">
@@ -46,7 +41,7 @@ export function Slideshow_Validation_Error({
           </button>
         </div>
 
-        <p className="text-sm opacity-70">The dashboard may still show available data from valid sections.</p>
+        <p className="text-sm opacity-70">The dashboard still shows every part of your export that could be read.</p>
       </div>
     </div>
   );

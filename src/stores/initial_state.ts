@@ -25,6 +25,7 @@ export const initial_state: App_State = {
   tiktok_live_is_valid: false,
   your_activity: null,
   your_activity_is_valid: false,
+  schema_issues: [],
   error: null,
   view_state: "upload",
   is_loading: false,

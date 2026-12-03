@@ -10,8 +10,8 @@ export function Slide_Welcome() {
   const profile = useData_store((state) => state.profile);
   const is_exporting = useData_store((state) => state.is_exporting);
 
-  const profile_photo = profile!["Profile Info"].ProfileMap.profilePhoto;
-  const username = profile!["Profile Info"].ProfileMap.userName;
+  const profile_photo = profile?.["Profile Info"].ProfileMap.profilePhoto;
+  const username = profile?.["Profile Info"].ProfileMap.userName;
 
   return (
     <>

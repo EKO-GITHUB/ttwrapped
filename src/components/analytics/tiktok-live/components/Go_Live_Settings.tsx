@@ -14,7 +14,7 @@ type Live_Settings_Props = {
       "Allow viewers to send you gifts during your LIVE": string;
       "Hide comments that contain the following keywords from your LIVE": string[];
       "Hide potential spam or offensive comments from your LIVE": string;
-      "People you assigned to moderate your LIVE": null;
+      "People you assigned to moderate your LIVE": unknown;
       "Show your username and gift information in features with ranking lists": string;
     };
   };

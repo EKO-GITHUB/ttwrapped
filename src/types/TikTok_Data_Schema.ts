@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// Fields that were empty (null) in every export seen so far. The app never reads them and their populated
+// shape is unknown, so accept null or any list/collection instead of guessing item schemas.
+const Unseen_Collection_Schema = z.union([z.array(z.unknown()), z.record(z.string(), z.unknown())]).nullable();
+
 // ============================================================================
 // Ads and data
 // ============================================================================
@@ -10,7 +14,7 @@ export const AdInterests_Schema = z.object({
 export type AdInterests = z.infer<typeof AdInterests_Schema>;
 
 export const InstantFormAdsResponses_Schema = z.object({
-  ResponsesList: z.null(),
+  ResponsesList: Unseen_Collection_Schema,
 });
 
 export const Off_TikTok_Activity_DataList_Schema = z.object({
@@ -144,7 +148,7 @@ export type Direct_Message = z.infer<typeof Direct_Message_Schema>;
 // ============================================================================
 
 export const Transaction_History_Schema = z.object({
-  TransactionsList: z.null(),
+  TransactionsList: Unseen_Collection_Schema,
 });
 
 export const Income_Plus_Wallet_Transactions_Schema = z.object({
@@ -157,7 +161,7 @@ export type Income_Plus_Wallet_Transactions = z.infer<typeof Income_Plus_Wallet_
 // ============================================================================
 
 export const Location_Reviews_Schema = z.object({
-  ReviewsList: z.null(),
+  ReviewsList: Unseen_Collection_Schema,
 });
 
 export const Location_Review_Schema = z.object({
@@ -210,7 +214,7 @@ export type Post = z.infer<typeof Post_Schema>;
 
 export const AI_Moji_Schema = z.object({
   CreateDate: z.string(),
-  AIMojiList: z.null(),
+  AIMojiList: Unseen_Collection_Schema,
 });
 
 export const Autofill_Schema = z.object({
@@ -271,23 +275,23 @@ export type Profile = z.infer<typeof Profile_Schema>;
 // ============================================================================
 
 export const Communication_With_Shops_Schema = z.object({
-  CommunicationHistories: z.null(),
+  CommunicationHistories: Unseen_Collection_Schema,
 });
 
 export const Current_Payment_Information_Schema = z.object({
-  PayCard: z.null(),
+  PayCard: Unseen_Collection_Schema,
 });
 
 export const Customer_Support_History_Schema = z.object({
-  CustomerSupportHistories: z.null(),
+  CustomerSupportHistories: Unseen_Collection_Schema,
 });
 
 export const Order_Dispute_History_Schema = z.object({
-  OrderDisputeHistories: z.null(),
+  OrderDisputeHistories: Unseen_Collection_Schema,
 });
 
 export const Order_History_Schema = z.object({
-  OrderHistories: z.null(),
+  OrderHistories: Unseen_Collection_Schema,
 });
 
 export const Product_Browsing_History_Item_Schema = z.object({
@@ -302,15 +306,15 @@ export const Product_Browsing_History_Schema = z.object({
 });
 
 export const Product_Reviews_Schema = z.object({
-  ProductReviewHistories: z.null(),
+  ProductReviewHistories: Unseen_Collection_Schema,
 });
 
 export const Returns_And_Refunds_History_Schema = z.object({
-  ReturnAndRefundHistories: z.null(),
+  ReturnAndRefundHistories: Unseen_Collection_Schema,
 });
 
 export const Saved_Address_Information_Schema = z.object({
-  SavedAddress: z.null(),
+  SavedAddress: Unseen_Collection_Schema,
 });
 
 export const Shopping_Cart_Item_Schema = z.object({
@@ -326,7 +330,7 @@ export const Shopping_Cart_List_Schema = z.object({
 });
 
 export const Vouchers_Schema = z.object({
-  Vouchers: z.null(),
+  Vouchers: Unseen_Collection_Schema,
 });
 
 export const TikTok_Shop_Schema = z.object({
@@ -349,7 +353,7 @@ export type TikTok_Shop = z.infer<typeof TikTok_Shop_Schema>;
 // ============================================================================
 
 export const Go_Live_History_Schema = z.object({
-  GoLiveList: z.null(),
+  GoLiveList: Unseen_Collection_Schema,
 });
 
 export const Go_Live_Settings_Map_Schema = z.object({
@@ -362,7 +366,7 @@ export const Go_Live_Settings_Map_Schema = z.object({
   "Allow viewers to send you gifts during your LIVE": z.string(),
   "Hide comments that contain the following keywords from your LIVE": z.array(z.string()),
   "Hide potential spam or offensive comments from your LIVE": z.string(),
-  "People you assigned to moderate your LIVE": z.null(),
+  "People you assigned to moderate your LIVE": Unseen_Collection_Schema,
   "Show your username and gift information in features with ranking lists": z.string(),
 });
 
@@ -378,7 +382,7 @@ export const Watch_Live_Comment_Item_Schema = z.object({
 
 export const Watch_Live_History_Item_Schema = z.object({
   Comments: z.array(Watch_Live_Comment_Item_Schema),
-  Questions: z.null(),
+  Questions: Unseen_Collection_Schema,
   WatchTime: z.string(),
   Link: z.string(),
 });
@@ -425,7 +429,7 @@ export const Activity_Summary_Schema = z.object({
 });
 
 export const Donation_Schema = z.object({
-  DonationList: z.null(),
+  DonationList: Unseen_Collection_Schema,
 });
 
 export const Favorite_Collection_Item_Schema = z.object({
@@ -459,7 +463,7 @@ export const Favorite_Location_Schema = z.object({
 });
 
 export const Favorite_Sounds_Schema = z.object({
-  FavoriteSoundList: z.null(),
+  FavoriteSoundList: Unseen_Collection_Schema,
 });
 
 export const Favorite_Videos_Item_Schema = z.object({
@@ -495,7 +499,7 @@ export const Following_Schema = z.object({
 });
 
 export const Fundraiser_Schema = z.object({
-  FundraiserList: z.null(),
+  FundraiserList: Unseen_Collection_Schema,
 });
 
 export const Hashtag_List_Schema = z.object({
@@ -542,11 +546,11 @@ export const Most_Recent_Location_Data_Schema = z.object({
 });
 
 export const Send_Gifts_Schema = z.object({
-  SendGifts: z.null(),
+  SendGifts: Unseen_Collection_Schema,
 });
 
 export const Buy_Gifts_Schema = z.object({
-  BuyGifts: z.null(),
+  BuyGifts: Unseen_Collection_Schema,
 });
 
 export const Purchases_Schema = z.object({
