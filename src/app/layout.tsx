@@ -9,6 +9,9 @@ const tiktok_sans = TikTok_Sans({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-tiktok-sans",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["TikTok Sans Fallback"],
 });
 
 export const metadata: Metadata = {

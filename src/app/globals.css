@@ -122,6 +122,15 @@
   }
 }
 
+@font-face {
+  font-family: "TikTok Sans Fallback";
+  src: local("Arial");
+  ascent-override: 95.52%;
+  descent-override: 28.66%;
+  line-gap-override: 0%;
+  size-adjust: 104.69%;
+}
+
 .font-tiktok {
   font-family: var(--font-tiktok-sans), sans-serif;
 }
