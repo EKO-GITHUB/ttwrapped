@@ -1,4 +1,5 @@
 import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
+import { can_retry_report, is_report_answered, send_report } from "@/lib/schema_report/send_report";
 import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { create } from "zustand";
 import { build_state } from "./build_state";
@@ -93,6 +94,19 @@ export const useData_store = create<UseData_store>((set, get) => ({
   get_did_subsection_fall_back: (ref) => did_subsection_fall_back(get().schema_issues, ref),
 
   set_is_exporting: (is_exporting) => set({ is_exporting }),
+
+  send_schema_report: async (report) => {
+    const { schema_issues, schema_report_status, schema_report_result, is_demo_mode } = get();
+    const is_retry = schema_report_status === "failed" && can_retry_report(schema_report_result);
+    if (is_demo_mode || !report.items.length || (schema_report_status !== "idle" && !is_retry)) return;
+
+    set({ schema_report_status: "sending", schema_report_result: null });
+    const outcome = await send_report(report, is_retry);
+
+    // A new upload, the demo or a reset replaced the issues while sending: this outcome belongs to the old upload.
+    if (get().schema_issues !== schema_issues) return;
+    set({ schema_report_status: is_report_answered(outcome) ? "sent" : "failed", schema_report_result: outcome });
+  },
 }));
 
 export type { Data_Section_Key, All_Stats } from "./types";

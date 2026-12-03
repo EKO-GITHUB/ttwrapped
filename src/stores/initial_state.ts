@@ -26,6 +26,8 @@ export const initial_state: App_State = {
   your_activity: null,
   your_activity_is_valid: false,
   schema_issues: [],
+  schema_report_status: "idle",
+  schema_report_result: null,
   error: null,
   view_state: "upload",
   is_loading: false,

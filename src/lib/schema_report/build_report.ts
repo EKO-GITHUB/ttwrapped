@@ -19,6 +19,9 @@ import { type Root_Schema, check_report_item, schema_fingerprint } from "./schem
 
 type Unknown_Count = 1 | 2 | 3 | 4;
 
+/** The request body plus how many accepted items the 50-item and byte caps left out (for "+N more not included"). */
+export type Built_Report = { report: Report_Request; omitted_count: number };
+
 /**
  * The store's stand-in for unknown key names it does not keep: every name once an object has more than 20 unknown
  * keys, and names that do not look like field names (often record-style keys such as ids). How many keys it hides
@@ -41,13 +44,19 @@ const KIND_ORDER: Report_Item["kind"][] = [
  * equals what is sent. `items` may be empty, in which case there is nothing to report.
  */
 export function build_report(issues: Schema_Issue[], root?: Root_Schema): Report_Request {
+  return build_report_details(issues, root).report;
+}
+
+/** build_report, plus the number of accepted items left out by the caps. The consent dialog shows that number. */
+export function build_report_details(issues: Schema_Issue[], root?: Root_Schema): Built_Report {
   const schema_fp = schema_fingerprint(root);
   const mapped = [...map_direct_issues(issues), ...map_unknown_keys(issues)];
   const accepted = dedupe_items(mapped).filter(
     (item) => Report_Item_Schema.safeParse(item).success && check_report_item(item, schema_fp, root) === "valid",
   );
   const items = sort_items(collapse_unrecognised_export(accepted));
-  return cap_report({ v: REPORT_VERSION, schema_fp, truncated: false, items });
+  const report = cap_report({ v: REPORT_VERSION, schema_fp, truncated: false, items });
+  return { report, omitted_count: report.truncated ? items.length - report.items.length : 0 };
 }
 
 function map_direct_issues(issues: Schema_Issue[]): Report_Item[] {

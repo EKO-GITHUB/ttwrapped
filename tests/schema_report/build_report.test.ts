@@ -1,5 +1,5 @@
 import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
-import { build_report } from "@/lib/schema_report/build_report";
+import { build_report, build_report_details } from "@/lib/schema_report/build_report";
 import { render_row } from "@/lib/schema_report/render_rows";
 import { MAX_REPORT_BYTES, SECTION_NAMES } from "@/lib/schema_report/report_constants";
 import { Report_Request_Schema, is_valid_envelope } from "@/lib/schema_report/report_wire_schema";
@@ -176,6 +176,8 @@ describe("build_report", () => {
     assert.ok(issues.length > 50);
     assert.equal(report.items.length, 50);
     assert.equal(report.truncated, true);
+    assert.deepEqual(build_report_details(issues), { report, omitted_count: issues.length - 50 });
+    assert.equal(build_report_details(issues.slice(0, 3)).omitted_count, 0);
     assert.ok(new TextEncoder().encode(JSON.stringify(report)).length <= MAX_REPORT_BYTES);
     assert.ok(Report_Request_Schema.safeParse(report).success);
     assert.deepEqual(

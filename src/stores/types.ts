@@ -1,3 +1,5 @@
+import type { Report_Request } from "@/lib/schema_report/report_wire_schema";
+import type { Report_Outcome } from "@/lib/schema_report/send_report";
 import { Watch_Stats } from "@/stores/calculate_watch_stats";
 import { Schema_Issue, Subsection_Ref } from "@/stores/schema_drift";
 import {
@@ -16,6 +18,8 @@ import {
 import React from "react";
 
 export type View_State = "upload" | "slideshow" | "complete" | "dashboard";
+
+export type Schema_Report_Status = "idle" | "sending" | "sent" | "failed";
 
 export type Slide = {
   id: string;
@@ -73,6 +77,8 @@ export type App_State = {
   your_activity: Your_Activity | null;
   your_activity_is_valid: boolean;
   schema_issues: Schema_Issue[];
+  schema_report_status: Schema_Report_Status;
+  schema_report_result: Report_Outcome | null;
   error: string | null;
   view_state: View_State;
   is_loading: boolean;
@@ -97,6 +103,7 @@ export type App_Actions = {
   get_validation_summary: () => { valid_count: number; invalid_count: number; total: number };
   get_did_subsection_fall_back: (ref: Subsection_Ref) => boolean;
   set_is_exporting: (is_exporting: boolean) => void;
+  send_schema_report: (report: Report_Request) => Promise<void>;
 };
 
 export type UseData_store = App_State & App_Actions;

@@ -1,5 +1,6 @@
 "use client";
 
+import Schema_Report_Button from "@/components/custom/Schema_Report_Button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { get_affected_areas } from "@/stores/schema_drift";
@@ -44,6 +45,8 @@ export default function Schema_Drift_Notice({ className }: { className?: string 
               </li>
             ))}
           </ul>
+
+          <Schema_Report_Button />
         </div>
       </div>
     </div>
