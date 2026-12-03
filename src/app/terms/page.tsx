@@ -70,9 +70,9 @@ export default function Terms_Of_Service() {
             <p>
               <strong>Web Analytics:</strong> We use Vercel Web Analytics to collect anonymous usage statistics
               including page views, visitor counts, and geographic regions. This analytics service does not use cookies,
-              does not collect personally identifiable information, and is GDPR compliant. The analytics data collected
-              is completely separate from your TikTok data and cannot be linked to any individual user or their uploaded
-              files.
+              does not collect personally identifiable information, and is designed to be privacy-friendly. The
+              analytics data collected is completely separate from your TikTok data and cannot be linked to any
+              individual user or their uploaded files.
             </p>
             <p>
               For more details about privacy, please see our Privacy section on the homepage. For GDPR-related inquiries

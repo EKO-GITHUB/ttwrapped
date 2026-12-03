@@ -66,8 +66,8 @@ export default function Privacy_Section() {
           <strong className="text-gray-800 dark:text-gray-200">Analytics disclaimer.</strong> We use Vercel Web
           Analytics to collect anonymous usage statistics such as page views, visitor count, and geographic regions.
           This helps us understand how the service is being used. Vercel Analytics does not use cookies, does not
-          collect personal information, and is fully GDPR compliant. No analytics data is ever connected to your TikTok
-          data.
+          collect personal information, and is designed to be privacy-friendly. No analytics data is ever connected to
+          your TikTok data.
         </p>
 
         <p>

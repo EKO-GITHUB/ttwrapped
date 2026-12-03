@@ -117,10 +117,10 @@ export default function Usage_Guidelines() {
             <p>
               Your TikTok data is analyzed entirely in your browser, and your export is never uploaded. However, we use
               Vercel Web Analytics to collect anonymous usage statistics (page views, visitor counts, geographic
-              regions) to help improve the service. This analytics service is privacy-friendly, does not use cookies,
-              and is GDPR compliant. If you choose to send a format report, only known TikTok section and field names,
-              data types and counts are sent, never values from your export, and the report is published as a public
-              issue on GitHub. For full privacy details, see the Privacy section on the homepage.
+              regions) to help improve the service. This analytics service is designed to be privacy-friendly and does
+              not use cookies. If you choose to send a format report, only known TikTok section and field names, data
+              types and counts are sent, never values from your export, and the report is published as a public issue on
+              GitHub. For full privacy details, see the Privacy section on the homepage.
             </p>
           </section>
 
