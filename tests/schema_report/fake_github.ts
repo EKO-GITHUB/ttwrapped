@@ -88,7 +88,8 @@ export function create_fake_github(clock: Fake_Clock) {
 
     if (call.method === "POST" && url.pathname === `/app/installations/${INSTALLATION_ID}/access_tokens`) {
       token_counter += 1;
-      const token = `ghs_fake${String(token_counter).padStart(32, "0")}`;
+      // GitHub's installation tokens are about 390 characters long since 2026.
+      const token = `ghs_fake${String(token_counter).padStart(382, "0")}`;
       return json(201, { token, expires_at: new Date(clock.now_ms + 60 * 60 * 1000).toISOString() });
     }
 

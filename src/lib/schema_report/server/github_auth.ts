@@ -10,9 +10,18 @@ export type Token_Request = { path: string; body: string };
 const JWT_BACKDATE_S = 60;
 const JWT_LIFETIME_S = 540;
 const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1000;
+/**
+ * GitHub promises no token length: installation tokens grew from 40 to about 390 characters in 2026. The cap only
+ * keeps an absurd value out of the Authorization header; the character set is what keeps the header safe.
+ */
+const MAX_TOKEN_LENGTH = 4096;
 
 const Token_Response_Schema = z.object({
-  token: z.string().regex(/^[A-Za-z0-9_.-]{20,255}$/),
+  token: z
+    .string()
+    .min(20)
+    .max(MAX_TOKEN_LENGTH)
+    .regex(/^[A-Za-z0-9_.-]+$/),
   expires_at: z.string(),
 });
 
