@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import Error_Display from "@/app/home/error/Error_Display";
 import { Disclaimer } from "@/app/home/sections/Disclaimer";
 import { Seo_Info_Section } from "@/app/home/sections/Seo_Info_Section";
@@ -18,6 +18,10 @@ import Privacy_Section from "./sections/Privacy_Section";
 import Tech_Stack_Section from "./sections/Tech_Stack_Section";
 
 const view_container = cn(page_container, "grid grid-cols-1 gap-4 py-8");
+
+const PRIVACY_CARD = "privacy";
+
+type Card_Choice = { hash: string; value: string };
 
 const load_slideshow = () => import("@/components/slideshow/Story_Slideshow");
 const load_complete = () => import("@/components/slideshow/Slideshow_Complete");
@@ -38,6 +42,9 @@ export default function TTWrapped() {
   const view_state = useData_store((state) => state.view_state);
   const is_loading = useData_store((state) => state.is_loading);
   const export_period = useExport_Period();
+  const location_hash = useLocation_Hash();
+  const [card_choice, set_card_choice] = useState<Card_Choice | null>(null);
+  const open_card = card_choice?.hash === location_hash ? card_choice.value : card_for_hash(location_hash);
 
   useEffect(() => {
     if (is_loading) {
@@ -57,6 +64,12 @@ export default function TTWrapped() {
       void load_dashboard();
     }
   }, [view_state]);
+
+  useEffect(() => {
+    if (card_for_hash(location_hash)) {
+      document.getElementById(PRIVACY_CARD)?.scrollIntoView({ block: "start" });
+    }
+  }, [location_hash]);
 
   if (error) {
     return (
@@ -112,6 +125,8 @@ export default function TTWrapped() {
         <Accordion
           type="single"
           collapsible
+          value={open_card}
+          onValueChange={(value) => set_card_choice({ hash: location_hash, value })}
           className="space-y-4"
         >
           <Privacy_Section />
@@ -129,4 +144,25 @@ export default function TTWrapped() {
 
 function View_Placeholder() {
   return <div className="min-h-[100dvh]" />;
+}
+
+function card_for_hash(hash: string) {
+  return hash === `#${PRIVACY_CARD}` ? PRIVACY_CARD : "";
+}
+
+function useLocation_Hash() {
+  return useSyncExternalStore(subscribe_to_hash, get_location_hash, get_server_location_hash);
+}
+
+function subscribe_to_hash(on_change: () => void) {
+  window.addEventListener("hashchange", on_change);
+  return () => window.removeEventListener("hashchange", on_change);
+}
+
+function get_location_hash() {
+  return window.location.hash;
+}
+
+function get_server_location_hash() {
+  return "";
 }

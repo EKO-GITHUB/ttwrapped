@@ -6,11 +6,12 @@ export default function Privacy_Section() {
   return (
     <Data_Section_Card
       value="privacy"
+      id="privacy"
       icon={<Lock className="h-6 w-6" />}
       title="Your Privacy First"
       description="Your TikTok export stays on your device."
     >
-      <div className="space-y-4 text-muted-foreground">
+      <div className="max-w-prose space-y-4 text-base/7 text-muted-foreground">
         <ul className="grid gap-2 text-base text-foreground">
           <Summary_Item>All analytics processing happens entirely in your browser.</Summary_Item>
           <Summary_Item>

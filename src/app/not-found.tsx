@@ -11,8 +11,8 @@ export default function Not_Found() {
     <main className="flex grow flex-col">
       <div className="mx-auto flex w-full max-w-lg grow flex-col items-center justify-center px-4 py-16 text-center">
         <p className="mb-2 text-sm font-medium text-muted-foreground">404</p>
-        <h1 className="mb-2 text-2xl font-bold text-foreground">Page not found</h1>
-        <p className="mb-8 text-muted-foreground">
+        <h1 className="mb-2 text-2xl font-bold text-balance text-foreground">Page not found</h1>
+        <p className="mx-auto mb-8 max-w-[45ch] text-pretty text-muted-foreground">
           This page doesn&apos;t exist. Your Wrapped starts on the home page.
         </p>
         <Button

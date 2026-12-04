@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { tiktok_sans } from "@/lib/fonts";
+import { cn } from "@/lib/utils";
 import "./globals.css";
 
 export default function Global_Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -12,21 +14,31 @@ export default function Global_Error({ error, reset }: { error: Error & { digest
   return (
     <html
       lang="en"
-      className="scheme-light"
+      className={cn(tiktok_sans.variable, "scheme-light")}
     >
-      <body>
-        <main className="flex min-h-dvh flex-col items-center justify-center px-4 text-center">
-          <h1 className="mb-2 text-2xl font-bold text-foreground">Something went wrong</h1>
-          <p className="mb-8 max-w-md text-muted-foreground">
+      <body className="flex min-h-dvh flex-col font-sans">
+        <main className="flex grow flex-col items-center justify-center px-4 py-16 text-center">
+          <h1 className="mb-2 text-2xl font-bold text-balance text-foreground">Something went wrong</h1>
+          <p className="mx-auto mb-8 max-w-[45ch] text-pretty text-muted-foreground">
             TTWrapped could not load. Your data never left your browser.
           </p>
-          <Button
-            type="button"
-            size="lg"
-            onClick={reset}
-          >
-            Try again
-          </Button>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button
+              type="button"
+              size="lg"
+              onClick={reset}
+            >
+              Try again
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => window.location.assign("/")}
+            >
+              Go to the home page
+            </Button>
+          </div>
         </main>
       </body>
     </html>

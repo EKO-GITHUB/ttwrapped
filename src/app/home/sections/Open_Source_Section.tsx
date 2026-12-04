@@ -10,14 +10,14 @@ export default function Open_Source_Section() {
       title="Open Source"
     >
       <div className="space-y-4">
-        <p className="text-muted-foreground">
+        <p className="max-w-prose text-base/7 text-muted-foreground">
           TTWrapped is fully open source. The entire codebase is available for you to explore, learn from, or contribute
           to.
         </p>
 
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-foreground/80">Get Involved</h3>
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
+          <ul className="max-w-prose space-y-1.5 text-sm text-muted-foreground">
             <li className="flex items-start">
               <Star
                 aria-hidden

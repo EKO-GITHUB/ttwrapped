@@ -5,11 +5,12 @@ import React from "react";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { format_count } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 /**
  * A collapsible section card, used for the dashboard sections and the home page info sections. The title is the
  * section's h2; `badge` is the number of records the section lists (a number, or a phrase such as "2,997 messages"),
- * and `has_error` marks a section of the export that could not be read.
+ * and `has_error` marks a section of the export that could not be read. `id` makes the card a link target.
  */
 export default function Data_Section_Card({
   title,
@@ -17,6 +18,7 @@ export default function Data_Section_Card({
   icon,
   children,
   value,
+  id,
   badge,
   has_error = false,
 }: {
@@ -25,6 +27,7 @@ export default function Data_Section_Card({
   icon?: React.ReactNode;
   children: React.ReactNode;
   value: string;
+  id?: string;
   badge?: number | string;
   has_error?: boolean;
 }) {
@@ -33,7 +36,8 @@ export default function Data_Section_Card({
   return (
     <AccordionItem
       value={value}
-      className="overflow-hidden rounded-xl border border-border bg-card"
+      id={id}
+      className={cn("overflow-hidden rounded-xl border border-border bg-card", id && "scroll-mt-4")}
     >
       <AccordionTrigger
         heading_level={2}

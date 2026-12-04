@@ -1,21 +1,12 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
-import { TikTok_Sans } from "next/font/google";
 import React from "react";
 import Footer from "@/components/layout/Footer";
 import Site_Nav from "@/components/layout/Site_Nav";
+import { tiktok_sans } from "@/lib/fonts";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/page_metadata";
 import { cn } from "@/lib/utils";
 import "./globals.css";
-
-const tiktok_sans = TikTok_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-tiktok-sans",
-  preload: false,
-  adjustFontFallback: false,
-  fallback: ["TikTok Sans Fallback"],
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -23,8 +23,8 @@ export default function Error_Page({ error, reset }: { error: Error & { digest?:
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
           <AlertCircle className="h-8 w-8 text-destructive" />
         </div>
-        <h1 className="mb-2 text-2xl font-bold text-foreground">Something went wrong</h1>
-        <p className="mb-8 text-muted-foreground">
+        <h1 className="mb-2 text-2xl font-bold text-balance text-foreground">Something went wrong</h1>
+        <p className="mx-auto mb-8 max-w-[45ch] text-pretty text-muted-foreground">
           TTWrapped could not show this page. If it happened after loading your export, TikTok may have changed its
           format. Your data never left your browser.
         </p>
