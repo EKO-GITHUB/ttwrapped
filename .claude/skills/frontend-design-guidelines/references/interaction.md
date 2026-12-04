@@ -17,7 +17,6 @@ Style keyboard focus with `:focus-visible` as a solid outline at least 2px thick
 - Why: keyboard, switch and voice users get lost without it, and box-shadow rings vanish in forced-colors mode while outlines survive.
 - Check: every `outline-none` / `focus:outline-none` has a `focus-visible` replacement; tab through each page and screenshot focused controls, including in forced-colors emulation.
 - Tailwind: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`. If you keep shadcn's `focus-visible:ring-[3px]`, use `outline-hidden` (not `outline-none`) under it. Bare `ring` in v4 is 1px currentColor.
-- Sources: [WCAG 2.4.13](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html), [Sara Soueidan](https://www.sarasoueidan.com/blog/focus-indicators/), [web.dev focus](https://web.dev/learn/accessibility/focus), [Vercel guidelines](https://vercel.com/design/guidelines), [APG keyboard](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/), [MDN forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors), [Tailwind upgrade guide](https://tailwindcss.com/docs/upgrade-guide)
 
 ### I2 Make focus and state cues reach 3:1 · must
 
@@ -26,7 +25,6 @@ Focus rings and checked, selected or current indicators reach 3:1 against neighb
 - Why: WCAG 1.4.11 covers anything needed to see a control's state; hover styles need not reach 3:1 but must not lower contrast.
 - Check: DevTools contrast picker on the ring and its surroundings; focus over the lightest and darkest parts of any background image.
 - Tailwind: `focus-visible:outline-3 focus-visible:outline-black focus-visible:shadow-[0_0_0_6px_white]` (swap colors on dark UI).
-- Sources: [WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), [WCAG 2.4.13](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html), [Sara Soueidan](https://www.sarasoueidan.com/blog/focus-indicators/)
 
 ### I3 Keep sticky UI from covering focus and anchors · must
 
@@ -35,7 +33,6 @@ Sticky headers, footers, banners and toasts never fully hide the focused element
 - Why: WCAG 2.4.11 (AA) fails when focus is completely hidden by author content.
 - Check: tab forward and backward through a long page with sticky bars; click in-page links and confirm the heading is not under the header.
 - Tailwind: `scroll-pt-16` on `html` for an `h-16` header; `scroll-mt-20` on linked headings.
-- Sources: [WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html), [Vercel guidelines](https://vercel.com/design/guidelines), [Apple layout](https://developer.apple.com/design/human-interface-guidelines/layout)
 
 ### I4 Make everything keyboard-operable with native elements · must
 
@@ -44,7 +41,6 @@ Sticky headers, footers, banners and toasts never fully hide the focused element
 - Why: native elements bring focus, roles and keys for free, and real links keep Cmd/Ctrl-click.
 - Check: grep `onClick` on `div`/`span`, `tabIndex` above 0, unnamed buttons in the accessibility tree; finish each main flow with the keyboard only.
 - Tailwind: skip link `sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2`; `<Button size="icon" aria-label="Close"><X aria-hidden /></Button>`; `Button asChild` with `Link`.
-- Sources: [APG keyboard](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/), [web.dev focus](https://web.dev/learn/accessibility/focus), [Vercel guidelines](https://vercel.com/design/guidelines)
 
 ## Targets and touch
 
@@ -57,7 +53,6 @@ Every pointer target is at least 24×24 CSS px or spaced so a 24px circle on it 
 - Disagreement: recommended touch sizes are 44 (WCAG AAA, Vercel, Apple) or 48dp (Google, web.dev). Default: 44px with 8px between targets.
 - Check: measure computed boxes at 390px; flag icon buttons under `size-6` and touch controls under 44px with no hit-area expansion.
 - Tailwind: `size-11` or `min-h-11 min-w-11`; `pointer-coarse:min-h-12`; `relative before:absolute before:-inset-2.5`; wrap a checkbox and its text in one `<label className="flex items-center gap-2 py-2.5">`.
-- Sources: [WCAG 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), [Vercel guidelines](https://vercel.com/design/guidelines), [Apple accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), [Google touch targets](https://support.google.com/accessibility/android/answer/7101858), [web.dev tap targets](https://web.dev/articles/accessible-tap-targets)
 
 ### I6 Give inputs 16px text on mobile and never block zoom · must
 
@@ -66,7 +61,6 @@ Text inputs, selects and textareas use at least 16px below the `md` breakpoint; 
 - Why: iOS Safari zooms into smaller fields, and disabling zoom harms low-vision users (modern iOS ignores it anyway).
 - Check: computed input font size at 390px; Next.js `viewport` export has no `maximumScale` or `userScalable`.
 - Tailwind: keep shadcn Input's `text-base md:text-sm`, also on `Textarea` and `SelectTrigger`.
-- Sources: [Vercel guidelines](https://vercel.com/design/guidelines), [CSS-Tricks](https://css-tricks.com/16px-or-larger-text-prevents-ios-form-zoom/), [WCAG 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)
 
 ### I7 Treat hover as an enhancement and respond to presses at once · should
 
@@ -75,7 +69,6 @@ Hover, active and focus states look stronger than rest; nothing is reachable onl
 - Why: touch has no hover (Tailwind v4 `hover:` only fires where hover exists), and 0.1s feels instant.
 - Check: `opacity-0 group-hover:opacity-100` without focus or touch fallbacks; emulate touch and reach every action; buttons change immediately on press.
 - Tailwind: add `group-focus-within:opacity-100 pointer-coarse:opacity-100`; buttons `active:scale-[0.97] transition-transform duration-100 ease-out touch-manipulation`.
-- Sources: [Tailwind upgrade guide](https://tailwindcss.com/docs/upgrade-guide), [Inclusive Components](https://inclusive-components.design/tooltips-toggletips/), [Vercel guidelines](https://vercel.com/design/guidelines), [NN/g response times](https://www.nngroup.com/articles/response-times-3-important-limits/), [Emil Kowalski: tips](https://emilkowal.ski/ui/7-practical-animation-tips)
 
 ### I8 Give every gesture a tap and keyboard alternative · must
 
@@ -84,7 +77,6 @@ Swipe, drag and path gestures have buttons or keys that do the same (previous/ne
 - Why: WCAG 2.5.7 (AA) requires a single-pointer alternative to dragging.
 - Check: operate each carousel or slideshow by click only, then keyboard only; swipe vertically over a horizontal carousel and the page scrolls.
 - Tailwind: `touch-pan-y` on horizontal swipe areas; visible `CarouselPrevious`/`CarouselNext` at 44px on touch.
-- Sources: [WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html), [Vercel guidelines](https://vercel.com/design/guidelines)
 
 ### I9 Use small-viewport units, safe-area insets and overscroll containment · must
 
@@ -94,7 +86,6 @@ Full-height mobile layouts use `dvh` or `svh`, not `vh`; fixed and edge-to-edge 
 - Disagreement: `dvh` tracks the visible area but resizes while scrolling. Default: `dvh` for fixed shells and overlays, `svh` for long-flow sections and heroes.
 - Check: grep `h-screen` and `100vh`; on a notched simulator bars clear the home indicator; scroll a drawer to its end and the page does not move.
 - Tailwind: `min-h-dvh`, `h-svh`, `pb-[max(1rem,env(safe-area-inset-bottom))]`, `overscroll-contain`; Next.js `viewport: { viewportFit: "cover" }`.
-- Sources: [MDN length units](https://developer.mozilla.org/en-US/docs/Web/CSS/length), [MDN env()](https://developer.mozilla.org/en-US/docs/Web/CSS/env), [MDN overscroll-behavior](https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior), [Vercel guidelines](https://vercel.com/design/guidelines), [Apple layout](https://developer.apple.com/design/human-interface-guidelines/layout)
 
 ## States and feedback
 
@@ -105,7 +96,6 @@ Under about 1s show nothing (show delay 150-300ms, minimum visible time 300-500m
 - Why: 0.1/1/10s are the perception limits, and people wait far longer with a visible percent-done.
 - Check: throttle network and CPU; fast actions do not flash a loader; long ones show progress; a double-click submits once.
 - Tailwind: `<Progress value={pct} aria-label="Processing file" />` with "Step 3 of 12" text; `<Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" />`, `disabled={pending}`, `aria-busy={pending}`.
-- Sources: [NN/g response times](https://www.nngroup.com/articles/response-times-3-important-limits/), [NN/g progress indicators](https://www.nngroup.com/articles/progress-indicators/), [NN/g skeletons](https://www.nngroup.com/articles/skeleton-screens/), [Vercel guidelines](https://vercel.com/design/guidelines)
 
 ### I11 Make skeletons match the final layout · must
 
@@ -114,7 +104,6 @@ Same blocks, sizes and positions as the loaded content, never just a frame; the 
 - Why: matching skeletons convey structure and avoid layout shift, and shimmer can distract.
 - Check: overlay loading and loaded screenshots; a Performance trace shows no layout shift from the swap.
 - Tailwind: `<Skeleton className="h-24 w-full rounded-xl motion-reduce:animate-none" />` sized like the real card.
-- Sources: [NN/g skeletons](https://www.nngroup.com/articles/skeleton-screens/), [Vercel guidelines](https://vercel.com/design/guidelines), [web.dev CLS](https://web.dev/articles/optimize-cls)
 
 ### I12 Reserve space for anything that arrives later · must
 
@@ -123,7 +112,6 @@ Images, video and iframes get width/height or an aspect ratio; async panels a mi
 - Why: late content that pushes the page causes misclicks; shifts within 500ms of input are excused, late loads are not.
 - Check: Lighthouse or Web Vitals CLS; `<img>` without dimensions; conditional content rendered above existing content.
 - Tailwind: `aspect-video`/`aspect-square` wrappers, `<img width height className="h-auto w-full">`, `min-h-[...]` on async sections, `[scrollbar-gutter:stable]`, toasts `fixed`.
-- Sources: [web.dev CLS](https://web.dev/articles/optimize-cls), [Vercel guidelines](https://vercel.com/design/guidelines), [MDN scrollbar-gutter](https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-gutter)
 
 ### I13 Design empty, error, sparse and overflow states · must
 
@@ -132,7 +120,6 @@ An empty state says why it is empty, what will appear and offers one direct acti
 - Why: blank or premature empty messages erode trust, and users need status and a way to recover.
 - Check: render each data region with zero, one and hundreds of items, very long strings, a pending request and a thrown error.
 - Tailwind: one shared empty-state component (icon `aria-hidden`, heading, one sentence, one `Button`); `break-words min-w-0` for long strings.
-- Sources: [NN/g empty states](https://www.nngroup.com/articles/empty-state-interface-design/), [NN/g heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), [Vercel guidelines](https://vercel.com/design/guidelines), [Refactoring UI](https://www.refactoringui.com/)
 
 ### I14 Announce status changes without moving focus · must
 
@@ -141,7 +128,6 @@ Success messages, result counts, progress text and toasts go in a polite `role="
 - Why: WCAG 4.1.3 (AA) requires status messages to be exposed, and assertive announcements for routine news are a failure.
 - Check: screen reader or accessibility tree shows the announcement; grep `role="alert"` on non-urgent messages.
 - Tailwind: `<p role="status" className="sr-only">{message}</p>` kept mounted; Sonner toasts are already polite.
-- Sources: [WCAG 4.1.3](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html), [Vercel guidelines](https://vercel.com/design/guidelines), [Inclusive Components](https://inclusive-components.design/tooltips-toggletips/)
 
 ### I15 Disable controls only when the reason is obvious · should
 
@@ -150,7 +136,6 @@ Use `aria-disabled="true"` when the control must stay focusable and explainable 
 - Why: native `disabled` drops out of the tab order, and a faded button explains nothing.
 - Check: submit buttons disabled on `!isValid`; disabled menu and toolbar items are still announced where it matters.
 - Tailwind: `disabled:pointer-events-none disabled:opacity-50`; with `aria-disabled`, `aria-disabled:opacity-50 aria-disabled:cursor-not-allowed` and a blocked handler.
-- Sources: [APG keyboard](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/), [Vercel guidelines](https://vercel.com/design/guidelines), [WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
 
 ### I16 Make actions forgiving and state shareable · should
 
@@ -159,7 +144,6 @@ Reversible changes update at once and roll back with a message on failure; destr
 - Why: user control and error prevention are core heuristics, and URL state survives refresh and Back.
 - Check: force a failing request and the UI reverts with a message; each destructive action confirms or offers undo; refresh on a non-default tab keeps it.
 - Tailwind: `useOptimistic` inside `startTransition`; shadcn `AlertDialog`; a Sonner toast with an Undo action.
-- Sources: [Vercel guidelines](https://vercel.com/design/guidelines), [React useOptimistic](https://react.dev/reference/react/useOptimistic), [NN/g heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/)
 
 ## Forms and upload
 
@@ -171,7 +155,6 @@ Every field has a visible label, the right `type`, `inputmode` and `autocomplete
 - Disagreement: NN/g validates when a field loses focus; GOV.UK validates only on submit and found early checks hurt slower typists. Default: validate on submit, then re-check fields on blur as they are fixed.
 - Check: submit an empty form; errors appear inline, are announced and receive focus; paste works in every field.
 - Tailwind: shadcn `Form` (`FormLabel`, `FormControl`, `FormMessage`); `aria-invalid:border-destructive aria-invalid:ring-destructive/20` plus an `AlertCircle aria-hidden` icon.
-- Sources: [Vercel guidelines](https://vercel.com/design/guidelines), [NN/g form errors](https://www.nngroup.com/articles/errors-forms-design-guidelines/), [GOV.UK error message](https://design-system.service.gov.uk/components/error-message/), [GOV.UK validation](https://design-system.service.gov.uk/patterns/validation/), [WCAG 4.1.3](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)
 
 ### I18 Make file drop zones work without dragging · must
 
@@ -180,7 +163,6 @@ A focusable button or native input opens the picker; a visible line states accep
 - Why: WCAG 2.5.7 needs a non-drag path and keyboard access is required separately.
 - Check: reach the zone with Tab, open the picker with Enter or Space, then try a wrong type, an oversized file and an empty file.
 - Tailwind: `<label>` around `<input type="file" accept=".csv,.json" className="sr-only">` (not `hidden`); `has-[input:focus-visible]:outline-2`; `data-[dragging=true]:border-primary data-[dragging=true]:bg-primary/5`.
-- Sources: [GOV.UK file upload](https://design-system.service.gov.uk/components/file-upload/), [WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html), [NN/g progress indicators](https://www.nngroup.com/articles/progress-indicators/)
 
 ## Widgets
 
@@ -191,7 +173,6 @@ A focusable button or native input opens the picker; a visible line states accep
 - Why: these are the expectations keyboard and screen reader users bring to any modal.
 - Check: open each dialog with the keyboard, Tab past the end, press Escape, confirm focus lands on the trigger; scroll to the dialog's end and the page stays put.
 - Tailwind: shadcn `Dialog`, `AlertDialog`, `Sheet`; always render `DialogTitle` (in `sr-only` if hidden) and `DialogDescription`; long bodies `max-h-[85dvh] overflow-y-auto overscroll-contain`.
-- Sources: [APG dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), [Vercel guidelines](https://vercel.com/design/guidelines), [MDN overscroll-behavior](https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior)
 
 ### I20 Build tabs and accordions to the APG patterns · must
 
@@ -200,7 +181,6 @@ Tabs: a labelled tablist that is one tab stop, arrow keys with wrap, Home/End, `
 - Why: these keyboard models are what assistive tech users expect, and too many regions clutter landmark navigation.
 - Check: only the active tab is a tab stop; reload with a tab in the URL; DOM shows `heading > button[aria-expanded]` at a level that fits the outline.
 - Tailwind: shadcn `Tabs` with `aria-label` on `TabsList` and `activationMode="manual"` for heavy panels; shadcn `Accordion` (header renders as h3, adjust); `data-[state=open]:animate-accordion-down motion-reduce:animate-none`.
-- Sources: [APG tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), [APG accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/), [APG keyboard](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/), [Vercel guidelines](https://vercel.com/design/guidelines)
 
 ### I21 Use tooltips only for supplementary text · must
 
@@ -209,7 +189,6 @@ Never as an element's only name and never with interactive content. A tooltip op
 - Why: WCAG 1.4.13 (AA) requires hover and focus content to be dismissible, hoverable and persistent, and touch has no hover.
 - Check: focus an icon button: the tooltip appears and Escape closes it; the pointer can move onto it; no `title=` used as a tooltip.
 - Tailwind: shadcn `Tooltip` with `delayDuration` on the provider; `Popover` for tap-to-reveal help; `aria-label` on the button itself.
-- Sources: [APG tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/), [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html), [Inclusive Components](https://inclusive-components.design/tooltips-toggletips/), [Emil Kowalski: you don't need animations](https://emilkowal.ski/ui/you-dont-need-animations)
 
 ## Motion
 
@@ -220,7 +199,6 @@ Anything that starts moving or advancing by itself and lasts more than 5 seconds
 - Why: WCAG 2.2.2 (Level A).
 - Check: find timers that advance content (`setInterval`, rAF progress, autoplay); a labelled pause stays paused after focus or hover leaves.
 - Tailwind: toggle `Button` with `aria-pressed` and `aria-label="Pause slideshow"`, plus an icon change.
-- Sources: [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html), [Vercel guidelines](https://vercel.com/design/guidelines)
 
 ### I23 Honor reduced motion per component · must
 
@@ -230,7 +208,6 @@ Under `prefers-reduced-motion: reduce`, replace slides, scale, zoom, parallax, a
 - Disagreement: many CSS resets cut every duration to near zero globally; Josh Comeau warns that this breaks JS-driven animation and removes harmless fades. Default: handle it per component.
 - Check: emulate reduced motion in DevTools and walk every flow; animation code reads the preference.
 - Tailwind: `motion-safe:animate-in motion-safe:slide-in-from-bottom-2`, `motion-reduce:transition-none`, `motion-reduce:animate-none`; a `matchMedia` hook that starts as `true` on the server.
-- Sources: [WCAG 2.3.3](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html), [Josh Comeau: reduced motion](https://www.joshwcomeau.com/react/prefers-reduced-motion/), [Apple accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion), [Tailwind states](https://tailwindcss.com/docs/hover-focus-and-other-states)
 
 ### I24 Spend motion on one moment and on feedback · should
 
@@ -238,7 +215,6 @@ At most one orchestrated ambient moment per page (an entrance or a reveal); othe
 
 - Why: scattered motion delays content, reads as templated and makes repeated actions feel slow.
 - Check: count `whileInView` or entrance animations (more than one group is a smell); grep `hover:-translate-y` or `hover:scale` repeated on every card; command menus and tab switches are instant.
-- Sources: [Anthropic skill](https://raw.githubusercontent.com/anthropics/skills/main/skills/frontend-design/SKILL.md), [NN/g homepage](https://www.nngroup.com/articles/homepage-design-principles/), [Emil Kowalski: you don't need animations](https://emilkowal.ski/ui/you-dont-need-animations), [Anthropic blog](https://claude.com/blog/improving-frontend-design-through-skills)
 
 ### I25 Keep durations short · should
 
@@ -248,7 +224,6 @@ About 100ms for presses and toggles, 150-250ms for menus, popovers and tooltips,
 - Disagreement: Material tokens run to 600-1000ms for expressive transitions. Default: product UI under 300ms; story slides and heroes may run longer.
 - Check: grep `duration-500` and up, or keyframes of 400ms or more, on interactive components.
 - Tailwind: `duration-100` presses, `duration-150`/`duration-200` popovers, `duration-300` dialogs, `data-[state=closed]:duration-150`.
-- Sources: [NN/g animation duration](https://www.nngroup.com/articles/animation-duration/), [Emil Kowalski: great animations](https://emilkowal.ski/ui/great-animations), [Material durations](https://api.flutter.dev/flutter/material/Durations-class.html), [Apple motion](https://developer.apple.com/design/human-interface-guidelines/motion)
 
 ### I26 Choose easing by direction · should
 
@@ -258,7 +233,6 @@ Decelerate (ease-out) for entering and responding elements, ease-in-out for on-s
 - Disagreement: NN/g and Josh Comeau use ease-in for exits; Emil Kowalski uses ease-out because ease-in starts slowly. Default: ease-out, or a very short exit.
 - Check: `ease-linear` on UI transitions; `ease-in` on entrances.
 - Tailwind: `@theme { --ease-standard: cubic-bezier(0.2,0,0,1); --ease-emphasized-out: cubic-bezier(0.05,0.7,0.1,1); }`; v4 `ease-out` is a mild `cubic-bezier(0,0,0.2,1)`.
-- Sources: [NN/g animation duration](https://www.nngroup.com/articles/animation-duration/), [Josh Comeau: transitions](https://www.joshwcomeau.com/animation/css-transitions/), [Emil Kowalski: tips](https://emilkowal.ski/ui/7-practical-animation-tips), [Material standard easing](https://api.flutter.dev/flutter/material/Easing/standard-constant.html)
 
 ### I27 Animate only transform and opacity · must
 
@@ -267,7 +241,6 @@ Name the properties; never `transition: all`; no animating width, height, top, l
 - Why: transform and opacity skip layout and paint, so they stay smooth and add no CLS.
 - Check: grep `transition-all` and transitions on layout properties; a Performance trace shows no layout or paint during animation.
 - Tailwind: `transition-transform`, `transition-opacity`, `transition-[opacity,scale]`; in v4 `scale-*`, `translate-*` and `rotate-*` are separate properties, so `transition-[transform]` misses them.
-- Sources: [Vercel guidelines](https://vercel.com/design/guidelines), [Emil Kowalski: great animations](https://emilkowal.ski/ui/great-animations), [Josh Comeau: transitions](https://www.joshwcomeau.com/animation/css-transitions/), [Tailwind upgrade guide](https://tailwindcss.com/docs/upgrade-guide)
 
 ### I28 Keep motion spatial and interruptible · should
 
@@ -276,7 +249,6 @@ Popovers grow from their trigger; entrances start at scale 0.9-0.95, never 0; ex
 - Why: origin-aware, reversible motion keeps the spatial link, and moving the hovered element makes its edge flicker.
 - Check: menus grow from the trigger edge; reversing mid-animation is smooth; hovering a lifted card's edge does not flicker.
 - Tailwind: `origin-(--radix-popover-content-transform-origin)`, `zoom-in-95 fade-in-0`, `group-hover:-translate-y-0.5` on an inner element.
-- Sources: [Emil Kowalski: tips](https://emilkowal.ski/ui/7-practical-animation-tips), [Apple motion](https://developer.apple.com/design/human-interface-guidelines/motion), [Vercel guidelines](https://vercel.com/design/guidelines), [Josh Comeau: transitions](https://www.joshwcomeau.com/animation/css-transitions/)
 
 ## Anti-patterns
 
@@ -304,25 +276,25 @@ Popovers grow from their trigger; entrances start at scale 0.9-0.95, never 0; ex
 
 ## Numbers
 
-| Item                                    | Value                                                                                                            | Source                                                                                                                                                                           |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Target size (WCAG 2.5.8 AA / 2.5.5 AAA) | 24×24 CSS px or 24px spacing circle / 44×44                                                                      | [W3C](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)                                                                                                      |
-| Vercel hit targets                      | 24px everywhere, 44px on mobile                                                                                  | [Vercel](https://vercel.com/design/guidelines)                                                                                                                                   |
-| Apple control sizes (default / minimum) | iOS 44/28pt, macOS 28/20, visionOS 60/28, tvOS 66/56, watchOS 44/28; spacing about 12pt bezeled, 24pt borderless | [Apple](https://developer.apple.com/design/human-interface-guidelines/accessibility)                                                                                             |
-| Google touch targets                    | 48×48dp (about 9mm), 8dp apart                                                                                   | [Google](https://support.google.com/accessibility/android/answer/7101858)                                                                                                        |
-| Focus area (WCAG 2.4.13 AAA)            | at least a 2px perimeter; 3px if inset; about 4px if dashed; 3:1 change from unfocused                           | [W3C](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html)                                                                                                         |
-| Two-tone ring example                   | 3px dark outline plus 6px light box-shadow                                                                       | [Soueidan](https://www.sarasoueidan.com/blog/focus-indicators/)                                                                                                                  |
-| Mobile input text                       | 16px or more                                                                                                     | [Vercel](https://vercel.com/design/guidelines)                                                                                                                                   |
-| Pause threshold (WCAG 2.2.2)            | 5 seconds                                                                                                        | [W3C](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)                                                                                                          |
-| Response limits                         | 0.1s instant, 1s flow kept, 10s attention limit                                                                  | [NN/g](https://www.nngroup.com/articles/response-times-3-important-limits/)                                                                                                      |
-| Loader by wait                          | < 1s none; 1-10s spinner or skeleton; > 10s progress bar; people wait about 3× longer with animated progress     | [NN/g](https://www.nngroup.com/articles/skeleton-screens/), [NN/g](https://www.nngroup.com/articles/progress-indicators/)                                                        |
-| Loader timing                           | show after 150-300ms; keep 300-500ms once shown                                                                  | [Vercel](https://vercel.com/design/guidelines)                                                                                                                                   |
-| Mutation latency budget                 | POST, PATCH, DELETE under 500ms                                                                                  | [Vercel](https://vercel.com/design/guidelines)                                                                                                                                   |
-| CLS                                     | good ≤ 0.1; poor > 0.25; shifts within 500ms of input excluded                                                   | [web.dev](https://web.dev/articles/optimize-cls)                                                                                                                                 |
-| Durations (NN/g)                        | about 100ms feedback; 200-300ms modals; up to 400ms large moves; 500ms sluggish                                  | [NN/g](https://www.nngroup.com/articles/animation-duration/)                                                                                                                     |
-| UI motion cap (Kowalski)                | under 300ms; press scale 0.97; entrance scale ≥ 0.9                                                              | [Kowalski](https://emilkowal.ski/ui/7-practical-animation-tips)                                                                                                                  |
-| Material durations                      | short 50-200ms, medium 250-400, long 450-600, extra-long 700-1000                                                | [Flutter](https://api.flutter.dev/flutter/material/Durations-class.html)                                                                                                         |
-| Material easing                         | standard cubic-bezier(0.2, 0, 0, 1); emphasized decelerate cubic-bezier(0.05, 0.7, 0.1, 1)                       | [Flutter](https://api.flutter.dev/flutter/material/Easing/standard-constant.html), [Flutter](https://api.flutter.dev/flutter/material/Easing/emphasizedDecelerate-constant.html) |
-| Hover timing example                    | about 125ms in, 450ms out; 300ms delay before a hover menu closes                                                | [Comeau](https://www.joshwcomeau.com/animation/css-transitions/)                                                                                                                 |
-| Accordion regions                       | avoid `role="region"` past about 6 open panels                                                                   | [APG](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/)                                                                                                                       |
-| Tailwind v4 `ring`                      | 1px currentColor (v3 was 3px blue); use `ring-3` with a color                                                    | [Tailwind](https://tailwindcss.com/docs/upgrade-guide)                                                                                                                           |
+| Item                                    | Value                                                                                                            |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Target size (WCAG 2.5.8 AA / 2.5.5 AAA) | 24×24 CSS px or 24px spacing circle / 44×44                                                                      |
+| Vercel hit targets                      | 24px everywhere, 44px on mobile                                                                                  |
+| Apple control sizes (default / minimum) | iOS 44/28pt, macOS 28/20, visionOS 60/28, tvOS 66/56, watchOS 44/28; spacing about 12pt bezeled, 24pt borderless |
+| Google touch targets                    | 48×48dp (about 9mm), 8dp apart                                                                                   |
+| Focus area (WCAG 2.4.13 AAA)            | at least a 2px perimeter; 3px if inset; about 4px if dashed; 3:1 change from unfocused                           |
+| Two-tone ring example                   | 3px dark outline plus 6px light box-shadow                                                                       |
+| Mobile input text                       | 16px or more                                                                                                     |
+| Pause threshold (WCAG 2.2.2)            | 5 seconds                                                                                                        |
+| Response limits                         | 0.1s instant, 1s flow kept, 10s attention limit                                                                  |
+| Loader by wait                          | < 1s none; 1-10s spinner or skeleton; > 10s progress bar; people wait about 3× longer with animated progress     |
+| Loader timing                           | show after 150-300ms; keep 300-500ms once shown                                                                  |
+| Mutation latency budget                 | POST, PATCH, DELETE under 500ms                                                                                  |
+| CLS                                     | good ≤ 0.1; poor > 0.25; shifts within 500ms of input excluded                                                   |
+| Durations (NN/g)                        | about 100ms feedback; 200-300ms modals; up to 400ms large moves; 500ms sluggish                                  |
+| UI motion cap (Kowalski)                | under 300ms; press scale 0.97; entrance scale ≥ 0.9                                                              |
+| Material durations                      | short 50-200ms, medium 250-400, long 450-600, extra-long 700-1000                                                |
+| Material easing                         | standard cubic-bezier(0.2, 0, 0, 1); emphasized decelerate cubic-bezier(0.05, 0.7, 0.1, 1)                       |
+| Hover timing example                    | about 125ms in, 450ms out; 300ms delay before a hover menu closes                                                |
+| Accordion regions                       | avoid `role="region"` past about 6 open panels                                                                   |
+| Tailwind v4 `ring`                      | 1px currentColor (v3 was 3px blue); use `ring-3` with a color                                                    |

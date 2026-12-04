@@ -1,6 +1,6 @@
 ---
 name: frontend-design-guidelines
-description: Evidence-based layout and visual design rules for web UI built with React/Next.js, Tailwind CSS v4 and shadcn/ui, covering visual hierarchy, spacing, responsive layout, typography, color and contrast, dark mode, elevation, interaction states, focus, touch targets, motion, dashboards, data tables, charts and story-style slideshows. Use it when designing, building, restyling, or reviewing and auditing pages and components for layout and looks, including design audits that must report findings with file:line, rule, Tailwind fix, severity and effort. Every rule is checkable and cites W3C standards, platform design systems or usability research. It complements, and does not replace, an aesthetic-direction skill; that skill chooses the look, this one makes the result readable, consistent, accessible and robust.
+description: Evidence-based layout and visual design rules for web UI built with React/Next.js, Tailwind CSS v4 and shadcn/ui, covering visual hierarchy, spacing, responsive layout, typography, color and contrast, dark mode, elevation, interaction states, focus, touch targets, motion, dashboards, data tables, charts and story-style slideshows. Use it when designing, building, restyling, or reviewing and auditing pages and components for layout and looks, including design audits that must report findings with file:line, rule, Tailwind fix, severity and effort. Every rule is checkable and grounded in W3C standards, platform design systems and usability research. It complements, and does not replace, an aesthetic-direction skill; that skill chooses the look, this one makes the result readable, consistent, accessible and robust.
 ---
 
 # Frontend design guidelines
@@ -9,7 +9,7 @@ description: Evidence-based layout and visual design rules for web UI built with
 
 A checkable rulebook for the structure and finish of web interfaces. Each rule in `references/` has an ID (L = layout,
 T = typography, C = color, I = interaction, D = data and story), a priority (**must**, **should**, **consider**), a
-one-line reason, a way to check it, a Tailwind hint and its sources. Where sources disagree, the rule says so and names
+one-line reason, a way to check it and a Tailwind hint. Where the evidence disagrees, the rule says so and names
 the default to follow.
 
 If an aesthetic-direction skill is available (for example `frontend-design`), let it choose the look, then apply these
@@ -102,7 +102,7 @@ Report each finding exactly like this:
 
 - Location: `<path>:<line>` (also `<path>:<line>`, ...) · seen at <viewport> <theme>, or "code only"
 - Problem: <what is wrong, as observed>
-- Why: <rule ID> (<reference file>): <one-clause reason>. Source: [<name>](<url>)
+- Why: <rule ID> (<reference file>): <one-clause reason>
 - Fix: <concrete change in Tailwind or shadcn terms, naming the classes or props to add, remove or replace>
 - Severity: high | medium | low
 - Effort: S | M | L
@@ -120,7 +120,7 @@ Example:
 
 - Location: `src/components/StatTile.tsx:18` · seen at 390px and 1440px, light
 - Problem: each tile shows a value and a label only, with no period or comparison.
-- Why: D3 (data-and-story.md): a number without context supports no decision. Source: [Few](https://blogs.ischool.berkeley.edu/i247s13/files/2013/02/WhyMostDashboardsFail.pdf)
+- Why: D3 (data-and-story.md): a number without context supports no decision.
 - Fix: add the period to each `<dt>` label; add a delta line `text-sm text-muted-foreground` with an `ArrowUp`/`ArrowDown` icon and a sign; keep the value `text-3xl font-semibold tabular-nums`; render the tiles as one flat `<dl>` grid rather than separate cards (D3, L11).
 - Severity: medium
 - Effort: S
@@ -135,7 +135,6 @@ Example:
 | [references/color.md](references/color.md)                   | Defining tokens and palettes; contrast; color-only meaning; dark mode; shadows, borders, radii, gradients                                   |
 | [references/interaction.md](references/interaction.md)       | Focus and keyboard; targets and touch; loading, empty and error states; forms and upload; dialogs, tabs, tooltips; motion                   |
 | [references/data-and-story.md](references/data-and-story.md) | Dashboards and stat tiles; data tables; charts and heatmaps; story slideshows, recaps and share cards                                       |
-| [references/sources.md](references/sources.md)               | Checking a source, its publisher, why it is trusted, or whether it was verified                                                             |
 
 For a full audit, read all five domain files before starting. For a single component, read the files its checklist
 lines point to. Each domain file ends with an anti-pattern table (quick grep targets) and a "Numbers" table of

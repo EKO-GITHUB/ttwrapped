@@ -18,7 +18,6 @@ The first screen holds a compact row of headline metrics; breakdowns, tables and
 - Disagreement: Few holds that a monitoring dashboard must fit one screen. Default: recap and analysis dashboards may use tabs, as long as the summary sits on the first screen.
 - Check: at 1280×800 and 390×844 the summary is visible without scrolling; no tab inside an accordion inside a tab.
 - Tailwind: tiles in `grid grid-cols-2 gap-4 md:grid-cols-4` above shadcn `Tabs`.
-- Sources: [Shneiderman 1996](https://webspace.science.uu.nl/~telea001/uploads/VACourse/Shneiderman96.pdf), [Few: why dashboards fail](https://blogs.ischool.berkeley.edu/i247s13/files/2013/02/WhyMostDashboardsFail.pdf), [NN/g progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/), [Carbon dashboards](https://carbondesignsystem.com/data-visualization/dashboards/)
 
 ### D2 Rank dashboard content by importance · should
 
@@ -27,7 +26,6 @@ The most important metric or chart goes first (top-left in grids) with the most 
 - Why: reading starts top-left, and proximity makes items read as related.
 - Check: DOM and visual order match importance; the hero tile is visibly the largest; gaps between groups exceed gaps inside them.
 - Tailwind: `md:col-span-2` on the hero tile; `gap-3` within a group, `gap-8` or `space-y-10` between sections.
-- Sources: [Carbon dashboards](https://carbondesignsystem.com/data-visualization/dashboards/), [NN/g dashboards](https://www.nngroup.com/articles/dashboards-preattentive/)
 
 ### D3 Never show a bare number · must
 
@@ -37,7 +35,6 @@ Each KPI or stat tile carries a label, the value with its unit, the time window 
 - Check: every tile has all four parts; no speedometer or radial gauges; the delta also has a sign or arrow (C11).
 - Layout: a row of tiles is a group of compared items, so it is one flat grid, not a set of cards (L11, L21): a `<dl>` grid on one quiet surface, or tiles separated by space or dividers. Only a standalone tile on a page with no enclosing container may be a card.
 - Tailwind: `<dl className="grid grid-cols-2 gap-4 rounded-lg bg-muted/40 p-4 sm:grid-cols-4">`; label `<dt className="text-xs text-muted-foreground">` with the period, value `<dd className="text-3xl font-semibold tabular-nums">`, delta `text-sm text-muted-foreground`; each tile `min-w-0`.
-- Sources: [Few: why dashboards fail](https://blogs.ischool.berkeley.edu/i247s13/files/2013/02/WhyMostDashboardsFail.pdf), [NN/g dashboards](https://www.nngroup.com/articles/dashboards-preattentive/)
 
 ### D4 Keep encodings consistent across the dashboard · should
 
@@ -46,7 +43,6 @@ One color per category everywhere, legends in the same position relative to thei
 - Why: reusing a color for a different variable misleads readers.
 - Check: the category-to-color map is defined once and imported by every chart; numbers and dates go through shared formatters.
 - Tailwind: `--chart-1` to `--chart-5` defined once in `@theme`; one shadcn `ChartConfig`; shared `Intl.NumberFormat`/`Intl.DateTimeFormat` helpers.
-- Sources: [Carbon dashboards](https://carbondesignsystem.com/data-visualization/dashboards/), [Datawrapper: choosing colors](https://www.datawrapper.de/academy/what-to-consider-when-choosing-colors-for-data-visualization)
 
 ### D5 Make filtering fast and visible · should
 
@@ -55,7 +51,6 @@ Filter changes update the view in about 100ms; active filters show as chips with
 - Why: dynamic queries feel direct only with near-instant feedback, and hidden filters cause wrong readings.
 - Check: profile a filter change; with any filter on, a chip and a working reset are visible.
 - Tailwind: shadcn `Badge` or `ToggleGroup` for active filters; memoize derived data; `useDeferredValue` for heavy recomputation.
-- Sources: [Shneiderman 1996](https://webspace.science.uu.nl/~telea001/uploads/VACourse/Shneiderman96.pdf), [NN/g data tables](https://www.nngroup.com/articles/data-tables/), [Carbon dashboards](https://carbondesignsystem.com/data-visualization/dashboards/)
 
 ## Tables
 
@@ -66,7 +61,6 @@ Numeric columns and their headers are right-aligned, text columns left-aligned, 
 - Why: right alignment lines digits up by place value so magnitudes compare at a glance.
 - Check: numeric `th` and `td` share `text-right`; values in a column have the same decimals; no `text-center` in data cells.
 - Tailwind: `text-right tabular-nums` on numeric `TableHead` and `TableCell`; `Intl.NumberFormat` with equal min and max fraction digits.
-- Sources: [GOV.UK table](https://design-system.service.gov.uk/components/table/), [Matthew Ström-Awn](https://mattstromawn.com/writing/tables/), [Rutter (A List Apart)](https://alistapart.com/article/web-typography-tables/)
 
 ### D7 Design columns for scanning · should
 
@@ -74,7 +68,6 @@ The first column is a readable identifier (name or date, never an internal ID); 
 
 - Check: the first column alone identifies each row; no header longer than about three words.
 - Tailwind: `TableHead` with `whitespace-normal line-clamp-2`; shadcn `Tooltip` for truncated headers.
-- Sources: [NN/g data tables](https://www.nngroup.com/articles/data-tables/), [Carbon table usage](https://carbondesignsystem.com/components/data-table/usage/), [Matthew Ström-Awn](https://mattstromawn.com/writing/tables/)
 
 ### D8 Use one row-density scale · should
 
@@ -83,7 +76,6 @@ Default to about 40px rows; 32 or 24px only for dense expert views, 48px for tou
 - Why: one density per page keeps tables, toolbars and pagination aligned.
 - Check: measured row and header heights match across tables on a page.
 - Tailwind: shadcn `TableHead` is `h-10`; `px-4` for 16px gutters; `h-12` rows for touch-heavy lists.
-- Sources: [Carbon table style](https://carbondesignsystem.com/components/data-table/style/), [Carbon table usage](https://carbondesignsystem.com/components/data-table/usage/)
 
 ### D9 Help the eye follow rows · consider
 
@@ -93,7 +85,6 @@ Use very light horizontal dividers plus a hover highlight; add faint zebra strip
 - Disagreement: Ström-Awn rejects zebra stripes; a 244-person study found no accuracy difference but a mild preference and some speed gain, mainly in wide tables; Carbon makes stripes optional. Default: dividers and hover; stripes only past about 6 columns or with horizontal scroll.
 - Check: 1px dividers or faint stripes, not both heavy; hover changes the row background.
 - Tailwind: shadcn `TableRow` already has `border-b hover:bg-muted/50`; optional `even:bg-muted/30`.
-- Sources: [Matthew Ström-Awn](https://mattstromawn.com/writing/tables/), [A List Apart: zebra study](https://alistapart.com/article/zebrastripingdoesithelp/), [Carbon table usage](https://carbondesignsystem.com/components/data-table/usage/), [NN/g data tables](https://www.nngroup.com/articles/data-tables/)
 
 ### D10 Freeze headers and identifiers, and signal hidden columns · should
 
@@ -102,7 +93,6 @@ Freeze the header row when the table is taller than its viewport; when it scroll
 - Why: people lose track of which row and column they are reading, and dot indicators for sideways scroll go unnoticed.
 - Check: at 390px, scroll both ways; header and first column stay visible and a cue shows hidden columns.
 - Tailwind: wrapper `max-h-[70vh] overflow-auto`; `thead` `sticky top-0 z-10 bg-background`; first cell `sticky left-0 bg-background`; edge fade `pointer-events-none bg-linear-to-l from-background`.
-- Sources: [NN/g data tables](https://www.nngroup.com/articles/data-tables/), [NN/g mobile tables](https://www.nngroup.com/articles/mobile-tables/), [GOV.UK table](https://design-system.service.gov.uk/components/table/)
 
 ### D11 Make sortable headers real buttons with one sorted state · must
 
@@ -112,7 +102,6 @@ Only the sorted column has `aria-sort` and an up or down arrow; other sortable c
 - Disagreement: Carbon reveals unsorted arrows only on hover; the W3C example keeps a neutral icon visible. Default: always visible, since touch has no hover.
 - Check: exactly one `th` has `aria-sort`; icons are `aria-hidden`; Tab and Enter sort.
 - Tailwind: `<TableHead aria-sort={dir}><Button variant="ghost" size="sm">` with `ArrowUp`/`ArrowDown` for the sorted column and `ChevronsUpDown` elsewhere.
-- Sources: [APG sortable table](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/), [Carbon table usage](https://carbondesignsystem.com/components/data-table/usage/), [NN/g data tables](https://www.nngroup.com/articles/data-tables/)
 
 ### D12 Mark up data as a real table · must
 
@@ -121,7 +110,6 @@ Use `table` with a caption (visually hidden if redundant) and `th` cells scoped 
 - Why: scope lets assistive tech tell row headers from column headers, and the caption works as the table's heading.
 - Check: DOM shows `table > caption`; every `th` has `scope`; no layout grids built from `table`.
 - Tailwind: shadcn `TableCaption` (with `sr-only` if needed); CSS grid for layout.
-- Sources: [GOV.UK table](https://design-system.service.gov.uk/components/table/), [APG sortable table](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/)
 
 ### D13 Paginate long tables instead of scrolling forever · should
 
@@ -130,7 +118,6 @@ Use bottom pagination with a visible range and total ("1-25 of 340") or a Load m
 - Why: infinite scroll removes landmarks, loses position after Back and hides the footer, which hurts finding and comparing.
 - Check: a total count and the current range show; leaving and returning keeps the page.
 - Tailwind: shadcn `Pagination` under the table; TanStack `getPaginationRowModel()`; page index in state or URL (I16).
-- Sources: [NN/g infinite scrolling](https://www.nngroup.com/articles/infinite-scrolling-tips/), [Carbon table usage](https://carbondesignsystem.com/components/data-table/usage/)
 
 ## Charts
 
@@ -141,7 +128,6 @@ Ranking or magnitude: sorted bars. Change over time: lines (columns for a few pe
 - Why: a chart answers one question well only when its form fits the relationship.
 - Check: write the single question each chart answers and map it to a relationship type; flag mismatches.
 - Tailwind: Recharts `BarChart layout="vertical"` for ranked categories; `LineChart`/`AreaChart` for time series.
-- Sources: [FT Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/main/visual-vocabulary/README.md), [NN/g dashboards](https://www.nngroup.com/articles/dashboards-preattentive/), [Shneiderman 1996](https://webspace.science.uu.nl/~telea001/uploads/VACourse/Shneiderman96.pdf)
 
 ### D15 Encode quantity with position and length · must
 
@@ -150,7 +136,6 @@ Use bars, lines and dots rather than area, angle or hue; pies or donuts only for
 - Why: position and length are judged accurately, angle and area poorly, and hue is not seen as ordered.
 - Check: no pie with more than 3 slices; unordered bars are sorted.
 - Tailwind: sort data before passing it to Recharts; replace `PieChart` with a horizontal `BarChart` or one 100% stacked bar.
-- Sources: [NN/g dashboards](https://www.nngroup.com/articles/dashboards-preattentive/), [FT Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/main/visual-vocabulary/README.md)
 
 ### D16 Start bar and column axes at zero · must
 
@@ -159,7 +144,6 @@ Line charts may start above zero; for small differences between categories use a
 - Why: truncated bars exaggerate differences.
 - Check: bar and column charts have a domain minimum of 0 or below, never `dataMin`.
 - Tailwind: Recharts `<YAxis domain={[0, "auto"]} />`.
-- Sources: [Datawrapper: zero baselines](https://www.datawrapper.de/academy/why-our-column-and-bar-charts-start-at-zero)
 
 ### D17 Keep analytical charts free of decoration · must
 
@@ -169,7 +153,6 @@ No 3D, bevels, shadows, glossy or gradient fills on marks, and no images or grad
 - Disagreement: studies by Bateman et al. and Borkin et al. found embellished charts more memorable without hurting the main message. Default: minimal in dashboards and analysis; story slides may be expressive, but nothing may hide or distort values.
 - Check: chart SVGs have no gradient or filter defs on marks; gridlines are 1px in a border or muted token; the plot background is flat.
 - Tailwind: Recharts `<CartesianGrid vertical={false} stroke="var(--border)" />`; no `shadow-*` or gradients inside chart containers.
-- Sources: [Few: color rules](https://www.perceptualedge.com/articles/visual_business_intelligence/rules_for_using_color.pdf), [EU guide: data ink](https://data.europa.eu/apps/data-visualisation-guide/chart-junk-and-data-ink-origins), [EU guide: minimal vs rich](https://data.europa.eu/apps/data-visualisation-guide/chart-junk-and-data-ink-minimalistic-vs-rich-design), [NN/g dashboards](https://www.nngroup.com/articles/dashboards-preattentive/), [Borkin et al.](https://vcg.seas.harvard.edu/publications/20130101-what-makes-a-visualization-memorable)
 
 ### D18 Use color in charts only when it means something · must
 
@@ -178,7 +161,6 @@ Draw marks in one soft or neutral hue, save one saturated or dark accent for wha
 - Why: color differences imply meaning, so arbitrary colors mislead and dilute the highlight.
 - Check: count hues per chart; any hue without a legend entry or annotation fails.
 - Tailwind: base marks `fill-muted-foreground/40`, highlight `fill-primary`; the chart config maps only meaningful series to colors.
-- Sources: [Few: color rules](https://www.perceptualedge.com/articles/visual_business_intelligence/rules_for_using_color.pdf), [Few: why dashboards fail](https://blogs.ischool.berkeley.edu/i247s13/files/2013/02/WhyMostDashboardsFail.pdf), [Datawrapper: choosing colors](https://www.datawrapper.de/academy/what-to-consider-when-choosing-colors-for-data-visualization), [Datawrapper: colorblindness](https://www.datawrapper.de/blog/colorblindness-part2)
 
 ### D19 Pick the palette type from the data · must
 
@@ -187,7 +169,6 @@ Unordered groups: a categorical palette of distinct hues that also differ in lig
 - Why: the palette type tells readers whether values are ordered.
 - Check: in grayscale, sequential steps stay ordered and categorical colors stay distinct.
 - Tailwind: OKLCH ramps in `@theme` (`--color-heat-1` to `--color-heat-5`, one hue, stepping L) with a `.dark` override that reverses lightness.
-- Sources: [Datawrapper: which scale](https://www.datawrapper.de/blog/which-color-scale-to-use-in-data-vis), [Datawrapper: choosing colors](https://www.datawrapper.de/academy/what-to-consider-when-choosing-colors-for-data-visualization), [Few: color rules](https://www.perceptualedge.com/articles/visual_business_intelligence/rules_for_using_color.pdf), [Carbon palettes](https://carbondesignsystem.com/data-visualization/color-palettes/)
 
 ### D20 Make charts colorblind-safe and high-contrast · must
 
@@ -197,7 +178,6 @@ Never pair red with green (or green with blue) at similar lightness; prefer blue
 - Disagreement: Datawrapper suggests looser text contrast (4 and 2.5). Default: WCAG's 4.5 and 3.
 - Check: view in grayscale and a deuteranopia simulator; measure each series against the background and its neighbours.
 - Tailwind: positive `text-sky-600` + `ArrowUp`, negative `text-orange-600` + `ArrowDown`; Recharts `stroke="var(--background)" strokeWidth={2}` on segments; lines at least `strokeWidth={2}`.
-- Sources: [Datawrapper: colorblindness](https://www.datawrapper.de/blog/colorblindness-part2), [Few: color rules](https://www.perceptualedge.com/articles/visual_business_intelligence/rules_for_using_color.pdf), [WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), [WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 
 ### D21 Label data directly · should
 
@@ -206,7 +186,6 @@ Put names and values next to lines and bars instead of a separate legend where p
 - Why: matching legend colors is slow and hard for colorblind readers, and hover does not exist on touch.
 - Check: each chart has direct labels or an adjacent legend covering every color; key values read without hovering.
 - Tailwind: Recharts `<LabelList position="right" className="fill-foreground tabular-nums" />`; `ChartLegend` directly above or below the plot.
-- Sources: [Datawrapper: colorblindness](https://www.datawrapper.de/blog/colorblindness-part2), [Datawrapper: choosing colors](https://www.datawrapper.de/academy/what-to-consider-when-choosing-colors-for-data-visualization), [WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
 
 ### D22 Build calendar heatmaps for patterns, with a text alternative · should
 
@@ -216,7 +195,6 @@ Single-hue sequential ramp with a few classed steps and a legend of ranges; zero
 - Target size (I5): small cells are allowed only because the summary or table offers the same values another way (the WCAG 2.5.8 "equivalent" exception). Then either keep the cells non-interactive (values in the text alternative, no `onClick` or `cursor-pointer`), or make the grid one tab stop with roving focus and arrow keys. If cells are the only way to read the values, size them for a 24px pitch.
 - Check: legend lists step ranges; no-data cells differ from zero cells; each cell has an accessible name with date and value, or the chart has a summary and a table.
 - Tailwind: `grid grid-flow-col grid-rows-7 gap-[3px]`; cells `size-3 rounded-[2px]`; `aria-label="Mar 4: 37 items"`; empty days `bg-transparent ring-1 ring-border`.
-- Sources: [Few: color rules](https://www.perceptualedge.com/articles/visual_business_intelligence/rules_for_using_color.pdf), [Datawrapper: classed scales](https://www.datawrapper.de/blog/classed-vs-unclassed-color-scales), [FT Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/main/visual-vocabulary/README.md), [WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
 
 ## Story and recap slides
 
@@ -228,7 +206,6 @@ One hero stat or insight set very large, with at most about 10 words of supporti
 - Disagreement: AMP says under 10 words per page, Google allows about 280 characters, and NN/g's 5-frame limit is for unsolicited website carousels. Default: AMP's limit for slides.
 - Check: count words and stats per slide (one stat); every big number has a context line.
 - Tailwind: hero `text-7xl md:text-8xl font-black tabular-nums leading-none`; context `text-lg text-balance max-w-[24ch]`.
-- Sources: [AMP story best practices](https://amp.dev/documentation/guides-and-tutorials/start/create_successful_stories/), [Google Web Stories](https://developers.google.com/search/docs/appearance/web-stories-creation-best-practices), [NN/g carousels](https://www.nngroup.com/articles/designing-effective-carousels/)
 
 ### D24 Time slides to reading speed and give full control · must
 
@@ -237,7 +214,6 @@ Each slide lasts at least its word count ÷ 3 seconds plus about 2 seconds to ta
 - Why: auto-advance faster than reading is a time limit (WCAG 2.2.1), and moving content needs a pause (2.2.2).
 - Check: compute duration per slide; segment count equals slide count; pause is reachable by keyboard and screen reader; `visibilitychange` pauses.
 - Tailwind: `flex gap-1` of `h-1 flex-1 rounded-full bg-white/30` segments with an inner `bg-white` fill driven by a CSS variable; pause `Button` with `aria-pressed`.
-- Sources: [NN/g carousels](https://www.nngroup.com/articles/designing-effective-carousels/), [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html), [WCAG 2.2.1](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html), [web.dev stories component](https://web.dev/articles/building/a-stories-component)
 
 ### D25 Keep slide motion short and skippable · must
 
@@ -246,7 +222,6 @@ One entrance group per slide (each slide is its own view under I24): simple entr
 - Why: long or large motion delays the story and can trigger vestibular discomfort.
 - Check: with reduced motion emulated nothing transforms and counters show final values at once; tapping mid-animation still advances.
 - Tailwind: `motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-300`; gate count-ups with `matchMedia`.
-- Sources: [AMP story best practices](https://amp.dev/documentation/guides-and-tutorials/start/create_successful_stories/), [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)
 
 ### D26 Keep full-bleed slide text legible and clear of chrome · must
 
@@ -255,7 +230,6 @@ Body text about 24px or larger with contrast measured against what is actually b
 - Why: busy backgrounds vary in brightness, and edges get cropped differently per device.
 - Check: screenshots at 360×640 and 430×932; contrast at the background's worst spot; nothing important under the progress bar or close button.
 - Tailwind: scrim `bg-linear-to-t from-black/75 via-black/30 to-transparent`; safe padding `pt-16 pb-24 px-6`; frame `aspect-[9/16]`, capped on desktop at `max-w-[480px] max-h-[848px]`.
-- Sources: [AMP story best practices](https://amp.dev/documentation/guides-and-tutorials/start/create_successful_stories/), [Google Web Stories](https://developers.google.com/search/docs/appearance/web-stories-creation-best-practices), [WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [web.dev stories component](https://web.dev/articles/building/a-stories-component)
 
 ### D27 Make share cards survive any user's data · should
 
@@ -264,7 +238,6 @@ Design the card as a fixed portrait canvas with explicit fit rules for long name
 - Why: shared images that clip or overflow look broken in public.
 - Check: render with fixtures: a 40-character name, 0, 1, 9,999,999, an RTL string and a user with an empty section; nothing overflows.
 - Tailwind: `aspect-[9/16] @container`, `line-clamp-2 break-words`, `text-[clamp(2.5rem,12cqw,6rem)]`, `Intl.NumberFormat(locale, { notation: "compact" })`.
-- Sources: [Spotify Engineering: share cards](https://engineering.atspotify.com/2022/3/jordan-loeser-web-engineer), [Spotify Engineering: 2019 recap](https://engineering.atspotify.com/2020/9/spotify-unwrapped-2019-how-we-built-an-in-app-experience-just-for-you), [AMP story best practices](https://amp.dev/documentation/guides-and-tutorials/start/create_successful_stories/)
 
 ### D28 Shape a recap like a martini glass · should
 
@@ -273,7 +246,6 @@ An author-driven story first, then a closing summary slide, then a clear handoff
 - Why: narrative visualization balances a guided path with open discovery, and rewarding readers who finish keeps them engaged.
 - Check: the last slide summarizes the key stats and offers a primary "View dashboard" action plus a secondary replay; the dashboard is visually calmer than the slides.
 - Tailwind: final slide `Button size="lg"` (primary) plus `Button variant="outline"` (replay).
-- Sources: [Segel & Heer 2010](https://idl.uw.edu/papers/narrative), [EU guide: martini glass](https://data.europa.eu/apps/data-visualisation-guide/martini-glass-story-structure), [Google Web Stories](https://developers.google.com/search/docs/appearance/web-stories-creation-best-practices), [Borkin et al.](https://vcg.seas.harvard.edu/publications/20130101-what-makes-a-visualization-memorable)
 
 ## Anti-patterns
 
@@ -302,27 +274,27 @@ An author-driven story first, then a closing summary slide, then a clear handoff
 
 ## Numbers
 
-| Item                           | Value                                                                                            | Source                                                                                                                                                                                                    |
-| ------------------------------ | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Table row heights              | 24 / 32 / 40 (default) / 48 / 64px; 64 only for two-line rows                                    | [Carbon](https://carbondesignsystem.com/components/data-table/usage/)                                                                                                                                     |
-| Table column gap and text      | 16px between columns; 14px semibold headers, 14px regular body                                   | [Carbon](https://carbondesignsystem.com/components/data-table/style/)                                                                                                                                     |
-| Table actions                  | up to 5 toolbar actions; inline row icons only when a row has fewer than 3 actions               | [Carbon](https://carbondesignsystem.com/components/data-table/usage/)                                                                                                                                     |
-| Filter feedback goal           | under 100ms                                                                                      | [Shneiderman](https://webspace.science.uu.nl/~telea001/uploads/VACourse/Shneiderman96.pdf)                                                                                                                |
-| Treemap learning time          | 10-20 minutes for complex treemaps                                                               | [Shneiderman](https://webspace.science.uu.nl/~telea001/uploads/VACourse/Shneiderman96.pdf)                                                                                                                |
-| Disclosure depth               | 2 levels at most                                                                                 | [NN/g](https://www.nngroup.com/articles/progressive-disclosure/)                                                                                                                                          |
-| Color-vision deficiency        | about 8% of men, 0.5% of women (NN/g); about 10% and 1% (Few)                                    | [NN/g](https://www.nngroup.com/articles/dashboards-preattentive/), [Few](https://www.perceptualedge.com/articles/visual_business_intelligence/rules_for_using_color.pdf)                                  |
-| Categorical colors             | at most 7; readers tune out past 3-4                                                             | [Datawrapper](https://www.datawrapper.de/academy/what-to-consider-when-choosing-colors-for-data-visualization), [Datawrapper](https://www.datawrapper.de/blog/colorblindness-part2)                       |
-| Chart text and mark contrast   | text 4.5:1 (3:1 large); marks 3:1 (heat maps exempt)                                             | [W3C 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [W3C 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)                                          |
-| Carbon data-viz palettes       | categorical 14 colors in fixed order; sequential 10 steps; diverging 8 per side                  | [Carbon](https://carbondesignsystem.com/data-visualization/color-palettes/)                                                                                                                               |
-| White space and comprehension  | almost 20% better comprehension (research cited by Carbon)                                       | [Carbon](https://carbondesignsystem.com/data-visualization/dashboards/)                                                                                                                                   |
-| Zebra striping study           | 244 participants; no accuracy difference; 46% preferred stripes                                  | [A List Apart](https://alistapart.com/article/zebrastripingdoesithelp/)                                                                                                                                   |
-| Pause and time limits          | moving content over 5s needs pause; auto-updating needs it always; time limits adjustable to 10× | [W3C 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html), [W3C 2.2.1](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html)                                            |
-| Reading speed for auto-advance | about 3 words per second                                                                         | [NN/g](https://www.nngroup.com/articles/designing-effective-carousels/)                                                                                                                                   |
-| Website carousels              | 5 frames or fewer                                                                                | [NN/g](https://www.nngroup.com/articles/designing-effective-carousels/)                                                                                                                                   |
-| Story length                   | at least 4 pages, ideally 10-20, usually under 30                                                | [AMP](https://amp.dev/documentation/guides-and-tutorials/start/create_successful_stories/)                                                                                                                |
-| Text per story page            | under 10 words or 200 characters (AMP); about 280 characters (Google)                            | [AMP](https://amp.dev/documentation/guides-and-tutorials/start/create_successful_stories/), [Google](https://developers.google.com/search/docs/appearance/web-stories-creation-best-practices)            |
-| Story text size and animation  | at least 24pt; simple animations under 500ms                                                     | [AMP](https://amp.dev/documentation/guides-and-tutorials/start/create_successful_stories/)                                                                                                                |
-| Story media                    | images 720×1280 or larger; video under 15s (60s max); poster ≥ 640×853, 3:4, no text             | [AMP](https://amp.dev/documentation/guides-and-tutorials/start/create_successful_stories/), [Google](https://developers.google.com/search/docs/appearance/web-stories-creation-best-practices)            |
-| Desktop story frame            | 480×848px on wide hover-capable screens; full viewport on mobile                                 | [web.dev](https://web.dev/articles/building/a-stories-component)                                                                                                                                          |
-| Memorability study             | 2,070 visualizations                                                                             | [Borkin et al.](https://vcg.seas.harvard.edu/publications/20130101-what-makes-a-visualization-memorable)                                                                                                  |
-| Recap share-card scale         | about 535 million personalized images in a 42-hour job; nearly 100 variants across 30 languages  | [Spotify](https://engineering.atspotify.com/2020/9/spotify-unwrapped-2019-how-we-built-an-in-app-experience-just-for-you), [Spotify](https://engineering.atspotify.com/2022/3/jordan-loeser-web-engineer) |
+| Item                           | Value                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Table row heights              | 24 / 32 / 40 (default) / 48 / 64px; 64 only for two-line rows                                    |
+| Table column gap and text      | 16px between columns; 14px semibold headers, 14px regular body                                   |
+| Table actions                  | up to 5 toolbar actions; inline row icons only when a row has fewer than 3 actions               |
+| Filter feedback goal           | under 100ms                                                                                      |
+| Treemap learning time          | 10-20 minutes for complex treemaps                                                               |
+| Disclosure depth               | 2 levels at most                                                                                 |
+| Color-vision deficiency        | about 8% of men, 0.5% of women (NN/g); about 10% and 1% (Few)                                    |
+| Categorical colors             | at most 7; readers tune out past 3-4                                                             |
+| Chart text and mark contrast   | text 4.5:1 (3:1 large); marks 3:1 (heat maps exempt)                                             |
+| Carbon data-viz palettes       | categorical 14 colors in fixed order; sequential 10 steps; diverging 8 per side                  |
+| White space and comprehension  | almost 20% better comprehension (research cited by Carbon)                                       |
+| Zebra striping study           | 244 participants; no accuracy difference; 46% preferred stripes                                  |
+| Pause and time limits          | moving content over 5s needs pause; auto-updating needs it always; time limits adjustable to 10× |
+| Reading speed for auto-advance | about 3 words per second                                                                         |
+| Website carousels              | 5 frames or fewer                                                                                |
+| Story length                   | at least 4 pages, ideally 10-20, usually under 30                                                |
+| Text per story page            | under 10 words or 200 characters (AMP); about 280 characters (Google)                            |
+| Story text size and animation  | at least 24pt; simple animations under 500ms                                                     |
+| Story media                    | images 720×1280 or larger; video under 15s (60s max); poster ≥ 640×853, 3:4, no text             |
+| Desktop story frame            | 480×848px on wide hover-capable screens; full viewport on mobile                                 |
+| Memorability study             | 2,070 visualizations                                                                             |
+| Recap share-card scale         | about 535 million personalized images in a 42-hour job; nearly 100 variants across 30 languages  |
