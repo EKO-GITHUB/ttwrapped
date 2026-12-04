@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
 import { newer_layout_locations, newer_layout_owners, section_configs } from "@/stores/constants";
-import { is_plain_object } from "@/stores/schema_drift";
+import { get_affected_areas, is_plain_object } from "@/stores/schema_drift";
 import { validate_sections } from "@/stores/validate_sections";
 
 type Export = Record<string, Record<string, unknown>>;
@@ -105,6 +105,52 @@ describe("validate_sections", () => {
         ),
       ].sort(),
     );
+  });
+
+  test("a subsection missing from its place is reported where it was found, and whether it still fits", () => {
+    const older = create_older_export();
+    const activity = older["Your Activity"]!;
+    older.Likes = { "Like List": activity["Like List"] };
+    older.Profile!["Favorite Sounds"] = [];
+    older["Watch History"] = activity["Watch History"] as Record<string, unknown>;
+    for (const subsection of ["Like List", "Favorite Sounds", "Watch History"]) delete activity[subsection];
+
+    const { schema_issues } = validate_sections(older);
+    assert.deepEqual(
+      schema_issues
+        .flatMap((issue) => (issue.kind === "found_elsewhere" ? [issue] : []))
+        .map(({ section, path, found_in, fits, received }) => ({ section, path, found_in, fits, received })),
+      [
+        { section: "Your Activity", path: ["Favorite Sounds"], found_in: "Profile", fits: false, received: "array" },
+        { section: "Your Activity", path: ["Like List"], found_in: "Likes", fits: true, received: "object" },
+        { section: "Your Activity", path: ["Watch History"], found_in: null, fits: true, received: "object" },
+      ],
+    );
+    assert.deepEqual(get_affected_areas(schema_issues), [
+      "Your Activity › Favorite Sounds",
+      "Your Activity › Like List",
+      "Your Activity › Watch History",
+    ]);
+  });
+
+  test("a section that moved whole is missing, with each subsection found where it went", () => {
+    const newer = to_newer_layout(create_older_export());
+    newer["Likes & Favorites"] = newer["Likes and Favorites"]!;
+    delete newer["Likes and Favorites"];
+    newer.Comments = newer.Comment!;
+    delete newer.Comment;
+
+    const { schema_issues, comment_is_valid } = validate_sections(newer);
+    assert.equal(comment_is_valid, false);
+    const found = schema_issues.flatMap((issue) => (issue.kind === "found_elsewhere" ? [issue] : []));
+    assert.deepEqual(
+      found.map(({ section, path, found_in }) => `${section} > ${path.join(" > ")} in ${found_in}`).sort(),
+      [
+        "Comment > Comments in Comments",
+        ...NEWER_LAYOUT["Likes and Favorites"]!.map(([section, subsection]) => `${section} > ${subsection} in *`),
+      ].sort(),
+    );
+    assert.ok(found.every((issue) => issue.fits));
   });
 
   test("accepts the null that newer exports write for an empty shopping cart", () => {

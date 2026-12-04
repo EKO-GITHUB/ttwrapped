@@ -11,6 +11,7 @@ import {
   section_slug,
 } from "../report_constants";
 import {
+  Found_In_Schema,
   Json_Type_Schema,
   Missing_Section_Received_Schema,
   type Report_Item,
@@ -52,6 +53,13 @@ const Drift_Row_Schema = z.discriminatedUnion("kind", [
     path: Path_Schema.min(1),
     received: Json_Type_Schema,
     expected: z.string().max(100).regex(EXPECTED_PATTERN),
+  }),
+  z.strictObject({
+    ...Row_Base,
+    kind: z.literal("found_elsewhere"),
+    path: z.tuple([Segment_Schema]),
+    found_in: Found_In_Schema,
+    fits: z.boolean(),
   }),
   z.strictObject({ ...Row_Base, kind: z.literal("unknown_key"), path: Path_Schema, count_max: Unknown_Count_Schema }),
   z.strictObject({ ...Row_Base, kind: z.literal("unknown_section"), count_max: Unknown_Count_Schema }),
@@ -114,6 +122,8 @@ export function get_row_id(item: Report_Item): string {
       return hash_row_identity(item.kind, item.section, [], item.received);
     case "invalid_subsection":
       return hash_row_identity(item.kind, item.section, item.path, item.received);
+    case "found_elsewhere":
+      return hash_row_identity(item.kind, item.section, item.path, `${item.found_in}|${item.fits}`);
     case "unknown_key":
       return hash_row_identity(item.kind, item.section, item.path, "");
     case "unknown_section":
@@ -306,6 +316,8 @@ function create_row(item: Report_Item, today: string): Drift_Row {
       const expected = node ? describe_expected(node) : "undefined";
       return { ...base, kind: item.kind, path: item.path, received: item.received, expected };
     }
+    case "found_elsewhere":
+      return { ...base, kind: item.kind, path: item.path, found_in: item.found_in, fits: item.fits };
     case "unknown_key":
       return { ...base, kind: item.kind, path: item.path, count_max: item.count };
     case "unknown_section":
@@ -360,6 +372,8 @@ function to_report_item(row: Drift_Row): Report_Item | null {
       return section ? { kind: row.kind, section, received: row.received } : null;
     case "invalid_subsection":
       return section ? { kind: row.kind, section, path: row.path, received: row.received } : null;
+    case "found_elsewhere":
+      return section ? { kind: row.kind, section, path: row.path, found_in: row.found_in, fits: row.fits } : null;
     case "unknown_key":
       return section ? { kind: row.kind, section, path: row.path, count: row.count_max } : null;
     case "unknown_section":

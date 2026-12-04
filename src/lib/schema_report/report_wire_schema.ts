@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  FOUND_IN_VALUES,
   JSON_TYPES,
   MAX_MISSING_SECTIONS,
   MAX_PATH_SEGMENTS,
@@ -16,11 +17,14 @@ export const Section_Name_Schema = z.enum(SECTION_NAMES);
 export const Segment_Schema = z.string().min(1).max(MAX_SEGMENT_LENGTH).regex(SEGMENT_PATTERN);
 export const Unknown_Count_Schema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 export const Sections_Found_Schema = z.enum(["0", "1-5"]);
+export const Found_In_Schema = z.enum(FOUND_IN_VALUES);
 
 /**
  * One value-free finding. Paths exclude the section and use "[]" for array positions and "*" for record positions.
  * Unknown keys are sent only as a count bucket per parent path (4 means 4 or more); their names are never sent.
- * `unknown_section` counts unknown top-level keys of the export, also without names.
+ * `unknown_section` counts unknown top-level keys of the export, also without names. `found_elsewhere` says a
+ * subsection missing from its place was found under another top-level key (named only when the app knows it) and
+ * whether it still matches its schema.
  */
 export const Report_Item_Schema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -33,6 +37,13 @@ export const Report_Item_Schema = z.discriminatedUnion("kind", [
     section: Section_Name_Schema,
     path: z.array(Segment_Schema).min(1).max(MAX_PATH_SEGMENTS),
     received: Json_Type_Schema,
+  }),
+  z.strictObject({
+    kind: z.literal("found_elsewhere"),
+    section: Section_Name_Schema,
+    path: z.tuple([Segment_Schema]),
+    found_in: Found_In_Schema,
+    fits: z.boolean(),
   }),
   z.strictObject({
     kind: z.literal("unknown_key"),
@@ -117,6 +128,8 @@ export function get_envelope_key(item: Report_Item): string {
       return JSON.stringify([item.kind, item.section]);
     case "invalid_subsection":
       return JSON.stringify([item.kind, item.section, item.path, item.received]);
+    case "found_elsewhere":
+      return JSON.stringify([item.kind, item.section, item.path]);
     case "unknown_key":
       return JSON.stringify([item.kind, item.section, item.path]);
     case "unknown_section":

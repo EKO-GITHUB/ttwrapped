@@ -1,5 +1,6 @@
 import type { Schema_Issue, Section_Name } from "@/stores/schema_drift";
 import {
+  FOUND_IN_VALUES,
   MAX_MISSING_SECTIONS,
   MAX_PATH_SEGMENTS,
   MAX_REPORT_BYTES,
@@ -32,6 +33,7 @@ const HIDDEN_NAME = "*";
 const KIND_ORDER: Report_Item["kind"][] = [
   "missing_section",
   "invalid_subsection",
+  "found_elsewhere",
   "unknown_key",
   "unknown_section",
   "unrecognised_export",
@@ -59,10 +61,30 @@ export function build_report_details(issues: Schema_Issue[], root?: Root_Schema)
   return { report, omitted_count: report.truncated ? items.length - report.items.length : 0 };
 }
 
+/**
+ * A subsection found elsewhere is sent as one "missing, but found under ..." line instead of also as missing. The
+ * key it was found under is named only when the app knows it.
+ */
 function map_direct_issues(issues: Schema_Issue[]): Report_Item[] {
   const items: Report_Item[] = [];
+  const moved = new Set<string>();
+  for (const issue of issues) {
+    const [subsection] = issue.path;
+    if (issue.kind !== "found_elsewhere" || !is_section_name(issue.section) || subsection === undefined) continue;
+    const found_in =
+      issue.found_in === null
+        ? "top_level"
+        : FOUND_IN_VALUES.includes(issue.found_in)
+          ? issue.found_in
+          : "unrecognised_section";
+    items.push({ kind: "found_elsewhere", section: issue.section, path: [subsection], found_in, fits: issue.fits });
+    moved.add(JSON.stringify([issue.section, subsection]));
+  }
+
   for (const issue of issues) {
     if (!is_section_name(issue.section)) continue;
+    const is_moved = issue.path.length === 1 && moved.has(JSON.stringify([issue.section, issue.path[0]]));
+    if (issue.kind === "invalid_subsection" && issue.received === "undefined" && is_moved) continue;
 
     const is_missing = issue.kind === "missing_section" || (issue.kind === "invalid_subsection" && !issue.path.length);
     if (is_missing) {

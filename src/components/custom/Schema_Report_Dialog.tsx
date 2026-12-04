@@ -85,7 +85,8 @@ export default function Schema_Report_Dialog({
             <strong className="text-foreground">What&apos;s sent:</strong> the problems listed below, described only by
             TikTok section and field names that TTWrapped already knows and data types such as text or number, plus
             technical details such as TTWrapped&apos;s schema version. For new fields or sections we send only how many
-            there are, never their names.
+            there are, never their names. If a part TTWrapped knows turns up somewhere else, we send where (naming only
+            places TTWrapped knows) and whether it still has the expected format.
           </p>
           <p>
             <strong className="text-foreground">Never sent:</strong> your messages, usernames, comments, dates, links,

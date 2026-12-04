@@ -1,8 +1,20 @@
+import { newer_layout_owners } from "@/stores/constants";
 import type { Json_Type_Name, Section_Name } from "@/stores/schema_drift";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 
 /** The 11 top-level export sections, in schema key order. Published verbatim, so they double as the wire enum. */
 export const SECTION_NAMES = Object.keys(TikTok_Data_Schema.shape) as [Section_Name, ...Section_Name[]];
+
+/**
+ * Where a report may say a moved subsection was found: a top-level key either export layout uses (published
+ * verbatim), any other top-level key (never named), or the top level itself.
+ */
+export const FOUND_IN_VALUES = [
+  ...SECTION_NAMES,
+  ...Object.keys(newer_layout_owners),
+  "unrecognised_section",
+  "top_level",
+] as [string, ...string[]];
 
 export const JSON_TYPES = [
   "string",

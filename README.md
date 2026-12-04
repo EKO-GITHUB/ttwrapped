@@ -74,7 +74,7 @@ Your TikTok export is analyzed entirely in your browser and is never uploaded to
 
 - sends anonymous page-view statistics to Vercel Web Analytics;
 - loads images referenced in your export, such as your profile photo and post covers, straight from TikTok's servers (their URLs never reach Vercel), and opens links you click;
-- sends a format report, only if you click "Report to developer" and confirm. A report lists the TikTok sections and fields TTWrapped already knows that didn't match, the data types it found, and how many unrecognised fields or sections there were (never their names). Reports never include values from your export and are published as public issues in this repository; see `src/lib/schema_report/report_wire_schema.ts` and `src/app/api/schema-report/route.ts` for exactly what the server accepts.
+- sends a format report, only if you click "Report to developer" and confirm. A report lists the TikTok sections and fields TTWrapped already knows that didn't match, the data types it found, where it found known ones that TikTok moved (naming only places TTWrapped knows) and whether they still have the expected format, and how many unrecognised fields or sections there were (never their names). Reports never include values from your export and are published as public issues in this repository; see `src/lib/schema_report/report_wire_schema.ts` and `src/app/api/schema-report/route.ts` for exactly what the server accepts.
 
 ## Contributing
 

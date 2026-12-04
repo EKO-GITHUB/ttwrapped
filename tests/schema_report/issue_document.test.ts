@@ -40,7 +40,7 @@ const DATE_AS_ARRAY: Report_Item = {
   received: "array",
 };
 
-const ROW_LINE = /^[A-Za-z0-9 _\-[\]*>:|,().]+$/;
+const ROW_LINE = /^[A-Za-z0-9 _\-[\]*>:|,().+]+$/;
 
 describe("issue document", () => {
   test("titles are constants", () => {
@@ -385,6 +385,38 @@ describe("issue document", () => {
     const rewritten = render_issue_document(merge_state(decoded, ["your-activity"], [], "2026-12-04", "abc1234")).body;
     assert.ok(rewritten.startsWith("<!-- ttwrapped:schema-drift:v2 sections=your-activity -->"));
     assert.equal(decode_state(rewritten, ["your-activity"])?.days_seen, 2);
+  });
+
+  test("a subsection found elsewhere is a row of its own, apart from where it was found and whether it fits", () => {
+    const found: Report_Item = {
+      kind: "found_elsewhere",
+      section: "Your Activity",
+      path: ["Like List"],
+      found_in: "Income+ Wallet",
+      fits: true,
+    };
+    const elsewhere: Report_Item = { ...found, found_in: "unrecognised_section", fits: false };
+    const { state, body } = render_issue_document(
+      merge_state(null, ["your-activity"], [found, elsewhere, found], "2026-12-03", "abc1234"),
+    );
+
+    assert.equal(state.rows.length, 2);
+    assert.deepEqual(decode_state(body, ["your-activity"]), state);
+    const fence_start = body.indexOf("```text\n") + 8;
+    const rows = body.slice(fence_start, body.indexOf("\n```", fence_start)).split("\n");
+    for (const row of rows) assert.match(row, ROW_LINE);
+    assert.ok(
+      rows.some((row) =>
+        row.startsWith("Your Activity > Like List: missing, but found under Income+ Wallet (format matches)"),
+      ),
+    );
+    assert.ok(
+      rows.some((row) =>
+        row.startsWith(
+          "Your Activity > Like List: missing, but found under an unrecognised top-level section (format differs)",
+        ),
+      ),
+    );
   });
 
   test("a row outside the issue's sections makes the state undecodable", () => {

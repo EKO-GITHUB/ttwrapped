@@ -16,9 +16,12 @@ type File_Report = {
   error: string | null;
   missing_sections: Schema_Issue[];
   fallbacks: Schema_Issue[];
+  found_elsewhere: Found_Elsewhere_Issue[];
   unknown_keys: Schema_Issue[];
   may_be_capped: boolean;
 };
+
+type Found_Elsewhere_Issue = Extract<Schema_Issue, { kind: "found_elsewhere" }>;
 
 type Check_Summary = { files: number } & Record<File_Status, number>;
 
@@ -85,6 +88,7 @@ async function check_file(file: string): Promise<File_Report> {
       error: get_error_message(error),
       missing_sections: [],
       fallbacks: [],
+      found_elsewhere: [],
       unknown_keys: [],
       may_be_capped: false,
     };
@@ -93,6 +97,7 @@ async function check_file(file: string): Promise<File_Report> {
   const issues = validate_sections(data).schema_issues;
   const missing_sections = issues.filter((issue) => issue.kind === "missing_section");
   const fallbacks = issues.filter((issue) => issue.kind === "invalid_subsection");
+  const found_elsewhere = issues.flatMap((issue) => (issue.kind === "found_elsewhere" ? [issue] : []));
   const unknown_keys = issues.filter((issue) => issue.kind === "unknown_key");
 
   return {
@@ -101,6 +106,7 @@ async function check_file(file: string): Promise<File_Report> {
     error: null,
     missing_sections,
     fallbacks,
+    found_elsewhere,
     unknown_keys,
     may_be_capped: issues.length >= MAX_SCHEMA_ISSUES,
   };
@@ -152,6 +158,18 @@ function print_file_report(report: File_Report) {
       issues.forEach((issue) =>
         console.log(`      ${format_path(issue.path.slice(1)) || "(whole subsection)"}: ${format_types(issue)}`),
       );
+    });
+  }
+
+  if (report.found_elsewhere.length > 0) {
+    console.log(
+      `  Found elsewhere (${report.found_elsewhere.length}), not read there by the app; if TikTok moved them, add the ` +
+        "place to newer_layout_locations in src/stores/constants.ts:",
+    );
+    report.found_elsewhere.forEach((issue) => {
+      const place = issue.found_in === null ? "at the top level" : `under ${issue.found_in}`;
+      const fit = issue.fits ? "matches the schema" : `doesn't match the schema (${format_types(issue)})`;
+      console.log(`    ${format_path([issue.section, ...issue.path])}: ${place}, ${fit}`);
     });
   }
 

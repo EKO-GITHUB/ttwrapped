@@ -15,6 +15,8 @@ export function render_row(item: Report_Item, expected?: string): string {
         : `${item.section}: section missing (got ${item.received})`;
     case "invalid_subsection":
       return `${format_location(item.section, item.path)}: expected ${format_expected(expected ?? derive_expected(item))}, got ${format_type_name(item.received)}`;
+    case "found_elsewhere":
+      return `${format_location(item.section, item.path)}: missing, but found ${format_found_in(item.found_in)} (${item.fits ? "format matches" : "format differs"})`;
     case "unknown_key":
       return `${format_location(item.section, item.path)}: ${format_count(item.count)} unrecognised ${item.count === 1 ? "field" : "fields"}`;
     case "unknown_section":
@@ -27,6 +29,12 @@ export function render_row(item: Report_Item, expected?: string): string {
 function derive_expected(item: Extract<Report_Item, { kind: "invalid_subsection" }>): string {
   const node = resolve_path(item.section, item.path);
   return node ? describe_expected(node) : "unknown";
+}
+
+function format_found_in(found_in: string): string {
+  if (found_in === "top_level") return "at the top level";
+  if (found_in === "unrecognised_section") return "under an unrecognised top-level section";
+  return `under ${found_in}`;
 }
 
 function format_location(section: string, path: string[]): string {

@@ -67,6 +67,52 @@ describe("build_report", () => {
     );
   });
 
+  test("a subsection found elsewhere is one 'missing, but found' line that names only keys the app knows", () => {
+    const data: Record<string, unknown> = generate_demo_data();
+    const activity = get_object_at(data, "Your Activity");
+    data["Secret Stuff"] = { "Like List": activity["Like List"] };
+    get_object_at(data, "Profile")["Favorite Sounds"] = [];
+    data["Watch History"] = activity["Watch History"];
+    delete activity["Like List"];
+    delete activity["Favorite Sounds"];
+    delete activity["Watch History"];
+
+    const report = build_report(validate_sections(data).schema_issues);
+    assert.ok(Report_Request_Schema.safeParse(report).success);
+    for (const item of report.items) assert.equal(check_report_item(item, report.schema_fp), "valid");
+    assert.ok(!JSON.stringify(report).includes("Secret"));
+
+    assert.deepEqual(
+      report.items.map((item) => render_row(item)),
+      [
+        "Profile: 1 unrecognised field",
+        "Your Activity > Favorite Sounds: missing, but found under Profile (format differs)",
+        "Your Activity > Like List: missing, but found under an unrecognised top-level section (format matches)",
+        "Your Activity > Watch History: missing, but found at the top level (format matches)",
+        "Top level: 2 unrecognised sections",
+      ],
+    );
+  });
+
+  test("a section that moved whole lists where its subsections went", () => {
+    const data: Record<string, unknown> = generate_demo_data();
+    data.Comments = data.Comment;
+    delete data.Comment;
+
+    const report = build_report(validate_sections(data).schema_issues);
+    assert.deepEqual(report.items, [
+      { kind: "missing_section", section: "Comment", received: "undefined" },
+      {
+        kind: "found_elsewhere",
+        section: "Comment",
+        path: ["Comments"],
+        found_in: "unrecognised_section",
+        fits: true,
+      },
+      { kind: "unknown_section", count: 1 },
+    ]);
+  });
+
   test("drops unknown key names and buckets counts per parent path", () => {
     const issues: Schema_Issue[] = [
       ...["A", "B", "C", "D", "E"].map((name) => unknown_key("Your Activity", ["Follower", name])),

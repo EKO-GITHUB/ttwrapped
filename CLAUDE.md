@@ -65,9 +65,9 @@ pnpm schema:check --json           # same, machine-readable (pnpm's banner goes 
 pnpm schema:generate               # infer one merged Zod schema from all exports
 ```
 
-- `schema:check` lists missing sections, fallen-back subsections (expected/received types) and unknown keys, printing
-  only normalized paths and type names. Exits 1 on missing sections, fallbacks or unreadable files; unknown keys alone
-  exit 0.
+- `schema:check` lists missing sections, fallen-back subsections (expected/received types), subsections found under
+  another top-level key and unknown keys, printing only normalized paths and type names. Exits 1 on missing sections,
+  fallbacks or unreadable files; unknown keys alone exit 0.
 - `schema:generate` writes `schema_samples/generated/TikTok_Data_Schema.generated.ts` (quicktype). It is a reference to
   diff against `src/types/TikTok_Data_Schema.ts` by hand; check it for personal data before copying anything.
 
@@ -290,7 +290,10 @@ without the user's click and confirmation, and nothing is sent in demo mode.
 - **Client**: `Schema_Drift_Notice` renders `Schema_Report_Button`. `build_report_details()`
   (`src/lib/schema_report/build_report.ts`) turns `schema_issues` into a value-free report: known schema paths (`[]`
   for arrays, `*` for records), JSON type names, and count buckets (1, 2, 3, 4 or more) for unknown keys and unknown
-  top-level sections, never their names. `Schema_Report_Dialog` previews the exact payload; `send_report.ts` POSTs it
+  top-level sections, never their names. A subsection missing from its place but found under another top-level key
+  (`validate_sections` scans for it) is one "missing, but found under ..." line: the key is named only when it is in
+  `FOUND_IN_VALUES` (a top-level key either layout uses), otherwise "unrecognised_section" or "top_level", plus
+  whether it still fits its schema. `Schema_Report_Dialog` previews the exact payload; `send_report.ts` POSTs it
   only on "Send report". One send per upload, and the only retry is a single user-initiated one after a network error.
 - **Route** (`src/app/api/schema-report/route.ts`): checks Content-Type, Origin/Sec-Fetch-Site, a 16 KiB ASCII-only
   body and the strict wire schema (`report_wire_schema.ts`), then re-validates every item against `TikTok_Data_Schema`

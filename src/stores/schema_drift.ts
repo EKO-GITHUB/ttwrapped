@@ -9,20 +9,26 @@ export type Subsection_Ref = {
 
 export type Json_Type_Name = "string" | "number" | "boolean" | "null" | "array" | "object" | "undefined";
 
-export type Schema_Issue_Kind = "missing_section" | "invalid_subsection" | "unknown_key";
+export type Schema_Issue_Kind = Schema_Issue["kind"];
 
 /**
  * One way an export differs from the schema. Holds no user data: `path` is normalized (array index -> "[]",
  * record key -> "*", unknown keys that do not look like field names -> "*") and only type names are kept.
  * `section` is the export's top-level key; for an unknown top-level key it is that key and `path` is empty.
+ *
+ * `found_elsewhere` adds to a missing subsection (`path` is `[subsection]`) that it was found under another top-level
+ * key: `found_in` is that key, named like an unknown key, or null when the subsection is a top-level key itself.
+ * `received` is the type found there and `fits` whether it still matches the subsection's schema.
  */
 export type Schema_Issue = {
   section: string;
-  kind: Schema_Issue_Kind;
   path: string[];
   expected: Json_Type_Name[];
   received: Json_Type_Name;
-};
+} & (
+  | { kind: "missing_section" | "invalid_subsection" | "unknown_key" }
+  | { kind: "found_elsewhere"; found_in: string | null; fits: boolean }
+);
 
 export type Issue_Collector = Map<string, Schema_Issue>;
 
@@ -45,7 +51,7 @@ export function finalize_issues(collector: Issue_Collector): Schema_Issue[] {
 
   const seen_areas = new Set<string>();
   const is_first_of_area = issues.map((issue) => {
-    if (issue.kind === "unknown_key") return false;
+    if (!is_unreadable_issue(issue)) return false;
     const area = get_area_label(issue);
     if (seen_areas.has(area)) return false;
     seen_areas.add(area);
@@ -147,8 +153,12 @@ export function did_subsection_fall_back(issues: Schema_Issue[], ref: Subsection
 
 /** Human-readable names of the parts that could not be read, e.g. "Your Activity › Favorite Sounds". */
 export function get_affected_areas(issues: Schema_Issue[]): string[] {
-  const areas = issues.filter((issue) => issue.kind !== "unknown_key").map(get_area_label);
+  const areas = issues.filter(is_unreadable_issue).map(get_area_label);
   return [...new Set(areas)];
+}
+
+function is_unreadable_issue(issue: Schema_Issue): boolean {
+  return issue.kind === "missing_section" || issue.kind === "invalid_subsection";
 }
 
 function get_area_label(issue: Schema_Issue): string {
@@ -212,7 +222,7 @@ function walk_unknown_keys(
   }
 }
 
-function get_expected_types(schema: z.core.$ZodType): Json_Type_Name[] {
+export function get_expected_types(schema: z.core.$ZodType): Json_Type_Name[] {
   const def = get_def(schema);
   switch (def.type) {
     case "string":

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { newer_layout_locations } from "@/stores/constants";
 import type { Json_Type_Name } from "@/stores/schema_drift";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 import { MAX_SEGMENT_LENGTH, REPORT_LOGIC_VERSION, SCHEMA_KEY_PATTERN } from "./report_constants";
@@ -122,6 +123,12 @@ export function check_report_item(
       if (!node || unwrap_all(node).def.type === "unknown") return "invalid";
       return node_accepts(node, item.received) ? "stale" : "valid";
     }
+    case "found_elsewhere": {
+      const node = resolve_path(item.section, item.path, root);
+      if (!node || item.found_in === item.section || resolve_path(item.found_in, item.path, root)) return "invalid";
+      if (is_newer_layout_location(item.section, item.path[0], item.found_in)) return "stale";
+      return client_fp === schema_fingerprint(root) ? "valid" : "stale";
+    }
     case "unknown_key": {
       const node = resolve_path(item.section, item.path, root);
       if (!node || unwrap_all(node).def.type !== "object") return "invalid";
@@ -135,18 +142,24 @@ export function check_report_item(
 }
 
 /**
- * 16 hex characters identifying the schema's structure plus REPORT_LOGIC_VERSION. A staleness signal for
- * count-only items, not a security control. Synchronous and memoised.
+ * 16 hex characters identifying the schema's structure, where the newer layout keeps each subsection, and
+ * REPORT_LOGIC_VERSION. A staleness signal for count-only and found-elsewhere items, not a security control.
+ * Synchronous and memoised.
  */
 export function schema_fingerprint(root: Root_Schema = TikTok_Data_Schema): string {
   const cached = fingerprints.get(root);
   if (cached) return cached;
 
-  const lines = [`logic|${REPORT_LOGIC_VERSION}`];
+  const lines = [`logic|${REPORT_LOGIC_VERSION}`, `layout|${JSON.stringify(newer_layout_locations)}`];
   visit_schema(root, [], (node, path) => lines.push(`${path.join("\u001f")}|${node.def.type}`));
   const fingerprint = fnv1a_64(lines.join("\n"));
   fingerprints.set(root, fingerprint);
   return fingerprint;
+}
+
+function is_newer_layout_location(section: string, subsection: string, key: string): boolean {
+  const locations: Partial<Record<string, Partial<Record<string, string[]>>>> = newer_layout_locations;
+  return locations[section]?.[subsection]?.includes(key) ?? false;
 }
 
 /** FNV-1a 64 over the UTF-8 bytes of the text, as 16 lowercase hex characters. */

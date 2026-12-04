@@ -275,6 +275,42 @@ describe("POST /api/schema-report in dry-run mode", () => {
       "invalid_report",
       "bad_envelope",
     ],
+    [
+      "a found-elsewhere location the app does not know",
+      () =>
+        make_request(
+          report([
+            {
+              kind: "found_elsewhere",
+              section: "Your Activity",
+              path: ["Like List"],
+              found_in: "hello",
+              fits: true,
+            } as unknown as Report_Item,
+          ]),
+        ),
+      422,
+      "invalid_report",
+      "bad_schema",
+    ],
+    [
+      "a subsection found in its own section",
+      () =>
+        make_request(
+          report([
+            {
+              kind: "found_elsewhere",
+              section: "Your Activity",
+              path: ["Like List"],
+              found_in: "Your Activity",
+              fits: true,
+            },
+          ]),
+        ),
+      422,
+      "invalid_report",
+      "bad_item",
+    ],
     ["no items", () => make_request(report([])), 422, "invalid_report", "bad_schema"],
     ["a wrong version", () => make_request({ ...report(VALID_ITEMS), v: 2 }), 422, "invalid_report", "bad_schema"],
   ];

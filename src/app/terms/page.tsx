@@ -74,9 +74,10 @@ const SECTIONS: Prose_Section[] = [
         <p>
           <strong>Format reports:</strong> If part of your export can&apos;t be read, you may choose to send a format
           report. Nothing is sent unless you review the report and confirm. It contains only TikTok section and field
-          names that TTWrapped already knows, data types, how many new fields or sections were found, and technical
-          details about the report and TTWrapped itself, never values from your export, and it is published publicly and
-          permanently as an issue in our{" "}
+          names that TTWrapped already knows, data types, how many new fields or sections were found, where a part
+          TTWrapped knows turned up if TikTok moved it (naming only places TTWrapped knows) and whether it still has the
+          expected format, and technical details about the report and TTWrapped itself, never values from your export,
+          and it is published publicly and permanently as an issue in our{" "}
           <a
             href={ISSUES_URL}
             className={prose_link}

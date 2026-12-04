@@ -12,6 +12,7 @@ import {
   schema_fingerprint,
 } from "@/lib/schema_report/schema_walker";
 import {
+  Profile_Schema,
   TikTok_Data_Schema,
   Watch_History_Item_Schema,
   Watch_History_Schema,
@@ -210,6 +211,44 @@ describe("check_report_item rejects forged paths", () => {
     );
     assert.equal(is_valid_envelope([{ kind: "unrecognised_export", sections_found: "0" }, follower]), false);
     assert.equal(is_valid_envelope([{ kind: "unrecognised_export", sections_found: "0" }]), true);
+  });
+});
+
+describe("check_report_item on a subsection found elsewhere", () => {
+  const found = (found_in: string, subsection = "Like List"): Report_Item => ({
+    kind: "found_elsewhere",
+    section: "Your Activity",
+    path: [subsection],
+    found_in,
+    fits: true,
+  });
+
+  test("valid under a key the app does not look in, under an unrecognised key, or at the top level", () => {
+    for (const found_in of ["Profile", "Profile And Settings", "unrecognised_section", "top_level"]) {
+      assert.equal(check_report_item(found(found_in), fp), "valid", found_in);
+    }
+  });
+
+  test("stale where the newer layout already looks, or when the client's fingerprint differs", () => {
+    assert.equal(check_report_item(found("Likes and Favorites"), fp), "stale");
+    assert.equal(check_report_item(found("Profile"), "0000000000000000"), "stale");
+  });
+
+  test("invalid in its own section, for a name that is not one of its subsections, or where that name belongs", () => {
+    assert.equal(check_report_item(found("Your Activity"), fp), "invalid");
+    assert.equal(check_report_item(found("Profile", "Comments"), fp), "invalid");
+    assert.equal(check_report_item(found("Profile", "Follower List"), fp), "invalid");
+
+    const shared = TikTok_Data_Schema.extend({ Profile: Profile_Schema.extend({ "Like List": z.object({}) }) });
+    assert.equal(check_report_item(found("Profile"), schema_fingerprint(shared), shared), "invalid");
+  });
+
+  test("the wire schema names only keys the app knows and takes a single subsection", () => {
+    const valid = found("Income+ Wallet");
+    assert.ok(Report_Item_Schema.safeParse(valid).success);
+    assert.ok(!Report_Item_Schema.safeParse({ ...valid, found_in: "Secret Section" }).success);
+    assert.ok(!Report_Item_Schema.safeParse({ ...valid, path: ["Like List", "ItemFavoriteList"] }).success);
+    assert.ok(!Report_Item_Schema.safeParse({ ...valid, fits: "yes" }).success);
   });
 });
 
