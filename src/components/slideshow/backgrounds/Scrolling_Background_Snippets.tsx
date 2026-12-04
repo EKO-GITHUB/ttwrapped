@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import React, { useState } from "react";
+import { useReduced_Motion } from "@/hooks/useReduced_Motion";
 import { useData_store } from "@/stores/useData_store";
 
 const TOTAL_BACKGROUNDS = 93;
@@ -67,6 +68,7 @@ export function Scrolling_Background_Snippets() {
 
 function Scrolling_Column({ index, background_indices, duration }: Scrolling_Column_Props) {
   const is_exporting = useData_store((state) => state.is_exporting);
+  const reduced_motion = useReduced_Motion();
 
   const direction = index % 2 === 0 ? -1 : 1;
   const total_height = SNIPPETS_PER_COLUMN * (SNIPPET_HEIGHT + SNIPPET_GAP);
@@ -94,7 +96,7 @@ function Scrolling_Column({ index, background_indices, duration }: Scrolling_Col
       className="relative flex-shrink-0"
       style={{ width: "115px" }}
     >
-      {!is_exporting ? (
+      {!is_exporting && !reduced_motion ? (
         <motion.div
           className="flex flex-col"
           style={{ gap: `${SNIPPET_GAP}px` }}

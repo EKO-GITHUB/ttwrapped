@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,8 @@ export default function Story_Slideshow() {
   const [is_paused, set_is_paused] = useState(false);
   const [progress, set_progress] = useState(0);
 
+  const container_ref = useRef<HTMLDivElement>(null);
+  const progress_ref = useRef(0);
   const animation_frame_ref = useRef<number | null>(null);
   const start_time_ref = useRef<number | null>(null);
   const paused_progress_ref = useRef(0);
@@ -24,31 +27,66 @@ export default function Story_Slideshow() {
   const schema_issues = useData_store((state) => state.schema_issues);
   const go_to_complete = useData_store((state) => state.go_to_complete);
 
+  const update_progress = useCallback((value: number) => {
+    progress_ref.current = value;
+    set_progress(value);
+  }, []);
+
   const go_next = useCallback(() => {
     if (current_index < slides.length - 1) {
       set_current_index((prev) => prev + 1);
-      set_progress(0);
+      update_progress(0);
       paused_progress_ref.current = 0;
       start_time_ref.current = null;
     } else {
       go_to_complete();
     }
-  }, [current_index, slides.length, go_to_complete]);
+  }, [current_index, slides.length, go_to_complete, update_progress]);
 
   const go_prev = useCallback(() => {
     if (current_index > 0) {
       set_current_index((prev) => prev - 1);
     }
-    set_progress(0);
+    update_progress(0);
     paused_progress_ref.current = 0;
     start_time_ref.current = null;
-  }, [current_index]);
+  }, [current_index, update_progress]);
+
+  const toggle_pause = useCallback(() => set_is_paused((prev) => !prev), []);
+
+  useEffect(() => {
+    container_ref.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const handle_key_down = (event: KeyboardEvent) => {
+      const on_button = event.target instanceof HTMLButtonElement;
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        go_next();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        go_prev();
+      } else if (event.key === " " && !on_button) {
+        event.preventDefault();
+        toggle_pause();
+      } else if (event.key === "Escape") {
+        go_to_complete();
+      } else if (event.key === "Tab" && container_ref.current) {
+        keep_focus_inside(container_ref.current, event);
+      }
+    };
+
+    window.addEventListener("keydown", handle_key_down);
+    return () => window.removeEventListener("keydown", handle_key_down);
+  }, [go_next, go_prev, go_to_complete, toggle_pause]);
 
   useEffect(() => {
     if (slides.length === 0) return;
 
     if (is_paused) {
-      paused_progress_ref.current = progress;
+      paused_progress_ref.current = progress_ref.current;
       if (animation_frame_ref.current) {
         cancelAnimationFrame(animation_frame_ref.current);
       }
@@ -68,10 +106,10 @@ export default function Story_Slideshow() {
         paused_progress_ref.current + (elapsed / remaining_duration) * (100 - paused_progress_ref.current);
 
       if (new_progress >= 100) {
-        set_progress(100);
+        update_progress(100);
         go_next();
       } else {
-        set_progress(new_progress);
+        update_progress(new_progress);
         animation_frame_ref.current = requestAnimationFrame(animate);
       }
     };
@@ -80,7 +118,7 @@ export default function Story_Slideshow() {
       animation_frame_ref.current = requestAnimationFrame(animate);
     };
 
-    if (paused_progress_ref.current === 0 && progress === 0) {
+    if (paused_progress_ref.current === 0 && progress_ref.current === 0) {
       const pause_timer = setTimeout(start_animation, SLIDE_PAUSE);
       return () => {
         clearTimeout(pause_timer);
@@ -96,61 +134,104 @@ export default function Story_Slideshow() {
         }
       };
     }
-  }, [current_index, is_paused, go_next, slides.length]);
+  }, [current_index, is_paused, go_next, slides.length, update_progress]);
 
   if (slides.length === 0) {
     return <Slideshow_Validation_Error affected_areas={get_affected_areas(schema_issues)} />;
   }
 
-  const handle_click = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const width = rect.width;
-
-    if (x < width / 3) {
-      go_prev();
-    } else if (x > (width * 2) / 3) {
-      go_next();
-    } else {
-      set_is_paused((prev) => !prev);
-    }
-  };
-
   const current_slide = slides[current_index];
+  const invert_colors = current_index == 0;
 
   return (
-    <div className="h-[100dvh]">
-      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black">
+    <MotionConfig reducedMotion="user">
+      <div className="h-[100dvh]">
         <div
-          className="relative flex h-full w-full flex-col overflow-hidden"
-          onClick={handle_click}
+          ref={container_ref}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Your TikTok Wrapped"
+          tabIndex={-1}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black outline-none"
         >
-          <Animated_Background slide_id={current_slide.id} />
+          <div className="relative flex h-full w-full flex-col overflow-hidden">
+            <Animated_Background slide_id={current_slide.id} />
 
-          <div className="relative z-10 flex flex-1 flex-col">
-            <Progress_Bar
-              total={slides.length}
-              current_index={current_index}
-              progress={progress}
-            />
+            <div className="relative z-10 flex flex-1 flex-col">
+              <Progress_Bar
+                total={slides.length}
+                current_index={current_index}
+                progress={progress}
+              />
+              <p
+                className="sr-only"
+                aria-live="polite"
+              >
+                Slide {current_index + 1} of {slides.length}
+              </p>
 
-            <Close_Button
-              on_click={go_to_complete}
-              invert_colors={current_index == 0}
-            />
-            <Slide_Content>{current_slide.content}</Slide_Content>
-            <Navigation_Hints
-              show_prev={current_index > 0}
-              invert_colors={current_index == 0}
-            />
-            <Status_Text
-              is_paused={is_paused}
-              invert_colors={current_index == 0}
-            />
+              <Slide_Content>{current_slide.content}</Slide_Content>
+              <Navigation_Zones
+                is_paused={is_paused}
+                on_prev={go_prev}
+                on_toggle_pause={toggle_pause}
+                on_next={go_next}
+              />
+              <Navigation_Hints
+                show_prev={current_index > 0}
+                invert_colors={invert_colors}
+              />
+              <Close_Button
+                on_click={go_to_complete}
+                invert_colors={invert_colors}
+              />
+              <Status_Text
+                is_paused={is_paused}
+                invert_colors={invert_colors}
+              />
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </MotionConfig>
+  );
+}
+
+function Navigation_Zones({
+  is_paused,
+  on_prev,
+  on_toggle_pause,
+  on_next,
+}: {
+  is_paused: boolean;
+  on_prev: () => void;
+  on_toggle_pause: () => void;
+  on_next: () => void;
+}) {
+  const zone_class =
+    "absolute inset-y-0 w-1/3 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400 focus-visible:ring-inset";
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Previous slide"
+        onClick={on_prev}
+        className={cn(zone_class, "left-0")}
+      />
+      <button
+        type="button"
+        aria-label={is_paused ? "Resume slideshow" : "Pause slideshow"}
+        onClick={on_toggle_pause}
+        className={cn(zone_class, "left-1/3")}
+      />
+      <button
+        type="button"
+        aria-label="Next slide"
+        onClick={on_next}
+        className={cn(zone_class, "right-0")}
+      />
+    </>
   );
 }
 
@@ -180,18 +261,20 @@ function Progress_Bar({ total, current_index, progress }: { total: number; curre
 function Close_Button({ on_click, invert_colors }: { on_click: () => void; invert_colors: boolean }) {
   return (
     <button
-      onClick={(e) => {
-        e.stopPropagation();
-        on_click();
-      }}
+      type="button"
+      aria-label="Close slideshow"
+      onClick={on_click}
       className={cn(
-        "absolute top-4 right-4 rounded-full p-2 hover:cursor-pointer",
+        "absolute top-4 right-4 z-10 rounded-full p-2 hover:cursor-pointer focus-visible:ring-4 focus-visible:ring-sky-400 focus-visible:outline-none",
         invert_colors
           ? "text-black/80 hover:bg-black/20 hover:text-black"
           : "text-white/80 hover:bg-white/20 hover:text-white",
       )}
     >
-      <X className="h-6 w-6" />
+      <X
+        className="h-6 w-6"
+        aria-hidden="true"
+      />
     </button>
   );
 }
@@ -217,8 +300,28 @@ function Navigation_Hints({ show_prev, invert_colors }: { show_prev: boolean; in
 
 function Status_Text({ is_paused, invert_colors }: { is_paused: boolean; invert_colors?: boolean }) {
   return (
-    <div className={cn("p-4 text-center text-sm", invert_colors ? "text-black/80" : "text-white/80")}>
-      {is_paused ? "Paused - tap center to resume" : "Tap to navigate"}
+    <div
+      aria-hidden="true"
+      className={cn("pointer-events-none p-4 text-center text-sm", invert_colors ? "text-black/80" : "text-white/80")}
+    >
+      {is_paused ? "Paused - tap the center or press Space to resume" : "Tap or use the arrow keys to navigate"}
     </div>
   );
+}
+
+function keep_focus_inside(container: HTMLElement, event: KeyboardEvent) {
+  const focusable = Array.from(container.querySelectorAll<HTMLElement>("button:not([disabled])"));
+  if (focusable.length === 0) return;
+
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+
+  if (event.shiftKey && (active === first || active === container)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !container.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
 }

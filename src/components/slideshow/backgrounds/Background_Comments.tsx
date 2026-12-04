@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { REDUCED_MOTION_FRAMES } from "@/components/slideshow/backgrounds/useCanvasAnimation";
+import { useReduced_Motion } from "@/hooks/useReduced_Motion";
 import { useData_store } from "@/stores/useData_store";
 
 type Speech_Bubble = {
@@ -23,6 +25,7 @@ type Speech_Bubble = {
 export function Background_Comments() {
   const canvas_ref = useRef<HTMLCanvasElement>(null);
   const is_exporting = useData_store((state) => state.is_exporting);
+  const reduced_motion = useReduced_Motion();
 
   useEffect(() => {
     const canvas = canvas_ref.current;
@@ -193,17 +196,26 @@ export function Background_Comments() {
         draw_speech_bubble(bubble);
       });
 
-      animation_frame = requestAnimationFrame(animate);
+      if (!reduced_motion) animation_frame = requestAnimationFrame(animate);
     };
 
-    animation_frame = requestAnimationFrame(animate);
-    window.addEventListener("resize", resize_canvas);
+    const handle_resize = () => {
+      resize_canvas();
+      if (reduced_motion) animate();
+    };
+
+    if (reduced_motion) {
+      for (let frame = 0; frame < REDUCED_MOTION_FRAMES; frame++) animate();
+    } else {
+      animation_frame = requestAnimationFrame(animate);
+    }
+    window.addEventListener("resize", handle_resize);
 
     return () => {
       cancelAnimationFrame(animation_frame);
-      window.removeEventListener("resize", resize_canvas);
+      window.removeEventListener("resize", handle_resize);
     };
-  }, [is_exporting]);
+  }, [is_exporting, reduced_motion]);
 
   return (
     <canvas
