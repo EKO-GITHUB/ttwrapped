@@ -1,5 +1,6 @@
-import { FileQuestion, ShoppingBag, ShoppingCart } from "lucide-react";
+import { ShoppingBag, ShoppingCart } from "lucide-react";
 import Activity_Map from "@/components/custom/Activity_Map";
+import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
@@ -68,15 +69,12 @@ function No_Data() {
       title="Ads & Tracking"
       icon={<ShoppingBag className="h-6 w-6" />}
     >
-      <div
-        className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-muted/50 p-12 text-center`}
-      >
-        <div className="mb-4 text-muted-foreground">
-          <FileQuestion className="h-12 w-12" />
-        </div>
-        <h3 className="mb-2 text-lg font-semibold text-foreground/80">{"No Data"}</h3>
-        <p className="text-sm text-muted-foreground">{"There is no TikTok Shop data"}</p>
-      </div>
+      <Empty_State
+        variant="no_items"
+        icon={ShoppingBag}
+        title="No TikTok Shop activity"
+        description="Your export has no TikTok Shop browsing or cart history. It fills in after you browse or add items in TikTok Shop and request a new export."
+      />
     </Data_Section_Card>
   );
 }

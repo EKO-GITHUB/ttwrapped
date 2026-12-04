@@ -1,18 +1,16 @@
 import { Code } from "lucide-react";
-import Icon_Section from "./Icon_Section";
+import Data_Section_Card from "@/components/layout/Data_Section_Card";
 
 export default function Tech_Stack_Section() {
   return (
-    <Icon_Section
+    <Data_Section_Card
       value="tech"
       icon={<Code className="h-6 w-6" />}
       title="Modern Tech Stack"
-      bg_color="bg-blue-100"
-      icon_color="text-blue-600"
     >
       <div className="space-y-4">
         <div className="space-y-2">
-          <h4 className="text-sm font-medium text-foreground/80">Frontend Framework</h4>
+          <h3 className="text-sm font-medium text-foreground/80">Frontend Framework</h3>
           <ul className="space-y-1.5 text-sm text-muted-foreground">
             <li className="flex items-start">
               <span className="mt-0.5 mr-2 text-blue-500">▸</span>
@@ -38,7 +36,7 @@ export default function Tech_Stack_Section() {
         </div>
 
         <div className="space-y-2">
-          <h4 className="text-sm font-medium text-foreground/80">Data & Validation</h4>
+          <h3 className="text-sm font-medium text-foreground/80">Data & Validation</h3>
           <ul className="space-y-1.5 text-sm text-muted-foreground">
             <li className="flex items-start">
               <span className="mt-0.5 mr-2 text-blue-500">▸</span>
@@ -58,7 +56,7 @@ export default function Tech_Stack_Section() {
         </div>
 
         <div className="space-y-2">
-          <h4 className="text-sm font-medium text-foreground/80">UI & Styling</h4>
+          <h3 className="text-sm font-medium text-foreground/80">UI & Styling</h3>
           <ul className="space-y-1.5 text-sm text-muted-foreground">
             <li className="flex items-start">
               <span className="mt-0.5 mr-2 text-blue-500">▸</span>
@@ -76,7 +74,7 @@ export default function Tech_Stack_Section() {
         </div>
 
         <div className="space-y-2">
-          <h4 className="text-sm font-medium text-foreground/80">Privacy First</h4>
+          <h3 className="text-sm font-medium text-foreground/80">Privacy First</h3>
           <ul className="space-y-1.5 text-sm text-muted-foreground">
             <li className="flex items-start">
               <span className="mt-0.5 mr-2 text-blue-500">▸</span>
@@ -89,7 +87,7 @@ export default function Tech_Stack_Section() {
         </div>
 
         <div className="space-y-2">
-          <h4 className="text-sm font-medium text-foreground/80">Hosting</h4>
+          <h3 className="text-sm font-medium text-foreground/80">Hosting</h3>
           <ul className="space-y-1.5 text-sm text-muted-foreground">
             <li className="flex items-start">
               <span className="mt-0.5 mr-2 text-blue-500">▸</span>
@@ -108,6 +106,6 @@ export default function Tech_Stack_Section() {
           </ul>
         </div>
       </div>
-    </Icon_Section>
+    </Data_Section_Card>
   );
 }

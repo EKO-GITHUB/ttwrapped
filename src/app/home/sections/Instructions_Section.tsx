@@ -117,8 +117,8 @@ export default function Instructions_Section() {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="-left-4 h-7 w-7 cursor-pointer sm:-left-12 sm:h-8 sm:w-8" />
-        <CarouselNext className="-right-4 h-7 w-7 cursor-pointer sm:-right-12 sm:h-8 sm:w-8" />
+        <CarouselPrevious className="-left-6 cursor-pointer sm:-left-12" />
+        <CarouselNext className="-right-6 cursor-pointer sm:-right-12" />
       </Carousel>
 
       <div className="mt-3 text-center text-sm text-muted-foreground sm:mt-4 sm:text-xs">

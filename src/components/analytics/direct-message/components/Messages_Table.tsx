@@ -3,13 +3,14 @@
 import { Filter, MessageCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import Data_Table from "@/components/analytics/shared/Data_Table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Flat_Message, messages_table_columns } from "./Messages_Table_Columns";
 
 export default function Messages_Table({ messages }: { messages: Flat_Message[] }) {
   const [selected_conversation, set_selected_conversation] = useState<string>("all");
 
   const unique_conversations = useMemo(() => {
-    const conversations = new Set(messages.map((m) => m.conversation_with));
+    const conversations = new Set(messages.map((m) => m.conversation_with).filter((name) => name !== ""));
     return Array.from(conversations).sort();
   }, [messages]);
 
@@ -20,7 +21,7 @@ export default function Messages_Table({ messages }: { messages: Flat_Message[] 
 
   return (
     <div className="grid grid-cols-1 gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h4 className="flex items-center gap-2 font-semibold text-foreground">
           <MessageCircle className="h-5 w-5" />
           Messages
@@ -32,21 +33,28 @@ export default function Messages_Table({ messages }: { messages: Flat_Message[] 
 
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-muted-foreground" />
-          <select
+          <Select
             value={selected_conversation}
-            onChange={(e) => set_selected_conversation(e.target.value)}
-            className="rounded border border-slate-300 bg-background px-3 py-1.5 text-sm text-foreground transition-colors hover:border-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+            onValueChange={set_selected_conversation}
           >
-            <option value="all">All Conversations</option>
-            {unique_conversations.map((conversation) => (
-              <option
-                key={conversation}
-                value={conversation}
-              >
-                {conversation}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              aria-label="Filter by conversation"
+              className="w-48"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Conversations</SelectItem>
+              {unique_conversations.map((conversation) => (
+                <SelectItem
+                  key={conversation}
+                  value={conversation}
+                >
+                  {conversation}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 

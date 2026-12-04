@@ -1,14 +1,12 @@
 import { Lock } from "lucide-react";
-import Icon_Section from "./Icon_Section";
+import Data_Section_Card from "@/components/layout/Data_Section_Card";
 
 export default function Privacy_Section() {
   return (
-    <Icon_Section
+    <Data_Section_Card
       value="privacy"
       icon={<Lock className="h-6 w-6" />}
       title="Your Privacy First"
-      bg_color="bg-green-100"
-      icon_color="text-green-600"
     >
       <div className="space-y-4 text-muted-foreground">
         <p>
@@ -80,6 +78,6 @@ export default function Privacy_Section() {
           Your data is yours. We believe privacy should be the default, not a premium feature.
         </p>
       </div>
-    </Icon_Section>
+    </Data_Section_Card>
   );
 }

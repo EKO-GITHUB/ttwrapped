@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
 
 export default function Deleted_Posts_Section({ deleted_posts }: { deleted_posts: unknown[] }) {
   if (!deleted_posts || deleted_posts.length === 0) {
@@ -18,13 +19,16 @@ export default function Deleted_Posts_Section({ deleted_posts }: { deleted_posts
           className="border-none"
         >
           <AccordionTrigger className="py-2 hover:no-underline">
-            <div className="flex items-center gap-2">
-              <Trash2 className="h-4 w-4 text-red-500" />
+            <span className="flex items-center gap-2">
+              <Trash2 className="h-4 w-4 text-muted-foreground" />
               <span className="font-semibold text-foreground">Recently Deleted Posts</span>
-              <span className="rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+              <Badge
+                variant="secondary"
+                shape="count"
+              >
                 {deleted_posts.length}
-              </span>
-            </div>
+              </Badge>
+            </span>
           </AccordionTrigger>
           <AccordionContent>
             <div className="space-y-3 pt-2">

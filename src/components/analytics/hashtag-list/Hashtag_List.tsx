@@ -16,12 +16,11 @@ export default function Hashtag_List() {
         value="hashtags"
         title="Hashtags"
         icon={<Hash className="h-6 w-6" />}
-        badge={0}
+        has_error
       >
         <Empty_State
-          message="Your Activity Error"
-          description="There is an issue with parsing the data in 'Your Activity' in your user_data_tiktok.json"
-          highlighted_section={"Your Activity"}
+          variant="parse_error"
+          section="Your Activity"
         />
       </Data_Section_Card>
     );

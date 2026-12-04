@@ -1,14 +1,13 @@
 import { Bug, ExternalLink, GitFork, Github, Star } from "lucide-react";
-import Icon_Section from "./Icon_Section";
+import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { Button } from "@/components/ui/button";
 
 export default function Open_Source_Section() {
   return (
-    <Icon_Section
+    <Data_Section_Card
       value="github"
       icon={<Github className="h-6 w-6" />}
       title="Open Source"
-      bg_color="bg-purple-100"
-      icon_color="text-purple-600"
     >
       <div className="space-y-4">
         <p className="text-muted-foreground">
@@ -17,7 +16,7 @@ export default function Open_Source_Section() {
         </p>
 
         <div className="space-y-2">
-          <h4 className="text-sm font-medium text-foreground/80">Get Involved</h4>
+          <h3 className="text-sm font-medium text-foreground/80">Get Involved</h3>
           <ul className="space-y-1.5 text-sm text-muted-foreground">
             <li className="flex items-start">
               <Star className="mt-0.5 mr-2 h-4 w-4 flex-shrink-0 text-purple-500" />
@@ -38,18 +37,22 @@ export default function Open_Source_Section() {
         </div>
 
         <div className={"flex justify-center"}>
-          <a
-            href="https://github.com/EKO-GITHUB/ttwrapped"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
+          <Button
+            asChild
+            variant="outline"
           >
-            <Github className="mr-2 h-4 w-4" />
-            View on GitHub
-            <ExternalLink className="ml-2 h-4 w-4" />
-          </a>
+            <a
+              href="https://github.com/EKO-GITHUB/ttwrapped"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Github />
+              View on GitHub
+              <ExternalLink />
+            </a>
+          </Button>
         </div>
       </div>
-    </Icon_Section>
+    </Data_Section_Card>
   );
 }

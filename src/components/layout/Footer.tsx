@@ -5,6 +5,8 @@ import { cn, page_container } from "@/lib/utils";
 
 const FEATURES = ["100% open source", "Privacy-first", "Client-side processing"];
 
+const legal_link_class = "inline-flex min-h-11 items-center underline transition-colors hover:text-foreground/80";
+
 export default function Footer() {
   const current_year = new Date().getFullYear();
 
@@ -87,9 +89,19 @@ function Author_Link() {
 
 function Legal_Links() {
   return (
-    <div className="flex items-center gap-4 text-xs text-foreground underline transition-colors hover:text-foreground/80">
-      <Link href="/terms">Terms of Service</Link>
-      <Link href="/usage">Usage Guidelines</Link>
+    <div className="flex items-center gap-4 text-sm text-foreground">
+      <Link
+        href="/terms"
+        className={legal_link_class}
+      >
+        Terms of Service
+      </Link>
+      <Link
+        href="/usage"
+        className={legal_link_class}
+      >
+        Usage Guidelines
+      </Link>
     </div>
   );
 }

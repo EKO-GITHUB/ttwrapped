@@ -1,4 +1,5 @@
 import { Filter, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import Filter_Select from "./Filter_Select";
 
 export default function Filter_Bar({
@@ -49,13 +50,15 @@ export default function Filter_Bar({
         </div>
 
         {has_active_filters && (
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={on_clear_filters}
-            className="flex items-center gap-1.5 rounded-md bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
           >
-            <X className="h-3.5 w-3.5" />
+            <X />
             Clear Filters
-          </button>
+          </Button>
         )}
       </div>
     </div>

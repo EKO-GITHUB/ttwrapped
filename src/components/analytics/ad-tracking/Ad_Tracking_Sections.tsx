@@ -1,9 +1,10 @@
 "use client";
 
-import { Activity, FileQuestion, Filter, Target, X } from "lucide-react";
+import { Activity, Filter, Target, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useData_store } from "@/stores/useData_store";
 import { Off_TikTok_Activity_DataList } from "@/types/TikTok_Data_Schema";
@@ -20,11 +21,11 @@ export default function Ad_Tracking_Sections() {
         value="ad-tracking"
         title="Ads & Tracking"
         icon={<Target className="h-6 w-6" />}
+        has_error
       >
         <Empty_State
-          message="Ads And Data Error"
-          description="There is an issue with parsing the data in 'Ads And Data' in your user_data_tiktok.json"
-          highlighted_section={"Ads and data"}
+          variant="parse_error"
+          section="Ads and data"
         />
       </Data_Section_Card>
     );
@@ -176,13 +177,15 @@ function Filter_Bar({
         </div>
 
         {has_active_filters && (
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={on_clear_filters}
-            className="flex items-center gap-1.5 rounded-md bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
           >
-            <X className="h-3.5 w-3.5" />
+            <X />
             Clear Filters
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -245,15 +248,12 @@ function No_Data() {
       title="Ads & Tracking"
       icon={<Target className="h-6 w-6" />}
     >
-      <div
-        className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-muted/50 p-12 text-center`}
-      >
-        <div className="mb-4 text-muted-foreground">
-          <FileQuestion className="h-12 w-12" />
-        </div>
-        <h3 className="mb-2 text-lg font-semibold text-foreground/80">{"No Data"}</h3>
-        <p className="text-sm text-muted-foreground">{"There is no Ad Tracking data"}</p>
-      </div>
+      <Empty_State
+        variant="no_items"
+        icon={Target}
+        title="No ad or tracking data"
+        description="Your export has no ad interest categories and no off-TikTok activity, so there is nothing to show here."
+      />
     </Data_Section_Card>
   );
 }

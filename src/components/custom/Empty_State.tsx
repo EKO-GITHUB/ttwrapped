@@ -1,106 +1,131 @@
-import { FileQuestion } from "lucide-react";
-import React from "react";
+import { AlertCircle, FileWarning, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { type TikTok_Data, TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 
-export default function Empty_State({
-  message = "No data available",
+type Export_Section = keyof TikTok_Data;
+
+const EXPORT_SECTIONS = Object.keys(TikTok_Data_Schema.shape) as Export_Section[];
+
+type Empty_State_Props = { action?: ReactNode; className?: string } & (
+  | { variant: "no_items"; icon: LucideIcon; title: string; description: string }
+  | { variant: "parse_error"; section: Export_Section }
+);
+
+/**
+ * One empty or error state for every data region. `no_items` says why a section has nothing to show; `parse_error`
+ * names the part of the export that couldn't be read, marks it in the list of the export's top-level keys and links
+ * to the troubleshooting tips.
+ */
+export default function Empty_State(props: Empty_State_Props) {
+  if (props.variant === "parse_error") {
+    return (
+      <Empty_State_Frame
+        icon={FileWarning}
+        title="This section couldn't be read"
+        description={`The "${props.section}" part of your export is missing or in a format TTWrapped doesn't recognize yet, usually because TikTok changed its export.`}
+        action={props.action ?? <Troubleshooting_Link />}
+        className={props.className}
+      >
+        <Export_Section_List failing_section={props.section} />
+      </Empty_State_Frame>
+    );
+  }
+
+  return (
+    <Empty_State_Frame
+      icon={props.icon}
+      title={props.title}
+      description={props.description}
+      action={props.action}
+      className={props.className}
+    />
+  );
+}
+
+function Empty_State_Frame({
+  icon: Icon,
+  title,
   description,
-  icon,
-  className = "",
-  highlighted_section,
+  action,
+  className,
+  children,
 }: {
-  message?: string;
-  description?: string;
-  icon?: React.ReactNode;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  action?: ReactNode;
   className?: string;
-  highlighted_section:
-    | "Ads and data"
-    | "App Settings"
-    | "Comment"
-    | "Direct Message"
-    | "Income Plus Wallet Transactions"
-    | "Location Review"
-    | "Post"
-    | "Profile"
-    | "TikTok Shop"
-    | "Tiktok Live"
-    | "Your Activity";
+  children?: ReactNode;
 }) {
   return (
-    <div
-      className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-muted/50 p-12 text-center ${className}`}
-    >
-      <div className="mb-4 text-muted-foreground">{icon || <FileQuestion className="h-12 w-12" />}</div>
-      <h3 className="mb-2 text-lg font-semibold text-foreground/80">{message}</h3>
-      {description && <p className="text-sm text-muted-foreground">{description}</p>}
-      <div className={"grid w-max max-w-full min-w-0 justify-start overflow-x-auto text-start text-xs"}>
-        <p className="text-muted-foreground">{"{"}</p>
-        <p>
-          <span className={cn("ml-4", highlighted_section == "Ads and data" ? "text-destructive" : "text-foreground")}>
-            {'    "Ads and data": {...}'}
-          </span>
-        </p>
-        <p>
-          <span className={cn("ml-4", highlighted_section == "App Settings" ? "text-destructive" : "text-foreground")}>
-            {'    "App Settings": {...}'}
-          </span>
-        </p>
-        <p>
-          <span className={cn("ml-4", highlighted_section == "Comment" ? "text-destructive" : "text-foreground")}>
-            {'    "Comment": {...}'}
-          </span>
-        </p>
-        <p>
-          <span
-            className={cn("ml-4", highlighted_section == "Direct Message" ? "text-destructive" : "text-foreground")}
-          >
-            {'    "Direct Message": {...}'}
-          </span>
-        </p>
-        <p>
-          <span
-            className={cn(
-              "ml-4",
-              highlighted_section == "Income Plus Wallet Transactions" ? "text-destructive" : "text-foreground",
-            )}
-          >
-            {'    "Income Plus Wallet Transactions": {...}'}
-          </span>
-        </p>
-        <p>
-          <span
-            className={cn("ml-4", highlighted_section == "Location Review" ? "text-destructive" : "text-foreground")}
-          >
-            {'    "Location Review": {...}'}
-          </span>
-        </p>
-        <p>
-          <span className={cn("ml-4", highlighted_section == "Post" ? "text-destructive" : "text-foreground")}>
-            {'    "Post": {...}'}
-          </span>
-        </p>
-        <p>
-          <span className={cn("ml-4", highlighted_section == "Profile" ? "text-destructive" : "text-foreground")}>
-            {'    "Profile": {...}'}
-          </span>
-        </p>
-        <p>
-          <span className={cn("ml-4", highlighted_section == "TikTok Shop" ? "text-destructive" : "text-foreground")}>
-            {'    "TikTok Shop": {...}'}
-          </span>
-        </p>
-        <p>
-          <span className={cn("ml-4", highlighted_section == "Tiktok Live" ? "text-destructive" : "text-foreground")}>
-            {'    "Tiktok Live": {...}'}
-          </span>
-        </p>
-        <p>
-          <span className={cn("ml-4", highlighted_section == "Your Activity" ? "text-destructive" : "text-foreground")}>
-            {'    "Your Activity": {...}'}
-          </span>
-        </p>
-        <p className="text-muted-foreground">{"}"}</p>
-      </div>
+    <div className={cn("flex flex-col items-center rounded-lg bg-muted/40 px-4 py-8 text-center sm:px-8", className)}>
+      <Icon
+        aria-hidden
+        className="size-10 text-muted-foreground"
+      />
+      <h3 className="mt-3 text-base font-semibold text-foreground">{title}</h3>
+      <p className="mt-1 max-w-prose text-sm text-pretty text-muted-foreground">{description}</p>
+      {children}
+      {action && <div className="mt-6">{action}</div>}
     </div>
+  );
+}
+
+function Export_Section_List({ failing_section }: { failing_section: Export_Section }) {
+  return (
+    <div className="mt-4 w-fit max-w-full text-start font-mono text-xs">
+      <p
+        aria-hidden
+        className="text-muted-foreground"
+      >
+        {"{"}
+      </p>
+      <ul aria-label="Top-level parts of your export">
+        {EXPORT_SECTIONS.map((section) => {
+          const is_failing = section === failing_section;
+          return (
+            <li
+              key={section}
+              className={cn(
+                "flex flex-wrap items-center gap-x-2 pl-4",
+                is_failing ? "font-semibold text-destructive" : "text-muted-foreground",
+              )}
+            >
+              <span className="min-w-0 break-words">{`"${section}": {...}`}</span>
+              {is_failing && (
+                <span className="inline-flex items-center gap-1 font-sans">
+                  <AlertCircle
+                    aria-hidden
+                    className="size-3.5 shrink-0"
+                  />
+                  could not be read
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p
+        aria-hidden
+        className="text-muted-foreground"
+      >
+        {"}"}
+      </p>
+    </div>
+  );
+}
+
+function Troubleshooting_Link() {
+  return (
+    <Button
+      asChild
+      variant="outline"
+      size="sm"
+    >
+      <Link href="/usage#troubleshooting">Troubleshooting tips</Link>
+    </Button>
   );
 }

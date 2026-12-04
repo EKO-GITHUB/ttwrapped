@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Minus, Settings } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 type Live_Settings_Props = {
   go_live_settings: {
@@ -85,12 +86,12 @@ export default function Go_Live_Settings({ go_live_settings, watch_live_settings
             <h4 className="mb-3 text-sm font-semibold text-foreground">Hidden Keywords ({hidden_keywords.length})</h4>
             <div className="flex flex-wrap gap-2">
               {hidden_keywords.map((keyword, idx) => (
-                <span
+                <Badge
                   key={idx}
-                  className="inline-block rounded bg-red-100 px-2 py-1 text-xs font-medium text-red-700"
+                  variant="secondary"
                 >
                   {keyword}
-                </span>
+                </Badge>
               ))}
             </div>
           </div>

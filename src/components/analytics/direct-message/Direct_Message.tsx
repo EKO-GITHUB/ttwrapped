@@ -3,6 +3,7 @@
 import { MessageCircle } from "lucide-react";
 import { useMemo } from "react";
 import Activity_Map from "@/components/custom/Activity_Map";
+import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { useData_store } from "@/stores/useData_store";
 import { Direct_Message as Direct_Message_Type, Profile } from "@/types/TikTok_Data_Schema";
@@ -18,7 +19,7 @@ export default function Direct_Message() {
   const profile_is_valid = useData_store((state) => state.profile_is_valid);
 
   if (!direct_message_is_valid || !profile_is_valid || !direct_message) {
-    return <Empty_Direct_Message />;
+    return <Empty_Direct_Message section={direct_message_is_valid && direct_message ? "Profile" : "Direct Message"} />;
   }
 
   return (
@@ -82,13 +83,12 @@ function No_Messages() {
       description="Your TikTok direct messaging activity and conversation insights"
       icon={<MessageCircle className="h-6 w-6" />}
     >
-      <div className="rounded-lg border border-border bg-muted/50 p-8 text-center">
-        <MessageCircle className="mx-auto h-12 w-12 text-muted-foreground" />
-        <h3 className="mt-2 text-sm font-semibold text-foreground">No messages found</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          You haven&apos;t sent or received any direct messages, or they were not included in your TikTok data export.
-        </p>
-      </div>
+      <Empty_State
+        variant="no_items"
+        icon={MessageCircle}
+        title="No messages found"
+        description="You haven't sent or received any direct messages, or they were not included in your TikTok data export."
+      />
     </Data_Section_Card>
   );
 }

@@ -19,12 +19,11 @@ export default function Profile_Overview() {
         value="profile"
         title="Profile"
         icon={<User className="h-6 w-6" />}
-        badge={0}
+        has_error
       >
         <Empty_State
-          message="Profile Error"
-          description="There is an issue with parsing the data in 'Profile' in your user_data_tiktok.json"
-          highlighted_section={"Profile"}
+          variant="parse_error"
+          section="Profile"
         />
       </Data_Section_Card>
     );

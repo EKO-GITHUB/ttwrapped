@@ -3,6 +3,7 @@ import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
+import { Badge } from "@/components/ui/badge";
 import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
 
 export type Flat_Message = {
@@ -28,13 +29,7 @@ export const messages_table_columns: Data_Table_Column<Flat_Message>[] = [
       return (
         <div className="flex items-center gap-2">
           <span className="font-medium text-foreground">{conversation_with}</span>
-          <span
-            className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${
-              is_sent ? "bg-blue-100 text-blue-700" : "bg-success-subtle text-success-subtle-foreground"
-            }`}
-          >
-            {is_sent ? "Sent" : "Received"}
-          </span>
+          <Badge variant={is_sent ? "info" : "success"}>{is_sent ? "Sent" : "Received"}</Badge>
         </div>
       );
     },

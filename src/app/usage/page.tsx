@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { page_metadata } from "@/lib/page_metadata";
 
@@ -14,9 +15,10 @@ export default function Usage_Guidelines() {
       <div className="mx-auto w-full max-w-4xl grow px-4 py-8">
         <Link
           href="/"
-          className="mb-8 inline-block text-sm text-muted-foreground hover:text-foreground"
+          className="mb-4 -ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm text-muted-foreground hover:text-foreground"
         >
-          &larr; Back to Home
+          <ArrowLeft className="size-4" />
+          Back to Home
         </Link>
 
         <h1 className="mb-8 text-4xl font-bold">Usage Guidelines</h1>
@@ -93,7 +95,10 @@ export default function Usage_Guidelines() {
             </ul>
           </section>
 
-          <section className="space-y-3">
+          <section
+            id="troubleshooting"
+            className="space-y-3"
+          >
             <h2 className="text-2xl font-semibold">Troubleshooting</h2>
             <p>If you encounter issues:</p>
             <ul className="list-disc space-y-2 pl-6">

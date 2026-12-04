@@ -1,4 +1,5 @@
 import { AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useData_store } from "@/stores/useData_store";
 
 export function Slideshow_Validation_Error({ affected_areas }: { affected_areas: string[] }) {
@@ -33,12 +34,15 @@ export function Slideshow_Validation_Error({ affected_areas }: { affected_areas:
         </p>
 
         <div className="pt-4">
-          <button
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
             onClick={go_to_dashboard}
-            className="rounded-full bg-white px-8 py-4 text-lg font-semibold text-blue-800 transition-colors hover:cursor-pointer hover:bg-slate-100 focus-visible:outline-white motion-reduce:transition-none"
+            className="focus-visible:outline-white pointer-coarse:h-11"
           >
             View Full Analytics Dashboard
-          </button>
+          </Button>
         </div>
 
         <p className="text-sm opacity-70">The dashboard still shows every part of your export that could be read.</p>

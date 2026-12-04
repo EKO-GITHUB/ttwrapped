@@ -52,10 +52,10 @@ export default function File_Upload() {
     <div
       className={`flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-8 transition-colors duration-150 ${
         is_loading
-          ? "cursor-wait border-slate-300 bg-muted"
+          ? "cursor-wait border-input bg-muted"
           : isDragging
             ? "cursor-pointer border-primary bg-primary/5"
-            : "cursor-pointer border-slate-300 bg-card hover:border-slate-400 hover:bg-muted"
+            : "cursor-pointer border-input bg-card hover:border-muted-foreground hover:bg-muted"
       }`}
       onDragOver={is_loading ? undefined : handleDragOver}
       onDragLeave={is_loading ? undefined : handleDragLeave}

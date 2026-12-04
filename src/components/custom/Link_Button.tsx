@@ -1,5 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import React from "react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function Link_Button({
   href,
@@ -17,10 +19,10 @@ export default function Link_Button({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80 ${className}`}
+      className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "min-h-11 sm:min-h-9", className)}
     >
       {children || "View on TikTok"}
-      {show_icon && <ExternalLink className="h-3.5 w-3.5" />}
+      {show_icon && <ExternalLink className="size-3.5" />}
     </a>
   );
 }

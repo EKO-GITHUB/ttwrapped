@@ -8,11 +8,11 @@ export default function Empty_Block_List() {
       value="block-list"
       title="Block List"
       icon={<UserX className="h-6 w-6" />}
+      has_error
     >
       <Empty_State
-        message="Block List Error"
-        description="There is an issue with parsing the data in 'App Settings' in your user_data_tiktok.json"
-        highlighted_section="App Settings"
+        variant="parse_error"
+        section="App Settings"
       />
     </Data_Section_Card>
   );

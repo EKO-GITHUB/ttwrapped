@@ -8,12 +8,11 @@ export default function Empty_Shopping() {
       value="shopping"
       title="TikTok Shop"
       icon={<User className="h-6 w-6" />}
-      badge={0}
+      has_error
     >
       <Empty_State
-        message="TikTok Shop Error"
-        description="There is an issue with parsing the data in 'TikTok Shop' in your user_data_tiktok.json"
-        highlighted_section={"TikTok Shop"}
+        variant="parse_error"
+        section="TikTok Shop"
       />
     </Data_Section_Card>
   );

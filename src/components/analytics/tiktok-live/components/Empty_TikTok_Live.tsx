@@ -8,11 +8,11 @@ export default function Empty_TikTok_Live() {
       value="tiktok-live"
       title="TikTok LIVE"
       icon={<Video className="h-6 w-6" />}
+      has_error
     >
       <Empty_State
-        message="Live Watch History Error"
-        description="There is an issue with parsing the data in 'Tiktok Live' in your user_data_tiktok.json"
-        highlighted_section="Tiktok Live"
+        variant="parse_error"
+        section="Tiktok Live"
       />
     </Data_Section_Card>
   );

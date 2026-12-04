@@ -1,9 +1,14 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import React from "react";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 
+/**
+ * A collapsible section card, used for the dashboard sections and the home page info sections. The title is the
+ * section's h2; `badge` is a count, and `has_error` marks a section of the export that could not be read.
+ */
 export default function Data_Section_Card({
   title,
   description,
@@ -11,30 +16,57 @@ export default function Data_Section_Card({
   children,
   value,
   badge,
+  has_error = false,
 }: {
   title: string;
   description?: string;
   icon?: React.ReactNode;
   children: React.ReactNode;
   value: string;
-  badge?: string | number;
+  badge?: number;
+  has_error?: boolean;
 }) {
+  const shown_description = has_error ? "Couldn't read this section of your export" : description;
+
   return (
     <AccordionItem
       value={value}
       className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
     >
-      <AccordionTrigger className="flex w-full items-center justify-between rounded-xl p-4 text-left hover:bg-muted/50 hover:no-underline data-[state=open]:rounded-b-none sm:p-6">
-        <div className="flex items-center gap-4">
-          {icon && <div className="text-muted-foreground">{icon}</div>}
-          <div>
-            <div className="flex items-center gap-3">
-              <h2 className="text-xl font-semibold text-foreground">{title}</h2>
-              {badge !== undefined && <Badge variant="secondary">{badge}</Badge>}
-            </div>
-            {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-          </div>
-        </div>
+      <AccordionTrigger
+        heading_level={2}
+        className="rounded-xl p-4 hover:bg-muted/50 hover:no-underline data-[state=open]:rounded-b-none sm:p-6"
+      >
+        <span className="flex min-w-0 items-center gap-4">
+          {icon && (
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground sm:size-12">
+              {icon}
+            </span>
+          )}
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="text-xl font-semibold text-foreground">{title}</span>
+              {has_error ? (
+                <Badge variant="destructive">
+                  <AlertTriangle />
+                  Error
+                </Badge>
+              ) : (
+                badge !== undefined && (
+                  <Badge
+                    variant="secondary"
+                    shape="count"
+                  >
+                    {badge}
+                  </Badge>
+                )
+              )}
+            </span>
+            {shown_description && (
+              <span className="mt-1 block text-sm font-normal text-muted-foreground">{shown_description}</span>
+            )}
+          </span>
+        </span>
       </AccordionTrigger>
 
       <AccordionContent className="border-t border-border p-4 sm:p-6">{children}</AccordionContent>

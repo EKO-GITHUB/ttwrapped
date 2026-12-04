@@ -4,7 +4,10 @@ import { BarChart3, Download, RotateCcw, Upload } from "lucide-react";
 import { useState } from "react";
 import Schema_Drift_Notice from "@/components/custom/Schema_Drift_Notice";
 import { export_slide_as_image } from "@/components/slideshow/export_slide_as_image";
+import { Button } from "@/components/ui/button";
 import { useData_store } from "@/stores/useData_store";
+
+const choice_class = "h-auto flex-col gap-2 px-4 py-6 whitespace-normal has-[>svg]:px-4";
 
 export default function Slideshow_Complete() {
   const [is_downloading, set_is_downloading] = useState(false);
@@ -46,51 +49,54 @@ export default function Slideshow_Complete() {
       <div className="mx-auto w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <div className="grid gap-4 p-6">
           {is_demo_mode && (
-            <button
+            <Button
+              type="button"
               onClick={reset}
-              className="flex h-auto flex-col items-center gap-2 rounded-lg bg-primary px-4 py-6 text-primary-foreground transition-colors hover:bg-primary-hover"
+              className={choice_class}
             >
-              <Upload className="h-8 w-8" />
+              <Upload className="size-8" />
               <span className="text-lg font-medium">Upload Your Data</span>
-              <span className="text-sm">Exit demo and upload your own TikTok data</span>
-            </button>
+              <span className="text-sm font-normal">Exit demo and upload your own TikTok data</span>
+            </Button>
           )}
 
-          <button
+          <Button
+            type="button"
+            variant="outline"
             onClick={go_to_slideshow}
-            className="flex h-auto flex-col items-center gap-2 rounded-lg border border-border bg-card px-4 py-6 text-foreground transition-colors hover:bg-muted/50"
+            className={choice_class}
           >
-            <RotateCcw className="h-8 w-8" />
+            <RotateCcw className="size-8" />
             <span className="text-lg font-medium">View Again</span>
-            <span className="text-sm text-muted-foreground">Watch the slideshow one more time</span>
-          </button>
+            <span className="text-sm font-normal text-muted-foreground">Watch the slideshow one more time</span>
+          </Button>
 
-          <button
+          <Button
+            type="button"
+            variant="outline"
             onClick={handle_download}
             disabled={is_downloading}
-            className="flex h-auto flex-col items-center gap-2 rounded-lg border border-border bg-card px-4 py-6 text-foreground transition-colors hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-50"
+            className={choice_class}
           >
-            <Download className="h-8 w-8" />
+            <Download className="size-8" />
             <span className="text-lg font-medium">
               {is_downloading ? `Downloading... ${Math.round(download_progress)}%` : "Download Images"}
             </span>
-            <span className="text-sm text-muted-foreground">Save your wrapped slides as images</span>
-          </button>
+            <span className="text-sm font-normal text-muted-foreground">Save your wrapped slides as images</span>
+          </Button>
 
-          <button
+          <Button
+            type="button"
+            variant={is_demo_mode ? "outline" : "default"}
             onClick={go_to_dashboard}
-            className={`flex h-auto flex-col items-center gap-2 rounded-lg px-4 py-6 transition-colors ${
-              is_demo_mode
-                ? "border border-border bg-card text-foreground hover:bg-muted/50"
-                : "bg-primary text-primary-foreground hover:bg-primary-hover"
-            }`}
+            className={choice_class}
           >
-            <BarChart3 className="h-8 w-8" />
+            <BarChart3 className="size-8" />
             <span className="text-lg font-medium">View Full Analytics</span>
-            <span className={is_demo_mode ? "text-sm text-muted-foreground" : "text-sm"}>
+            <span className={is_demo_mode ? "text-sm font-normal text-muted-foreground" : "text-sm font-normal"}>
               Explore detailed insights about your TikTok data
             </span>
-          </button>
+          </Button>
         </div>
       </div>
     </>

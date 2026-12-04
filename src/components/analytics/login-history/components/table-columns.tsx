@@ -1,6 +1,7 @@
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
+import { Badge } from "@/components/ui/badge";
 import { Login_History_Item } from "@/types/TikTok_Data_Schema";
 
 export const login_history_table_columns: Data_Table_Column<Login_History_Item>[] = [
@@ -34,9 +35,7 @@ export const login_history_table_columns: Data_Table_Column<Login_History_Item>[
     header: "System",
     cell: (row) =>
       row.DeviceSystem ? (
-        <span className="rounded bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">
-          {row.DeviceSystem}
-        </span>
+        <Badge variant="secondary">{row.DeviceSystem}</Badge>
       ) : (
         <Empty_Value
           label="N/A"
@@ -49,7 +48,7 @@ export const login_history_table_columns: Data_Table_Column<Login_History_Item>[
     header: "Network",
     cell: (row) =>
       row.NetworkType ? (
-        <span className="rounded bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700">{row.NetworkType}</span>
+        <Badge variant="secondary">{row.NetworkType}</Badge>
       ) : (
         <Empty_Value
           label="N/A"

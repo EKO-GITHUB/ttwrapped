@@ -1,7 +1,6 @@
 "use client";
 
 import { Activity, Heart, MapPin, Search, Share2, Star } from "lucide-react";
-import { useState } from "react";
 import Activity_Table from "@/components/analytics/shared/Activity_Table";
 import Activity_Map from "@/components/custom/Activity_Map";
 import DeferredRender from "@/components/custom/DeferredRender";
@@ -15,8 +14,6 @@ export default function Interactions_Tab({ activity }: { activity: Your_Activity
   const favorite_videos = activity["Favorite Videos"].FavoriteVideoList;
   const search_history = activity.Searches.SearchList;
   const favorite_effects = activity["Favorite Effects"].FavoriteEffectsList;
-
-  const [activeSubTab, setActiveSubTab] = useState<"favorites" | "likes" | "searches">("favorites");
 
   return (
     <DeferredRender>
@@ -80,70 +77,32 @@ export default function Interactions_Tab({ activity }: { activity: Your_Activity
           )}
         </div>
 
-        <div className="space-y-4">
-          <div className="flex flex-wrap gap-2 border-b border-border pb-2">
-            <button
-              onClick={() => setActiveSubTab("favorites")}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
-                activeSubTab === "favorites" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"
-              }`}
-            >
-              <Star className="h-4 w-4" />
-              Favorite Videos
-            </button>
-            <button
-              onClick={() => setActiveSubTab("likes")}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
-                activeSubTab === "likes" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"
-              }`}
-            >
-              <Heart className="h-4 w-4" />
-              Liked Videos
-            </button>
-            <button
-              onClick={() => setActiveSubTab("searches")}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
-                activeSubTab === "searches" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"
-              }`}
-            >
-              <Search className="h-4 w-4" />
-              Searches
-            </button>
-          </div>
+        <Activity_Table
+          rows={favorite_videos}
+          columns={favorite_videos_columns}
+          title="Favorite Videos"
+          icon={<Star className="h-5 w-5" />}
+          searchable={true}
+          initial_sort={{ id: "date", direction: "desc" }}
+        />
 
-          {activeSubTab === "favorites" && (
-            <Activity_Table
-              rows={favorite_videos}
-              columns={favorite_videos_columns}
-              title="Favorite Videos"
-              icon={<Star className="h-5 w-5" />}
-              searchable={true}
-              initial_sort={{ id: "date", direction: "desc" }}
-            />
-          )}
+        <Activity_Table
+          rows={like_list}
+          columns={likes_columns}
+          title="Liked Videos"
+          icon={<Heart className="h-5 w-5" />}
+          searchable={true}
+          initial_sort={{ id: "date", direction: "desc" }}
+        />
 
-          {activeSubTab === "likes" && (
-            <Activity_Table
-              rows={like_list}
-              columns={likes_columns}
-              title="Liked Videos"
-              icon={<Heart className="h-5 w-5" />}
-              searchable={true}
-              initial_sort={{ id: "date", direction: "desc" }}
-            />
-          )}
-
-          {activeSubTab === "searches" && (
-            <Activity_Table
-              rows={search_history}
-              columns={searches_columns}
-              title="Search History"
-              icon={<Search className="h-5 w-5" />}
-              searchable={true}
-              initial_sort={{ id: "date", direction: "desc" }}
-            />
-          )}
-        </div>
+        <Activity_Table
+          rows={search_history}
+          columns={searches_columns}
+          title="Search History"
+          icon={<Search className="h-5 w-5" />}
+          searchable={true}
+          initial_sort={{ id: "date", direction: "desc" }}
+        />
       </div>
     </DeferredRender>
   );

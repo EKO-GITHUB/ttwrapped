@@ -1,6 +1,7 @@
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
+import { Badge } from "@/components/ui/badge";
 import { Shopping_Cart_Item } from "@/types/TikTok_Data_Schema";
 
 export const shopping_cart_columns: Data_Table_Column<Shopping_Cart_Item>[] = [
@@ -24,7 +25,7 @@ export const shopping_cart_columns: Data_Table_Column<Shopping_Cart_Item>[] = [
     header: "Shop",
     cell: (row) =>
       row.ShopName ? (
-        <span className="rounded bg-purple-100 px-2 py-1 text-xs font-medium text-purple-700">{row.ShopName}</span>
+        <Badge variant="secondary">{row.ShopName}</Badge>
       ) : (
         <Empty_Value
           label="N/A"

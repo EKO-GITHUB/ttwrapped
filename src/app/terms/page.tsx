@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { page_metadata } from "@/lib/page_metadata";
 
@@ -14,9 +15,10 @@ export default function Terms_Of_Service() {
       <div className="mx-auto w-full max-w-4xl grow px-4 py-8">
         <Link
           href="/"
-          className="mb-8 inline-block text-sm text-muted-foreground hover:text-foreground"
+          className="mb-4 -ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm text-muted-foreground hover:text-foreground"
         >
-          &larr; Back to Home
+          <ArrowLeft className="size-4" />
+          Back to Home
         </Link>
 
         <h1 className="mb-8 text-4xl font-bold">Terms of Service</h1>

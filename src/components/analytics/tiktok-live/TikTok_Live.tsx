@@ -2,6 +2,7 @@
 
 import { Video } from "lucide-react";
 import Activity_Map from "@/components/custom/Activity_Map";
+import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
@@ -70,13 +71,12 @@ function No_Live_Streams() {
       description="Your TikTok LIVE stream viewing history and comment activity"
       icon={<Video className="h-6 w-6" />}
     >
-      <div className="rounded-lg border border-border bg-muted/50 p-8 text-center">
-        <Video className="mx-auto h-12 w-12 text-muted-foreground" />
-        <h3 className="mt-2 text-sm font-semibold text-foreground">No live streams watched</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          You haven&apos;t watched any LIVE streams, or they were not included in your TikTok data export.
-        </p>
-      </div>
+      <Empty_State
+        variant="no_items"
+        icon={Video}
+        title="No live streams watched"
+        description="You haven't watched any LIVE streams, or they were not included in your TikTok data export."
+      />
     </Data_Section_Card>
   );
 }

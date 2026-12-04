@@ -19,12 +19,11 @@ export default function Privacy_Settings_Panel() {
         value="privacy-settings"
         title="Privacy Settings"
         icon={<Shield className="h-6 w-6" />}
-        badge={0}
+        has_error
       >
         <Empty_State
-          message="Privacy Settings Error"
-          description="There is an issue with parsing the data in 'App Settings' in your user_data_tiktok.json"
-          highlighted_section={"App Settings"}
+          variant="parse_error"
+          section="App Settings"
         />
       </Data_Section_Card>
     );

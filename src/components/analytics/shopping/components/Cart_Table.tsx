@@ -3,6 +3,7 @@
 import { ShoppingCart } from "lucide-react";
 import { useMemo, useState } from "react";
 import Data_Table from "@/components/analytics/shared/Data_Table";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Shopping_Cart_Item } from "@/types/TikTok_Data_Schema";
 import { shopping_cart_columns } from "./cart-columns";
@@ -50,12 +51,14 @@ export default function Cart_Table({ cart_items }: { cart_items: Shopping_Cart_I
               </SelectContent>
             </Select>
             {selected_shop !== "all" && (
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => set_selected_shop("all")}
-                className="text-sm text-muted-foreground hover:text-foreground/80"
               >
                 Clear
-              </button>
+              </Button>
             )}
           </div>
         </div>

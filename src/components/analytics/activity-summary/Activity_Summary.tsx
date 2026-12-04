@@ -1,9 +1,10 @@
 "use client";
 
 import { Activity, Heart, History, Users } from "lucide-react";
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useData_store } from "@/stores/useData_store";
 import type { Your_Activity } from "@/types/TikTok_Data_Schema";
 import Interactions_Tab from "./components/Interactions_Tab";
@@ -21,12 +22,11 @@ export default function Activity_Summary() {
         value="activity-summary"
         title="Activity Summary"
         icon={<Activity className="h-6 w-6" />}
-        badge={0}
+        has_error
       >
         <Empty_State
-          message="Your Activity Error"
-          description="There is an issue with parsing the data in 'Your Activity' in your user_data_tiktok.json"
-          highlighted_section={"Your Activity"}
+          variant="parse_error"
+          section="Your Activity"
         />
       </Data_Section_Card>
     );
@@ -36,7 +36,7 @@ export default function Activity_Summary() {
 }
 
 function Activity_Summary_Content({ your_activity }: { your_activity: Your_Activity }) {
-  const [activeTab, setActiveTab] = useState<"overview" | "watch" | "interactions" | "social">("overview");
+  const [active_tab, set_active_tab] = useState("overview");
 
   const liked_and_favorited_links = useMemo(() => {
     const liked_links = new Set(your_activity["Like List"].ItemFavoriteList.map((item) => item.link));
@@ -51,69 +51,50 @@ function Activity_Summary_Content({ your_activity }: { your_activity: Your_Activ
       description="Overview of your activity, watch history, and interactions"
       icon={<Activity className="h-6 w-6" />}
     >
-      <div className="space-y-8">
-        <div className="flex flex-wrap gap-2 border-b border-border pb-4">
-          <TabButton
-            active={activeTab === "overview"}
-            onClick={() => setActiveTab("overview")}
-            icon={<Activity className="h-4 w-4" />}
-            label="Overview"
-          />
-          <TabButton
-            active={activeTab === "watch"}
-            onClick={() => setActiveTab("watch")}
-            icon={<History className="h-4 w-4" />}
-            label="Watch History"
-          />
-          <TabButton
-            active={activeTab === "interactions"}
-            onClick={() => setActiveTab("interactions")}
-            icon={<Heart className="h-4 w-4" />}
-            label="Interactions"
-          />
-          <TabButton
-            active={activeTab === "social"}
-            onClick={() => setActiveTab("social")}
-            icon={<Users className="h-4 w-4" />}
-            label="Social"
-          />
-        </div>
+      <Tabs
+        value={active_tab}
+        onValueChange={set_active_tab}
+        className="gap-8"
+      >
+        <TabsList
+          aria-label="Activity summary views"
+          className="grid w-full grid-cols-2 sm:inline-flex sm:w-fit"
+        >
+          <TabsTrigger value="overview">
+            <Activity />
+            Overview
+          </TabsTrigger>
+          <TabsTrigger value="watch">
+            <History />
+            Watch History
+          </TabsTrigger>
+          <TabsTrigger value="interactions">
+            <Heart />
+            Interactions
+          </TabsTrigger>
+          <TabsTrigger value="social">
+            <Users />
+            Social
+          </TabsTrigger>
+        </TabsList>
 
-        {activeTab === "overview" && <Overview_Tab activity={your_activity} />}
-        {activeTab === "watch" && (
+        <TabsContent value="overview">
+          <Overview_Tab activity={your_activity} />
+        </TabsContent>
+        <TabsContent value="watch">
           <Watch_History_Tab
             watch_history={your_activity["Watch History"].VideoList}
             liked_links={liked_and_favorited_links.liked_links}
             favorited_links={liked_and_favorited_links.favorited_links}
           />
-        )}
-        {activeTab === "interactions" && <Interactions_Tab activity={your_activity} />}
-        {activeTab === "social" && <Social_Tab activity={your_activity} />}
-      </div>
+        </TabsContent>
+        <TabsContent value="interactions">
+          <Interactions_Tab activity={your_activity} />
+        </TabsContent>
+        <TabsContent value="social">
+          <Social_Tab activity={your_activity} />
+        </TabsContent>
+      </Tabs>
     </Data_Section_Card>
-  );
-}
-
-function TabButton({
-  active,
-  onClick,
-  icon,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 ${
-        active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted"
-      }`}
-    >
-      {icon}
-      {label}
-    </button>
   );
 }

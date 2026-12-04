@@ -24,7 +24,7 @@ export default function Demo_Button() {
         size="lg"
         onClick={load_demo_data}
         disabled={is_disabled}
-        className="gap-2"
+        className="gap-2 pointer-coarse:h-11"
       >
         {is_loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
         Show Demo

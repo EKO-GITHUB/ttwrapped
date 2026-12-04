@@ -8,11 +8,11 @@ export default function Empty_Comment_History() {
       value="comment-history"
       title="Comment History"
       icon={<MessageSquare className="h-6 w-6" />}
+      has_error
     >
       <Empty_State
-        message="Comment History Error"
-        description="There is an issue with parsing the data in 'Comment' in your user_data_tiktok.json"
-        highlighted_section="Comment"
+        variant="parse_error"
+        section="Comment"
       />
     </Data_Section_Card>
   );
