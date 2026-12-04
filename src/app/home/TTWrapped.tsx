@@ -8,12 +8,15 @@ import { Seo_Info_Section } from "@/app/home/sections/Seo_Info_Section";
 import Demo_Button from "@/components/custom/Demo_Button";
 import File_Upload from "@/components/custom/File_Upload";
 import { Accordion } from "@/components/ui/accordion";
+import { cn, page_container } from "@/lib/utils";
 import { useData_store } from "@/stores/useData_store";
 import Header from "./Header";
 import Instructions_Section from "./sections/Instructions_Section";
 import Open_Source_Section from "./sections/Open_Source_Section";
 import Privacy_Section from "./sections/Privacy_Section";
 import Tech_Stack_Section from "./sections/Tech_Stack_Section";
+
+const view_container = cn(page_container, "grid grid-cols-1 gap-4 py-8");
 
 const load_slideshow = () => import("@/components/slideshow/Story_Slideshow");
 const load_complete = () => import("@/components/slideshow/Slideshow_Complete");
@@ -55,8 +58,8 @@ export default function TTWrapped() {
 
   if (error) {
     return (
-      <div className="container mx-auto grid max-w-6xl gap-4 p-8">
-        <Header />
+      <div className={view_container}>
+        <Header variant="hero" />
         <Error_Display />
       </div>
     );
@@ -68,8 +71,13 @@ export default function TTWrapped() {
 
   if (view_state === "complete") {
     return (
-      <div className="container mx-auto grid max-w-6xl gap-4 p-8">
-        <Header />
+      <div className={view_container}>
+        <Header
+          variant="compact"
+          title="Your Wrapped is Ready!"
+          description="What would you like to do next?"
+          className="mx-auto w-full max-w-lg"
+        />
         <Slideshow_Complete />
       </div>
     );
@@ -77,16 +85,19 @@ export default function TTWrapped() {
 
   if (view_state === "dashboard") {
     return (
-      <div className="container mx-auto grid max-w-6xl gap-4 p-8">
-        <Header />
+      <div className={view_container}>
+        <Header
+          variant="compact"
+          title="Your dashboard"
+        />
         <Analytics_Dashboard />
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto grid max-w-6xl gap-4 p-8">
-      <Header />
+    <div className={view_container}>
+      <Header variant="hero" />
 
       <File_Upload />
 

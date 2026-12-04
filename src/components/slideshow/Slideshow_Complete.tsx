@@ -44,12 +44,7 @@ export default function Slideshow_Complete() {
     <>
       <Schema_Drift_Notice className="mx-auto w-full max-w-lg" />
       <div className="mx-auto w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-        <div className="p-6 text-center">
-          <h2 className="text-2xl font-semibold text-foreground">Your Wrapped is Ready!</h2>
-          <p className="mt-2 text-muted-foreground">What would you like to do next?</p>
-        </div>
-
-        <div className="grid gap-4 border-t border-border p-6">
+        <div className="grid gap-4 p-6">
           {is_demo_mode && (
             <button
               onClick={reset}

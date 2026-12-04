@@ -2,7 +2,6 @@
 
 import { AlertCircle, RotateCcw, Upload } from "lucide-react";
 import { useEffect } from "react";
-import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { useData_store } from "@/stores/useData_store";
 
@@ -19,8 +18,8 @@ export default function Error_Page({ error, reset }: { error: Error & { digest?:
   };
 
   return (
-    <main className="flex min-h-screen flex-col">
-      <div className="container mx-auto flex max-w-lg grow flex-col items-center justify-center px-4 py-16 text-center">
+    <main className="flex grow flex-col">
+      <div className="mx-auto flex w-full max-w-lg grow flex-col items-center justify-center px-4 py-16 text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
           <AlertCircle className="h-8 w-8 text-destructive" />
         </div>
@@ -49,7 +48,6 @@ export default function Error_Page({ error, reset }: { error: Error & { digest?:
           </Button>
         </div>
       </div>
-      <Footer />
     </main>
   );
 }

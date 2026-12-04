@@ -24,7 +24,7 @@ export default function Data_Section_Card({
       value={value}
       className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
     >
-      <AccordionTrigger className="flex w-full items-center justify-between rounded-xl p-6 text-left hover:bg-muted/50 hover:no-underline data-[state=open]:rounded-b-none">
+      <AccordionTrigger className="flex w-full items-center justify-between rounded-xl p-4 text-left hover:bg-muted/50 hover:no-underline data-[state=open]:rounded-b-none sm:p-6">
         <div className="flex items-center gap-4">
           {icon && <div className="text-muted-foreground">{icon}</div>}
           <div>
@@ -37,7 +37,7 @@ export default function Data_Section_Card({
         </div>
       </AccordionTrigger>
 
-      <AccordionContent className="border-t border-border p-6">{children}</AccordionContent>
+      <AccordionContent className="border-t border-border p-4 sm:p-6">{children}</AccordionContent>
     </AccordionItem>
   );
 }

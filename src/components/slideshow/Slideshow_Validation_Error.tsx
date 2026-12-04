@@ -5,7 +5,7 @@ export function Slideshow_Validation_Error({ affected_areas }: { affected_areas:
   const go_to_dashboard = useData_store((state) => state.go_to_dashboard);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-purple-900 via-pink-900 to-red-900 px-4 py-8 text-white">
+    <div className="flex grow flex-col items-center justify-center bg-gradient-to-b from-purple-900 via-pink-900 to-red-900 px-4 py-8 text-white">
       <div className="w-full max-w-lg space-y-6 text-center">
         <div className="flex justify-center">
           <AlertCircle className="h-24 w-24 text-white/90" />

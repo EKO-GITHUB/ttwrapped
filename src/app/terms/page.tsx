@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Footer from "@/components/layout/Footer";
 import { page_metadata } from "@/lib/page_metadata";
 
 export const metadata = page_metadata({
@@ -11,8 +10,8 @@ export const metadata = page_metadata({
 
 export default function Terms_Of_Service() {
   return (
-    <main className="flex min-h-screen flex-col bg-gradient-to-br">
-      <div className="container mx-auto max-w-4xl grow px-4 py-8">
+    <main className="flex grow flex-col">
+      <div className="mx-auto w-full max-w-4xl grow px-4 py-8">
         <Link
           href="/"
           className="mb-8 inline-block text-sm text-muted-foreground hover:text-foreground"
@@ -153,7 +152,6 @@ export default function Terms_Of_Service() {
           </section>
         </div>
       </div>
-      <Footer />
     </main>
   );
 }

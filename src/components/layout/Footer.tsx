@@ -1,41 +1,37 @@
-import { GithubIcon } from "lucide-react";
+import { Check, GithubIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { cn, page_container } from "@/lib/utils";
+
+const FEATURES = ["100% open source", "Privacy-first", "Client-side processing"];
 
 export default function Footer() {
   const current_year = new Date().getFullYear();
 
   return (
-    <div className="mx-auto w-full p-4">
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-xl backdrop-blur-lg">
-        <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-          <div className="flex flex-wrap justify-around gap-4 md:contents">
-            <Logo />
-            <div className="md:order-2">
-              <Author_Link />
-            </div>
-          </div>
-          <div className="md:order-1">
-            <Features />
-          </div>
+    <footer className="mt-16 border-t border-border">
+      <div className={cn(page_container, "flex flex-col gap-6 py-8 md:flex-row md:items-center md:justify-between")}>
+        <div className="flex flex-col gap-3">
+          <Logo />
+          <Features />
         </div>
-
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-border pt-4 md:flex-row">
-          <span className="text-xs text-muted-foreground">© {current_year} TTWrapped. All rights reserved.</span>
+        <div className="flex flex-col items-start gap-3 md:items-end">
+          <Author_Link />
           <Legal_Links />
+          <p className="text-xs text-muted-foreground">© {current_year} TTWrapped. All rights reserved.</p>
         </div>
       </div>
-    </div>
+    </footer>
   );
 }
 
 function Logo() {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2">
       <Image
         src="/logo.svg"
-        width={40}
-        height={40}
+        width={28}
+        height={28}
         alt="ttwrapped logo"
       />
       <span className="text-lg font-semibold text-foreground/80">TTWrapped</span>
@@ -45,11 +41,20 @@ function Logo() {
 
 function Features() {
   return (
-    <div className="flex items-center gap-6 text-xs text-muted-foreground sm:text-sm">
-      <span>100% open source</span>
-      <span>Privacy-first</span>
-      <span>Client-side processing</span>
-    </div>
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+      {FEATURES.map((feature) => (
+        <li
+          key={feature}
+          className="flex items-center gap-1.5"
+        >
+          <Check
+            aria-hidden
+            className="size-4 shrink-0"
+          />
+          {feature}
+        </li>
+      ))}
+    </ul>
   );
 }
 

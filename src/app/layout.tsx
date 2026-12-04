@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { TikTok_Sans } from "next/font/google";
 import React from "react";
+import Footer from "@/components/layout/Footer";
 import Site_Nav from "@/components/layout/Site_Nav";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/page_metadata";
 import { cn } from "@/lib/utils";
@@ -38,9 +39,10 @@ export default function RootLayout({
           content={`${SITE_URL}/logo.png`}
         />
       </head>
-      <body className="font-sans">
+      <body className="flex min-h-dvh flex-col font-sans">
         <Site_Nav />
         {children}
+        <Footer />
         <Analytics />
       </body>
     </html>
