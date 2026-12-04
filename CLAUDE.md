@@ -7,8 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 TTWrapped is a Next.js 16 application that allows users to upload and analyze their TikTok data export (JSON or ZIP
 files). The app provides a "Spotify Wrapped"-style slideshow experience showcasing user activity insights, followed by a
 comprehensive analytics dashboard. All parsing and analysis of the export happens client-side for privacy. The only
-server route the app adds is the opt-in `/api/schema-report` for format reports; image URLs from the export also reach
-Next's image optimizer (see Data Privacy).
+server route the app adds is the opt-in `/api/schema-report` for format reports (see Data Privacy).
 
 ## Development Commands
 
@@ -288,7 +287,7 @@ Environment variables (values belong in Vercel or an untracked `.env.local`, nev
 ### Next.js Configuration
 
 - React Compiler enabled (`reactCompiler: true`)
-- Remote image patterns: `tiktokcdn.com`, `tiktokcdn-eu.com`, GitHub avatars
+- Remote image patterns: GitHub avatars only. Export images never go through `next/image` (see Data Privacy)
 - App Router architecture
 
 ### TypeScript Configuration
@@ -359,10 +358,9 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 - All export parsing and analysis happens client-side (browser); the export is never uploaded
 - The only server route is the opt-in `/api/schema-report`: known field names, data types and counts only, sent after
   explicit confirmation and published as public GitHub issues
-- Image URLs from the export are loaded over the network: `next/image` (profile photo, AI self, connected-platform
-  photos) goes through the host's image optimizer (`/_next/image?url=...`), which fetches the image and caches a
-  resized copy, and plain `<img>` tags (slideshow photos,
-  post covers) load straight from TikTok's CDN. The privacy copy discloses this; update it if that changes
+- Images from the export (profile photo, AI self, connected-platform photos, slideshow photos, post covers) load as
+  plain `<img>` straight from TikTok's CDN, so their URLs never reach Vercel. Never put an export URL through
+  `next/image` without `unoptimized`: the optimizer would fetch and cache it. The privacy copy promises this
 - Never call `@vercel/analytics` `track()` with anything derived from the export or a format report: the privacy copy
   promises analytics is never connected to TikTok data
 - Privacy claims live in `Privacy_Section.tsx`, `Seo_Info_Section.tsx`, `Tech_Stack_Section.tsx`, `terms/page.tsx`,
@@ -380,7 +378,8 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 ### Assets
 
 - 57 slideshow background images in `/public/slideshow_backgrounds/`
-- 64 profile avatar images in `/public/user_profiles/`
+- 81 profile avatars in `/public/user_profiles/`: the 1024 px PNG originals and the 150 px WebP copies the slideshow
+  shows (made with sharp; regenerate the WebP when a PNG changes)
 
 ## Important Instruction Reminders
 

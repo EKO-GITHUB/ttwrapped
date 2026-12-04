@@ -63,9 +63,8 @@ export default function Terms_Of_Service() {
             </p>
             <p>
               <strong>Images:</strong> Images referenced in your export, such as your profile photo and post covers, are
-              loaded from TikTok&apos;s servers when they are shown. In the dashboard, your profile photo, AI-generated
-              profile image and connected-account photos are loaded through our host Vercel&apos;s image service, which
-              receives their web addresses, fetches the images and keeps resized copies in its cache for a limited time.
+              loaded straight from TikTok&apos;s servers when they are shown. Their web addresses are not sent to us or
+              to our host Vercel.
             </p>
             <p>
               <strong>Format reports:</strong> If part of your export can&apos;t be read, you may choose to send a

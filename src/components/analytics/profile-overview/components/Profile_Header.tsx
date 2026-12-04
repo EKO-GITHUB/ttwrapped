@@ -1,7 +1,6 @@
 "use client";
 
 import { Heart, Users } from "lucide-react";
-import Image from "next/image";
 import { useData_store } from "@/stores/useData_store";
 import Stat_Card from "./Stat_Card";
 
@@ -20,11 +19,10 @@ export default function Profile_Header() {
       {profile_photo && profile_photo !== "None" && (
         <div className="flex-shrink-0">
           <div className="relative h-32 w-32 overflow-hidden rounded-full border-4 border-gray-200 dark:border-gray-700">
-            <Image
+            <img
               src={profile_photo}
               alt={display_name}
-              fill
-              className="object-cover"
+              className="h-full w-full object-cover"
             />
           </div>
         </div>

@@ -26,8 +26,8 @@ export const posts_table_columns: ColumnDef<Post_Item>[] = [
           <img
             src={cover_image}
             alt="Video thumbnail"
-            className="object-cover"
-            sizes="48px"
+            loading="lazy"
+            className="h-full w-full object-cover"
           />
         </div>
       );

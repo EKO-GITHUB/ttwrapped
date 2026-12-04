@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import { Clock, Heart, Layers, LucideIcon, MessageCircle, Play, Share2, UserPlus, Users } from "lucide-react";
-import Image from "next/image";
 import { format_number } from "@/components/slideshow/format_number";
 import { get_profile_definition } from "@/components/slideshow/slides/slide_overview/get_profile_definition";
 import { calculate_user_profile } from "@/stores/calculate_user_profile";
@@ -91,9 +90,9 @@ export function Slide_Overview() {
       >
         <p className="mb-1">
           {profile_definition.profile_image && (
-            <Image
+            <img
               src={profile_definition.profile_image}
-              alt="Profile Image"
+              alt=""
               width={50}
               height={50}
             />

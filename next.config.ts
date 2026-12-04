@@ -10,14 +10,6 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "avatars.githubusercontent.com",
       },
-      {
-        protocol: "https",
-        hostname: "*.tiktokcdn-eu.com",
-      },
-      {
-        protocol: "https",
-        hostname: "*.tiktokcdn.com",
-      },
     ],
   },
   reactCompiler: true,

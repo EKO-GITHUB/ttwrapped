@@ -16,28 +16,23 @@ export default function Privacy_Section() {
           analytics processing happens entirely in your browser. Your watch history, comments, likes, and messages are
           never uploaded to any server. The statistics, charts, and insights are generated locally in real-time, and
           once you close the page, they are gone. Images in your export, such as your profile photo and post covers, are
-          loaded from TikTok&apos;s servers when they are shown. In the dashboard, your profile photo, AI-generated
-          profile image and connected-account photos are loaded through our host Vercel&apos;s image service, which
-          receives their web addresses, fetches the images and keeps resized copies in its cache for a limited time.
-          Apart from these images and any links you choose to open, the only information about your export that can
-          leave your browser is an optional format report that you review and choose to send (see &quot;Optional format
-          reports&quot; below).
+          loaded straight from TikTok&apos;s servers when they are shown. Apart from these images and any links you
+          choose to open, the only information about your export that can leave your browser is an optional format
+          report that you review and choose to send (see &quot;Optional format reports&quot; below).
         </p>
 
         <p>
           <strong className="text-gray-800 dark:text-gray-200">No accounts, no sign-in.</strong> TTWrapped has no user
           accounts and no sign-in. You simply upload the data export you downloaded from TikTok, and it is read directly
-          in your browser. Apart from the cached images described above, we never store your TikTok data on a server,
-          and there is no profile of you for us to keep. Format reports you choose to send contain no values from your
-          export and aren&apos;t linked to you.
+          in your browser. We never store your TikTok data on a server, and there is no profile of you for us to keep.
+          Format reports you choose to send contain no values from your export and aren&apos;t linked to you.
         </p>
 
         <p>
           <strong className="text-gray-800 dark:text-gray-200">Your TikTok data is never shared.</strong> We do not
           collect, sell, or share the contents of your TikTok export (your watch history, likes, comments, messages or
-          any other values) with third parties. The only values from your export that reach our host Vercel are the
-          image addresses described above. The personal information in your data export stays private and is analyzed
-          only on your device.
+          any other values) with third parties. No values from your export reach our host Vercel. The personal
+          information in your data export stays private and is analyzed only on your device.
         </p>
 
         <p>

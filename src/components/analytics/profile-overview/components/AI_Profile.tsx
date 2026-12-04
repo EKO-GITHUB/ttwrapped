@@ -1,7 +1,6 @@
 "use client";
 
 import { User } from "lucide-react";
-import Image from "next/image";
 import { useData_store } from "@/stores/useData_store";
 
 export default function AI_Profile() {
@@ -17,11 +16,11 @@ export default function AI_Profile() {
         AI Generated Profile
       </h4>
       <div className="relative h-48 w-48 overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
-        <Image
+        <img
           src={ai_self}
           alt="AI Self"
-          fill
-          className="object-cover"
+          loading="lazy"
+          className="h-full w-full object-cover"
         />
       </div>
     </div>

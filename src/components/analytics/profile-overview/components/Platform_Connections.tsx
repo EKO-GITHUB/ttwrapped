@@ -1,7 +1,6 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import Image from "next/image";
 import { useData_store } from "@/stores/useData_store";
 
 export default function Platform_Connections() {
@@ -24,11 +23,11 @@ export default function Platform_Connections() {
           >
             {platform["Profile Photo"] && (
               <div className="relative h-12 w-12 overflow-hidden rounded-full">
-                <Image
+                <img
                   src={platform["Profile Photo"]}
                   alt={platform.Name}
-                  fill
-                  className="object-cover"
+                  loading="lazy"
+                  className="h-full w-full object-cover"
                 />
               </div>
             )}
