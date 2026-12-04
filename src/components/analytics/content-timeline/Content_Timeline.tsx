@@ -1,9 +1,11 @@
 "use client";
 
-import { FileVideo, Video } from "lucide-react";
+import { CalendarDays, FileVideo } from "lucide-react";
+import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Deleted_Posts_Section from "./components/Deleted_Posts_Section";
@@ -30,28 +32,28 @@ export default function Content_Timeline() {
       title="Content Timeline"
       description="Your posted videos and engagement metrics"
       icon={<FileVideo className="h-6 w-6" />}
-      badge={posts.length}
+      badge={pluralize(posts.length, "post", "posts")}
     >
-      <div className="grid w-full min-w-0 grid-cols-1 gap-4">
+      <Section_Body>
         <Analytics_Section posts={posts} />
 
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
-          <Video className="h-4 w-4" /> Posting Activity
-        </h3>
-
-        <Activity_Map
-          data={posts}
-          date_field="Date"
-          title="Posting Activity"
-          singular_label="post"
-          plural_label="posts"
-          color="blue"
-        />
+        <Subsection
+          icon={CalendarDays}
+          title="Posts per day"
+        >
+          <Activity_Map
+            data={posts}
+            date_field="Date"
+            title="Posts per day"
+            singular_label="post"
+            plural_label="posts"
+          />
+        </Subsection>
 
         <Posts_Table posts={posts} />
 
         {deleted_posts && deleted_posts.length > 0 && <Deleted_Posts_Section deleted_posts={deleted_posts} />}
-      </div>
+      </Section_Body>
     </Data_Section_Card>
   );
 }

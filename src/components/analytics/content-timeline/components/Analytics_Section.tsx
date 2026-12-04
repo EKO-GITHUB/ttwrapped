@@ -1,21 +1,29 @@
 import { useMemo } from "react";
+import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
+import {
+  format_date,
+  format_decimal,
+  format_month,
+  format_period_of,
+  format_relative,
+  pluralize,
+  to_date,
+} from "@/lib/format";
 import { Post_Item } from "@/types/TikTok_Data_Schema";
 
 export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
   const analytics = useMemo(() => {
     const total_posts = posts.length;
     const total_likes = calculate_total_likes(posts);
-    const avg_likes = total_posts > 0 ? (total_likes / total_posts).toFixed(1) : "0";
+    const avg_likes = total_posts > 0 ? total_likes / total_posts : 0;
     const most_liked = get_most_liked_post(posts);
-    const zero_likes_count = posts.filter((p) => parseInt(p.Likes, 10) === 0).length;
 
-    const privacy_dist = calculate_privacy_distribution(posts);
     const comments_enabled_pct = calculate_engagement_percentage(posts, "AllowComments");
     const duets_enabled_pct = calculate_engagement_percentage(posts, "AllowDuets");
     const stitches_enabled_pct = calculate_engagement_percentage(posts, "AllowStitches");
 
     const posts_by_month = group_posts_by_month(posts);
-    const avg_posts_per_month = posts_by_month.size > 0 ? (total_posts / posts_by_month.size).toFixed(1) : "0";
+    const avg_posts_per_month = posts_by_month.size > 0 ? total_posts / posts_by_month.size : 0;
     const most_recent_post = get_most_recent_post(posts);
     const most_active_month = get_most_active_month(posts_by_month);
 
@@ -24,8 +32,6 @@ export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
       avg_likes,
       total_likes,
       most_liked,
-      zero_likes_count,
-      privacy_dist,
       comments_enabled_pct,
       duets_enabled_pct,
       stitches_enabled_pct,
@@ -36,74 +42,46 @@ export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
   }, [posts]);
 
   return (
-    <div className="rounded-lg border border-border bg-muted/50 p-4">
-      <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
-        <Metric
-          label="Total Posts"
+    <div className="grid gap-4">
+      <Stat_Grid period={format_period_of(posts.map((post) => post.Date))}>
+        <Stat_Tile
+          size="lg"
+          label="Posts"
           value={analytics.total_posts}
+          detail={`${format_decimal(analytics.avg_posts_per_month)} a month on average`}
         />
-        <Metric
-          label="Avg. Likes"
-          value={analytics.avg_likes}
-          subtext="per post"
+        <Stat_Tile
+          size="lg"
+          label="Likes received"
+          value={analytics.total_likes}
+          detail={`${format_decimal(analytics.avg_likes)} per post on average`}
         />
-        <Metric
-          label="Total Likes"
-          value={analytics.total_likes.toLocaleString()}
+        <Stat_Tile
+          size="lg"
+          label="Most liked post"
+          value={pluralize(analytics.most_liked.likes, "like", "likes")}
+          detail={analytics.most_liked.date ? format_date(analytics.most_liked.date) : undefined}
         />
-        <Metric
-          label="Most Liked"
-          value={`${analytics.most_liked.likes.toLocaleString()} likes`}
-          subtext={analytics.most_liked.date}
+        <Stat_Tile
+          size="lg"
+          label="Most recent"
+          value={analytics.most_recent_post ? format_date(analytics.most_recent_post) : "None"}
+          detail={analytics.most_recent_post ? format_relative(analytics.most_recent_post) : undefined}
         />
-        <Metric
-          label="Zero Likes"
-          value={analytics.zero_likes_count}
-          subtext="posts"
-        />
-        <Metric
-          label="Avg. per Month"
-          value={analytics.avg_posts_per_month}
-          subtext="posts"
-        />
-        <Metric
-          label="Most Recent"
-          value={analytics.most_recent_post.formatted}
-          subtext={analytics.most_recent_post.relative}
-        />
-        <Metric
-          label="Most Active"
-          value={analytics.most_active_month.month}
-          subtext={`${analytics.most_active_month.count} posts`}
-        />
-        <Metric
-          label="Privacy: Public"
-          value={`${analytics.privacy_dist.public_pct}%`}
-          subtext={`${analytics.privacy_dist.public_count} posts`}
-        />
-        <Metric
-          label="Privacy: Friends"
-          value={`${analytics.privacy_dist.friends_pct}%`}
-          subtext={`${analytics.privacy_dist.friends_count} posts`}
-        />
-        <Metric
-          label="Privacy: Private"
-          value={`${analytics.privacy_dist.private_pct}%`}
-          subtext={`${analytics.privacy_dist.private_count} posts`}
-        />
-        <Metric
-          label="Comments Enabled"
-          value={`${analytics.comments_enabled_pct}%`}
-        />
-        <Metric
-          label="Duets Enabled"
-          value={`${analytics.duets_enabled_pct}%`}
-        />
-        <Metric
-          label="Stitches Enabled"
-          value={`${analytics.stitches_enabled_pct}%`}
-        />
-      </div>
+      </Stat_Grid>
+
+      <Stat_List
+        items={[
+          {
+            label: "Most active month",
+            value: analytics.most_active_month.month,
+            detail: pluralize(analytics.most_active_month.count, "post", "posts"),
+          },
+          { label: "Comments allowed", value: `${analytics.comments_enabled_pct}%`, detail: "of posts" },
+          { label: "Duets allowed", value: `${analytics.duets_enabled_pct}%`, detail: "of posts" },
+          { label: "Stitches allowed", value: `${analytics.stitches_enabled_pct}%`, detail: "of posts" },
+        ]}
+      />
     </div>
   );
 }
@@ -117,7 +95,7 @@ function calculate_total_likes(posts: Post_Item[]) {
 
 function get_most_liked_post(posts: Post_Item[]) {
   if (posts.length === 0) {
-    return { likes: 0, date: "N/A" };
+    return { likes: 0, date: null };
   }
 
   const most_liked = posts.reduce((max, post) => {
@@ -126,41 +104,7 @@ function get_most_liked_post(posts: Post_Item[]) {
     return likes > max_likes ? post : max;
   });
 
-  const likes = parseInt(most_liked.Likes, 10) || 0;
-  const date = new Date(most_liked.Date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  return { likes, date };
-}
-
-function calculate_privacy_distribution(posts: Post_Item[]) {
-  const total = posts.length;
-  if (total === 0) {
-    return {
-      public_count: 0,
-      public_pct: 0,
-      friends_count: 0,
-      friends_pct: 0,
-      private_count: 0,
-      private_pct: 0,
-    };
-  }
-
-  const public_count = posts.filter((p) => p.WhoCanView.toLowerCase() === "public").length;
-  const friends_count = posts.filter((p) => p.WhoCanView.toLowerCase().includes("friend")).length;
-  const private_count = posts.filter((p) => p.WhoCanView.toLowerCase().includes("private")).length;
-
-  return {
-    public_count,
-    public_pct: Math.round((public_count / total) * 100),
-    friends_count,
-    friends_pct: Math.round((friends_count / total) * 100),
-    private_count,
-    private_pct: Math.round((private_count / total) * 100),
-  };
+  return { likes: parseInt(most_liked.Likes, 10) || 0, date: to_date(most_liked.Date) };
 }
 
 function calculate_engagement_percentage(posts: Post_Item[], field: "AllowComments" | "AllowDuets" | "AllowStitches") {
@@ -187,33 +131,17 @@ function group_posts_by_month(posts: Post_Item[]) {
 }
 
 function get_most_recent_post(posts: Post_Item[]) {
-  if (posts.length === 0) {
-    return { formatted: "N/A", relative: "" };
+  let most_recent: Date | null = null;
+  for (const post of posts) {
+    const date = to_date(post.Date);
+    if (date && (!most_recent || date > most_recent)) most_recent = date;
   }
-
-  const most_recent = posts.reduce((latest, post) => {
-    const post_date = new Date(post.Date);
-    const latest_date = new Date(latest.Date);
-    return post_date > latest_date ? post : latest;
-  });
-
-  const date = new Date(most_recent.Date);
-  const formatted = date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  const now = new Date();
-  const days_ago = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-  const relative = days_ago === 0 ? "today" : days_ago === 1 ? "yesterday" : `${days_ago} days ago`;
-
-  return { formatted, relative };
+  return most_recent;
 }
 
 function get_most_active_month(posts_by_month: Map<string, number>) {
   if (posts_by_month.size === 0) {
-    return { month: "N/A", count: 0 };
+    return { month: "None", count: 0 };
   }
 
   let most_active = { month: "", count: 0 };
@@ -225,21 +153,5 @@ function get_most_active_month(posts_by_month: Map<string, number>) {
   });
 
   const [year = "", month = ""] = most_active.month.split("-");
-  const date = new Date(parseInt(year), parseInt(month) - 1);
-  const formatted_month = date.toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
-
-  return { month: formatted_month, count: most_active.count };
-}
-
-function Metric({ label, value, subtext }: { label: string; value: string | number; subtext?: string }) {
-  return (
-    <div className="flex flex-col">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="mt-0.5 text-lg font-semibold text-foreground">{value}</span>
-      {subtext && <span className="text-xs text-muted-foreground">{subtext}</span>}
-    </div>
-  );
+  return { month: format_month(new Date(parseInt(year), parseInt(month) - 1)), count: most_active.count };
 }

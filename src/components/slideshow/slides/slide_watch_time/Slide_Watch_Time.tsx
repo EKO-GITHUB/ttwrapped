@@ -3,8 +3,8 @@
 import { motion } from "framer-motion";
 import { Clock } from "lucide-react";
 import { Animated_Number } from "@/components/slideshow/Animated_Number";
-import { format_number } from "@/components/slideshow/format_number";
 import { get_skill_you_could_have_learned } from "@/components/slideshow/slides/slide_watch_time/skill_you_could_have_learned";
+import { format_compact } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 
 export function Slide_Watch_Time() {
@@ -46,7 +46,7 @@ export function Slide_Watch_Time() {
             <Animated_Number
               value={minutes}
               duration={1.8}
-              format={format_number}
+              format={format_compact}
             />
             <span>min</span>
             <Clock

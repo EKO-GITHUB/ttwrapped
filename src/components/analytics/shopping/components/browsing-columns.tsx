@@ -15,8 +15,8 @@ export const browsing_history_columns: Data_Table_Column<Product_Browsing_Histor
     id: "product",
     header: "Product",
     cell: (row) => (
-      <span className="text-sm font-medium text-foreground">
-        {row.product_name || <Empty_Value label="Unknown Product" />}
+      <span className="block max-w-prose min-w-32 text-sm font-medium wrap-anywhere text-foreground">
+        {row.product_name || <Empty_Value label="Unknown product" />}
       </span>
     ),
   },
@@ -25,10 +25,15 @@ export const browsing_history_columns: Data_Table_Column<Product_Browsing_Histor
     header: "Shop",
     cell: (row) =>
       row.shop_name ? (
-        <Badge variant="secondary">{row.shop_name}</Badge>
+        <Badge
+          variant="secondary"
+          className="wrap-anywhere whitespace-normal"
+        >
+          {row.shop_name}
+        </Badge>
       ) : (
         <Empty_Value
-          label="N/A"
+          label="No shop"
           className="text-xs"
         />
       ),

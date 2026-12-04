@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
+import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
+import { format_date, format_decimal, format_period_of, pluralize, to_date } from "@/lib/format";
 import { Product_Browsing_History_Item, Shopping_Cart_Item } from "@/types/TikTok_Data_Schema";
 
 export default function Analytics_Section({
@@ -11,135 +13,119 @@ export default function Analytics_Section({
   cart_items: Shopping_Cart_Item[];
 }) {
   const analytics = useMemo(() => {
-    const browsing_stats = calculate_browsing_stats(browsing_history);
-    const cart_stats = calculate_cart_stats(cart_items);
-    const top_browsed_shop = calculate_top_shop(browsing_history, "browsing");
-    const top_cart_shop = calculate_top_shop(cart_items, "cart");
     const browsing_by_day = group_browsing_by_day(browsing_history);
-    const avg_browsing_per_day = calculate_avg_per_day(browsing_by_day);
-    const peak_browsing_day = calculate_peak_day(browsing_by_day);
-
     return {
-      ...browsing_stats,
-      ...cart_stats,
-      top_browsed_shop,
-      top_cart_shop,
-      avg_browsing_per_day,
-      peak_browsing_day,
+      total_browsed: browsing_history.length,
+      unique_shops_browsed: count_unique(browsing_history.map((item) => item.shop_name)),
+      top_browsed_shop: calculate_top_shop(browsing_history.map((item) => item.shop_name)),
+      avg_browsing_per_day: calculate_avg_per_day(browsing_by_day),
+      peak_browsing_day: calculate_peak_day(browsing_by_day),
+      total_cart_items: cart_items.length,
+      total_quantity: cart_items.reduce((sum, item) => sum + item.SkuCount, 0),
+      unique_shops_in_cart: count_unique(cart_items.map((item) => item.ShopName)),
+      top_cart_shop: calculate_top_shop(cart_items.map((item) => item.ShopName)),
     };
   }, [browsing_history, cart_items]);
 
+  const period = format_period_of([
+    ...browsing_history.map((item) => item.browsing_date),
+    ...cart_items.map((item) => item.CreateTime),
+  ]);
+
   return (
-    <div className="rounded-lg border border-border bg-muted/50 p-4">
-      <h3 className="mb-4 text-sm font-semibold text-foreground/80">Shopping Analytics</h3>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
-        <Metric
-          label="Products Browsed"
+    <div className="grid gap-4">
+      <Stat_Grid period={period}>
+        <Stat_Tile
+          size="lg"
+          label="Products viewed"
           value={analytics.total_browsed}
+          detail={`In ${pluralize(analytics.unique_shops_browsed, "shop", "shops")}`}
         />
-        <Metric
-          label="Unique Shops Browsed"
-          value={analytics.unique_shops_browsed}
+        <Stat_Tile
+          size="lg"
+          kind="name"
+          label="Most viewed shop"
+          value={analytics.top_browsed_shop?.name ?? "None"}
+          detail={
+            analytics.top_browsed_shop
+              ? pluralize(analytics.top_browsed_shop.count, "product viewed", "products viewed")
+              : undefined
+          }
         />
-        <Metric
-          label="Top Browsed Shop"
-          value={analytics.top_browsed_shop}
-        />
-        <Metric
-          label="Avg. Browsing/Day"
-          value={analytics.avg_browsing_per_day}
-        />
-        <Metric
-          label="Peak Browsing Day"
-          value={analytics.peak_browsing_day}
-        />
-        <Metric
-          label="Cart Items"
+        <Stat_Tile
+          size="lg"
+          label="Cart items"
           value={analytics.total_cart_items}
+          detail={`${pluralize(analytics.total_quantity, "unit", "units")} from ${pluralize(analytics.unique_shops_in_cart, "shop", "shops")}`}
         />
-        <Metric
-          label="Total Quantity in Cart"
-          value={analytics.total_quantity}
+        <Stat_Tile
+          size="lg"
+          label="Busiest browsing day"
+          value={analytics.peak_browsing_day ? format_date(analytics.peak_browsing_day.key) : "None"}
+          detail={
+            analytics.peak_browsing_day
+              ? pluralize(analytics.peak_browsing_day.count, "product viewed", "products viewed")
+              : undefined
+          }
         />
-        <Metric
-          label="Unique Shops in Cart"
-          value={analytics.unique_shops_in_cart}
-        />
-        <Metric
-          label="Top Cart Shop"
-          value={analytics.top_cart_shop}
-        />
-      </div>
+      </Stat_Grid>
+
+      <Stat_List
+        items={[
+          {
+            label: "Products viewed per active day",
+            value: format_decimal(analytics.avg_browsing_per_day),
+            detail: "on average",
+          },
+          {
+            label: "Shop with most cart items",
+            value: analytics.top_cart_shop?.name ?? "None",
+            detail: analytics.top_cart_shop ? pluralize(analytics.top_cart_shop.count, "item", "items") : undefined,
+          },
+        ]}
+      />
     </div>
   );
 }
 
-function Metric({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="flex flex-col">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="text-lg font-semibold text-foreground">{value}</span>
-    </div>
-  );
+function count_unique(shop_names: string[]) {
+  return new Set(shop_names.filter((name) => name && name.trim() !== "")).size;
 }
 
-function calculate_browsing_stats(browsing_history: Product_Browsing_History_Item[]) {
-  const unique_shops = new Set(browsing_history.map((item) => item.shop_name).filter(Boolean));
-  return {
-    total_browsed: browsing_history.length,
-    unique_shops_browsed: unique_shops.size,
-  };
-}
-
-function calculate_cart_stats(cart_items: Shopping_Cart_Item[]) {
-  const unique_shops = new Set(cart_items.map((item) => item.ShopName).filter(Boolean));
-  const total_quantity = cart_items.reduce((sum, item) => sum + item.SkuCount, 0);
-  return {
-    total_cart_items: cart_items.length,
-    unique_shops_in_cart: unique_shops.size,
-    total_quantity,
-  };
-}
-
-function calculate_top_shop(items: Product_Browsing_History_Item[] | Shopping_Cart_Item[], type: "browsing" | "cart") {
+function calculate_top_shop(shop_names: string[]) {
   const shop_counts = new Map<string, number>();
+  for (const shop of shop_names) {
+    if (shop && shop.trim() !== "") shop_counts.set(shop, (shop_counts.get(shop) ?? 0) + 1);
+  }
 
-  items.forEach((item) => {
-    const shop =
-      type === "browsing" ? (item as Product_Browsing_History_Item).shop_name : (item as Shopping_Cart_Item).ShopName;
-    if (shop && shop.trim() !== "") {
-      shop_counts.set(shop, (shop_counts.get(shop) || 0) + 1);
-    }
-  });
-
-  if (shop_counts.size === 0) return "N/A";
-
-  const top_shop = Array.from(shop_counts.entries()).sort((a, b) => b[1] - a[1])[0];
-  if (!top_shop) return "N/A";
-  return `${top_shop[0]} (${top_shop[1]})`;
+  let top: { name: string; count: number } | null = null;
+  for (const [name, count] of shop_counts) {
+    if (!top || count > top.count) top = { name, count };
+  }
+  return top;
 }
 
 function group_browsing_by_day(browsing_history: Product_Browsing_History_Item[]) {
   const by_day = new Map<string, number>();
-  browsing_history.forEach((item) => {
-    const date = new Date(item.browsing_date);
-    const day_key = date.toISOString().slice(0, 10);
-    by_day.set(day_key, (by_day.get(day_key) || 0) + 1);
-  });
+  for (const item of browsing_history) {
+    const date = to_date(item.browsing_date);
+    if (!date) continue;
+    const day_key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    by_day.set(day_key, (by_day.get(day_key) ?? 0) + 1);
+  }
   return by_day;
 }
 
 function calculate_avg_per_day(by_day: Map<string, number>) {
-  if (by_day.size === 0) return "0";
+  if (by_day.size === 0) return 0;
   const total = Array.from(by_day.values()).reduce((sum, count) => sum + count, 0);
-  const avg = total / by_day.size;
-  return avg.toFixed(1);
+  return total / by_day.size;
 }
 
 function calculate_peak_day(by_day: Map<string, number>) {
-  if (by_day.size === 0) return "N/A";
-  const peak = Array.from(by_day.entries()).sort((a, b) => b[1] - a[1])[0];
-  if (!peak) return "N/A";
-  const date = new Date(peak[0]);
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  let peak: { key: string; count: number } | null = null;
+  for (const [key, count] of by_day) {
+    if (!peak || count > peak.count) peak = { key, count };
+  }
+  return peak;
 }

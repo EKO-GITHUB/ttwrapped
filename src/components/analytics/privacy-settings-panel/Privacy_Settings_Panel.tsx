@@ -36,7 +36,7 @@ export default function Privacy_Settings_Panel() {
       description="Your TikTok privacy and account settings"
       icon={<Shield className="h-6 w-6" />}
     >
-      <div className="space-y-8">
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-6">
         <Privacy_Settings />
         <Interaction_Settings />
         <Discoverability_Settings />

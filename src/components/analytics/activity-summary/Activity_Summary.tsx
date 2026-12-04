@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import type { Your_Activity } from "@/types/TikTok_Data_Schema";
 import Interactions_Tab from "./components/Interactions_Tab";
@@ -50,6 +51,7 @@ function Activity_Summary_Content({ your_activity }: { your_activity: Your_Activ
       title="Activity Summary"
       description="Overview of your activity, watch history, and interactions"
       icon={<Activity className="h-6 w-6" />}
+      badge={pluralize(your_activity["Watch History"].VideoList.length, "video watched", "videos watched")}
     >
       <Tabs
         value={active_tab}

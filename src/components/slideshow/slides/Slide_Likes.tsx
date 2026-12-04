@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Bookmark, HeartIcon } from "lucide-react";
 import { Animated_Number } from "@/components/slideshow/Animated_Number";
-import { format_number } from "@/components/slideshow/format_number";
+import { format_compact } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 
 export function Slide_Likes() {
@@ -44,7 +44,7 @@ export function Slide_Likes() {
             <Animated_Number
               value={like_count}
               duration={1.8}
-              format={format_number}
+              format={format_compact}
             />
             <HeartIcon
               size={40}
@@ -87,7 +87,7 @@ export function Slide_Likes() {
           <Animated_Number
             value={favorite_count}
             duration={1.2}
-            format={format_number}
+            format={format_compact}
           />
           <Bookmark
             size={30}

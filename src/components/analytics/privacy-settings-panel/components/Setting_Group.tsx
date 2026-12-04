@@ -1,17 +1,24 @@
-type Setting_Group_Props = {
-  title: string;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-};
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import Setting_List from "@/components/analytics/shared/Setting_Row";
+import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 
-export default function Setting_Group({ title, icon, children }: Setting_Group_Props) {
+export default function Setting_Group({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon: LucideIcon;
+  children: ReactNode;
+}) {
   return (
-    <div>
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground/80">
-        {icon}
-        {title}
-      </h3>
-      <div className="space-y-3">{children}</div>
-    </div>
+    <Subsection
+      icon={icon}
+      title={title}
+      className="content-start"
+    >
+      <Setting_List>{children}</Setting_List>
+    </Subsection>
   );
 }

@@ -2,8 +2,8 @@
 
 import { motion } from "framer-motion";
 import { Clock, Heart, Layers, LucideIcon, MessageCircle, Play, Share2, UserPlus, Users } from "lucide-react";
-import { format_number } from "@/components/slideshow/format_number";
 import { get_profile_definition } from "@/components/slideshow/slides/slide_overview/get_profile_definition";
+import { format_compact } from "@/lib/format";
 import { calculate_user_profile } from "@/stores/calculate_user_profile";
 import { useData_store } from "@/stores/useData_store";
 
@@ -235,7 +235,7 @@ function Stat_Box({
         <Icon className={`h-6 w-6 ${color}`} />
       </div>
       <div className="grid w-full justify-center justify-items-center gap-1">
-        <span className="text-base leading-tight font-bold">{format_number(value)}</span>
+        <span className="text-base leading-tight font-bold">{format_compact(value)}</span>
         <span className="text-xs text-white/60">{label}</span>
       </div>
     </motion.div>

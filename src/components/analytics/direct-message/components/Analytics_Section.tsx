@@ -1,4 +1,15 @@
 import { useMemo } from "react";
+import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
+import {
+  format_count,
+  format_date,
+  format_decimal,
+  format_month,
+  format_period_of,
+  format_relative,
+  pluralize,
+  to_date,
+} from "@/lib/format";
 import { Flat_Message } from "./Messages_Table_Columns";
 
 export default function Analytics_Section({ messages }: { messages: Flat_Message[] }) {
@@ -45,86 +56,66 @@ export default function Analytics_Section({ messages }: { messages: Flat_Message
   }, [messages]);
 
   return (
-    <div className="rounded-lg border border-border bg-muted/50 p-4">
-      <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
-        <Metric
-          label="Total Conversations"
-          value={analytics.total_conversations}
-        />
-        <Metric
-          label="Total Messages"
+    <div className="grid gap-4">
+      <Stat_Grid period={format_period_of(messages.map((message) => message.date))}>
+        <Stat_Tile
+          size="lg"
+          label="Messages"
           value={analytics.total_messages}
+          detail={`${format_count(analytics.messages_sent)} sent · ${format_count(analytics.messages_received)} received`}
         />
-        <Metric
-          label="Messages Sent"
-          value={analytics.messages_sent}
+        <Stat_Tile
+          size="lg"
+          label="Conversations"
+          value={analytics.total_conversations}
+          detail={`${format_decimal(analytics.avg_per_conversation)} messages each on average`}
         />
-        <Metric
-          label="Messages Received"
-          value={analytics.messages_received}
+        <Stat_Tile
+          size="lg"
+          label="This year"
+          value={pluralize(analytics.messages_this_year, "message", "messages")}
+          detail={`${format_count(analytics.messages_this_month)} this month`}
         />
+        <Stat_Tile
+          size="lg"
+          label="Most recent"
+          value={analytics.most_recent ? format_date(analytics.most_recent) : "None"}
+          detail={analytics.most_recent ? format_relative(analytics.most_recent) : undefined}
+        />
+      </Stat_Grid>
 
-        <Metric
-          label="This Year"
-          value={analytics.messages_this_year}
-          subtext="messages"
-        />
-        <Metric
-          label="This Month"
-          value={analytics.messages_this_month}
-          subtext="messages"
-        />
-        <Metric
-          label="Most Recent"
-          value={analytics.most_recent.formatted}
-          subtext={analytics.most_recent.relative}
-        />
-        <Metric
-          label="Most Active Month"
-          value={analytics.most_active_month.month}
-          subtext={`${analytics.most_active_month.count} messages`}
-        />
-
-        <Metric
-          label="Most Active Conversation"
-          value={analytics.most_active_conversation.username}
-          subtext={`${analytics.most_active_conversation.count} messages`}
-        />
-        <Metric
-          label="Avg per Conversation"
-          value={analytics.avg_per_conversation}
-          subtext="messages"
-        />
-        <Metric
-          label="Sent/Received"
-          value={analytics.sent_received_ratio.display}
-        />
-        <Metric
-          label="Peak Period"
-          value={analytics.peak_period.period}
-          subtext={`${analytics.peak_period.count} messages`}
-        />
-
-        <Metric
-          label="Avg. Message Length"
-          value={analytics.avg_length}
-          subtext="characters"
-        />
-        <Metric
-          label="Longest Message"
-          value={`${analytics.longest.length} chars`}
-        />
-        <Metric
-          label="With Emojis"
-          value={`${analytics.emoji_stats.percentage}%`}
-          subtext={`${analytics.emoji_stats.count} messages`}
-        />
-        <Metric
-          label="With Mentions"
-          value={`${analytics.mention_stats.percentage}%`}
-          subtext={`${analytics.mention_stats.count} messages`}
-        />
-      </div>
+      <Stat_List
+        items={[
+          {
+            label: "Most active conversation",
+            value: analytics.most_active_conversation.username,
+            detail: pluralize(analytics.most_active_conversation.count, "message", "messages"),
+          },
+          {
+            label: "Most active month",
+            value: analytics.most_active_month.month,
+            detail: pluralize(analytics.most_active_month.count, "message", "messages"),
+          },
+          { label: "Sent / received", value: analytics.sent_received_ratio.display },
+          {
+            label: "Busiest time of day",
+            value: analytics.peak_period.period,
+            detail: pluralize(analytics.peak_period.count, "message", "messages"),
+          },
+          { label: "Average length", value: `${format_decimal(analytics.avg_length)} characters` },
+          { label: "Longest message", value: pluralize(analytics.longest.length, "character", "characters") },
+          {
+            label: "With emojis",
+            value: `${analytics.emoji_stats.percentage}%`,
+            detail: pluralize(analytics.emoji_stats.count, "message", "messages"),
+          },
+          {
+            label: "With mentions",
+            value: `${analytics.mention_stats.percentage}%`,
+            detail: pluralize(analytics.mention_stats.count, "message", "messages"),
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -150,21 +141,12 @@ function get_messages_this_month(messages: Flat_Message[]) {
 }
 
 function get_most_recent_message(messages: Flat_Message[]) {
-  if (messages.length === 0) return { formatted: "N/A", relative: "" };
-
-  const most_recent = messages.reduce((latest, m) => {
-    const m_date = new Date(m.date);
-    const latest_date = new Date(latest.date);
-    return m_date > latest_date ? m : latest;
-  });
-
-  const date = new Date(most_recent.date);
-  const formatted = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const now = new Date();
-  const days_ago = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-  const relative = days_ago === 0 ? "today" : days_ago === 1 ? "yesterday" : `${days_ago} days ago`;
-
-  return { formatted, relative };
+  let most_recent: Date | null = null;
+  for (const message of messages) {
+    const date = to_date(message.date);
+    if (date && (!most_recent || date > most_recent)) most_recent = date;
+  }
+  return most_recent;
 }
 
 function group_messages_by_month(messages: Flat_Message[]) {
@@ -178,7 +160,7 @@ function group_messages_by_month(messages: Flat_Message[]) {
 }
 
 function get_most_active_month(messages_by_month: Map<string, number>) {
-  if (messages_by_month.size === 0) return { month: "N/A", count: 0 };
+  if (messages_by_month.size === 0) return { month: "None", count: 0 };
 
   let most_active = { month: "", count: 0 };
   messages_by_month.forEach((count, month_key) => {
@@ -188,13 +170,11 @@ function get_most_active_month(messages_by_month: Map<string, number>) {
   });
 
   const [year = "", month = ""] = most_active.month.split("-");
-  const date = new Date(parseInt(year), parseInt(month) - 1);
-  const formatted_month = date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  return { month: formatted_month, count: most_active.count };
+  return { month: format_month(new Date(parseInt(year), parseInt(month) - 1)), count: most_active.count };
 }
 
 function get_most_active_conversation(messages: Flat_Message[]) {
-  if (messages.length === 0) return { username: "N/A", count: 0 };
+  if (messages.length === 0) return { username: "None", count: 0 };
 
   const conversation_counts = new Map<string, number>();
   messages.forEach((m) => {
@@ -214,12 +194,12 @@ function get_most_active_conversation(messages: Flat_Message[]) {
 
 function calculate_avg_per_conversation(messages: Flat_Message[]) {
   const total_conversations = get_total_conversations(messages);
-  if (total_conversations === 0) return "0";
-  return (messages.length / total_conversations).toFixed(1);
+  if (total_conversations === 0) return 0;
+  return messages.length / total_conversations;
 }
 
 function calculate_sent_received_ratio(messages: Flat_Message[]) {
-  if (messages.length === 0) return { sent: 0, received: 0, display: "N/A" };
+  if (messages.length === 0) return { sent: 0, received: 0, display: "None" };
 
   const sent_count = messages.filter((m) => m.is_sent).length;
   const received_count = messages.length - sent_count;
@@ -230,12 +210,12 @@ function calculate_sent_received_ratio(messages: Flat_Message[]) {
   return {
     sent: sent_count,
     received: received_count,
-    display: `${sent_pct}/${received_pct}%`,
+    display: `${sent_pct}% / ${received_pct}%`,
   };
 }
 
 function get_peak_messaging_period(messages: Flat_Message[]) {
-  if (messages.length === 0) return { period: "N/A", count: 0 };
+  if (messages.length === 0) return { period: "None", count: 0 };
 
   const hours_map = new Map<number, number>();
 
@@ -262,14 +242,14 @@ function get_peak_messaging_period(messages: Flat_Message[]) {
     return `${display_hour} ${period}`;
   };
 
-  const period = `${format_hour(peak_start)}-${format_hour((peak_start + 2) % 24)}`;
+  const period = `${format_hour(peak_start)}–${format_hour((peak_start + 2) % 24)}`;
   return { period, count: max_count };
 }
 
 function calculate_avg_message_length(messages: Flat_Message[]) {
-  if (messages.length === 0) return "0";
+  if (messages.length === 0) return 0;
   const total_length = messages.reduce((sum, m) => sum + m.content.length, 0);
-  return (total_length / messages.length).toFixed(1);
+  return total_length / messages.length;
 }
 
 function get_longest_message(messages: Flat_Message[]) {
@@ -290,14 +270,4 @@ function calculate_mention_stats(messages: Flat_Message[]) {
   const mention_regex = /@\w+/g;
   const count = messages.filter((m) => mention_regex.test(m.content)).length;
   return { count, percentage: Math.round((count / messages.length) * 100) };
-}
-
-function Metric({ label, value, subtext }: { label: string; value: string | number; subtext?: string }) {
-  return (
-    <div className="flex flex-col">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="mt-0.5 text-lg font-semibold text-foreground">{value}</span>
-      {subtext && <span className="text-xs text-muted-foreground">{subtext}</span>}
-    </div>
-  );
 }

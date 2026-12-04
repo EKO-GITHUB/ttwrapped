@@ -1,6 +1,7 @@
-import { Eye, History } from "lucide-react";
+import { CalendarDays, History } from "lucide-react";
 import { useMemo } from "react";
 import Activity_Table from "@/components/analytics/shared/Activity_Table";
+import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import DeferredRender from "@/components/custom/DeferredRender";
 import type { Your_Activity } from "@/types/TikTok_Data_Schema";
@@ -29,28 +30,29 @@ export default function Watch_History_Tab({
 
   return (
     <DeferredRender>
-      <div className="grid w-full min-w-0 animate-in grid-cols-1 gap-6 duration-300 fade-in">
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
-          <Eye className="h-4 w-4" /> Watch History ({enhanced_watch_history.length.toLocaleString() ?? "0"})
-        </h3>
-        <Activity_Map
-          data={watch_history}
-          date_field="Date"
-          title="Watch History"
-          singular_label="video watched"
-          plural_label="videos watched"
-          color="blue"
-        />
+      <Section_Body className="motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in">
+        <Subsection
+          icon={CalendarDays}
+          title="Daily activity"
+        >
+          <Activity_Map
+            data={watch_history}
+            date_field="Date"
+            title="Videos watched per day"
+            singular_label="video watched"
+            plural_label="videos watched"
+          />
+        </Subsection>
 
         <Activity_Table
           rows={enhanced_watch_history}
           columns={watch_history_columns}
-          title="Watch History"
-          icon={<History className="h-5 w-5" />}
+          title="Watch history"
+          icon={History}
           searchable={true}
           initial_sort={{ id: "date", direction: "desc" }}
         />
-      </div>
+      </Section_Body>
     </DeferredRender>
   );
 }

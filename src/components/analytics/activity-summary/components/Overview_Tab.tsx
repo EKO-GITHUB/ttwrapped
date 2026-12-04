@@ -1,7 +1,8 @@
-import { History, Info, Play, Share2 } from "lucide-react";
+import { History, Info, MessageCircle, Play, Share2 } from "lucide-react";
+import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
 import { Tooltip, Tooltip_Content, Tooltip_Provider, Tooltip_Trigger } from "@/components/ui/tooltip";
+import { format_period_of } from "@/lib/format";
 import { Your_Activity } from "@/types/TikTok_Data_Schema";
-import Stat_Card from "./Stat_Card";
 
 export default function Overview_Tab({ activity }: { activity: Your_Activity }) {
   const summary = activity["Activity Summary"].ActivitySummaryMap;
@@ -9,85 +10,74 @@ export default function Overview_Tab({ activity }: { activity: Your_Activity }) 
   const like_list = activity["Like List"].ItemFavoriteList;
   const share_history = activity["Share History"].ShareHistoryList;
   const search_history = activity.Searches.SearchList;
+  const watch_period = format_period_of(watch_history.map((item) => item.Date));
 
   return (
-    <div className="animate-in space-y-8 duration-300 fade-in">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="relative">
-          <Stat_Card
-            icon={<Play className="h-5 w-5" />}
-            label="Videos Watched"
-            value={summary.videosWatchedToTheEndSinceAccountRegistration.toLocaleString()}
-            color="blue"
-          />
-          <div className="absolute top-4 right-4">
-            <Tooltip_Provider>
-              <Tooltip>
-                <Tooltip_Trigger>
-                  <Info className="h-4 w-4 text-muted-foreground hover:text-blue-500" />
-                </Tooltip_Trigger>
-                <Tooltip_Content className="max-w-xs">
-                  <p className="text-xs">
-                    TikTok counts a view as soon as a video starts playing.
-                    <a
-                      href="https://support.tiktok.com/en/using-tiktok/growing-your-audience/analytics"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-1 text-blue-400 underline hover:text-blue-300"
-                    >
-                      Learn more
-                    </a>
-                  </p>
-                </Tooltip_Content>
-              </Tooltip>
-            </Tooltip_Provider>
-          </div>
-        </div>
-
-        <Stat_Card
-          icon={<Share2 className="h-5 w-5" />}
-          label="Videos Shared"
-          value={summary.videosSharedSinceAccountRegistration.toLocaleString()}
-          color="green"
+    <div className="grid gap-4 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in">
+      <Stat_Grid>
+        <Stat_Tile
+          size="lg"
+          icon={Play}
+          label="Videos watched"
+          value={summary.videosWatchedToTheEndSinceAccountRegistration}
+          detail="To the end, since you joined"
+          info={<Views_Info />}
         />
-        <Stat_Card
-          icon={<History className="h-5 w-5" />}
-          label="Comments Posted"
-          value={summary.videosCommentedOnSinceAccountRegistration.toLocaleString()}
-          color="purple"
+        <Stat_Tile
+          size="lg"
+          icon={History}
+          label="Watch history"
+          value={watch_history.length}
+          detail={watch_period ? `Entries from ${watch_period}` : "Entries in your export"}
         />
-      </div>
+        <Stat_Tile
+          size="lg"
+          icon={Share2}
+          label="Videos shared"
+          value={summary.videosSharedSinceAccountRegistration}
+          detail="Since you joined"
+        />
+        <Stat_Tile
+          size="lg"
+          icon={MessageCircle}
+          label="Videos commented on"
+          value={summary.videosCommentedOnSinceAccountRegistration}
+          detail="Since you joined"
+        />
+      </Stat_Grid>
 
-      <div className="rounded-xl border border-border bg-muted/50 p-6">
-        <h3 className="mb-4 text-lg font-semibold text-foreground">Quick Stats</h3>
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-          <QuickStat
-            label="Total Watched"
-            value={watch_history.length}
-          />
-          <QuickStat
-            label="Liked Videos"
-            value={like_list.length}
-          />
-          <QuickStat
-            label="Searches"
-            value={search_history.length}
-          />
-          <QuickStat
-            label="Shares"
-            value={share_history.length}
-          />
-        </div>
-      </div>
+      <Stat_List
+        items={[
+          { label: "Liked videos", value: like_list.length },
+          { label: "Searches", value: search_history.length },
+          { label: "Shares in your history", value: share_history.length },
+        ]}
+      />
     </div>
   );
 }
 
-function QuickStat({ label, value }: { label: string; value: number }) {
+function Views_Info() {
   return (
-    <div className="text-center">
-      <div className="text-xl font-bold text-foreground">{value.toLocaleString()}</div>
-      <div className="text-xs text-muted-foreground">{label}</div>
-    </div>
+    <Tooltip_Provider>
+      <Tooltip>
+        <Tooltip_Trigger>
+          <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+        </Tooltip_Trigger>
+        <Tooltip_Content className="max-w-xs">
+          <p className="text-xs">
+            TikTok counts a view as soon as a video starts playing.
+            <a
+              href="https://support.tiktok.com/en/using-tiktok/growing-your-audience/analytics"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-1 underline"
+            >
+              Learn more
+            </a>
+          </p>
+        </Tooltip_Content>
+      </Tooltip>
+    </Tooltip_Provider>
   );
 }

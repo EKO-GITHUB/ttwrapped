@@ -1,8 +1,7 @@
-import { TooltipProvider } from "@radix-ui/react-tooltip";
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
-import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
+import Text_Cell from "@/components/analytics/shared/Text_Cell";
 import { Comment_Item } from "@/types/TikTok_Data_Schema";
 
 export const comments_table_columns: Data_Table_Column<Comment_Item>[] = [
@@ -28,18 +27,10 @@ export const comments_table_columns: Data_Table_Column<Comment_Item>[] = [
       }
 
       return (
-        <TooltipProvider>
-          <Tooltip delayDuration={200}>
-            <Tooltip_Trigger asChild>
-              <div className="max-w-lg cursor-help">
-                <span className="text-sm text-foreground">{display_comment}</span>
-              </div>
-            </Tooltip_Trigger>
-            <Tooltip_Content className="max-w-sm">
-              <p className="whitespace-pre-wrap">{display_comment}</p>
-            </Tooltip_Content>
-          </Tooltip>
-        </TooltipProvider>
+        <Text_Cell
+          text={display_comment}
+          className="text-sm text-foreground"
+        />
       );
     },
   },

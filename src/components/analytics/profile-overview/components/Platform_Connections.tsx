@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
+import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { useData_store } from "@/stores/useData_store";
 
 export default function Platform_Connections() {
@@ -10,19 +11,18 @@ export default function Platform_Connections() {
   if (!platform_info || platform_info.length === 0) return null;
 
   return (
-    <div>
-      <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground/80">
-        <ExternalLink className="h-4 w-4" />
-        Platform Connections
-      </h4>
-      <div className="space-y-3">
+    <Subsection
+      icon={ExternalLink}
+      title="Platform connections"
+    >
+      <ul className="divide-y divide-border">
         {platform_info.map((platform, index) => (
-          <div
+          <li
             key={index}
-            className="flex items-start gap-3 rounded-lg border border-border bg-card p-4"
+            className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
           >
             {platform["Profile Photo"] && (
-              <div className="relative h-12 w-12 overflow-hidden rounded-full">
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
                 <img
                   src={platform["Profile Photo"]}
                   alt={platform.Name}
@@ -31,14 +31,14 @@ export default function Platform_Connections() {
                 />
               </div>
             )}
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <div className="font-medium text-foreground">{platform.Name}</div>
               <div className="text-sm text-muted-foreground">{platform.Platform}</div>
               {platform.Description && <div className="mt-1 text-sm text-muted-foreground">{platform.Description}</div>}
             </div>
-          </div>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </Subsection>
   );
 }

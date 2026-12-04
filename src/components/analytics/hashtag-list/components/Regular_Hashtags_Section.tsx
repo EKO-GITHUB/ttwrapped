@@ -1,6 +1,7 @@
 "use client";
 
 import { Hash } from "lucide-react";
+import Subsection_Heading from "@/components/analytics/shared/Subsection_Heading";
 import Link_Button from "@/components/custom/Link_Button";
 import { useData_store } from "@/stores/useData_store";
 
@@ -13,16 +14,25 @@ export default function Regular_Hashtags_Section() {
   if (hashtags.length === 0) return null;
 
   return (
-    <div>
-      {has_favorite_hashtags && <h3 className="mb-3 text-sm font-semibold text-foreground/80">All Hashtags</h3>}
+    <div className="grid min-w-0 grid-cols-1 gap-3">
+      {has_favorite_hashtags && (
+        <Subsection_Heading
+          icon={Hash}
+          title="All hashtags"
+          count={hashtags.length}
+        />
+      )}
       <div className="flex flex-wrap gap-3">
         {hashtags.map((hashtag, index) => (
           <div
             key={`regular-${index}`}
-            className="flex items-center gap-2 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/50"
+            className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/50"
           >
-            <Hash className="h-4 w-4 text-muted-foreground" />
-            <span className="font-medium text-foreground">{hashtag.HashtagName}</span>
+            <Hash
+              aria-hidden
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+            <span className="font-medium wrap-anywhere text-foreground">{hashtag.HashtagName}</span>
             <Link_Button
               href={hashtag.HashtagLink}
               show_icon={false}

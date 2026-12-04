@@ -1,9 +1,11 @@
 "use client";
 
-import { MessageSquare } from "lucide-react";
+import { CalendarDays, MessageSquare } from "lucide-react";
+import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Comments_Table from "./components/Comments_Table";
@@ -29,26 +31,26 @@ export default function Comment_History() {
       title="Comment History"
       description="Your comments on TikTok videos and engagement patterns"
       icon={<MessageSquare className="h-6 w-6" />}
-      badge={comments.length}
+      badge={pluralize(comments.length, "comment", "comments")}
     >
-      <div className="grid w-full min-w-0 grid-cols-1 gap-4">
+      <Section_Body>
         <Analytics_Section comments={comments} />
 
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
-          <MessageSquare className="h-4 w-4" /> Commenting Activity
-        </h3>
-
-        <Activity_Map
-          data={comments}
-          date_field="date"
-          title="Commenting Activity"
-          singular_label="comment"
-          plural_label="comments"
-          color="purple"
-        />
+        <Subsection
+          icon={CalendarDays}
+          title="Comments per day"
+        >
+          <Activity_Map
+            data={comments}
+            date_field="date"
+            title="Comments per day"
+            singular_label="comment"
+            plural_label="comments"
+          />
+        </Subsection>
 
         <Comments_Table comments={comments} />
-      </div>
+      </Section_Body>
     </Data_Section_Card>
   );
 }

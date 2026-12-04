@@ -1,6 +1,7 @@
 "use client";
 
 import { Hash, Star } from "lucide-react";
+import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { useData_store } from "@/stores/useData_store";
 
 export default function Favorite_Hashtags_Section() {
@@ -12,22 +13,25 @@ export default function Favorite_Hashtags_Section() {
   if (all_favorite_hashtags_as_string.length === 0) return null;
 
   return (
-    <div>
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground/80">
-        <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-        Favorite Hashtags
-      </h3>
+    <Subsection
+      icon={Star}
+      title="Favorite hashtags"
+      count={all_favorite_hashtags_as_string.length}
+    >
       <div className="flex flex-wrap gap-3">
         {all_favorite_hashtags_as_string.map((hashtag, index) => (
           <div
             key={`favorite-${index}`}
-            className="flex items-center gap-2 rounded-lg border border-yellow-200 bg-yellow-50 p-3 transition-colors hover:bg-yellow-100"
+            className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card p-3"
           >
-            <Hash className="h-4 w-4 text-yellow-600" />
-            <span className="font-medium text-foreground">{hashtag}</span>
+            <Hash
+              aria-hidden
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+            <span className="font-medium wrap-anywhere text-foreground">{hashtag}</span>
           </div>
         ))}
       </div>
-    </div>
+    </Subsection>
   );
 }

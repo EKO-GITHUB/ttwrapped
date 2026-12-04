@@ -8,6 +8,7 @@ import { Seo_Info_Section } from "@/app/home/sections/Seo_Info_Section";
 import Demo_Button from "@/components/custom/Demo_Button";
 import File_Upload from "@/components/custom/File_Upload";
 import { Accordion } from "@/components/ui/accordion";
+import { useExport_Period } from "@/hooks/useExport_Period";
 import { cn, page_container } from "@/lib/utils";
 import { useData_store } from "@/stores/useData_store";
 import Header from "./Header";
@@ -36,6 +37,7 @@ export default function TTWrapped() {
   const error = useData_store((state) => state.error);
   const view_state = useData_store((state) => state.view_state);
   const is_loading = useData_store((state) => state.is_loading);
+  const export_period = useExport_Period();
 
   useEffect(() => {
     if (is_loading) {
@@ -89,6 +91,7 @@ export default function TTWrapped() {
         <Header
           variant="compact"
           title="Your dashboard"
+          description={export_period ? `Your export covers ${export_period}` : undefined}
         />
         <Analytics_Dashboard />
       </div>

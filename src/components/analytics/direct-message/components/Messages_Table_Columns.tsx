@@ -1,10 +1,9 @@
-import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
+import Text_Cell from "@/components/analytics/shared/Text_Cell";
 import { Badge } from "@/components/ui/badge";
-import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
 
 export type Flat_Message = {
   date: string;
@@ -27,8 +26,8 @@ export const messages_table_columns: Data_Table_Column<Flat_Message>[] = [
     cell: (row) => {
       const { conversation_with, is_sent } = row;
       return (
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-foreground">{conversation_with}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium wrap-anywhere text-foreground">{conversation_with}</span>
           <Badge variant={is_sent ? "info" : "success"}>{is_sent ? "Sent" : "Received"}</Badge>
         </div>
       );
@@ -38,8 +37,7 @@ export const messages_table_columns: Data_Table_Column<Flat_Message>[] = [
     id: "content",
     header: "Message",
     cell: (row) => {
-      const content = row.content;
-      const display_content = content?.trim() || null;
+      const display_content = row.content?.trim() || null;
 
       if (!display_content) {
         return (
@@ -50,39 +48,35 @@ export const messages_table_columns: Data_Table_Column<Flat_Message>[] = [
         );
       }
 
-      const is_long = content.length > 100;
-      const display_text = is_long ? content.substring(0, 100) + "..." : content;
-
       return (
-        <TooltipProvider>
-          <Tooltip delayDuration={200}>
-            <Tooltip_Trigger asChild>
-              <div className="max-w-lg cursor-help">
-                <span className="text-sm text-foreground">{display_text}</span>
-              </div>
-            </Tooltip_Trigger>
-            <Tooltip_Content className="max-w-sm">
-              <p className="whitespace-pre-wrap">{content}</p>
-            </Tooltip_Content>
-          </Tooltip>
-        </TooltipProvider>
+        <Text_Cell
+          text={row.content}
+          className="text-sm text-foreground"
+        />
       );
     },
   },
   {
     id: "direction",
     header: "Direction",
+    fit: true,
     sort_value: (row) => (row.is_sent ? "sent" : "received"),
     cell: (row) => {
       const is_sent = row.is_sent;
       return (
         <div className="flex items-center gap-1">
           {is_sent ? (
-            <ArrowUpRight className="h-4 w-4 text-blue-500" />
+            <ArrowUpRight
+              aria-hidden
+              className="size-4 text-info"
+            />
           ) : (
-            <ArrowDownLeft className="h-4 w-4 text-green-500" />
+            <ArrowDownLeft
+              aria-hidden
+              className="size-4 text-success"
+            />
           )}
-          <span className="text-xs text-foreground/80 capitalize">{is_sent ? "Sent" : "Received"}</span>
+          <span className="text-xs text-foreground/80">{is_sent ? "Sent" : "Received"}</span>
         </div>
       );
     },

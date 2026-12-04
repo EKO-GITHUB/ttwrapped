@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Animated_Number } from "@/components/slideshow/Animated_Number";
-import { format_number } from "@/components/slideshow/format_number";
+import { format_compact } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import { Comment } from "@/types/TikTok_Data_Schema";
 
@@ -45,7 +45,7 @@ export function Slide_Comments() {
           <Animated_Number
             value={count}
             duration={1.8}
-            format={format_number}
+            format={format_compact}
           />
         </motion.span>
       </motion.p>
@@ -107,7 +107,7 @@ export function Slide_Comments() {
             <Animated_Number
               value={top_emoji.count}
               duration={1.2}
-              format={format_number}
+              format={format_compact}
             />{" "}
             times
           </motion.p>

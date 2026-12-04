@@ -1,8 +1,8 @@
 "use client";
 
-import { Heart, Users } from "lucide-react";
+import { Heart, UserCheck, Users } from "lucide-react";
+import Stat_Grid, { Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
 import { useData_store } from "@/stores/useData_store";
-import Stat_Card from "./Stat_Card";
 
 export default function Profile_Header() {
   const profile = useData_store((state) => state.profile)!;
@@ -28,31 +28,31 @@ export default function Profile_Header() {
         </div>
       )}
 
-      <div className="flex-1 space-y-3">
+      <div className="min-w-0 flex-1 space-y-3">
         <div>
-          <h3 className="text-2xl font-bold text-foreground">{display_name}</h3>
+          <p className="text-2xl font-bold text-foreground">{display_name}</p>
           <p className="text-lg text-muted-foreground">@{username}</p>
         </div>
 
         {biodescription && biodescription !== "None" && <p className="text-sm text-foreground/80">{biodescription}</p>}
 
-        <div className="grid grid-cols-3 gap-3">
-          <Stat_Card
-            icon={<Users className="h-5 w-5" />}
+        <Stat_Grid className="grid-cols-3 sm:grid-cols-3">
+          <Stat_Tile
+            icon={Users}
             label="Followers"
-            value={follower_count.toLocaleString()}
+            value={follower_count}
           />
-          <Stat_Card
-            icon={<Users className="h-5 w-5" />}
+          <Stat_Tile
+            icon={UserCheck}
             label="Following"
             value={following_count}
           />
-          <Stat_Card
-            icon={<Heart className="h-5 w-5" />}
+          <Stat_Tile
+            icon={Heart}
             label="Likes"
             value={likes_received}
           />
-        </div>
+        </Stat_Grid>
       </div>
     </div>
   );

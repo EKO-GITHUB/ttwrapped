@@ -1,9 +1,11 @@
 "use client";
 
-import { Filter, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import Data_Table from "@/components/analytics/shared/Data_Table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import Filter_Bar, { Filter_Select } from "@/components/analytics/shared/Filter_Bar";
+import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
+import { format_count } from "@/lib/format";
 import { Flat_Message, messages_table_columns } from "./Messages_Table_Columns";
 
 export default function Messages_Table({ messages }: { messages: Flat_Message[] }) {
@@ -19,52 +21,34 @@ export default function Messages_Table({ messages }: { messages: Flat_Message[] 
     return messages.filter((m) => m.conversation_with === selected_conversation);
   }, [messages, selected_conversation]);
 
-  return (
-    <div className="grid grid-cols-1 gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h4 className="flex items-center gap-2 font-semibold text-foreground">
-          <MessageCircle className="h-5 w-5" />
-          Messages
-          <span className="text-sm font-normal text-muted-foreground">
-            ({filtered_messages.length}
-            {selected_conversation !== "all" && ` of ${messages.length}`})
-          </span>
-        </h4>
+  const is_filtered = selected_conversation !== "all";
 
-        <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-muted-foreground" />
-          <Select
-            value={selected_conversation}
-            onValueChange={set_selected_conversation}
-          >
-            <SelectTrigger
-              aria-label="Filter by conversation"
-              className="w-48"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Conversations</SelectItem>
-              {unique_conversations.map((conversation) => (
-                <SelectItem
-                  key={conversation}
-                  value={conversation}
-                >
-                  {conversation}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+  return (
+    <Subsection
+      icon={MessageCircle}
+      title="Messages"
+      count={messages.length}
+    >
+      <Filter_Bar
+        has_active_filters={is_filtered}
+        on_clear_filters={() => set_selected_conversation("all")}
+      >
+        <Filter_Select
+          label="Conversation"
+          value={selected_conversation}
+          on_change={set_selected_conversation}
+          options={unique_conversations}
+          all_label="All conversations"
+        />
+      </Filter_Bar>
 
       <Data_Table
         columns={messages_table_columns}
         rows={filtered_messages}
         caption="Messages"
         initial_sort={{ id: "date", direction: "desc" }}
-        summary={`(${filtered_messages.length}${selected_conversation !== "all" ? ` of ${messages.length}` : ""} total)`}
+        summary={is_filtered ? `(filtered from ${format_count(messages.length)})` : undefined}
       />
-    </div>
+    </Subsection>
   );
 }

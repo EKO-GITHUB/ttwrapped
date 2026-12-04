@@ -2,7 +2,7 @@
 
 import { ExternalLink, Heart, Star } from "lucide-react";
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
-import { date_sort_value } from "@/components/analytics/shared/Date_Cell";
+import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import type { Your_Activity } from "@/types/TikTok_Data_Schema";
 
 export type Watch_History_Row = Your_Activity["Watch History"]["VideoList"][number] & {
@@ -20,6 +20,7 @@ export const watch_history_columns: Data_Table_Column<Watch_History_Row>[] = [
   {
     id: "status",
     header: <span className="sr-only">Liked or favorited</span>,
+    fit: true,
     cell: (row) => {
       if (!row.is_liked && !row.is_favorited) return null;
 
@@ -27,13 +28,19 @@ export const watch_history_columns: Data_Table_Column<Watch_History_Row>[] = [
         <div className="flex items-center gap-1">
           {row.is_liked && (
             <span title="Liked">
-              <Heart className="h-4 w-4 fill-red-500 text-red-500" />
+              <Heart
+                aria-hidden
+                className="size-4 fill-current text-muted-foreground"
+              />
               <span className="sr-only">Liked</span>
             </span>
           )}
           {row.is_favorited && (
             <span title="Favorited">
-              <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
+              <Star
+                aria-hidden
+                className="size-4 fill-current text-muted-foreground"
+              />
               <span className="sr-only">Favorited</span>
             </span>
           )}
@@ -58,35 +65,28 @@ export const searches_columns: Data_Table_Column<Search_Item>[] = [
   {
     id: "search_term",
     header: "Search Term",
-    cell: (row) => <span className="font-medium">{row.SearchTerm}</span>,
+    cell: (row) => <span className="font-medium wrap-anywhere text-foreground">{row.SearchTerm}</span>,
     sort_value: (row) => row.SearchTerm,
     search_value: (row) => row.SearchTerm,
   },
 ];
 
 export const social_columns: Data_Table_Column<Social_Item>[] = [
-  date_column((row) => row.Date),
   {
     id: "username",
     header: "Username",
-    cell: (row) => <span className="font-medium">@{row.UserName}</span>,
+    cell: (row) => <span className="font-medium wrap-anywhere text-foreground">@{row.UserName}</span>,
     sort_value: (row) => row.UserName,
     search_value: (row) => row.UserName,
   },
+  date_column((row) => row.Date),
 ];
 
 function date_column<Row>(get_date: (row: Row) => string): Data_Table_Column<Row> {
   return {
     id: "date",
-    header: "Date",
-    cell: (row) => {
-      const date = new Date(get_date(row));
-      return (
-        <span className="whitespace-nowrap">
-          {date.toLocaleDateString()} {date.toLocaleTimeString()}
-        </span>
-      );
-    },
+    header: "Date & Time",
+    cell: (row) => <Date_Cell date={get_date(row)} />,
     sort_value: (row) => date_sort_value(get_date(row)),
     search_value: get_date,
   };
@@ -101,9 +101,9 @@ function video_link_column<Row>(get_link: (row: Row) => string, label: string): 
         href={get_link(row)}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-1 text-blue-600 hover:underline"
+        className="inline-flex items-center gap-1 rounded-sm whitespace-nowrap text-primary hover:underline"
       >
-        {label} <ExternalLink className="h-3 w-3" />
+        {label} <ExternalLink className="size-3" />
       </a>
     ),
     search_value: get_link,

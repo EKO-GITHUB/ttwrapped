@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLink, Instagram, Youtube } from "lucide-react";
+import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Link_Button from "@/components/custom/Link_Button";
 import { useData_store } from "@/stores/useData_store";
 
@@ -13,11 +14,10 @@ export default function Connected_Accounts() {
   if (!instagram_link && !youtube_link && !lemon8_link) return null;
 
   return (
-    <div>
-      <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground/80">
-        <ExternalLink className="h-4 w-4" />
-        Connected Accounts
-      </h4>
+    <Subsection
+      icon={ExternalLink}
+      title="Connected accounts"
+    >
       <div className="flex flex-wrap gap-3">
         {instagram_link && (
           <Link_Button
@@ -47,6 +47,6 @@ export default function Connected_Accounts() {
           </Link_Button>
         )}
       </div>
-    </div>
+    </Subsection>
   );
 }

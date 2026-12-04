@@ -1,9 +1,12 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import { Search } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import Data_Table, { type Data_Table_Column, type Data_Table_Sort } from "@/components/analytics/shared/Data_Table";
+import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { Input } from "@/components/ui/input";
+import { format_count } from "@/lib/format";
 
 export default function Activity_Table<Row>({
   rows,
@@ -16,26 +19,27 @@ export default function Activity_Table<Row>({
   rows: Row[];
   columns: Data_Table_Column<Row>[];
   title: string;
-  icon?: ReactNode;
+  icon: LucideIcon;
   searchable?: boolean;
   initial_sort?: Data_Table_Sort;
 }) {
   const [query, set_query] = useState("");
 
   const visible_rows = searchable ? filter_rows(rows, columns, query) : rows;
+  const is_filtered = visible_rows.length !== rows.length;
 
   return (
-    <div className="w-full min-w-0 space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
-          {icon}
-          {title}
-          <span className="text-sm font-normal text-muted-foreground">({rows.length})</span>
-        </h3>
-
-        {searchable && (
+    <Subsection
+      icon={icon}
+      title={title}
+      count={rows.length}
+      action={
+        searchable && (
           <div className="relative sm:w-64">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
             <Input
               type="search"
               value={query}
@@ -45,17 +49,18 @@ export default function Activity_Table<Row>({
               className="pl-9"
             />
           </div>
-        )}
-      </div>
-
+        )
+      }
+    >
       <Data_Table
         columns={columns}
         rows={visible_rows}
         caption={title}
         initial_sort={initial_sort}
         cell_class_name="text-sm text-muted-foreground"
+        summary={is_filtered ? `(filtered from ${format_count(rows.length)})` : undefined}
       />
-    </div>
+    </Subsection>
   );
 }
 

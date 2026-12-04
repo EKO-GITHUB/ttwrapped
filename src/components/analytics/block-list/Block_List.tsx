@@ -1,9 +1,11 @@
 "use client";
 
-import { UserX } from "lucide-react";
+import { CalendarDays, UserX } from "lucide-react";
+import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Block_List_Table from "./components/Block_List_Table";
@@ -29,26 +31,26 @@ export default function Block_List() {
       title="Block List"
       description="Users you've blocked and blocking activity patterns"
       icon={<UserX className="h-6 w-6" />}
-      badge={blocked_users.length}
+      badge={pluralize(blocked_users.length, "blocked account", "blocked accounts")}
     >
-      <div className="grid w-full min-w-0 grid-cols-1 gap-4">
+      <Section_Body>
         <Analytics_Section blocked_users={blocked_users} />
 
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
-          <UserX className="h-4 w-4" /> Blocking Activity
-        </h3>
-
-        <Activity_Map
-          data={blocked_users}
-          date_field="Date"
-          title="Blocking Activity"
-          singular_label="block"
-          plural_label="blocks"
-          color="red"
-        />
+        <Subsection
+          icon={CalendarDays}
+          title="Blocks per day"
+        >
+          <Activity_Map
+            data={blocked_users}
+            date_field="Date"
+            title="Blocks per day"
+            singular_label="block"
+            plural_label="blocks"
+          />
+        </Subsection>
 
         <Block_List_Table blocked_users={blocked_users} />
-      </div>
+      </Section_Body>
     </Data_Section_Card>
   );
 }

@@ -1,6 +1,8 @@
-import { Lock, Shield } from "lucide-react";
+import { CalendarDays, Shield } from "lucide-react";
+import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Empty_Login_History from "./components/Empty_Login_History";
@@ -20,22 +22,24 @@ export default function Login_History() {
       title="Login History"
       description="Security and device login activity"
       icon={<Shield className="h-6 w-6" />}
+      badge={pluralize(login_history.length, "login", "logins")}
     >
-      <div className="grid w-full min-w-0 grid-cols-1 gap-4">
+      <Section_Body>
         <Analytics_Section login_history={login_history} />
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
-          <Lock className="h-4 w-4" /> Login History ({login_history.length.toLocaleString() ?? "0"})
-        </h3>
-        <Activity_Map
-          data={login_history}
-          date_field="Date"
-          title="Login Activity"
-          singular_label="login"
-          plural_label="logins"
-          color="green"
-        />
+        <Subsection
+          icon={CalendarDays}
+          title="Logins per day"
+        >
+          <Activity_Map
+            data={login_history}
+            date_field="Date"
+            title="Logins per day"
+            singular_label="login"
+            plural_label="logins"
+          />
+        </Subsection>
         <Login_Table login_history={login_history} />
-      </div>
+      </Section_Body>
     </Data_Section_Card>
   );
 }

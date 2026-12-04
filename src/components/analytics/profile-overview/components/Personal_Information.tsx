@@ -1,6 +1,8 @@
 "use client";
 
 import { Calendar, Mail, Phone, User } from "lucide-react";
+import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
+import { format_date } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import Info_Item from "./Info_Item";
 
@@ -20,17 +22,16 @@ export default function Personal_Information() {
   if (!has_any_info) return null;
 
   return (
-    <div>
-      <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground/80">
-        <User className="h-4 w-4" />
-        Personal Information
-      </h4>
+    <Subsection
+      icon={User}
+      title="Personal information"
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         {birth_date && birth_date !== "None" && (
           <Info_Item
             icon={<Calendar className="h-4 w-4" />}
-            label="Birth Date"
-            value={birth_date}
+            label="Birth date"
+            value={format_date(birth_date, "long")}
           />
         )}
         {email_address && email_address !== "None" && (
@@ -50,11 +51,11 @@ export default function Personal_Information() {
         {inferred_gender && inferred_gender !== "None" && (
           <Info_Item
             icon={<User className="h-4 w-4" />}
-            label="Inferred Gender"
+            label="Inferred gender"
             value={inferred_gender}
           />
         )}
       </div>
-    </div>
+    </Subsection>
   );
 }

@@ -1,9 +1,11 @@
 "use client";
 
-import { Video } from "lucide-react";
+import { CalendarDays, Video } from "lucide-react";
+import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Empty_TikTok_Live from "./components/Empty_TikTok_Live";
@@ -34,9 +36,9 @@ export default function TikTok_Live() {
       title="TikTok LIVE"
       description="Your TikTok LIVE stream viewing history and comment activity"
       icon={<Video className="h-6 w-6" />}
-      badge={live_streams.length}
+      badge={pluralize(live_streams.length, "stream watched", "streams watched")}
     >
-      <div className="grid w-full min-w-0 grid-cols-1 gap-4">
+      <Section_Body>
         <Analytics_Section live_streams={live_streams} />
 
         <Go_Live_Settings
@@ -44,21 +46,21 @@ export default function TikTok_Live() {
           watch_live_settings={tiktok_live["Watch Live Settings"]}
         />
 
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
-          <Video className="h-4 w-4" /> Viewing Activity
-        </h3>
-
-        <Activity_Map
-          data={live_streams}
-          date_field="WatchTime"
-          title="Live Viewing Activity"
-          singular_label="stream"
-          plural_label="streams"
-          color="purple"
-        />
+        <Subsection
+          icon={CalendarDays}
+          title="Streams watched per day"
+        >
+          <Activity_Map
+            data={live_streams}
+            date_field="WatchTime"
+            title="LIVE streams watched per day"
+            singular_label="stream"
+            plural_label="streams"
+          />
+        </Subsection>
 
         <Live_Streams_Table live_streams={live_streams} />
-      </div>
+      </Section_Body>
     </Data_Section_Card>
   );
 }

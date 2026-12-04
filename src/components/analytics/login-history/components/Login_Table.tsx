@@ -3,8 +3,10 @@
 import { History } from "lucide-react";
 import { useMemo, useState } from "react";
 import Data_Table from "@/components/analytics/shared/Data_Table";
+import Filter_Bar, { Filter_Select } from "@/components/analytics/shared/Filter_Bar";
+import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
+import { format_count } from "@/lib/format";
 import { Login_History_Item } from "@/types/TikTok_Data_Schema";
-import Filter_Bar from "./Filter_Bar";
 import { login_history_table_columns } from "./table-columns";
 
 export default function Login_Table({ login_history }: { login_history: Login_History_Item[] }) {
@@ -34,36 +36,40 @@ export default function Login_Table({ login_history }: { login_history: Login_Hi
   };
 
   return (
-    <div className="w-full min-w-0 space-y-4">
-      <div className="flex items-center justify-between">
-        <h4 className="flex items-center gap-2 font-semibold text-foreground">
-          <History className="h-5 w-5" />
-          Login Events
-          <span className="text-sm font-normal text-muted-foreground">
-            ({filtered_logins.length} of {login_history.length})
-          </span>
-        </h4>
-      </div>
-
+    <Subsection
+      icon={History}
+      title="Login events"
+      count={login_history.length}
+    >
       <Filter_Bar
-        selected_device={selected_device}
-        selected_network={selected_network}
-        available_devices={available_devices}
-        available_networks={available_networks}
-        on_device_change={set_selected_device}
-        on_network_change={set_selected_network}
-        on_clear_filters={clear_all_filters}
         has_active_filters={has_active_filters}
-      />
+        on_clear_filters={clear_all_filters}
+      >
+        <Filter_Select
+          label="Device"
+          value={selected_device}
+          on_change={set_selected_device}
+          options={available_devices}
+          all_label="All devices"
+        />
+        <Filter_Select
+          label="Network"
+          value={selected_network}
+          on_change={set_selected_network}
+          options={available_networks}
+          all_label="All networks"
+        />
+      </Filter_Bar>
 
       <Data_Table
         columns={login_history_table_columns}
         rows={filtered_logins}
         caption="Login events"
         initial_sort={{ id: "date", direction: "desc" }}
-        summary={`(${filtered_logins.length} total)`}
+        summary={has_active_filters ? `(filtered from ${format_count(login_history.length)})` : undefined}
+        sticky_first_column
       />
-    </div>
+    </Subsection>
   );
 }
 

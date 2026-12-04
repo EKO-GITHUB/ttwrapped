@@ -1,6 +1,7 @@
 "use client";
 
 import { User } from "lucide-react";
+import { Section_Body } from "@/components/analytics/shared/Subsection_Heading";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { useData_store } from "@/stores/useData_store";
@@ -36,13 +37,13 @@ export default function Profile_Overview() {
       description="Your TikTok profile information"
       icon={<User className="h-6 w-6" />}
     >
-      <div className="space-y-8">
+      <Section_Body>
         <Profile_Header />
         <Personal_Information />
         <Connected_Accounts />
         <Platform_Connections />
         <AI_Profile />
-      </div>
+      </Section_Body>
     </Data_Section_Card>
   );
 }

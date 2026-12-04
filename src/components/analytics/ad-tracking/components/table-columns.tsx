@@ -7,12 +7,19 @@ export const activity_table_columns: Data_Table_Column<Off_TikTok_Activity_DataL
   {
     id: "event",
     header: "Event Type",
-    cell: (row) => <Badge variant="secondary">{row.Event}</Badge>,
+    cell: (row) => (
+      <Badge
+        variant="secondary"
+        className="wrap-anywhere whitespace-normal"
+      >
+        {row.Event}
+      </Badge>
+    ),
   },
   {
     id: "source",
     header: "Source",
-    cell: (row) => <span className="text-sm text-muted-foreground">{row.Source}</span>,
+    cell: (row) => <span className="text-sm wrap-anywhere text-muted-foreground">{row.Source}</span>,
   },
   {
     id: "time",

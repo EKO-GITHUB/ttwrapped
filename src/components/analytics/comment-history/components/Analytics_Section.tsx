@@ -1,4 +1,15 @@
 import { useMemo } from "react";
+import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
+import {
+  format_count,
+  format_date,
+  format_decimal,
+  format_month,
+  format_period_of,
+  format_relative,
+  pluralize,
+  to_date,
+} from "@/lib/format";
 import { Comment_Item } from "@/types/TikTok_Data_Schema";
 
 export default function Analytics_Section({ comments }: { comments: Comment_Item[] }) {
@@ -15,7 +26,7 @@ export default function Analytics_Section({ comments }: { comments: Comment_Item
     const hashtag_stats = calculate_hashtag_stats(comments);
 
     const comments_by_month = group_comments_by_month(comments);
-    const avg_per_month = comments_by_month.size > 0 ? (total_comments / comments_by_month.size).toFixed(1) : "0";
+    const avg_per_month = comments_by_month.size > 0 ? total_comments / comments_by_month.size : 0;
     const most_recent = get_most_recent_comment(comments);
     const most_active_month = get_most_active_month(comments_by_month);
 
@@ -41,89 +52,78 @@ export default function Analytics_Section({ comments }: { comments: Comment_Item
   }, [comments]);
 
   return (
-    <div className="rounded-lg border border-border bg-muted/50 p-4">
-      <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
-        <Metric
-          label="Total Comments"
+    <div className="grid gap-4">
+      <Stat_Grid period={format_period_of(comments.map((comment) => comment.date))}>
+        <Stat_Tile
+          size="lg"
+          label="Comments"
           value={analytics.total_comments}
+          detail={`${format_decimal(analytics.avg_per_month)} a month on average`}
         />
-        <Metric
-          label="Avg. per Month"
-          value={analytics.avg_per_month}
-          subtext="comments"
+        <Stat_Tile
+          size="lg"
+          label="This year"
+          value={pluralize(analytics.comments_this_year, "comment", "comments")}
+          detail={`${format_count(analytics.comments_this_month)} this month`}
         />
-        <Metric
-          label="Most Recent"
-          value={analytics.most_recent.formatted}
-          subtext={analytics.most_recent.relative}
-        />
-        <Metric
-          label="Most Active"
+        <Stat_Tile
+          size="lg"
+          label="Most active month"
           value={analytics.most_active_month.month}
-          subtext={`${analytics.most_active_month.count} comments`}
+          detail={pluralize(analytics.most_active_month.count, "comment", "comments")}
         />
-        <Metric
-          label="Avg. Length"
-          value={analytics.avg_length}
-          subtext="characters"
+        <Stat_Tile
+          size="lg"
+          label="Most recent"
+          value={analytics.most_recent ? format_date(analytics.most_recent) : "None"}
+          detail={analytics.most_recent ? format_relative(analytics.most_recent) : undefined}
         />
-        <Metric
-          label="Longest Comment"
-          value={`${analytics.longest.length} chars`}
-        />
-        <Metric
-          label="Shortest Comment"
-          value={`${analytics.shortest} chars`}
-        />
-        <Metric
-          label="Median Length"
-          value={`${analytics.median} chars`}
-        />
-        <Metric
-          label="Most Used Emoji"
-          value={analytics.most_used_emoji.emoji}
-          subtext={`used ${analytics.most_used_emoji.count} times`}
-        />
-        <Metric
-          label="With Emojis"
-          value={`${analytics.emoji_stats.percentage}%`}
-          subtext={`${analytics.emoji_stats.count} comments`}
-        />
-        <Metric
-          label="With Mentions"
-          value={`${analytics.mention_stats.percentage}%`}
-          subtext={`${analytics.mention_stats.count} comments`}
-        />
-        <Metric
-          label="With Hashtags"
-          value={`${analytics.hashtag_stats.percentage}%`}
-          subtext={`${analytics.hashtag_stats.count} comments`}
-        />
-        <Metric
-          label="This Year"
-          value={analytics.comments_this_year}
-          subtext="comments"
-        />
-        <Metric
-          label="This Month"
-          value={analytics.comments_this_month}
-          subtext="comments"
-        />
-      </div>
+      </Stat_Grid>
+
+      <Stat_List
+        items={[
+          { label: "Average length", value: `${format_decimal(analytics.avg_length)} characters` },
+          { label: "Median length", value: pluralize(analytics.median, "character", "characters") },
+          { label: "Longest comment", value: pluralize(analytics.longest, "character", "characters") },
+          { label: "Shortest comment", value: pluralize(analytics.shortest, "character", "characters") },
+          {
+            label: "Most used emoji",
+            value: analytics.most_used_emoji.emoji,
+            detail:
+              analytics.most_used_emoji.count > 0
+                ? `used ${pluralize(analytics.most_used_emoji.count, "time", "times")}`
+                : undefined,
+          },
+          {
+            label: "With emojis",
+            value: `${analytics.emoji_stats.percentage}%`,
+            detail: pluralize(analytics.emoji_stats.count, "comment", "comments"),
+          },
+          {
+            label: "With mentions",
+            value: `${analytics.mention_stats.percentage}%`,
+            detail: pluralize(analytics.mention_stats.count, "comment", "comments"),
+          },
+          {
+            label: "With hashtags",
+            value: `${analytics.hashtag_stats.percentage}%`,
+            detail: pluralize(analytics.hashtag_stats.count, "comment", "comments"),
+          },
+        ]}
+      />
     </div>
   );
 }
 
 function calculate_avg_comment_length(comments: Comment_Item[]) {
-  if (comments.length === 0) return "0";
+  if (comments.length === 0) return 0;
   const total_length = comments.reduce((sum, c) => sum + c.comment.length, 0);
-  return (total_length / comments.length).toFixed(1);
+  return total_length / comments.length;
 }
 
 function get_longest_comment(comments: Comment_Item[]) {
-  if (comments.length === 0) return { length: 0, preview: "N/A" };
-  const longest = comments.reduce((max, c) => (c.comment.length > max.comment.length ? c : max));
-  return { length: longest.comment.length, preview: longest.comment.substring(0, 50) };
+  if (comments.length === 0) return 0;
+  return comments.reduce((max, c) => Math.max(max, c.comment.length), 0);
 }
 
 function get_shortest_comment(comments: Comment_Item[]) {
@@ -151,7 +151,7 @@ function get_most_used_emoji(comments: Comment_Item[]) {
     });
   });
 
-  if (emoji_counts.size === 0) return { emoji: "N/A", count: 0 };
+  if (emoji_counts.size === 0) return { emoji: "None", count: 0 };
 
   let most_used = { emoji: "", count: 0 };
   emoji_counts.forEach((count, emoji) => {
@@ -195,7 +195,7 @@ function group_comments_by_month(comments: Comment_Item[]) {
 }
 
 function get_most_active_month(comments_by_month: Map<string, number>) {
-  if (comments_by_month.size === 0) return { month: "N/A", count: 0 };
+  if (comments_by_month.size === 0) return { month: "None", count: 0 };
 
   let most_active = { month: "", count: 0 };
   comments_by_month.forEach((count, month_key) => {
@@ -205,27 +205,16 @@ function get_most_active_month(comments_by_month: Map<string, number>) {
   });
 
   const [year = "", month = ""] = most_active.month.split("-");
-  const date = new Date(parseInt(year), parseInt(month) - 1);
-  const formatted_month = date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  return { month: formatted_month, count: most_active.count };
+  return { month: format_month(new Date(parseInt(year), parseInt(month) - 1)), count: most_active.count };
 }
 
 function get_most_recent_comment(comments: Comment_Item[]) {
-  if (comments.length === 0) return { formatted: "N/A", relative: "" };
-
-  const most_recent = comments.reduce((latest, c) => {
-    const c_date = new Date(c.date);
-    const latest_date = new Date(latest.date);
-    return c_date > latest_date ? c : latest;
-  });
-
-  const date = new Date(most_recent.date);
-  const formatted = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const now = new Date();
-  const days_ago = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-  const relative = days_ago === 0 ? "today" : days_ago === 1 ? "yesterday" : `${days_ago} days ago`;
-
-  return { formatted, relative };
+  let most_recent: Date | null = null;
+  for (const comment of comments) {
+    const date = to_date(comment.date);
+    if (date && (!most_recent || date > most_recent)) most_recent = date;
+  }
+  return most_recent;
 }
 
 function get_comments_this_year(comments: Comment_Item[]) {
@@ -241,14 +230,4 @@ function get_comments_this_month(comments: Comment_Item[]) {
     const date = new Date(c.date);
     return date.getFullYear() === current_year && date.getMonth() === current_month;
   }).length;
-}
-
-function Metric({ label, value, subtext }: { label: string; value: string | number; subtext?: string }) {
-  return (
-    <div className="flex flex-col">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="mt-0.5 text-lg font-semibold text-foreground">{value}</span>
-      {subtext && <span className="text-xs text-muted-foreground">{subtext}</span>}
-    </div>
-  );
 }

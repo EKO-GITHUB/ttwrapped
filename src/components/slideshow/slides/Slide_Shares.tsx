@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Animated_Number } from "@/components/slideshow/Animated_Number";
-import { format_number } from "@/components/slideshow/format_number";
+import { format_compact } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 
 export function Slide_Shares() {
@@ -41,7 +41,7 @@ export function Slide_Shares() {
           <Animated_Number
             value={share_count}
             duration={1.8}
-            format={format_number}
+            format={format_compact}
           />
         </motion.span>
       </motion.p>

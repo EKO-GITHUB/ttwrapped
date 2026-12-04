@@ -1,10 +1,12 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
+import { CalendarDays, MessageCircle } from "lucide-react";
 import { useMemo } from "react";
+import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import { Direct_Message as Direct_Message_Type, Profile } from "@/types/TikTok_Data_Schema";
 import Analytics_Section from "./components/Analytics_Section";
@@ -51,26 +53,26 @@ function Direct_Message_Content({
       title="Direct Messages"
       description="Your TikTok direct messaging activity and conversation insights"
       icon={<MessageCircle className="h-6 w-6" />}
-      badge={messages.length}
+      badge={pluralize(messages.length, "message", "messages")}
     >
-      <div className="grid w-full min-w-0 grid-cols-1 gap-4">
+      <Section_Body>
         <Analytics_Section messages={messages} />
 
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
-          <MessageCircle className="h-4 w-4" /> Messaging Activity
-        </h3>
-
-        <Activity_Map
-          data={messages}
-          date_field="date"
-          title="Messaging Activity"
-          singular_label="message"
-          plural_label="messages"
-          color="blue"
-        />
+        <Subsection
+          icon={CalendarDays}
+          title="Messages per day"
+        >
+          <Activity_Map
+            data={messages}
+            date_field="date"
+            title="Messages per day"
+            singular_label="message"
+            plural_label="messages"
+          />
+        </Subsection>
 
         <Messages_Table messages={messages} />
-      </div>
+      </Section_Body>
     </Data_Section_Card>
   );
 }

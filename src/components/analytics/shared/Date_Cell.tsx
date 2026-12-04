@@ -1,39 +1,28 @@
-import { TooltipProvider } from "@radix-ui/react-tooltip";
-import Date_Display from "@/components/custom/Date_Display";
-import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
+import Empty_Value from "@/components/analytics/shared/Empty_Value";
+import { format_date, format_relative, format_time, to_date } from "@/lib/format";
 
+/**
+ * An absolute date and time with the relative age beneath it, always visible (no hover needed). On phones the time
+ * may move to its own line; from `sm` up the date and time stay on one line.
+ */
 export default function Date_Cell({ date }: { date: string }) {
-  const formatted_date = new Date(date).toLocaleString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    timeZoneName: "short",
-  });
+  const parsed = to_date(date);
+  if (!parsed) return <Empty_Value label={date.trim() || "No date"} />;
 
   return (
-    <TooltipProvider>
-      <Tooltip delayDuration={200}>
-        <Tooltip_Trigger asChild>
-          <div className="max-w-max cursor-help">
-            <Date_Display
-              date={date}
-              format="relative"
-              className="text-xs text-muted-foreground underline decoration-dashed"
-            />
-          </div>
-        </Tooltip_Trigger>
-        <Tooltip_Content>
-          <p>{formatted_date}</p>
-        </Tooltip_Content>
-      </Tooltip>
-    </TooltipProvider>
+    <span className="block">
+      <time
+        dateTime={parsed.toISOString()}
+        className="block text-sm text-foreground tabular-nums sm:whitespace-nowrap"
+      >
+        <span className="whitespace-nowrap">{format_date(parsed)},</span>{" "}
+        <span className="whitespace-nowrap">{format_time(parsed)}</span>
+      </time>
+      <span className="block text-xs whitespace-nowrap text-muted-foreground">{format_relative(parsed)}</span>
+    </span>
   );
 }
 
 export function date_sort_value(date: string): number {
-  const time = new Date(date).getTime();
-  return Number.isNaN(time) ? 0 : time;
+  return to_date(date)?.getTime() ?? 0;
 }

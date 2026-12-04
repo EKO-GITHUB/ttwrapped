@@ -2,14 +2,18 @@
 
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 import { Tooltip_Content, Tooltip_Provider, Tooltip_Trigger } from "@/components/ui/tooltip";
+import { useScroll_Edges } from "@/hooks/useScroll_Edges";
+import { format_date, pluralize, to_date } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Day_Data = {
+  key: string;
   date: Date;
   count: number;
-  date_string: string;
+  /** False for the padding days before the first and after the last activity, which have no data. */
+  in_range: boolean;
 };
 
 type Month_Label = {
@@ -17,281 +21,355 @@ type Month_Label = {
   colspan: number;
 };
 
+type Heat_Class = {
+  min: number;
+  max: number;
+  level: 1 | 2 | 3 | 4;
+};
+
+type Calendar = {
+  weeks: Day_Data[][];
+  month_labels: Month_Label[];
+  scale: Heat_Class[];
+  active_days: number;
+  busiest: { key: string; count: number };
+  last_key: string;
+};
+
 type Activity_Map_Props<T> = {
   data: T[];
   date_field: keyof T;
+  /** Names the calendar for screen readers ("Comments per day"). */
   title: string;
   singular_label: string;
   plural_label: string;
-  color?: "green" | "purple" | "blue" | "orange" | "red";
 };
 
-const COLOR_SCHEMES = {
-  green: ["bg-[#9be9a8]", "bg-[#40c463]", "bg-[#30a14e]", "bg-[#216e39]"],
-  purple: ["bg-purple-300", "bg-purple-400", "bg-purple-500", "bg-purple-600"],
-  blue: ["bg-blue-300", "bg-blue-400", "bg-blue-500", "bg-blue-600"],
-  orange: ["bg-orange-300", "bg-orange-400", "bg-orange-500", "bg-orange-600"],
-  red: ["bg-red-300", "bg-red-400", "bg-red-500", "bg-red-600"],
-};
+const WEEKDAYS = [
+  { short: "", long: "Sunday" },
+  { short: "Mon", long: "Monday" },
+  { short: "", long: "Tuesday" },
+  { short: "Wed", long: "Wednesday" },
+  { short: "", long: "Thursday" },
+  { short: "Fri", long: "Friday" },
+  { short: "", long: "Saturday" },
+];
 
+const HEAT_CLASSES = {
+  1: "bg-heat-1",
+  2: "bg-heat-2",
+  3: "bg-heat-3",
+  4: "bg-heat-4",
+} as const;
+
+const NO_DATA_CLASS = "bg-transparent ring-1 ring-border ring-inset";
+
+/**
+ * A calendar heatmap of activity per day, one column per week. It opens on the newest weeks, uses one sequential
+ * ramp whose shades split the active days into quarters, and states a summary in text. Keyboard users reach it as one
+ * tab stop and move between days with the arrow keys; each day also carries a screen-reader label.
+ */
 export default function Activity_Map<T>({
   data,
   date_field,
   title,
   singular_label,
   plural_label,
-  color = "green",
 }: Activity_Map_Props<T>) {
   const [open_tooltip, set_open_tooltip] = useState<string | null>(null);
+  const [focus_key, set_focus_key] = useState<string | null>(null);
+  const table_ref = useRef<HTMLTableElement>(null);
+  const { ref: scroller_ref, can_scroll_start } = useScroll_Edges({ start_at_end: true });
 
-  const { days_by_week, max_count, month_labels } = useMemo(() => {
-    const activity_by_day = group_activity_by_day(data, date_field);
-    const date_range = get_week_aligned_range(activity_by_day);
+  const calendar = useMemo(() => build_calendar(data, date_field), [data, date_field]);
 
-    if (!date_range) {
-      return { days_by_week: [], max_count: 0, month_labels: [] };
-    }
+  if (!calendar) return null;
 
-    const all_days = generate_day_data(date_range.start_date, date_range.end_date, activity_by_day);
-    const weeks = group_into_weeks(all_days);
-    const days_by_week = transpose_weeks_to_days(weeks);
-    const max_count = Math.max(...Array.from(activity_by_day.values()));
-    const month_labels = generate_month_labels_with_colspan(weeks);
+  const active_key = focus_key ?? calendar.last_key;
+  const describe_day = (day: Day_Data) =>
+    day.in_range
+      ? `${format_date(day.date)}: ${pluralize(day.count, singular_label, plural_label)}`
+      : `${format_date(day.date)}: no data`;
 
-    return { days_by_week, max_count, month_labels };
-  }, [data, date_field]);
+  const handle_key_down = (event: KeyboardEvent<HTMLTableSectionElement>) => {
+    if (!(event.target instanceof HTMLElement)) return;
+    const week = Number(event.target.dataset.week);
+    const day = Number(event.target.dataset.day);
+    if (Number.isNaN(week) || Number.isNaN(day)) return;
 
-  const color_scheme = COLOR_SCHEMES[color];
+    const next = get_next_position(event.key, week, day, calendar.weeks.length);
+    if (!next) return;
 
-  if (days_by_week.length === 0) {
-    return null;
-  }
+    const cell = table_ref.current?.querySelector<HTMLElement>(`[data-week="${next.week}"][data-day="${next.day}"]`);
+    if (!cell) return;
+    event.preventDefault();
+    cell.focus();
+  };
+
+  const handle_open_change = (key: string, open: boolean) => {
+    set_open_tooltip((current) => (open ? key : current === key ? null : current));
+  };
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card p-6 shadow-sm">
+    <div className="grid w-full min-w-0 grid-cols-1 gap-3">
       <Tooltip_Provider delayDuration={50}>
-        <div className="w-full overflow-x-auto pb-2">
-          <table className="mx-auto border-separate border-spacing-[4px]">
-            <caption className="sr-only">{title} by day</caption>
-            <thead>
-              <tr>
-                <td className="h-[14px] w-[32px]" />
-                {month_labels.map((month, index) => (
-                  <td
-                    key={index}
-                    colSpan={month.colspan}
-                    className="text-left text-xs text-muted-foreground"
-                    style={{ height: "24px", verticalAlign: "bottom" }}
-                  >
-                    {month.label}
-                  </td>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {days_by_week.map((day_row, day_index) => (
-                <tr
-                  key={day_index}
-                  className="h-[14px]"
-                >
-                  <td className="relative h-[14px] w-[32px] pr-2 text-right text-[10px] leading-[14px] text-muted-foreground">
-                    {day_index === 1 && <span>Mon</span>}
-                    {day_index === 3 && <span>Wed</span>}
-                    {day_index === 5 && <span>Fri</span>}
-                  </td>
-                  {day_row.map((day, week_index) =>
-                    day ? (
-                      <TooltipPrimitive.Root
-                        key={week_index}
-                        open={open_tooltip === day.date_string}
-                        onOpenChange={(open) => {
-                          set_open_tooltip(open ? day.date_string : null);
-                        }}
-                      >
-                        <Tooltip_Trigger asChild>
-                          <td
-                            className={cn(
-                              "h-[14px] w-[14px] min-w-[14px] cursor-pointer rounded-[3px] transition-colors hover:opacity-80",
-                              get_color_class(day.count, max_count, color_scheme),
-                            )}
-                            data-date={day.date_string}
-                            data-count={day.count}
-                            onClick={() => {
-                              set_open_tooltip(open_tooltip === day.date_string ? null : day.date_string);
-                            }}
-                          />
-                        </Tooltip_Trigger>
-                        <Tooltip_Content className="relative pr-8">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              set_open_tooltip(null);
-                            }}
-                            className="absolute top-1.5 right-1.5 rounded-sm opacity-70 transition-opacity hover:opacity-100"
-                            aria-label="Close"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                          <div className="whitespace-nowrap">
-                            <span className="font-semibold">
-                              {day.count} {day.count === 1 ? singular_label : plural_label}
-                            </span>{" "}
-                            <span className="text-slate-400">on</span>{" "}
-                            {day.date.toLocaleDateString("en-US", {
-                              weekday: "short",
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })}
-                          </div>
-                        </Tooltip_Content>
-                      </TooltipPrimitive.Root>
-                    ) : (
-                      <td
-                        key={week_index}
-                        className="h-[14px] w-[14px]"
-                      />
-                    ),
-                  )}
+        <div className="relative">
+          <div
+            ref={scroller_ref}
+            className="w-full overflow-x-auto pb-1"
+          >
+            <table
+              ref={table_ref}
+              className="border-separate border-spacing-[3px]"
+            >
+              <caption className="sr-only">{title}</caption>
+              <thead aria-hidden>
+                <tr>
+                  <td className="sticky left-0 z-10 w-9 bg-card" />
+                  {calendar.month_labels.map((month, index) => (
+                    <td
+                      key={index}
+                      colSpan={month.colspan}
+                      className="h-6 text-left align-bottom text-xs whitespace-nowrap text-muted-foreground"
+                    >
+                      {month.label}
+                    </td>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody onKeyDown={handle_key_down}>
+                {WEEKDAYS.map((weekday, day_index) => (
+                  <tr key={weekday.long}>
+                    <th
+                      scope="row"
+                      className="sticky left-0 z-10 w-9 bg-card pr-2 text-right text-xs leading-none font-normal text-muted-foreground"
+                    >
+                      <span aria-hidden>{weekday.short}</span>
+                      <span className="sr-only">{weekday.long}</span>
+                    </th>
+                    {calendar.weeks.map((week, week_index) => {
+                      const day = week[day_index];
+                      if (!day) return <td key={week_index} />;
+                      return (
+                        <TooltipPrimitive.Root
+                          key={day.key}
+                          open={open_tooltip === day.key}
+                          onOpenChange={(open) => handle_open_change(day.key, open)}
+                        >
+                          <Tooltip_Trigger asChild>
+                            <td
+                              tabIndex={day.key === active_key ? 0 : -1}
+                              data-week={week_index}
+                              data-day={day_index}
+                              onFocus={() => set_focus_key(day.key)}
+                              onClick={(event) => {
+                                event.preventDefault();
+                                set_open_tooltip(open_tooltip === day.key ? null : day.key);
+                              }}
+                              className={cn(
+                                "size-3.5 min-w-3.5 rounded-[3px] transition-opacity hover:opacity-80 focus-visible:outline-offset-1",
+                                get_day_class(day, calendar.scale),
+                              )}
+                            >
+                              <span className="sr-only">{describe_day(day)}</span>
+                            </td>
+                          </Tooltip_Trigger>
+                          <Tooltip_Content className="relative pr-9">
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                set_open_tooltip(null);
+                              }}
+                              className="absolute top-1 right-1 inline-grid size-6 place-items-center rounded-sm opacity-80 transition-opacity hover:opacity-100"
+                              aria-label="Close"
+                            >
+                              <X className="size-3.5" />
+                            </button>
+                            <p className="whitespace-nowrap tabular-nums">{describe_day(day)}</p>
+                          </Tooltip_Content>
+                        </TooltipPrimitive.Root>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {can_scroll_start && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-9 w-6 bg-linear-to-r from-card"
+            />
+          )}
         </div>
       </Tooltip_Provider>
 
-      <div className="mt-6 flex items-center justify-end gap-2 text-xs text-muted-foreground">
-        <span>Less</span>
-        <div className="flex gap-[4px]">
-          <div className="h-[14px] w-[14px] rounded-[3px] bg-muted"></div>
-          {color_scheme.map((color_class, index) => (
-            <div
-              key={index}
-              className={`h-[14px] w-[14px] rounded-[3px] ${color_class}`}
-            ></div>
-          ))}
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {pluralize(calendar.active_days, "active day", "active days")} · Busiest day:{" "}
+          {format_date(calendar.busiest.key)}, {pluralize(calendar.busiest.count, singular_label, plural_label)}
+        </p>
+        <div className="grid gap-1 lg:justify-items-end">
+          <ul
+            aria-label={`Shades, ${plural_label} per day`}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums"
+          >
+            <Legend_Item
+              swatch_class={NO_DATA_CLASS}
+              label="No data"
+            />
+            <Legend_Item
+              swatch_class="bg-heat-0"
+              label="0"
+            />
+            {calendar.scale.map((heat_class) => (
+              <Legend_Item
+                key={heat_class.level}
+                swatch_class={HEAT_CLASSES[heat_class.level]}
+                label={heat_class.min === heat_class.max ? `${heat_class.min}` : `${heat_class.min}–${heat_class.max}`}
+              />
+            ))}
+          </ul>
+          <p className="text-xs text-muted-foreground">Each shade covers about a quarter of your active days.</p>
         </div>
-        <span>More</span>
       </div>
     </div>
   );
 }
 
-function group_activity_by_day<T>(data: T[], date_field: keyof T) {
-  const activity_by_day = new Map<string, number>();
-  data.forEach((item) => {
-    const date_value = item[date_field];
-    if (typeof date_value === "string") {
-      const date = new Date(date_value);
-      if (!isNaN(date.getTime()) && date.getFullYear() >= 2010) {
-        const day_key = date.toISOString().slice(0, 10);
-        activity_by_day.set(day_key, (activity_by_day.get(day_key) || 0) + 1);
-      }
-    }
-  });
-  return activity_by_day;
+function Legend_Item({ swatch_class, label }: { swatch_class: string; label: string }) {
+  return (
+    <li className="flex items-center gap-1.5">
+      <span
+        aria-hidden
+        className={cn("size-3.5 shrink-0 rounded-[3px]", swatch_class)}
+      />
+      {label}
+    </li>
+  );
 }
 
-function get_week_aligned_range(activity_by_day: Map<string, number>) {
-  const sorted_dates = Array.from(activity_by_day.keys()).sort();
-  const first_key = sorted_dates[0];
-  const last_key = sorted_dates.at(-1);
-  if (!first_key || !last_key) {
-    return null;
-  }
+function build_calendar<T>(data: T[], date_field: keyof T): Calendar | null {
+  const counts = count_by_day(data, date_field);
+  const keys = Array.from(counts.keys()).sort();
+  const first_key = keys[0];
+  const last_key = keys.at(-1);
+  if (!first_key || !last_key) return null;
 
-  const first_date = new Date(first_key);
-  const last_date = new Date(last_key);
+  const first = key_to_date(first_key);
+  const last = key_to_date(last_key);
+  const start = add_days(first, -first.getDay());
+  const end = add_days(last, 6 - last.getDay());
 
-  const start_date = new Date(first_date);
-  start_date.setDate(start_date.getDate() - start_date.getDay());
-
-  const end_date = new Date(last_date);
-  end_date.setDate(end_date.getDate() + (6 - end_date.getDay()));
-
-  return { start_date, end_date };
-}
-
-function generate_day_data(start_date: Date, end_date: Date, activity_by_day: Map<string, number>): Day_Data[] {
-  const all_days: Day_Data[] = [];
-  const current = new Date(start_date);
-
-  while (current <= end_date) {
-    const day_key = current.toISOString().slice(0, 10);
-    const count = activity_by_day.get(day_key) || 0;
-    all_days.push({
-      date: new Date(current),
-      count,
-      date_string: day_key,
-    });
-    current.setDate(current.getDate() + 1);
-  }
-
-  return all_days;
-}
-
-function group_into_weeks(all_days: Day_Data[]): Day_Data[][] {
   const weeks: Day_Data[][] = [];
-  for (let i = 0; i < all_days.length; i += 7) {
-    weeks.push(all_days.slice(i, i + 7));
+  for (let week_start = start; week_start <= end; week_start = add_days(week_start, 7)) {
+    weeks.push(
+      Array.from({ length: 7 }, (_, day_index) => {
+        const date = add_days(week_start, day_index);
+        const key = to_day_key(date);
+        return { key, date, count: counts.get(key) ?? 0, in_range: key >= first_key && key <= last_key };
+      }),
+    );
   }
-  return weeks;
-}
 
-function transpose_weeks_to_days(weeks: Day_Data[][]): (Day_Data | null)[][] {
-  return Array.from({ length: 7 }, (_, day_index) => weeks.map((week) => week[day_index] ?? null));
-}
-
-function generate_month_labels_with_colspan(weeks: Day_Data[][]): Month_Label[] {
-  const month_labels: Month_Label[] = [];
-  let current_month = -1;
-  let current_colspan = 0;
-
-  weeks.forEach((week) => {
-    const first_day = week[0];
-    if (first_day) {
-      const month = first_day.date.getMonth();
-
-      if (month !== current_month) {
-        const previous_label = month_labels.at(-1);
-        if (current_colspan > 0 && previous_label) {
-          previous_label.colspan = current_colspan;
-        }
-
-        month_labels.push({
-          label: first_day.date.toLocaleDateString("en-US", { month: "short" }),
-          colspan: 1,
-        });
-        current_month = month;
-        current_colspan = 1;
-      } else {
-        current_colspan++;
-      }
-    }
+  let busiest = { key: first_key, count: 0 };
+  counts.forEach((count, key) => {
+    if (count > busiest.count) busiest = { key, count };
   });
 
-  const last_label = month_labels.at(-1);
-  if (current_colspan > 0 && last_label) {
-    last_label.colspan = current_colspan;
-  }
-
-  return month_labels;
+  return {
+    weeks,
+    month_labels: build_month_labels(weeks),
+    scale: build_heat_scale(Array.from(counts.values())),
+    active_days: counts.size,
+    busiest,
+    last_key,
+  };
 }
 
-function get_color_class(count: number, max_count: number, color_scheme: string[]) {
-  if (count === 0) return "bg-muted";
+function count_by_day<T>(data: T[], date_field: keyof T) {
+  const counts = new Map<string, number>();
+  for (const item of data) {
+    const value = item[date_field];
+    if (typeof value !== "string") continue;
+    const date = to_date(value);
+    if (!date || date.getFullYear() < 2010) continue;
+    const key = to_day_key(date);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}
 
-  if (max_count === 0) return color_scheme[0];
+function build_heat_scale(counts: number[]): Heat_Class[] {
+  const sorted = counts.filter((count) => count > 0).sort((a, b) => a - b);
+  const max = sorted.at(-1);
+  if (max === undefined) return [];
 
-  const ratio = count / max_count;
-  let level = 0;
-  if (ratio > 0) level = 1;
-  if (ratio >= 0.25) level = 2;
-  if (ratio >= 0.5) level = 3;
-  if (ratio >= 0.75) level = 4;
+  const upper_bounds = [0.25, 0.5, 0.75].map((quantile) => sorted[Math.ceil(quantile * sorted.length) - 1] ?? max);
+  const ranges: { min: number; max: number }[] = [];
+  let lower = 1;
+  for (const upper of [...upper_bounds, max]) {
+    if (upper < lower) continue;
+    ranges.push({ min: lower, max: upper });
+    lower = upper + 1;
+  }
 
-  // Ensure level is 1-4
-  level = Math.max(1, Math.min(4, level));
+  return ranges.map((range, index) => ({ ...range, level: spread_level(index, ranges.length) }));
+}
 
-  return color_scheme[level - 1];
+function spread_level(index: number, class_count: number): Heat_Class["level"] {
+  if (class_count <= 1) return 3;
+  const level = 1 + Math.round((index * 3) / (class_count - 1));
+  return Math.min(4, Math.max(1, level)) as Heat_Class["level"];
+}
+
+function get_day_class(day: Day_Data, scale: Heat_Class[]) {
+  if (!day.in_range) return NO_DATA_CLASS;
+  if (day.count === 0) return "bg-heat-0";
+  const heat_class = scale.find((candidate) => day.count <= candidate.max) ?? scale.at(-1);
+  return heat_class ? HEAT_CLASSES[heat_class.level] : "bg-heat-0";
+}
+
+function build_month_labels(weeks: Day_Data[][]): Month_Label[] {
+  const labels: (Month_Label & { month: number })[] = [];
+
+  for (const week of weeks) {
+    const first_day = week[0];
+    if (!first_day) continue;
+    const month = first_day.date.getMonth();
+    const previous = labels.at(-1);
+    if (previous && previous.month === month) {
+      previous.colspan++;
+    } else {
+      labels.push({ month, label: first_day.date.toLocaleDateString("en-US", { month: "short" }), colspan: 1 });
+    }
+  }
+
+  return labels.map(({ label, colspan }) => ({ label: colspan < 3 ? "" : label, colspan }));
+}
+
+function get_next_position(key: string, week: number, day: number, week_count: number) {
+  if (key === "ArrowRight") return week < week_count - 1 ? { week: week + 1, day } : null;
+  if (key === "ArrowLeft") return week > 0 ? { week: week - 1, day } : null;
+  if (key === "ArrowDown") return day < 6 ? { week, day: day + 1 } : null;
+  if (key === "ArrowUp") return day > 0 ? { week, day: day - 1 } : null;
+  if (key === "Home") return { week: 0, day };
+  if (key === "End") return { week: week_count - 1, day };
+  return null;
+}
+
+function add_days(date: Date, days: number) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+function to_day_key(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function key_to_date(key: string) {
+  const [year = 0, month = 1, day = 1] = key.split("-").map(Number);
+  return new Date(year, month - 1, day);
 }

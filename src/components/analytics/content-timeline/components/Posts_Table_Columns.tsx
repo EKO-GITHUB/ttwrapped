@@ -3,14 +3,17 @@ import { ExternalLink, ImageOff, MessageSquare, Repeat2, Split } from "lucide-re
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
+import Text_Cell from "@/components/analytics/shared/Text_Cell";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
+import { format_count } from "@/lib/format";
 import { Post_Item } from "@/types/TikTok_Data_Schema";
 
 export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
   {
     id: "cover_image",
     header: "Preview",
+    fit: true,
     cell: (row) => {
       const cover_image = row.CoverImage;
       const has_image = cover_image && cover_image.trim() !== "";
@@ -47,8 +50,6 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
     cell: (row) => {
       const title = row.Title;
       const display_title = title && title.trim() !== "" ? title : null;
-      const truncated =
-        display_title && display_title.length > 50 ? display_title.substring(0, 50) + "..." : display_title;
 
       if (!display_title) {
         return (
@@ -60,45 +61,27 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
       }
 
       return (
-        <TooltipProvider>
-          <Tooltip delayDuration={200}>
-            <Tooltip_Trigger asChild>
-              <div className="max-w-[300px] cursor-help">
-                <span className="text-sm text-foreground">{truncated}</span>
-              </div>
-            </Tooltip_Trigger>
-            <Tooltip_Content className="max-w-sm">
-              <p className="whitespace-pre-wrap">{display_title}</p>
-            </Tooltip_Content>
-          </Tooltip>
-        </TooltipProvider>
+        <Text_Cell
+          text={display_title}
+          className="text-sm text-foreground"
+        />
       );
     },
   },
   {
     id: "likes",
     header: "Likes",
-    cell: (row) => {
-      const likes_string = row.Likes;
-      const likes = parseInt(likes_string, 10) || 0;
-
-      let badge_color = "bg-secondary text-secondary-foreground";
-      if (likes >= 100) {
-        badge_color = "bg-purple-100 text-purple-700";
-      } else if (likes >= 10) {
-        badge_color = "bg-blue-100 text-blue-700";
-      }
-
-      return (
-        <span className={`inline-block rounded px-2 py-1 text-xs font-medium ${badge_color}`}>
-          {likes.toLocaleString()}
-        </span>
-      );
-    },
+    align: "end",
+    fit: true,
+    sort_value: (row) => parseInt(row.Likes, 10) || 0,
+    cell: (row) => (
+      <span className="text-sm text-foreground tabular-nums">{format_count(parseInt(row.Likes, 10) || 0)}</span>
+    ),
   },
   {
     id: "who_can_view",
     header: "Privacy",
+    fit: true,
     cell: (row) => {
       const privacy = row.WhoCanView;
 
@@ -108,6 +91,7 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
   {
     id: "engagement",
     header: "Engagement",
+    fit: true,
     cell: (row) => {
       const allow_comments = row.AllowComments.toLowerCase() === "yes" || row.AllowComments === "1";
       const allow_duets = row.AllowDuets.toLowerCase() === "yes" || row.AllowDuets === "1";
@@ -120,9 +104,9 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
           <Tooltip delayDuration={200}>
             <Tooltip_Trigger asChild>
               <div className="flex cursor-help items-center gap-1.5">
-                <MessageSquare className={`h-3.5 w-3.5 ${allow_comments ? "text-blue-600" : "text-slate-300"}`} />
-                <Repeat2 className={`h-3.5 w-3.5 ${allow_duets ? "text-blue-600" : "text-slate-300"}`} />
-                <Split className={`h-3.5 w-3.5 ${allow_stitches ? "text-blue-600" : "text-slate-300"}`} />
+                <MessageSquare className={`size-3.5 ${allow_comments ? "text-primary" : "text-muted-foreground/40"}`} />
+                <Repeat2 className={`size-3.5 ${allow_duets ? "text-primary" : "text-muted-foreground/40"}`} />
+                <Split className={`size-3.5 ${allow_stitches ? "text-primary" : "text-muted-foreground/40"}`} />
               </div>
             </Tooltip_Trigger>
             <Tooltip_Content>
@@ -144,8 +128,6 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
     cell: (row) => {
       const sound = row.Sound;
       const display_sound = sound && sound.trim() !== "" ? sound : null;
-      const truncated =
-        display_sound && display_sound.length > 30 ? display_sound.substring(0, 30) + "..." : display_sound;
 
       if (!display_sound) {
         return (
@@ -157,24 +139,17 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
       }
 
       return (
-        <TooltipProvider>
-          <Tooltip delayDuration={200}>
-            <Tooltip_Trigger asChild>
-              <div className="max-w-[200px] cursor-help">
-                <span className="text-xs text-muted-foreground">{truncated}</span>
-              </div>
-            </Tooltip_Trigger>
-            <Tooltip_Content className="max-w-sm">
-              <p>{display_sound}</p>
-            </Tooltip_Content>
-          </Tooltip>
-        </TooltipProvider>
+        <Text_Cell
+          text={display_sound}
+          className="text-xs text-muted-foreground"
+        />
       );
     },
   },
   {
     id: "location",
     header: "Location",
+    fit: true,
     cell: (row) => {
       const location = row.Location;
       const display_location = location && location.trim() !== "" ? location : null;
@@ -194,6 +169,7 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
   {
     id: "link",
     header: "Link",
+    fit: true,
     cell: (row) => {
       const link = row.Link;
       const has_link = link && link.trim() !== "";
@@ -215,7 +191,7 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
                 href={link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-blue-600 transition-colors hover:bg-blue-50"
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-accent"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span>View</span>

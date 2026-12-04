@@ -1,7 +1,9 @@
-import { ShoppingBag, ShoppingCart } from "lucide-react";
+import { CalendarDays, ShoppingBag } from "lucide-react";
+import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { format_count } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Browsing_Table from "./components/Browsing_Table";
@@ -32,8 +34,9 @@ export default function Shopping() {
       title="TikTok Shop"
       description="Your shopping activity and cart"
       icon={<ShoppingBag className="h-6 w-6" />}
+      badge={shop_badge(browsing_history.length, cart_items.length)}
     >
-      <div className="grid w-full min-w-0 grid-cols-1 gap-4">
+      <Section_Body>
         <Analytics_Section
           browsing_history={browsing_history}
           cart_items={cart_items}
@@ -41,23 +44,24 @@ export default function Shopping() {
 
         {browsing_history.length > 0 && (
           <>
-            <h3 className="flex items-center gap-2 font-semibold text-foreground">
-              <ShoppingCart className="h-4 w-4" /> Browsing History ({browsing_history.length.toLocaleString() ?? "0"})
-            </h3>
-            <Activity_Map
-              data={browsing_history}
-              date_field="browsing_date"
-              title="Browsing Activity"
-              singular_label="view"
-              plural_label="views"
-              color="purple"
-            />
+            <Subsection
+              icon={CalendarDays}
+              title="Products viewed per day"
+            >
+              <Activity_Map
+                data={browsing_history}
+                date_field="browsing_date"
+                title="Products viewed per day"
+                singular_label="product viewed"
+                plural_label="products viewed"
+              />
+            </Subsection>
             <Browsing_Table browsing_history={browsing_history} />
           </>
         )}
 
         {cart_items.length > 0 && <Cart_Table cart_items={cart_items} />}
-      </div>
+      </Section_Body>
     </Data_Section_Card>
   );
 }
@@ -77,4 +81,11 @@ function No_Data() {
       />
     </Data_Section_Card>
   );
+}
+
+function shop_badge(viewed: number, in_cart: number) {
+  const parts = [];
+  if (viewed > 0) parts.push(`${format_count(viewed)} viewed`);
+  if (in_cart > 0) parts.push(`${format_count(in_cart)} in cart`);
+  return parts.join(" · ");
 }

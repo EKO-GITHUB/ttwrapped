@@ -1,21 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type ReactNode, useDeferredValue } from "react";
 
-export default function DeferredRender({ children }: { children: React.ReactNode }) {
-  const [isMounted, setIsMounted] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setIsMounted(true), 50);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!isMounted) {
-    return (
-      <div className="flex h-64 w-full items-center justify-center rounded-xl bg-muted/50">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" />
-      </div>
-    );
-  }
-
-  return <>{children}</>;
+/**
+ * Renders heavy children (a year-long heatmap plus a table) in a background render after the first paint, so a tab
+ * switch responds at once. React commits nothing for the first pass and swaps the content in when it is ready; no
+ * spinner flashes for the few milliseconds this takes.
+ */
+export default function DeferredRender({ children }: { children: ReactNode }) {
+  const is_ready = useDeferredValue(true, false);
+  return is_ready ? children : null;
 }

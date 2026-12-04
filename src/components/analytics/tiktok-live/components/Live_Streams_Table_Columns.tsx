@@ -1,5 +1,6 @@
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
+import { format_count } from "@/lib/format";
 
 export type Live_Stream_Row = {
   stream_id: string;
@@ -16,31 +17,15 @@ export type Live_Stream_Row = {
 export const live_streams_table_columns: Data_Table_Column<Live_Stream_Row>[] = [
   {
     id: "watch_time",
-    header: "Watch Date & Time",
+    header: "Watched",
     cell: (row) => <Date_Cell date={row.WatchTime} />,
     sort_value: (row) => date_sort_value(row.WatchTime),
   },
   {
     id: "comments",
     header: "Comments",
+    align: "end",
     sort_value: (row) => row.Comments.length,
-    cell: (row) => {
-      const comments_count = row.Comments.length;
-
-      let badge_color = "bg-secondary text-secondary-foreground";
-      if (comments_count >= 11) {
-        badge_color = "bg-pink-100 text-pink-700";
-      } else if (comments_count >= 6) {
-        badge_color = "bg-purple-100 text-purple-700";
-      } else if (comments_count >= 1) {
-        badge_color = "bg-blue-100 text-blue-700";
-      }
-
-      return (
-        <span className={`inline-block rounded px-2 py-1 text-xs font-medium ${badge_color}`}>
-          {comments_count} {comments_count === 1 ? "comment" : "comments"}
-        </span>
-      );
-    },
+    cell: (row) => <span className="text-sm text-foreground tabular-nums">{format_count(row.Comments.length)}</span>,
   },
 ];

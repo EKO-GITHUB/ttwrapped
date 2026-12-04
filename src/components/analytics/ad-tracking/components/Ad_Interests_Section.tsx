@@ -1,4 +1,5 @@
 import { Target } from "lucide-react";
+import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Empty_State from "@/components/custom/Empty_State";
 import { AdInterests } from "@/types/TikTok_Data_Schema";
 
@@ -6,15 +7,14 @@ export default function Ad_Interests_Section({ ad_interests }: { ad_interests: A
   if (!ad_interests || !ad_interests.AdInterestCategories) return <No_Ad_Interests_Section />;
 
   return (
-    <div>
-      <h4 className="mb-3 flex items-center gap-2 font-semibold text-foreground">
-        <Target className="h-5 w-5" />
-        Ad Interest Categories
-      </h4>
-      <div className="rounded-lg bg-info-subtle p-4 text-sm text-info-subtle-foreground">
+    <Subsection
+      icon={Target}
+      title="Ad interest categories"
+    >
+      <p className="max-w-prose rounded-lg bg-info-subtle p-4 text-sm wrap-anywhere text-info-subtle-foreground">
         {ad_interests.AdInterestCategories}
-      </div>
-    </div>
+      </p>
+    </Subsection>
   );
 }
 

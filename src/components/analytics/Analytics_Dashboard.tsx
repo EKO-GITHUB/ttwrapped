@@ -1,5 +1,6 @@
 "use client";
 
+import Dashboard_Summary from "@/components/analytics/Dashboard_Summary";
 import Activity_Summary from "@/components/analytics/activity-summary/Activity_Summary";
 import Ad_Tracking_Sections from "@/components/analytics/ad-tracking/Ad_Tracking_Sections";
 import Block_List from "@/components/analytics/block-list/Block_List";
@@ -19,10 +20,11 @@ export default function Analytics_Dashboard() {
   return (
     <>
       <Schema_Drift_Notice />
+      <Dashboard_Summary />
       <Accordion
         type="multiple"
         defaultValue={[]}
-        className="space-y-6"
+        className="space-y-3"
       >
         <Profile_Overview />
         <Activity_Summary />

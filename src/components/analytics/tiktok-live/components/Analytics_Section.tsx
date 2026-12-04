@@ -1,4 +1,15 @@
 import { useMemo } from "react";
+import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
+import {
+  format_count,
+  format_date,
+  format_decimal,
+  format_month,
+  format_period_of,
+  format_relative,
+  pluralize,
+  to_date,
+} from "@/lib/format";
 
 type Live_Stream_With_ID = {
   stream_id: string;
@@ -37,48 +48,43 @@ export default function Analytics_Section({ live_streams }: { live_streams: Live
   }, [live_streams]);
 
   return (
-    <div className="rounded-lg border border-border bg-muted/50 p-4">
-      <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
-        <Metric
-          label="Total Streams"
+    <div className="grid gap-4">
+      <Stat_Grid period={format_period_of(live_streams.map((stream) => stream.WatchTime))}>
+        <Stat_Tile
+          size="lg"
+          label="Streams watched"
           value={analytics.total_streams}
+          detail={`${format_count(analytics.streams_this_year)} this year · ${format_count(analytics.streams_this_month)} this month`}
         />
-        <Metric
-          label="Total Comments"
+        <Stat_Tile
+          size="lg"
+          label="Comments posted"
           value={analytics.total_comments}
-          subtext="across all streams"
+          detail={`${format_decimal(analytics.avg_comments_per_stream)} per stream on average`}
         />
-        <Metric
-          label="Streams This Year"
-          value={analytics.streams_this_year}
-          subtext="streams"
-        />
-        <Metric
-          label="Streams This Month"
-          value={analytics.streams_this_month}
-          subtext="streams"
-        />
-        <Metric
-          label="Most Recent"
-          value={analytics.most_recent.formatted}
-          subtext={analytics.most_recent.relative}
-        />
-        <Metric
-          label="Avg. Comments/Stream"
-          value={analytics.avg_comments_per_stream}
-          subtext="comments"
-        />
-        <Metric
-          label="Peak Month"
+        <Stat_Tile
+          size="lg"
+          label="Peak month"
           value={analytics.peak_month.month}
-          subtext={`${analytics.peak_month.count} streams`}
+          detail={pluralize(analytics.peak_month.count, "stream", "streams")}
         />
-        <Metric
-          label="With Comments"
-          value={`${analytics.with_comments.percentage}%`}
-          subtext={`${analytics.with_comments.count} streams`}
+        <Stat_Tile
+          size="lg"
+          label="Most recent"
+          value={analytics.most_recent ? format_date(analytics.most_recent) : "None"}
+          detail={analytics.most_recent ? format_relative(analytics.most_recent) : undefined}
         />
-      </div>
+      </Stat_Grid>
+
+      <Stat_List
+        items={[
+          {
+            label: "Streams you commented on",
+            value: `${analytics.with_comments.percentage}%`,
+            detail: pluralize(analytics.with_comments.count, "stream", "streams"),
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -103,27 +109,17 @@ function get_streams_this_month(live_streams: Live_Stream_With_ID[]) {
 }
 
 function get_most_recent_stream(live_streams: Live_Stream_With_ID[]) {
-  if (live_streams.length === 0) return { formatted: "N/A", relative: "" };
-
-  const most_recent = live_streams.reduce((latest, s) => {
-    const s_date = new Date(s.WatchTime);
-    const latest_date = new Date(latest.WatchTime);
-    return s_date > latest_date ? s : latest;
-  });
-
-  const date = new Date(most_recent.WatchTime);
-  const formatted = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const now = new Date();
-  const days_ago = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-  const relative = days_ago === 0 ? "today" : days_ago === 1 ? "yesterday" : `${days_ago} days ago`;
-
-  return { formatted, relative };
+  let most_recent: Date | null = null;
+  for (const stream of live_streams) {
+    const date = to_date(stream.WatchTime);
+    if (date && (!most_recent || date > most_recent)) most_recent = date;
+  }
+  return most_recent;
 }
 
 function get_avg_comments_per_stream(live_streams: Live_Stream_With_ID[]) {
-  if (live_streams.length === 0) return "0";
-  const total_comments = get_total_comments(live_streams);
-  return (total_comments / live_streams.length).toFixed(1);
+  if (live_streams.length === 0) return 0;
+  return get_total_comments(live_streams) / live_streams.length;
 }
 
 function group_streams_by_month(live_streams: Live_Stream_With_ID[]) {
@@ -137,7 +133,7 @@ function group_streams_by_month(live_streams: Live_Stream_With_ID[]) {
 }
 
 function get_peak_month(streams_by_month: Map<string, number>) {
-  if (streams_by_month.size === 0) return { month: "N/A", count: 0 };
+  if (streams_by_month.size === 0) return { month: "None", count: 0 };
 
   let most_active = { month: "", count: 0 };
   streams_by_month.forEach((count, month_key) => {
@@ -147,23 +143,11 @@ function get_peak_month(streams_by_month: Map<string, number>) {
   });
 
   const [year = "", month = ""] = most_active.month.split("-");
-  const date = new Date(parseInt(year), parseInt(month) - 1);
-  const formatted_month = date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  return { month: formatted_month, count: most_active.count };
+  return { month: format_month(new Date(parseInt(year), parseInt(month) - 1)), count: most_active.count };
 }
 
 function get_streams_with_comments(live_streams: Live_Stream_With_ID[]) {
   const count = live_streams.filter((stream) => stream.Comments.length > 0).length;
   const percentage = live_streams.length > 0 ? Math.round((count / live_streams.length) * 100) : 0;
   return { count, percentage };
-}
-
-function Metric({ label, value, subtext }: { label: string; value: string | number; subtext?: string }) {
-  return (
-    <div className="flex flex-col">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="mt-0.5 text-lg font-semibold text-foreground">{value}</span>
-      {subtext && <span className="text-xs text-muted-foreground">{subtext}</span>}
-    </div>
-  );
 }

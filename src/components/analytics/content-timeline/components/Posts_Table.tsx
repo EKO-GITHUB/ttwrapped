@@ -2,27 +2,24 @@
 
 import { Video } from "lucide-react";
 import Data_Table from "@/components/analytics/shared/Data_Table";
+import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { Post_Item } from "@/types/TikTok_Data_Schema";
 import { posts_table_columns } from "./Posts_Table_Columns";
 
 export default function Posts_Table({ posts }: { posts: Post_Item[] }) {
   return (
-    <div className="grid grid-cols-1 gap-4">
-      <div className="flex items-center justify-between">
-        <h4 className="flex items-center gap-2 font-semibold text-foreground">
-          <Video className="h-5 w-5" />
-          Posts
-          <span className="text-sm font-normal text-muted-foreground">({posts.length})</span>
-        </h4>
-      </div>
-
+    <Subsection
+      icon={Video}
+      title="Posts"
+      count={posts.length}
+    >
       <Data_Table
         columns={posts_table_columns}
         rows={posts}
         caption="Posts"
         initial_sort={{ id: "date", direction: "desc" }}
-        summary={`(${posts.length} total)`}
+        sticky_first_column
       />
-    </div>
+    </Subsection>
   );
 }

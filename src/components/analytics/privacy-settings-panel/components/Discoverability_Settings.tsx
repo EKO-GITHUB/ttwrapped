@@ -1,9 +1,9 @@
 "use client";
 
 import { Users } from "lucide-react";
+import { Setting_Row } from "@/components/analytics/shared/Setting_Row";
 import { useData_store } from "@/stores/useData_store";
 import Setting_Group from "./Setting_Group";
-import Setting_Item from "./Setting_Item";
 
 export default function Discoverability_Settings() {
   const app_settings = useData_store((state) => state.app_settings)!;
@@ -21,11 +21,11 @@ export default function Discoverability_Settings() {
   return (
     <Setting_Group
       title="Discoverability"
-      icon={<Users className="h-4 w-4" />}
+      icon={Users}
     >
-      {discovery_settings.map((setting, index) => (
-        <Setting_Item
-          key={index}
+      {discovery_settings.map((setting) => (
+        <Setting_Row
+          key={setting.label}
           label={setting.label}
           value={setting.value}
         />

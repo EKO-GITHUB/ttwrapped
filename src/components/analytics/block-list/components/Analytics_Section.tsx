@@ -1,73 +1,77 @@
 import { useMemo } from "react";
+import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
+import {
+  format_count,
+  format_date,
+  format_month,
+  format_period_of,
+  format_relative,
+  pluralize,
+  to_date,
+} from "@/lib/format";
 import { Block_List_Item } from "@/types/TikTok_Data_Schema";
 
 export default function Analytics_Section({ blocked_users }: { blocked_users: Block_List_Item[] }) {
   const analytics = useMemo(() => {
-    const total_blocks = blocked_users.length;
     const blocks_this_year = get_blocks_this_year(blocked_users);
     const blocks_this_month = get_blocks_this_month(blocked_users);
     const most_recent = get_most_recent_block(blocked_users);
 
     const blocks_by_month = group_blocks_by_month(blocked_users);
-    const avg_per_month = blocks_by_month.size > 0 ? (total_blocks / blocks_by_month.size).toFixed(1) : "0";
+    const active_months = blocks_by_month.size;
+    const avg_per_month = active_months > 0 ? Math.round((blocked_users.length / active_months) * 10) / 10 : 0;
     const peak_month = get_peak_month(blocks_by_month);
     const first_block = get_first_block(blocked_users);
-    const days_since_last = get_days_since_last(blocked_users);
 
     return {
-      total_blocks,
       blocks_this_year,
       blocks_this_month,
       most_recent,
+      active_months,
       avg_per_month,
       peak_month,
       first_block,
-      days_since_last,
     };
   }, [blocked_users]);
 
   return (
-    <div className="rounded-lg border border-border bg-muted/50 p-4">
-      <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
-        <Metric
-          label="Total Blocks"
-          value={analytics.total_blocks}
+    <div className="grid gap-4">
+      <Stat_Grid period={format_period_of(blocked_users.map((user) => user.Date))}>
+        <Stat_Tile
+          size="lg"
+          label="This year"
+          value={pluralize(analytics.blocks_this_year, "block", "blocks")}
+          detail={`${format_count(analytics.blocks_this_month)} this month`}
         />
-        <Metric
-          label="Blocks This Year"
-          value={analytics.blocks_this_year}
-          subtext="blocks"
+        <Stat_Tile
+          size="lg"
+          label="Monthly average"
+          value={pluralize(analytics.avg_per_month, "block", "blocks")}
+          detail={`Over ${pluralize(analytics.active_months, "month", "months")} with blocks`}
         />
-        <Metric
-          label="Blocks This Month"
-          value={analytics.blocks_this_month}
-          subtext="blocks"
-        />
-        <Metric
-          label="Most Recent"
-          value={analytics.most_recent.formatted}
-          subtext={analytics.most_recent.relative}
-        />
-        <Metric
-          label="Avg. per Month"
-          value={analytics.avg_per_month}
-          subtext="blocks"
-        />
-        <Metric
-          label="Peak Month"
+        <Stat_Tile
+          size="lg"
+          label="Peak month"
           value={analytics.peak_month.month}
-          subtext={`${analytics.peak_month.count} blocks`}
+          detail={pluralize(analytics.peak_month.count, "block", "blocks")}
         />
-        <Metric
-          label="First Block"
-          value={analytics.first_block}
+        <Stat_Tile
+          size="lg"
+          label="Most recent"
+          value={analytics.most_recent ? format_date(analytics.most_recent) : "None"}
+          detail={analytics.most_recent ? format_relative(analytics.most_recent) : undefined}
         />
-        <Metric
-          label="Days Since Last"
-          value={analytics.days_since_last}
-          subtext="days"
-        />
-      </div>
+      </Stat_Grid>
+
+      <Stat_List
+        items={[
+          {
+            label: "First block",
+            value: analytics.first_block ? format_date(analytics.first_block) : "None",
+            detail: analytics.first_block ? format_relative(analytics.first_block) : undefined,
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -88,21 +92,12 @@ function get_blocks_this_month(blocked_users: Block_List_Item[]) {
 }
 
 function get_most_recent_block(blocked_users: Block_List_Item[]) {
-  if (blocked_users.length === 0) return { formatted: "N/A", relative: "" };
-
-  const most_recent = blocked_users.reduce((latest, b) => {
-    const b_date = new Date(b.Date);
-    const latest_date = new Date(latest.Date);
-    return b_date > latest_date ? b : latest;
-  });
-
-  const date = new Date(most_recent.Date);
-  const formatted = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const now = new Date();
-  const days_ago = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-  const relative = days_ago === 0 ? "today" : days_ago === 1 ? "yesterday" : `${days_ago} days ago`;
-
-  return { formatted, relative };
+  let most_recent: Date | null = null;
+  for (const user of blocked_users) {
+    const date = to_date(user.Date);
+    if (date && (!most_recent || date > most_recent)) most_recent = date;
+  }
+  return most_recent;
 }
 
 function group_blocks_by_month(blocked_users: Block_List_Item[]) {
@@ -116,7 +111,7 @@ function group_blocks_by_month(blocked_users: Block_List_Item[]) {
 }
 
 function get_peak_month(blocks_by_month: Map<string, number>) {
-  if (blocks_by_month.size === 0) return { month: "N/A", count: 0 };
+  if (blocks_by_month.size === 0) return { month: "None", count: 0 };
 
   let most_active = { month: "", count: 0 };
   blocks_by_month.forEach((count, month_key) => {
@@ -126,44 +121,14 @@ function get_peak_month(blocks_by_month: Map<string, number>) {
   });
 
   const [year = "", month = ""] = most_active.month.split("-");
-  const date = new Date(parseInt(year), parseInt(month) - 1);
-  const formatted_month = date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  return { month: formatted_month, count: most_active.count };
+  return { month: format_month(new Date(parseInt(year), parseInt(month) - 1)), count: most_active.count };
 }
 
 function get_first_block(blocked_users: Block_List_Item[]) {
-  if (blocked_users.length === 0) return "N/A";
-
-  const first_block = blocked_users.reduce((earliest, b) => {
-    const b_date = new Date(b.Date);
-    const earliest_date = new Date(earliest.Date);
-    return b_date < earliest_date ? b : earliest;
-  });
-
-  const date = new Date(first_block.Date);
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
-
-function get_days_since_last(blocked_users: Block_List_Item[]) {
-  if (blocked_users.length === 0) return 0;
-
-  const most_recent = blocked_users.reduce((latest, b) => {
-    const b_date = new Date(b.Date);
-    const latest_date = new Date(latest.Date);
-    return b_date > latest_date ? b : latest;
-  });
-
-  const date = new Date(most_recent.Date);
-  const now = new Date();
-  return Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-}
-
-function Metric({ label, value, subtext }: { label: string; value: string | number; subtext?: string }) {
-  return (
-    <div className="flex flex-col">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="mt-0.5 text-lg font-semibold text-foreground">{value}</span>
-      {subtext && <span className="text-xs text-muted-foreground">{subtext}</span>}
-    </div>
-  );
+  let first: Date | null = null;
+  for (const user of blocked_users) {
+    const date = to_date(user.Date);
+    if (date && (!first || date < first)) first = date;
+  }
+  return first;
 }
