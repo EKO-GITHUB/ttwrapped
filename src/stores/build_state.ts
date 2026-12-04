@@ -9,6 +9,7 @@ export function build_state(section_state: Validated_Sections): Partial<App_Stat
     error: null,
     view_state: "slideshow",
     is_loading: false,
+    upload_phase: null,
     schema_report_status: "idle",
     schema_report_result: null,
     ...section_state,

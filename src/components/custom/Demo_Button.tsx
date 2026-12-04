@@ -13,9 +13,9 @@ export default function Demo_Button() {
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex w-full max-w-xs items-center gap-3">
         <div className="h-px flex-1 bg-border" />
-        <span>OR</span>
+        <span className="text-sm text-muted-foreground">or</span>
         <div className="h-px flex-1 bg-border" />
       </div>
 

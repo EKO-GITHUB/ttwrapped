@@ -60,7 +60,7 @@ export default function TTWrapped() {
 
   if (error) {
     return (
-      <div className={view_container}>
+      <div className={cn(page_container, "grid grid-cols-1 gap-6 py-8")}>
         <Header variant="hero" />
         <Error_Display />
       </div>
@@ -99,29 +99,30 @@ export default function TTWrapped() {
   }
 
   return (
-    <div className={view_container}>
-      <Header variant="hero" />
+    <div className={cn(page_container, "grid grid-cols-1 gap-12 py-8 md:gap-16")}>
+      <section className="grid gap-6">
+        <Header variant="hero" />
+        <File_Upload />
+        <Demo_Button />
+      </section>
 
-      <File_Upload />
+      <div className="grid gap-4">
+        <Instructions_Section />
 
-      <Demo_Button />
+        <Accordion
+          type="single"
+          collapsible
+          className="space-y-4"
+        >
+          <Privacy_Section />
+          <Tech_Stack_Section />
+          <Open_Source_Section />
+        </Accordion>
 
-      <Instructions_Section />
+        <Seo_Info_Section />
 
-      <Accordion
-        type="single"
-        collapsible
-        defaultValue="privacy"
-        className="space-y-4"
-      >
-        <Privacy_Section />
-        <Tech_Stack_Section />
-        <Open_Source_Section />
-      </Accordion>
-
-      <Seo_Info_Section />
-
-      <Disclaimer />
+        <Disclaimer />
+      </div>
     </div>
   );
 }

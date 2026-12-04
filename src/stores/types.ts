@@ -21,6 +21,8 @@ export type View_State = "upload" | "slideshow" | "complete" | "dashboard";
 
 export type Schema_Report_Status = "idle" | "sending" | "sent" | "failed";
 
+export type Upload_Phase = "reading" | "parsing" | "checking";
+
 export type Slide = {
   id: string;
   content: React.ReactNode;
@@ -82,6 +84,7 @@ export type App_State = {
   error: string | null;
   view_state: View_State;
   is_loading: boolean;
+  upload_phase: Upload_Phase | null;
   is_demo_mode: boolean;
   is_exporting: boolean;
 };

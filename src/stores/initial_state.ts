@@ -31,6 +31,7 @@ export const initial_state: App_State = {
   error: null,
   view_state: "upload",
   is_loading: false,
+  upload_phase: null,
   is_demo_mode: false,
   is_exporting: false,
 };

@@ -7,7 +7,7 @@ import { generate_slides } from "./generate_slides";
 import { initial_state } from "./initial_state";
 import { parse_file } from "./parse_file";
 import { did_subsection_fall_back } from "./schema_drift";
-import { App_State, UseData_store } from "./types";
+import { App_State, Upload_Phase, UseData_store } from "./types";
 import { validate_sections } from "./validate_sections";
 
 export const useData_store = create<UseData_store>((set, get) => ({
@@ -20,10 +20,16 @@ export const useData_store = create<UseData_store>((set, get) => ({
   handle_file_load: async (file) => {
     if (!file) return;
 
-    set({ is_loading: true, error: null });
+    const enter_phase = async (upload_phase: Upload_Phase) => {
+      set({ upload_phase });
+      await wait_for_paint();
+    };
+
+    set({ is_loading: true, error: null, upload_phase: "reading" });
 
     try {
-      const parsed_data = await parse_file(file);
+      const parsed_data = await parse_file(file, enter_phase);
+      await enter_phase("checking");
       const section_state = validate_sections(parsed_data);
 
       set({
@@ -110,3 +116,14 @@ export const useData_store = create<UseData_store>((set, get) => ({
 }));
 
 export type { Data_Section_Key, All_Stats } from "./types";
+
+function wait_for_paint() {
+  return new Promise<void>((resolve) => {
+    if (typeof requestAnimationFrame !== "function") {
+      setTimeout(resolve, 0);
+      return;
+    }
+    requestAnimationFrame(() => setTimeout(resolve, 0));
+    setTimeout(resolve, 100);
+  });
+}

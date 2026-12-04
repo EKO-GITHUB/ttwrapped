@@ -1,4 +1,10 @@
-export async function parse_file(file: File): Promise<unknown> {
+import type { Upload_Phase } from "./types";
+
+/**
+ * Reads a JSON file or the JSON inside a ZIP archive and parses it. `enter_phase` is awaited when reading is done and
+ * parsing starts, so the caller can show the new phase before the synchronous `JSON.parse` blocks the main thread.
+ */
+export async function parse_file(file: File, enter_phase: (phase: Upload_Phase) => Promise<void>): Promise<unknown> {
   const extension = file.name.toLowerCase().split(".").pop();
 
   if (extension !== "json" && extension !== "zip") {
@@ -6,6 +12,7 @@ export async function parse_file(file: File): Promise<unknown> {
   }
 
   const json_content = await extract_json_content(file, extension);
+  await enter_phase("parsing");
   return parse_json_content(json_content);
 }
 

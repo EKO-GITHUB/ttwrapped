@@ -19,15 +19,24 @@ export default function Open_Source_Section() {
           <h3 className="text-sm font-medium text-foreground/80">Get Involved</h3>
           <ul className="space-y-1.5 text-sm text-muted-foreground">
             <li className="flex items-start">
-              <Star className="mt-0.5 mr-2 h-4 w-4 flex-shrink-0 text-purple-500" />
+              <Star
+                aria-hidden
+                className="mt-0.5 mr-2 size-4 shrink-0 text-muted-foreground"
+              />
               <span>Star the repository to show your support</span>
             </li>
             <li className="flex items-start">
-              <GitFork className="mt-0.5 mr-2 h-4 w-4 flex-shrink-0 text-purple-500" />
+              <GitFork
+                aria-hidden
+                className="mt-0.5 mr-2 size-4 shrink-0 text-muted-foreground"
+              />
               <span>Fork and submit pull requests with improvements</span>
             </li>
             <li className="flex items-start">
-              <Bug className="mt-0.5 mr-2 h-4 w-4 flex-shrink-0 text-purple-500" />
+              <Bug
+                aria-hidden
+                className="mt-0.5 mr-2 size-4 shrink-0 text-muted-foreground"
+              />
               <span>
                 Report bugs or request features via GitHub Issues (issues are public, so never include any part of your
                 export or screenshots of it)

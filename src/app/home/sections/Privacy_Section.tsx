@@ -1,4 +1,5 @@
-import { Lock } from "lucide-react";
+import { Check, Lock } from "lucide-react";
+import React from "react";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 
 export default function Privacy_Section() {
@@ -7,13 +8,23 @@ export default function Privacy_Section() {
       value="privacy"
       icon={<Lock className="h-6 w-6" />}
       title="Your Privacy First"
+      description="Your TikTok export stays on your device."
     >
       <div className="space-y-4 text-muted-foreground">
+        <ul className="grid gap-2 text-base text-foreground">
+          <Summary_Item>All analytics processing happens entirely in your browser.</Summary_Item>
+          <Summary_Item>
+            Your watch history, comments, likes, and messages are never uploaded to any server.
+          </Summary_Item>
+          <Summary_Item>
+            Optional format reports: nothing is sent unless you click &quot;Report to developer&quot;, review the exact
+            report and click &quot;Send report&quot;.
+          </Summary_Item>
+        </ul>
+
         <p>
-          <strong className="text-foreground">Your TikTok export stays on your device.</strong> All analytics processing
-          happens entirely in your browser. Your watch history, comments, likes, and messages are never uploaded to any
-          server. The statistics, charts, and insights are generated locally in real-time, and once you close the page,
-          they are gone. Images in your export, such as your profile photo and post covers, are loaded straight from
+          The statistics, charts, and insights are generated locally in real-time, and once you close the page, they are
+          gone. Images in your export, such as your profile photo and post covers, are loaded straight from
           TikTok&apos;s servers when they are shown. Apart from these images and any links you choose to open, the only
           information about your export that can leave your browser is an optional format report that you review and
           choose to send (see &quot;Optional format reports&quot; below).
@@ -79,5 +90,17 @@ export default function Privacy_Section() {
         </p>
       </div>
     </Data_Section_Card>
+  );
+}
+
+function Summary_Item({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex gap-2">
+      <Check
+        aria-hidden
+        className="mt-1 size-4 shrink-0 text-success"
+      />
+      <span>{children}</span>
+    </li>
   );
 }

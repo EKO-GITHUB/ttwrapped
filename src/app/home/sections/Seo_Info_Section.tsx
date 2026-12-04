@@ -1,13 +1,9 @@
 export function Seo_Info_Section() {
   return (
-    <section className="space-y-3 rounded-lg border border-border bg-card px-6 py-5">
-      <h2 className="text-sm font-semibold text-foreground">Information for Search Engines & Web Crawlers</h2>
+    <section className="rounded-xl border border-border bg-card p-4 sm:p-6">
+      <h2 className="text-xl font-semibold text-foreground">About TTWrapped</h2>
 
-      <div className="space-y-3 text-xs text-muted-foreground">
-        <p className="text-xs text-muted-foreground italic">
-          The following information is optimized for search engines, web crawlers, and SEO indexing to help users
-          discover TTWrapped when searching for TikTok analytics tools.
-        </p>
+      <div className="mt-4 max-w-prose space-y-4 text-base/7 text-muted-foreground">
         <p>
           TTWrapped is a free, privacy-focused TikTok Wrapped analytics tool that transforms your TikTok data export
           into beautiful insights and statistics. Similar to Spotify Wrapped, TTWrapped creates an engaging TikTok
@@ -22,32 +18,35 @@ export function Seo_Info_Section() {
         </p>
 
         <p>
-          <strong>Key Features:</strong> Auto-playing Wrapped-style slideshow with 10+ personalized slides, detailed
-          analytics dashboard with activity summaries, watch time calculations, session statistics, engagement metrics,
-          ad tracking insights, login history analysis, shopping cart review, and user personality categorization across
-          64 unique profiles based on consumption, engagement, sharing, and creation patterns.
+          <strong className="text-foreground">Key Features:</strong> Auto-playing Wrapped-style slideshow with 10+
+          personalized slides, detailed analytics dashboard with activity summaries, watch time calculations, session
+          statistics, engagement metrics, ad tracking insights, login history analysis, shopping cart review, and user
+          personality categorization across 81 unique profiles based on consumption, engagement, sharing, and creation
+          patterns.
         </p>
 
         <p>
-          <strong>Complete Privacy Protection:</strong> TTWrapped analyzes your TikTok export 100% client-side in your
-          browser. Your export is never uploaded to servers or stored, and all analysis happens locally using
-          JavaScript, with no accounts required and a privacy-friendly design. If part of your export cannot be read,
-          you can choose to send an anonymous format report containing only known field names, data types and counts,
-          which is published as a public GitHub issue. Open source code available for transparency and verification.
+          <strong className="text-foreground">Complete Privacy Protection:</strong> TTWrapped analyzes your TikTok
+          export 100% client-side in your browser. Your export is never uploaded to servers or stored, and all analysis
+          happens locally using JavaScript, with no accounts required and a privacy-friendly design. If part of your
+          export cannot be read, you can choose to send an anonymous format report containing only known field names,
+          data types and counts, which is published as a public GitHub issue. Open source code available for
+          transparency and verification.
         </p>
 
         <p>
-          <strong>How to Use:</strong> Request your TikTok data export from TikTok app settings, download the JSON or
-          ZIP file (typically 1-30 days processing time), upload to TTWrapped, and instantly view your personalized
-          Wrapped slideshow followed by in-depth analytics. Works with all TikTok data export formats including JSON
-          files and ZIP archives containing user data, activity logs, and media information.
+          <strong className="text-foreground">How to Use:</strong> Request your TikTok data export from TikTok app
+          settings, download the JSON or ZIP file (typically 1-30 days processing time), upload to TTWrapped, and
+          instantly view your personalized Wrapped slideshow followed by in-depth analytics. Works with all TikTok data
+          export formats including JSON files and ZIP archives containing user data, activity logs, and media
+          information.
         </p>
 
         <p>
           Built with Next.js, React, TypeScript, and Tailwind CSS. Features include real-time data validation using Zod
-          schemas, interactive data tables powered by TanStack Table, responsive design for mobile and desktop, and
-          comprehensive error handling. Perfect for TikTok users who want to understand their viewing habits, content
-          preferences, and platform engagement without compromising privacy.
+          schemas, sortable, searchable data tables, responsive design for mobile and desktop, and comprehensive error
+          handling. Perfect for TikTok users who want to understand their viewing habits, content preferences, and
+          platform engagement without compromising privacy.
         </p>
       </div>
     </section>

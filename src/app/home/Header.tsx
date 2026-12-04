@@ -15,7 +15,7 @@ export default function Header(props: Header_Props) {
   }
 
   return (
-    <div className="mb-6 grid gap-2 text-center">
+    <div className="grid gap-2 text-center">
       <h1 className="text-4xl font-bold tracking-tight text-balance text-foreground sm:text-5xl">
         Your TikTok year, wrapped
       </h1>

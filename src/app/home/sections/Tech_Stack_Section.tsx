@@ -11,97 +11,70 @@ export default function Tech_Stack_Section() {
       <div className="space-y-4">
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-foreground/80">Frontend Framework</h3>
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
-            <li className="flex items-start">
-              <span className="mt-0.5 mr-2 text-blue-500">▸</span>
-              <span>
-                <strong className="text-foreground/80">Next.js 16</strong> with App Router for fast, modern web
-                experiences
-              </span>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground marker:text-muted-foreground">
+            <li>
+              <strong className="text-foreground/80">Next.js 16</strong> with App Router for fast, modern web
+              experiences
             </li>
-            <li className="flex items-start">
-              <span className="mt-0.5 mr-2 text-blue-500">▸</span>
-              <span>
-                <strong className="text-foreground/80">React 19</strong> with the new React Compiler for automatic
-                performance optimizations
-              </span>
+            <li>
+              <strong className="text-foreground/80">React 19</strong> with the new React Compiler for automatic
+              performance optimizations
             </li>
-            <li className="flex items-start">
-              <span className="mt-0.5 mr-2 text-blue-500">▸</span>
-              <span>
-                <strong className="text-foreground/80">TypeScript</strong> for type-safe, reliable code
-              </span>
+            <li>
+              <strong className="text-foreground/80">TypeScript</strong> for type-safe, reliable code
             </li>
           </ul>
         </div>
 
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-foreground/80">Data & Validation</h3>
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
-            <li className="flex items-start">
-              <span className="mt-0.5 mr-2 text-blue-500">▸</span>
-              <span>
-                <strong className="text-foreground/80">Zod schema validation</strong> ensures your data is parsed
-                correctly and securely
-              </span>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground marker:text-muted-foreground">
+            <li>
+              <strong className="text-foreground/80">Zod schema validation</strong> ensures your data is parsed
+              correctly and securely
             </li>
-            <li className="flex items-start">
-              <span className="mt-0.5 mr-2 text-blue-500">▸</span>
-              <span>
-                <strong className="text-foreground/80">In-browser ZIP extraction</strong> handles TikTok exports without
-                server uploads
-              </span>
+            <li>
+              <strong className="text-foreground/80">In-browser ZIP extraction</strong> handles TikTok exports without
+              server uploads
             </li>
           </ul>
         </div>
 
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-foreground/80">UI & Styling</h3>
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
-            <li className="flex items-start">
-              <span className="mt-0.5 mr-2 text-blue-500">▸</span>
-              <span>
-                <strong className="text-foreground/80">Tailwind CSS 4</strong> for responsive, modern styling
-              </span>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground marker:text-muted-foreground">
+            <li>
+              <strong className="text-foreground/80">Tailwind CSS 4</strong> for responsive, modern styling
             </li>
-            <li className="flex items-start">
-              <span className="mt-0.5 mr-2 text-blue-500">▸</span>
-              <span>
-                <strong className="text-foreground/80">Accessible components</strong> built on Radix UI primitives
-              </span>
+            <li>
+              <strong className="text-foreground/80">Accessible components</strong> built on Radix UI primitives
             </li>
           </ul>
         </div>
 
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-foreground/80">Privacy First</h3>
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
-            <li className="flex items-start">
-              <span className="mt-0.5 mr-2 text-blue-500">▸</span>
-              <span>
-                <strong className="text-foreground/80">100% client-side analysis</strong> - your TikTok export is never
-                uploaded (optional format reports contain only known field names, data types and counts)
-              </span>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground marker:text-muted-foreground">
+            <li>
+              <strong className="text-foreground/80">100% client-side analysis</strong> - your TikTok export is never
+              uploaded (optional format reports contain only known field names, data types and counts)
             </li>
           </ul>
         </div>
 
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-foreground/80">Hosting</h3>
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
-            <li className="flex items-start">
-              <span className="mt-0.5 mr-2 text-blue-500">▸</span>
-              <span>
-                The application is hosted by{" "}
-                <a
-                  href={"https://vercel.com/"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary underline underline-offset-4"
-                >
-                  <strong>Vercel</strong>
-                </a>
-              </span>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground marker:text-muted-foreground">
+            <li>
+              The application is hosted by{" "}
+              <a
+                href={"https://vercel.com/"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-4"
+              >
+                <strong>Vercel</strong>
+              </a>
             </li>
           </ul>
         </div>
