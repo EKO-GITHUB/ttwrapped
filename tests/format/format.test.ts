@@ -159,6 +159,11 @@ describe("format_period_of", () => {
     assert.equal(format_period_of([]), "");
     assert.equal(format_period_of(["never"]), "");
   });
+
+  test("skips the Unix time 0 placeholders TikTok writes for missing dates", () => {
+    assert.equal(format_period_of(["1969-12-31 16:00:00", "2026-11-30 21:00:00"]), "Nov 2026");
+    assert.equal(format_period_of(["1970-01-01 00:00:00"]), "");
+  });
 });
 
 describe("format_relative", () => {

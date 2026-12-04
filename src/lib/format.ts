@@ -21,6 +21,8 @@ const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
+/** Earlier dates are placeholders, not activity (see format_period_of). */
+const PLACEHOLDER_DATE_CUTOFF = new Date(2000, 0, 1);
 
 export type Date_Input = Date | string | number;
 
@@ -86,13 +88,16 @@ export function format_period(start: Date_Input, end: Date_Input): string {
   return period_formatter.formatRange(first, last);
 }
 
-/** The period a list of dates spans ("Nov 2025 – Nov 2026"); unreadable dates are skipped, and none gives "". */
+/**
+ * The period a list of dates spans ("Nov 2025 – Nov 2026"); none gives "". Unreadable dates are skipped, and so are
+ * placeholders: TikTok writes Unix time 0 (Dec 31, 1969 or Jan 1, 1970) where an entry has no date.
+ */
 export function format_period_of(values: Iterable<Date_Input>): string {
   let first: Date | null = null;
   let last: Date | null = null;
   for (const value of values) {
     const date = to_date(value);
-    if (!date) continue;
+    if (!date || date < PLACEHOLDER_DATE_CUTOFF) continue;
     if (!first || date < first) first = date;
     if (!last || date > last) last = date;
   }
