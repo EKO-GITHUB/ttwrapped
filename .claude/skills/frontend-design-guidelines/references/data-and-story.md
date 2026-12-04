@@ -229,7 +229,7 @@ Body text about 24px or larger with contrast measured against what is actually b
 
 - Why: busy backgrounds vary in brightness, and edges get cropped differently per device.
 - Check: screenshots at 360×640 and 430×932; contrast at the background's worst spot; nothing important under the progress bar or close button.
-- Tailwind: scrim `bg-linear-to-t from-black/75 via-black/30 to-transparent`; safe padding `pt-16 pb-24 px-6`; frame `aspect-[9/16]`, capped on desktop at `max-w-[480px] max-h-[848px]`.
+- Tailwind: scrim in plain rgba stops, `bg-no-repeat bg-[linear-gradient(to_top,rgba(0,0,0,0.75),rgba(0,0,0,0.3)_64px,rgba(0,0,0,0)_128px)]`, since html2canvas (which draws exported slides) misreads Tailwind v4's default `in oklab` gradients; safe padding `pt-16 pb-24 px-6`; frame `aspect-[9/16]`, capped on desktop at `max-w-[480px] max-h-[848px]`.
 
 ### D27 Make share cards survive any user's data · should
 

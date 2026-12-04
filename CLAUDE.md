@@ -80,7 +80,7 @@ pnpm test
 
 - Runs `tsx --tsconfig tests/tsconfig.json --test "tests/**/*.test.ts"`: Node's built-in test runner (`node:test`,
   `node:assert/strict`) through tsx, with no test framework dependency.
-- Tests live in `tests/` (currently `tests/schema_report/`). `tests/tsconfig.json` maps `@/*` to `src/*` and
+- Tests (`*.test.ts`) live in `tests/`, one folder per area. `tests/tsconfig.json` maps `@/*` to `src/*` and
   `server-only` to `tests/server_only_stub.ts`, so server modules can be imported outside Next.
 - Tests never call GitHub: the client is exercised against a fake GitHub API (`tests/schema_report/fake_github.ts`)
   through a stubbed `fetch`.
@@ -398,8 +398,9 @@ example right after a length check). Data from the export or from HTTP input alw
 
 #### Helper Functions
 
-- Place helper functions BELOW the main component (not above)
-- Do NOT use comments in helper functions unless absolutely necessary
+- Place helper functions below the main component
+- Comment a helper function only to state a constraint the code itself can't show (a workaround or a non-obvious
+  reason), never to say what it does
 - Name functions descriptively (e.g., `calculate_watch_stats`, `format_hours`)
 - Keep functions focused on a single responsibility
 
@@ -447,6 +448,6 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 ## Important Instruction Reminders
 
 - Do what has been asked; nothing more, nothing less
-- NEVER create files unless they're absolutely necessary for achieving your goal
-- ALWAYS prefer editing an existing file to creating a new one
-- NEVER proactively create documentation files (\*.md) or README files unless explicitly requested
+- Prefer editing an existing file to creating a new one; add a file when the change needs one (a component, route or
+  test), placed as Project Structure shows
+- Don't create documentation or README files unless asked

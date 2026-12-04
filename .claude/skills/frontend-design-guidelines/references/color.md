@@ -238,7 +238,7 @@ Use a few steps by element size (small for controls, larger for containers, full
 Blend in oklab or oklch, or add midpoint stops, so distant hues do not pass through gray.
 
 - Why: averaging sRGB channels creates a muddy middle band.
-- Check: look at the midpoint of each multi-hue gradient; plain `linear-gradient(...)` arbitrary values with no `in` color space are suspects.
+- Check: look at the midpoint of each multi-hue gradient; plain `linear-gradient(...)` arbitrary values with no `in` color space are suspects, except where html2canvas draws them (exported slides): it misreads `in` color spaces, so there midpoint stops are the fix.
 - Tailwind: `bg-linear-to-r/oklch from-indigo-500 to-teal-400`, `via-*` for long hue spans; CSS `linear-gradient(to right in oklch, ...)`.
 
 ## Anti-patterns
