@@ -7,7 +7,7 @@ import {
   is_token_fresh,
   parse_token_response,
 } from "./github_auth";
-import { parse_issue_slug } from "./issue_document";
+import { parse_issue_slugs } from "./issue_document";
 import type { Github_Config } from "./report_config";
 
 export const TRACKED_LABEL = "schema-drift";
@@ -26,7 +26,8 @@ export type Github_Issue = {
   closed_at_ms: number | null;
 };
 
-export type Tracked_Issue = Github_Issue & { slug: string };
+/** An issue filed by the bot, with the section slugs it covers. */
+export type Tracked_Issue = Github_Issue & { slugs: string[] };
 
 export type Tracked_Listing = { tracked: Tracked_Issue[]; kill_switch: boolean };
 
@@ -479,8 +480,8 @@ function derive_listing(ctx: Github_Context, issues: Github_Issue[]): Tracked_Li
       issue.author_association === "OWNER",
   );
   const tracked = issues.flatMap((issue) => {
-    const slug = issue.author === bot ? parse_issue_slug(issue.body) : null;
-    return slug ? [{ ...issue, slug }] : [];
+    const slugs = issue.author === bot ? parse_issue_slugs(issue.body) : null;
+    return slugs ? [{ ...issue, slugs }] : [];
   });
   return { tracked, kill_switch };
 }

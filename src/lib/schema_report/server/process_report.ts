@@ -1,6 +1,6 @@
 import "server-only";
-import { EXPORT_LAYOUT_SLUG, ISSUE_SLUGS, section_slug } from "../report_constants";
-import type { Report_Item, Report_Response, Report_Would_Create } from "../report_wire_schema";
+import { ISSUE_SLUGS } from "../report_constants";
+import type { Report_Issue_Link, Report_Item, Report_Response, Report_Would_Create } from "../report_wire_schema";
 import {
   type Github_Context,
   type Github_Deps,
@@ -24,6 +24,7 @@ import {
   add_reopened_build,
   count_new_rows,
   decode_state,
+  get_item_slug,
   has_visible_change,
   issue_title,
   merge_state,
@@ -44,10 +45,14 @@ export type Process_Outcome = {
 
 type Item_Group = { slug: string; items: Report_Item[] };
 
-type Group_Result =
-  | { kind: "filed" | "known"; slug: string; number: number }
-  | { kind: "busy"; slug: string; retry_after_s: number }
-  | { kind: "skipped"; slug: string };
+/** One write target: the issue that covers these groups, or null for one new issue covering all of them. */
+type Issue_Job = { issue: Tracked_Issue | null; groups: Item_Group[] };
+
+/** How a job ended; `item_count` is how many report lines it carried, so lines left unfiled can be counted. */
+type Job_Result =
+  | { kind: "filed" | "known"; numbers: number[]; item_count: number }
+  | { kind: "busy"; retry_after_s: number; item_count: number }
+  | { kind: "skipped"; item_count: number };
 
 /** What this request may still write. `creates_blocked_s` remembers a busy create check for the later groups. */
 type Budget = { creates: number; patches: number; closes: number; creates_blocked_s: number | null };
@@ -62,9 +67,11 @@ const GUARD_RETRY_AFTER_S = 60 * 60;
 const LABEL_PAUSE_MS = 60 * 60 * 1000;
 
 /**
- * Files validated report items as GitHub issues: one issue per section plus one for the export layout, with
- * rows in a hidden state block. Per request at most 1 create, 3 PATCHes (reopens included) and 1 duplicate close;
- * groups beyond the budget are skipped (lossy by design). Never retries a write. Live mode only.
+ * Files validated report items as GitHub issues. An issue covers one or more sections (the export layout counts as
+ * one), fixed when it is created, with rows in a hidden state block. Sections an issue already covers update that
+ * issue; all sections no issue covers yet go into one new issue, so a report is never split across creates. Per
+ * request at most 1 create, 3 PATCHes (reopens included) and 1 duplicate close; issues beyond the budget are
+ * skipped and their lines counted as unfiled. Never retries a write. Live mode only.
  * Requests on one instance run one at a time, so the limits are checked against the writes made before them.
  */
 export async function process_report(
@@ -89,17 +96,21 @@ export async function process_report(
   }
 }
 
-/** The documents an empty repository would receive, built without any network access (dry-run mode). */
+/** The document an empty repository would receive, built without any network access (dry-run mode). */
 export function build_dry_run(items: Report_Item[], build: string, now_ms: number): Report_Would_Create[] {
-  const today = format_day(now_ms);
-  return group_items(items)
-    .slice(0, CREATE_BUDGET)
-    .map((group) => ({
-      section: group.slug,
+  const slugs = group_items(items).map((group) => group.slug);
+  const [first_slug] = slugs;
+  if (!first_slug) return [];
+
+  return [
+    {
+      section: first_slug,
+      sections: slugs,
       action: "create",
-      title: issue_title(group.slug),
-      body: render_issue_document(merge_state(null, group.slug, group.items, today, build)).body,
-    }));
+      title: issue_title(slugs),
+      body: render_issue_document(merge_state(null, slugs, items, format_day(now_ms), build)).body,
+    },
+  ];
 }
 
 async function run_report(ctx: Github_Context, items: Report_Item[]): Promise<Process_Outcome> {
@@ -114,10 +125,10 @@ async function run_report(ctx: Github_Context, items: Report_Item[]): Promise<Pr
   const listing = await list_tracked_issues(ctx);
   if (listing.kill_switch) throw new Report_Failure("gh_kill_switch");
 
-  const results: Group_Result[] = [];
-  for (const group of group_items(items)) {
+  const results: Job_Result[] = [];
+  for (const job of plan_jobs(listing.tracked, group_items(items))) {
     try {
-      results.push(await process_group(ctx, group, budget, today));
+      results.push(await process_job(ctx, job, budget, today));
     } catch (error) {
       if (!(error instanceof Report_Failure) || !results.some((result) => result.kind === "filed")) throw error;
       ctx.trace.warning = error.code;
@@ -126,39 +137,55 @@ async function run_report(ctx: Github_Context, items: Report_Item[]): Promise<Pr
   }
 
   await close_extra_duplicate(ctx, budget);
-  return summarise(ctx, results);
+  return summarise(ctx, results, items.length);
 }
 
-async function process_group(ctx: Github_Context, group: Item_Group, budget: Budget, today: string) {
-  const { tracked } = get_cached_listing(ctx);
-  const canonical = find_canonical(tracked, group.slug);
-  if (!canonical) return create_group_issue(ctx, group, tracked, budget, today);
+/** The new issue first (new drift matters most), then one job per existing issue the report touches. */
+function plan_jobs(tracked: Tracked_Issue[], groups: Item_Group[]): Issue_Job[] {
+  const new_job: Issue_Job = { issue: null, groups: [] };
+  const existing_jobs: Issue_Job[] = [];
 
-  const previous = decode_state(canonical.body, group.slug);
-  return canonical.state === "open"
-    ? refresh_open_issue(ctx, group, canonical, previous, budget, today)
-    : reopen_closed_issue(ctx, group, canonical, previous, count_new_rows(previous, group.items), budget, today);
+  for (const group of groups) {
+    const canonical = find_canonical(tracked, group.slug);
+    const job = canonical ? existing_jobs.find((candidate) => candidate.issue?.number === canonical.number) : new_job;
+    if (job) job.groups.push(group);
+    else existing_jobs.push({ issue: canonical, groups: [group] });
+  }
+  return new_job.groups.length ? [new_job, ...existing_jobs] : existing_jobs;
+}
+
+async function process_job(ctx: Github_Context, job: Issue_Job, budget: Budget, today: string): Promise<Job_Result> {
+  const items = job.groups.flatMap((group) => group.items);
+  if (!job.issue) {
+    const slugs = job.groups.map((group) => group.slug);
+    return create_issue_for(ctx, slugs, items, get_cached_listing(ctx).tracked, budget, today);
+  }
+
+  const previous = decode_state(job.issue.body, job.issue.slugs);
+  return job.issue.state === "open"
+    ? refresh_open_issue(ctx, job.issue, items, previous, budget, today)
+    : reopen_closed_issue(ctx, job.issue, items, previous, count_new_rows(previous, items), budget, today);
 }
 
 /** PATCHes only when the issue would show a new day, build or row, and not within 10 minutes of the last write. */
 async function refresh_open_issue(
   ctx: Github_Context,
-  group: Item_Group,
   issue: Tracked_Issue,
+  items: Report_Item[],
   previous: Drift_State | null,
   budget: Budget,
   today: string,
-): Promise<Group_Result> {
-  const document = render_issue_document(merge_state(previous, group.slug, group.items, today, ctx.config.build));
+): Promise<Job_Result> {
+  const document = render_issue_document(merge_state(previous, issue.slugs, items, today, ctx.config.build));
   const is_cooling_down = ctx.deps.now() - get_last_write_ms(ctx, issue) < COOLDOWN_MS;
   if (!has_visible_change(previous, document.state) || is_cooling_down) {
-    return { kind: "known", slug: group.slug, number: issue.number };
+    return { kind: "known", numbers: [issue.number], item_count: items.length };
   }
-  if (budget.patches === 0) return { kind: "skipped", slug: group.slug };
+  if (budget.patches === 0) return { kind: "skipped", item_count: items.length };
 
   budget.patches -= 1;
   const updated = await update_issue(ctx, issue.number, { body: document.body });
-  return { kind: "filed", slug: group.slug, number: updated.number };
+  return { kind: "filed", numbers: [updated.number], item_count: items.length };
 }
 
 /**
@@ -167,62 +194,64 @@ async function refresh_open_issue(
  */
 async function reopen_closed_issue(
   ctx: Github_Context,
-  group: Item_Group,
   issue: Tracked_Issue,
+  items: Report_Item[],
   previous: Drift_State | null,
   new_rows: number,
   budget: Budget,
   today: string,
-): Promise<Group_Result> {
+): Promise<Job_Result> {
   const { build, build_time_ms } = ctx.config;
   const was_reopened_for_build = previous?.reopened_builds.includes(build) ?? false;
   const fix_did_not_hold =
     issue.state_reason !== "not_planned" && issue.closed_at_ms !== null && issue.closed_at_ms < build_time_ms;
   const should_reopen = !was_reopened_for_build && (new_rows > 0 || fix_did_not_hold);
-  if (!should_reopen) return { kind: "known", slug: group.slug, number: issue.number };
-  if (budget.patches === 0) return { kind: "skipped", slug: group.slug };
+  if (!should_reopen) return { kind: "known", numbers: [issue.number], item_count: items.length };
+  if (budget.patches === 0) return { kind: "skipped", item_count: items.length };
 
   budget.patches -= 1;
-  const merged = add_reopened_build(merge_state(previous, group.slug, group.items, today, build), build);
+  const merged = add_reopened_build(merge_state(previous, issue.slugs, items, today, build), build);
   const document = render_issue_document(merged);
   const updated = await update_issue(ctx, issue.number, {
     state: "open",
     state_reason: "reopened",
     body: document.body,
   });
-  return { kind: "filed", slug: group.slug, number: updated.number };
+  return { kind: "filed", numbers: [updated.number], item_count: items.length };
 }
 
-async function create_group_issue(
+async function create_issue_for(
   ctx: Github_Context,
-  group: Item_Group,
+  slugs: string[],
+  items: Report_Item[],
   tracked: Tracked_Issue[],
   budget: Budget,
   today: string,
-): Promise<Group_Result> {
-  if (budget.creates === 0) return { kind: "skipped", slug: group.slug };
+): Promise<Job_Result> {
+  if (budget.creates === 0) return { kind: "skipped", item_count: items.length };
 
   budget.creates_blocked_s ??= await get_create_block_s(ctx, tracked);
   if (budget.creates_blocked_s !== null) {
-    return { kind: "busy", slug: group.slug, retry_after_s: budget.creates_blocked_s };
+    return { kind: "busy", retry_after_s: budget.creates_blocked_s, item_count: items.length };
   }
 
   budget.creates -= 1;
-  const document = render_issue_document(merge_state(null, group.slug, group.items, today, ctx.config.build));
-  const created = await create_issue(ctx, issue_title(group.slug), document.body);
+  const document = render_issue_document(merge_state(null, slugs, items, today, ctx.config.build));
+  const created = await create_issue(ctx, issue_title(slugs), document.body);
+  const filed: Job_Result = { kind: "filed", numbers: [created.number], item_count: items.length };
 
   try {
     const labelled = created.labels.includes(TRACKED_LABEL) ? created : await add_tracked_label(ctx, created);
     if (!labelled.labels.includes(TRACKED_LABEL)) {
       ctx.state.creates_paused_until_ms = ctx.deps.now() + LABEL_PAUSE_MS;
       ctx.trace.warning = "gh_label_missing";
-      return { kind: "filed", slug: group.slug, number: created.number };
+      return filed;
     }
-    return await reconcile_create(ctx, group.slug, created.number, budget);
+    return await reconcile_create(ctx, slugs, created.number, items.length, budget);
   } catch (error) {
     if (!(error instanceof Report_Failure)) throw error;
     ctx.trace.warning = error.code;
-    return { kind: "filed", slug: group.slug, number: created.number };
+    return filed;
   }
 }
 
@@ -238,36 +267,40 @@ async function get_create_block_s(ctx: Github_Context, tracked: Tracked_Issue[])
   return recent.count >= MAX_CREATES_PER_DAY || recent.is_uncertain ? GUARD_RETRY_AFTER_S : null;
 }
 
+/**
+ * After a create, another instance may have filed the same sections first. When earlier issues cover every section
+ * of ours, ours closes as a duplicate and the report points at them; the next report folds its rows into them.
+ */
 async function reconcile_create(
   ctx: Github_Context,
-  slug: string,
+  slugs: string[],
   number: number,
+  item_count: number,
   budget: Budget,
-): Promise<Group_Result> {
+): Promise<Job_Result> {
   const { tracked } = await list_tracked_issues(ctx, true);
-  const winner = find_canonical(
-    tracked.filter((issue) => issue.number < number),
-    slug,
-  );
-  if (!winner || budget.closes === 0) return { kind: "filed", slug, number };
+  const earlier = tracked.filter((issue) => issue.number < number);
+  const winners = slugs.map((slug) => find_canonical(earlier, slug));
+  if (winners.some((winner) => !winner) || budget.closes === 0) return { kind: "filed", numbers: [number], item_count };
 
   budget.closes -= 1;
   await update_issue(ctx, number, { state: "closed", state_reason: "duplicate" });
-  return { kind: "filed", slug, number: winner.number };
+  const winner_numbers = [...new Set(winners.flatMap((winner) => (winner ? [winner.number] : [])))];
+  return { kind: "filed", numbers: winner_numbers, item_count };
 }
 
+/** Closes the newest open issue whose every section an older open issue already covers (one per request). */
 async function close_extra_duplicate(ctx: Github_Context, budget: Budget) {
   if (budget.closes === 0) return;
-  const { tracked } = get_cached_listing(ctx);
+  const open = get_cached_listing(ctx).tracked.filter((issue) => issue.state === "open");
 
-  for (const slug of ISSUE_SLUGS) {
-    const open = tracked.filter((issue) => issue.slug === slug && issue.state === "open");
-    if (open.length < 2) continue;
+  for (const issue of [...open].sort((a, b) => b.number - a.number)) {
+    const older = open.filter((other) => other.number < issue.number);
+    if (!issue.slugs.every((slug) => older.some((other) => other.slugs.includes(slug)))) continue;
 
     budget.closes -= 1;
-    const newest = open.reduce((a, b) => (b.number > a.number ? b : a));
     try {
-      await update_issue(ctx, newest.number, { state: "closed", state_reason: "duplicate" });
+      await update_issue(ctx, issue.number, { state: "closed", state_reason: "duplicate" });
     } catch (error) {
       if (!(error instanceof Report_Failure)) throw error;
       ctx.trace.warning = error.code;
@@ -276,25 +309,23 @@ async function close_extra_duplicate(ctx: Github_Context, budget: Budget) {
   }
 }
 
-function summarise(ctx: Github_Context, results: Group_Result[]): Process_Outcome {
-  const issues = results.flatMap((result) =>
-    result.kind === "filed" || result.kind === "known"
-      ? [{ section: result.slug, url: issue_url(ctx, result.number) }]
-      : [],
-  );
+function summarise(ctx: Github_Context, results: Job_Result[], total_items: number): Process_Outcome {
+  const answered = results.flatMap((result) => (result.kind === "filed" || result.kind === "known" ? [result] : []));
+  const issues = get_issue_links(ctx, [...new Set(answered.flatMap((result) => result.numbers))]);
+  const unfiled = total_items - answered.reduce((sum, result) => sum + result.item_count, 0);
 
   if (results.some((result) => result.kind === "filed")) {
     return {
       http_status: 200,
-      response: { result: "filed", issues },
+      response: { result: "filed", issues, unfiled },
       retry_after_s: null,
       log: build_log(ctx, "filed"),
     };
   }
-  if (results.some((result) => result.kind === "known")) {
+  if (answered.length) {
     return {
       http_status: 200,
-      response: { result: "already_known", issues },
+      response: { result: "already_known", issues, unfiled },
       retry_after_s: null,
       log: build_log(ctx, "already_known"),
     };
@@ -312,8 +343,17 @@ function summarise(ctx: Github_Context, results: Group_Result[]): Process_Outcom
   return { http_status: 503, response: { error: "unavailable" }, retry_after_s: null, log: build_log(ctx, "skipped") };
 }
 
+/** Links to the issues the report went into, each with the sections it covers (`section` is the first of them). */
+function get_issue_links(ctx: Github_Context, numbers: number[]): Report_Issue_Link[] {
+  const { tracked } = get_cached_listing(ctx);
+  return numbers.map((number) => {
+    const slugs = tracked.find((issue) => issue.number === number)?.slugs ?? [];
+    return { section: slugs[0] ?? "", sections: slugs, url: issue_url(ctx, number) };
+  });
+}
+
 function find_canonical(tracked: Tracked_Issue[], slug: string): Tracked_Issue | null {
-  const candidates = tracked.filter((issue) => issue.slug === slug && issue.state_reason !== "duplicate");
+  const candidates = tracked.filter((issue) => issue.slugs.includes(slug) && issue.state_reason !== "duplicate");
   return candidates.reduce<Tracked_Issue | null>(
     (lowest, issue) => (!lowest || issue.number < lowest.number ? issue : lowest),
     null,
@@ -323,7 +363,7 @@ function find_canonical(tracked: Tracked_Issue[], slug: string): Tracked_Issue |
 function group_items(items: Report_Item[]): Item_Group[] {
   const by_slug = new Map<string, Report_Item[]>();
   for (const item of items) {
-    const slug = "section" in item ? section_slug(item.section) : EXPORT_LAYOUT_SLUG;
+    const slug = get_item_slug(item);
     by_slug.set(slug, [...(by_slug.get(slug) ?? []), item]);
   }
   return ISSUE_SLUGS.flatMap((slug) => {

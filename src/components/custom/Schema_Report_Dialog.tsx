@@ -177,7 +177,7 @@ export function Report_Issue_Links({ issues }: { issues: Report_Issue_Link[] }) 
             rel="noreferrer noopener"
             className="font-medium underline underline-offset-4"
           >
-            GitHub issue: {get_issue_label(issue.section)}
+            GitHub issue: {get_issue_label(issue.sections)}
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </li>
@@ -210,6 +210,9 @@ function Outcome_Details({ outcome }: { outcome: Report_Outcome }) {
   );
 }
 
-function get_issue_label(slug: string): string {
-  return section_from_slug(slug) ?? "Export layout";
+/** "Profile", "Comment and Profile", "Ads and data, App Settings and 4 more". */
+function get_issue_label(slugs: string[]): string {
+  const names = slugs.map((slug, index) => section_from_slug(slug) ?? (index ? "export layout" : "Export layout"));
+  const shown = names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} more`] : names;
+  return shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}` : (shown[0] ?? "");
 }

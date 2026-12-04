@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe("POST /api/schema-report in dry-run mode", () => {
-  test("accepts a valid report and returns the would-be issue without network access", async () => {
+  test("accepts a valid report and returns the would-be issue, holding every line, without network access", async () => {
     const response = await POST(make_request(report(VALID_ITEMS)));
     const body = await response.json();
 
@@ -66,10 +66,13 @@ describe("POST /api/schema-report in dry-run mode", () => {
     assert.equal(body.result, "dry_run");
     assert.equal(body.would.length, 1);
     assert.equal(body.would[0].section, "comment");
+    assert.deepEqual(body.would[0].sections, ["comment", "your-activity"]);
     assert.equal(body.would[0].action, "create");
-    assert.equal(body.would[0].title, "Schema drift: Comment");
-    assert.ok(body.would[0].body.startsWith("<!-- ttwrapped:schema-drift:v1 section=comment -->"));
+    assert.equal(body.would[0].title, "Schema drift: Comment, Your Activity");
+    assert.ok(body.would[0].body.startsWith("<!-- ttwrapped:schema-drift:v2 sections=comment,your-activity -->"));
     assert.ok(body.would[0].body.includes("Comment: section missing"));
+    assert.ok(body.would[0].body.includes("Your Activity > Follower: 2 unrecognised fields"));
+    assert.ok(body.would[0].body.includes("Your Activity > Watch History > VideoList > [] > Date: expected string"));
     assert.ok(body.would[0].body.includes("- Builds: dev"));
 
     assert.equal(logs.length, 1);

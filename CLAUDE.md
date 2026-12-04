@@ -295,9 +295,11 @@ without the user's click and confirmation, and nothing is sent in demo mode.
 - **Route** (`src/app/api/schema-report/route.ts`): checks Content-Type, Origin/Sec-Fetch-Site, a 16 KiB ASCII-only
   body and the strict wire schema (`report_wire_schema.ts`), then re-validates every item against `TikTok_Data_Schema`
   (`schema_walker.ts`). It never reads IP or user-agent headers and logs one line of codes and counts per request.
-- **GitHub** (`src/lib/schema_report/server/`): files or updates one deduplicated issue per section, labelled
-  `schema-drift`, within a fixed per-request write budget. An open issue by the repo owner labelled `schema-drift` and
-  `schema-drift-paused` is a kill switch.
+- **GitHub** (`src/lib/schema_report/server/`): an issue, labelled `schema-drift`, covers one or more sections (the
+  export layout counts as one), listed in its body marker. A report's lines for sections an issue already covers update
+  that issue; all its other lines go into one new issue, so a report is never split across creates. Writes stay within
+  a fixed per-request budget; lines left over are counted as `unfiled` in the response, and the app says so. An open
+  issue by the repo owner labelled `schema-drift` and `schema-drift-paused` is a kill switch.
 - **Modes** (`server/report_config.ts`):
   - `live`: `VERCEL_ENV=production`, `SCHEMA_REPORT_LIVE=1`, complete GitHub config and a commit SHA.
   - `dry_run`: any non-production environment, including `next dev` and a local `next start` (`VERCEL_ENV` unset). No

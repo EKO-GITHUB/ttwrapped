@@ -61,9 +61,16 @@ export type Report_Item = z.infer<typeof Report_Item_Schema>;
 export type Report_Item_Kind = Report_Item["kind"];
 export type Report_Request = z.infer<typeof Report_Request_Schema>;
 
-export type Report_Issue_Link = { section: string; url: string };
+/** An issue a report went into. `sections` are the slugs it covers; `section`, the first of them, is for older tabs. */
+export type Report_Issue_Link = { section: string; sections: string[]; url: string };
 
-export type Report_Would_Create = { section: string; action: "create"; title: string; body: string };
+export type Report_Would_Create = {
+  section: string;
+  sections: string[];
+  action: "create";
+  title: string;
+  body: string;
+};
 
 export type Report_Error_Code =
   | "bad_request"
@@ -74,9 +81,12 @@ export type Report_Error_Code =
   | "busy"
   | "unavailable";
 
-/** Response contract of POST /api/schema-report. `section` is a section slug such as "your-activity". */
+/**
+ * Response contract of POST /api/schema-report. Sections are slugs such as "your-activity". `unfiled` counts the
+ * report's lines that went into no issue this time (the per-request write budget or the create limits).
+ */
 export type Report_Response =
-  | { result: "filed" | "already_known"; issues: Report_Issue_Link[] }
+  | { result: "filed" | "already_known"; issues: Report_Issue_Link[]; unfiled: number }
   | { result: "already_fixed" }
   | { result: "dry_run"; would: Report_Would_Create[] }
   | { error: Report_Error_Code; retry_after?: number };

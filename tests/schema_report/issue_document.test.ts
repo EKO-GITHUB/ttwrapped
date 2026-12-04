@@ -16,7 +16,7 @@ import {
   has_visible_change,
   issue_title,
   merge_state,
-  parse_issue_slug,
+  parse_issue_slugs,
   render_issue_body,
   render_issue_document,
 } from "@/lib/schema_report/server/issue_document";
@@ -44,21 +44,26 @@ const ROW_LINE = /^[A-Za-z0-9 _\-[\]*>:|,().]+$/;
 
 describe("issue document", () => {
   test("titles are constants", () => {
-    assert.equal(issue_title("your-activity"), "Schema drift: Your Activity");
-    assert.equal(issue_title("tiktok-live"), "Schema drift: Tiktok Live");
-    assert.equal(issue_title("export-layout"), "Schema drift: export layout");
+    assert.equal(issue_title(["your-activity"]), "Schema drift: Your Activity");
+    assert.equal(issue_title(["tiktok-live"]), "Schema drift: Tiktok Live");
+    assert.equal(issue_title(["export-layout"]), "Schema drift: export layout");
+    assert.equal(issue_title(["profile", "export-layout"]), "Schema drift: Profile, export layout");
+    assert.equal(
+      issue_title(["ads-and-data", "app-settings", "comment", "post", "profile"]),
+      "Schema drift: Ads and data, App Settings, Comment and 2 more",
+    );
   });
 
   test("state round-trips losslessly through the rendered body", () => {
-    const first = merge_state(null, "your-activity", SAMPLE_ITEMS, "2026-12-03", "abc1234");
+    const first = merge_state(null, ["your-activity"], SAMPLE_ITEMS, "2026-12-03", "abc1234");
     const second = add_reopened_build(
-      merge_state(first, "your-activity", SAMPLE_ITEMS, "2026-12-05", "def5678"),
+      merge_state(first, ["your-activity"], SAMPLE_ITEMS, "2026-12-05", "def5678"),
       "def5678",
     );
     const { state, body } = render_issue_document(second);
 
-    assert.deepEqual(decode_state(body, "your-activity"), state);
-    assert.ok(body.endsWith(`<!-- ttwrapped-drift-state:v1 ${encode_state(state)} -->`));
+    assert.deepEqual(decode_state(body, ["your-activity"]), state);
+    assert.ok(body.endsWith(`<!-- ttwrapped-drift-state:v2 ${encode_state(state)} -->`));
     assert.equal(state.days_seen, 2);
     assert.deepEqual(state.builds, ["abc1234", "def5678"]);
     assert.deepEqual(state.reopened_builds, ["def5678"]);
@@ -66,12 +71,12 @@ describe("issue document", () => {
   });
 
   test("the body is the fixed template plus vocabulary-only rows", () => {
-    const { body } = render_issue_document(merge_state(null, "your-activity", SAMPLE_ITEMS, "2026-12-03", "abc1234"));
+    const { body } = render_issue_document(merge_state(null, ["your-activity"], SAMPLE_ITEMS, "2026-12-03", "abc1234"));
     const lines = body.split("\n");
     const last_line = lines.at(-1);
 
-    assert.equal(lines[0], "<!-- ttwrapped:schema-drift:v1 section=your-activity -->");
-    assert.equal(parse_issue_slug(body), "your-activity");
+    assert.equal(lines[0], "<!-- ttwrapped:schema-drift:v2 sections=your-activity -->");
+    assert.deepEqual(parse_issue_slugs(body), ["your-activity"]);
     assert.ok(lines[1] !== undefined);
     assert.match(lines[1], /^\*\*Automated, unverified report\.\*\* .*\*\*Your Activity\*\*/);
     assert.equal(lines[3], "- First seen: 2026-12-03 · Last seen: 2026-12-03 · Seen on 1 day");
@@ -87,7 +92,7 @@ describe("issue document", () => {
     assert.ok(rows.every((row) => row.endsWith("[first 2026-12-03, last 2026-12-03, 1 day]")));
 
     assert.ok(last_line !== undefined);
-    assert.match(last_line, /^<!-- ttwrapped-drift-state:v1 [A-Za-z0-9+/]+={0,2} -->$/);
+    assert.match(last_line, /^<!-- ttwrapped-drift-state:v2 [A-Za-z0-9+/]+={0,2} -->$/);
     const non_ascii = [...body].filter((char) => char.charCodeAt(0) > 0x7e);
     assert.deepEqual([...new Set(non_ascii)], ["·"]);
     assert.ok(!body.slice(body.indexOf("```text") + 7, body.lastIndexOf("```")).includes("`"));
@@ -99,8 +104,8 @@ describe("issue document", () => {
     assert.equal(get_row_id(two), get_row_id(four));
 
     const state = merge_state(
-      merge_state(null, "your-activity", [four], "2026-12-03", "abc1234"),
-      "your-activity",
+      merge_state(null, ["your-activity"], [four], "2026-12-03", "abc1234"),
+      ["your-activity"],
       [two],
       "2026-12-04",
       "abc1234",
@@ -114,57 +119,67 @@ describe("issue document", () => {
 
   test("the export layout issue holds unknown_section and unrecognised_export rows", () => {
     const items: Report_Item[] = [{ kind: "unrecognised_export", sections_found: "0" }];
-    const { state, body } = render_issue_document(merge_state(null, "export-layout", items, "2026-12-03", "dev"));
+    const { state, body } = render_issue_document(merge_state(null, ["export-layout"], items, "2026-12-03", "dev"));
     assert.ok(body.includes("Export layout not recognised: 0 of 11 sections found"));
     assert.ok(body.includes("**the export layout**"));
-    assert.deepEqual(decode_state(body, "export-layout"), state);
-    assert.equal(decode_state(body, "your-activity"), null);
+    assert.deepEqual(decode_state(body, ["export-layout"]), state);
+    assert.equal(decode_state(body, ["your-activity"]), null);
 
-    const top_level = merge_state(state, "export-layout", [{ kind: "unknown_section", count: 3 }], "2026-12-03", "dev");
+    const top_level = merge_state(
+      state,
+      ["export-layout"],
+      [{ kind: "unknown_section", count: 3 }],
+      "2026-12-03",
+      "dev",
+    );
     assert.ok(render_issue_document(top_level).body.includes("Top level: 3 unrecognised sections"));
   });
 
   test("tolerates an undecodable or edited state", () => {
-    const { body } = render_issue_document(merge_state(null, "your-activity", SAMPLE_ITEMS, "2026-12-03", "abc1234"));
-    const encoded = /ttwrapped-drift-state:v1 (\S+) -->/.exec(body)?.[1];
+    const { body } = render_issue_document(merge_state(null, ["your-activity"], SAMPLE_ITEMS, "2026-12-03", "abc1234"));
+    const encoded = /ttwrapped-drift-state:v2 (\S+) -->/.exec(body)?.[1];
     assert.ok(encoded);
     const tampered_rows = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
     tampered_rows.rows[0].path = ["Watch History", "<script>"];
     const tampered = Buffer.from(JSON.stringify(tampered_rows)).toString("base64");
     const extra_key = Buffer.from(JSON.stringify({ ...tampered_rows, rows: [], note: "hi" })).toString("base64");
 
-    assert.equal(decode_state("no state here", "your-activity"), null);
-    assert.equal(decode_state(body.replace(encoded, "!!!notbase64"), "your-activity"), null);
+    assert.equal(decode_state("no state here", ["your-activity"]), null);
+    assert.equal(decode_state(body.replace(encoded, "!!!notbase64"), ["your-activity"]), null);
     assert.equal(
-      decode_state(body.replace(encoded, Buffer.from("{not json").toString("base64")), "your-activity"),
+      decode_state(body.replace(encoded, Buffer.from("{not json").toString("base64")), ["your-activity"]),
       null,
     );
-    assert.equal(decode_state(body.replace(encoded, tampered), "your-activity"), null);
-    assert.equal(decode_state(body.replace(encoded, extra_key), "your-activity"), null);
-    assert.equal(decode_state(body, "tiktok-live"), null);
-    assert.equal(parse_issue_slug("<!-- ttwrapped:schema-drift:v1 section=not-a-section -->"), null);
-    assert.equal(parse_issue_slug(` ${body}`), null);
+    assert.equal(decode_state(body.replace(encoded, tampered), ["your-activity"]), null);
+    assert.equal(decode_state(body.replace(encoded, extra_key), ["your-activity"]), null);
+    assert.equal(decode_state(body, ["tiktok-live"]), null);
+    assert.equal(parse_issue_slugs("<!-- ttwrapped:schema-drift:v1 section=not-a-section -->"), null);
+    assert.equal(parse_issue_slugs("<!-- ttwrapped:schema-drift:v2 sections=profile,not-a-section -->"), null);
+    assert.equal(parse_issue_slugs("<!-- ttwrapped:schema-drift:v2 sections=profile,comment -->"), null, "unsorted");
+    assert.equal(parse_issue_slugs("<!-- ttwrapped:schema-drift:v2 sections=comment,comment -->"), null);
+    assert.equal(parse_issue_slugs("<!-- ttwrapped:schema-drift:v2 sections= -->"), null);
+    assert.equal(parse_issue_slugs(` ${body}`), null);
   });
 
-  test("caps: 20 new rows per write, 100 rows with eviction, rows not shown, body size", () => {
+  test("caps: one report's worth of new rows per write, 100 rows with eviction, rows not shown, body size", () => {
     const items = all_unknown_key_items();
-    assert.ok(items.length > MAX_ROWS + MAX_NEW_ROWS_PER_WRITE);
+    assert.ok(items.length > MAX_ROWS + 30);
 
-    let state = merge_state(null, "your-activity", items, "2026-12-01", "abc1234");
+    let state = merge_state(null, ["your-activity"], items, "2026-12-01", "abc1234");
     assert.equal(state.rows.length, MAX_NEW_ROWS_PER_WRITE);
 
     for (let day = 2; day <= 9; day++) {
-      state = merge_state(state, "your-activity", items, `2026-12-0${day}`, "abc1234");
+      state = merge_state(state, ["your-activity"], items, `2026-12-0${day}`, "abc1234");
     }
     assert.equal(state.rows.length, MAX_ROWS);
 
     const fresh = render_issue_document(
-      merge_state(state, "your-activity", items.slice(0, 10), "2026-12-10", "abc1234"),
+      merge_state(state, ["your-activity"], items.slice(0, 10), "2026-12-10", "abc1234"),
     );
     assert.ok(fresh.body.length < MAX_BODY_CHARS);
-    assert.deepEqual(decode_state(fresh.body, "your-activity"), fresh.state);
+    assert.deepEqual(decode_state(fresh.body, ["your-activity"]), fresh.state);
 
-    const many_days = merge_state(fresh.state, "your-activity", items.slice(-30), "2026-12-11", "abc1234");
+    const many_days = merge_state(fresh.state, ["your-activity"], items.slice(-30), "2026-12-11", "abc1234");
     assert.ok(many_days.rows.length <= MAX_ROWS);
     assert.ok(many_days.hidden.length > 0);
     const rendered = render_issue_document(many_days);
@@ -174,13 +189,13 @@ describe("issue document", () => {
   test("keeps only the last 10 builds", () => {
     let state = merge_state(
       null,
-      "comment",
+      ["comment"],
       [{ kind: "missing_section", section: "Comment", received: "null" }],
       "2026-12-01",
       "aaaaaaa",
     );
     for (let index = 0; index < 12; index++) {
-      state = merge_state(state, "comment", [], "2026-12-01", index.toString(16).padStart(7, "0"));
+      state = merge_state(state, ["comment"], [], "2026-12-01", index.toString(16).padStart(7, "0"));
     }
     assert.equal(state.builds.length, 10);
     assert.equal(state.builds[9], "000000b");
@@ -190,9 +205,9 @@ describe("issue document", () => {
     const items = all_invalid_items();
     let state: Drift_State | null = null;
     const write = (day: string) => {
-      const { body } = render_issue_document(merge_state(state, "your-activity", items, day, "abc1234"));
+      const { body } = render_issue_document(merge_state(state, ["your-activity"], items, day, "abc1234"));
       assert.ok(body.length < MAX_BODY_CHARS);
-      state = decode_state(body, "your-activity")!;
+      state = decode_state(body, ["your-activity"])!;
       assert.ok(state);
       return state;
     };
@@ -213,11 +228,17 @@ describe("issue document", () => {
 
   test("a new row that finds no room is hidden once instead of on every report", () => {
     const items = all_unknown_key_items().slice(0, MAX_ROWS);
-    let state = merge_state(null, "your-activity", [], "2026-12-01", "abc1234");
+    let state = merge_state(null, ["your-activity"], [], "2026-12-01", "abc1234");
     for (let start = 0; start < MAX_ROWS; start += MAX_NEW_ROWS_PER_WRITE) {
-      state = merge_state(state, "your-activity", items.slice(start, start + 20), "2026-12-01", "abc1234");
+      state = merge_state(
+        state,
+        ["your-activity"],
+        items.slice(start, start + MAX_NEW_ROWS_PER_WRITE),
+        "2026-12-01",
+        "abc1234",
+      );
     }
-    state = merge_state(state, "your-activity", items, "2026-12-02", "abc1234");
+    state = merge_state(state, ["your-activity"], items, "2026-12-02", "abc1234");
     assert.equal(state.rows.length, MAX_ROWS);
     assert.ok(state.rows.every((row) => row.days > 1));
 
@@ -225,7 +246,7 @@ describe("issue document", () => {
     assert.ok(!state.rows.some((row) => row.id === get_row_id(extra)));
     for (let report = 0; report < 3; report++) {
       assert.equal(count_new_rows(state, [extra]), report === 0 ? 1 : 0);
-      state = merge_state(state, "your-activity", [extra], "2026-12-02", "abc1234");
+      state = merge_state(state, ["your-activity"], [extra], "2026-12-02", "abc1234");
       assert.equal(state.hidden.length, 1);
     }
     assert.deepEqual(state.hidden, [get_row_id(extra)]);
@@ -233,40 +254,52 @@ describe("issue document", () => {
 
   test("only a new day, build or listed row is a visible change; a row that ends up hidden is not", () => {
     const items = all_unknown_key_items().slice(0, MAX_ROWS);
-    let full = merge_state(null, "your-activity", [], "2026-12-01", "abc1234");
+    let full = merge_state(null, ["your-activity"], [], "2026-12-01", "abc1234");
     for (let start = 0; start < MAX_ROWS; start += MAX_NEW_ROWS_PER_WRITE) {
-      full = merge_state(full, "your-activity", items.slice(start, start + 20), "2026-12-01", "abc1234");
+      full = merge_state(
+        full,
+        ["your-activity"],
+        items.slice(start, start + MAX_NEW_ROWS_PER_WRITE),
+        "2026-12-01",
+        "abc1234",
+      );
     }
-    full = merge_state(full, "your-activity", items, "2026-12-02", "abc1234");
+    full = merge_state(full, ["your-activity"], items, "2026-12-02", "abc1234");
     assert.equal(count_new_rows(full, [DATE_AS_ARRAY]), 1);
 
-    const hidden_only = merge_state(full, "your-activity", [DATE_AS_ARRAY], "2026-12-02", "abc1234");
+    const hidden_only = merge_state(full, ["your-activity"], [DATE_AS_ARRAY], "2026-12-02", "abc1234");
     assert.equal(hidden_only.hidden.length, full.hidden.length + 1);
     assert.equal(has_visible_change(full, hidden_only), false);
-    assert.equal(has_visible_change(full, merge_state(full, "your-activity", [], "2026-12-03", "abc1234")), true);
-    assert.equal(has_visible_change(full, merge_state(full, "your-activity", [], "2026-12-02", "def5678")), true);
+    assert.equal(has_visible_change(full, merge_state(full, ["your-activity"], [], "2026-12-03", "abc1234")), true);
+    assert.equal(has_visible_change(full, merge_state(full, ["your-activity"], [], "2026-12-02", "def5678")), true);
     assert.equal(has_visible_change(null, full), true);
 
-    const partial = merge_state(null, "your-activity", items.slice(0, 1), "2026-12-02", "abc1234");
-    const grown = merge_state(partial, "your-activity", items.slice(0, 2), "2026-12-02", "abc1234");
+    const partial = merge_state(null, ["your-activity"], items.slice(0, 1), "2026-12-02", "abc1234");
+    const grown = merge_state(partial, ["your-activity"], items.slice(0, 2), "2026-12-02", "abc1234");
     assert.equal(has_visible_change(partial, grown), true);
     assert.equal(
-      has_visible_change(grown, merge_state(grown, "your-activity", items.slice(0, 2), "2026-12-02", "abc1234")),
+      has_visible_change(grown, merge_state(grown, ["your-activity"], items.slice(0, 2), "2026-12-02", "abc1234")),
       false,
     );
   });
 
   test("the hidden list stops at 100 ids and the body then says 'or more'", () => {
     const items = all_unknown_key_items().slice(0, MAX_ROWS);
-    let full = merge_state(null, "your-activity", items.slice(0, 20), "2026-12-01", "abc1234");
-    for (let start = 20; start < MAX_ROWS; start += MAX_NEW_ROWS_PER_WRITE) {
-      full = merge_state(full, "your-activity", items.slice(start, start + 20), "2026-12-01", "abc1234");
+    let full = merge_state(null, ["your-activity"], [], "2026-12-01", "abc1234");
+    for (let start = 0; start < MAX_ROWS; start += MAX_NEW_ROWS_PER_WRITE) {
+      full = merge_state(
+        full,
+        ["your-activity"],
+        items.slice(start, start + MAX_NEW_ROWS_PER_WRITE),
+        "2026-12-01",
+        "abc1234",
+      );
     }
-    full = merge_state(full, "your-activity", items, "2026-12-02", "abc1234");
+    full = merge_state(full, ["your-activity"], items, "2026-12-02", "abc1234");
     const remembered = Array.from({ length: MAX_HIDDEN_ROWS }, (_, index) => index.toString(16).padStart(16, "0"));
     const saturated = merge_state(
       { ...full, hidden: remembered },
-      "your-activity",
+      ["your-activity"],
       [DATE_AS_ARRAY],
       "2026-12-02",
       "abc1234",
@@ -279,25 +312,98 @@ describe("issue document", () => {
 
   test("hidden ids are validated and never shadow a listed row", () => {
     const { state, body } = render_issue_document(
-      merge_state(null, "your-activity", SAMPLE_ITEMS, "2026-12-03", "abc1234"),
+      merge_state(null, ["your-activity"], SAMPLE_ITEMS, "2026-12-03", "abc1234"),
     );
     const with_hidden = (hidden: unknown) =>
       body.replace(encode_state(state), Buffer.from(JSON.stringify({ ...state, hidden })).toString("base64"));
 
     const [first_row] = state.rows;
     assert.ok(first_row);
-    assert.deepEqual(decode_state(with_hidden([first_row.id, "00000000000000ff"]), "your-activity")?.hidden, [
+    assert.deepEqual(decode_state(with_hidden([first_row.id, "00000000000000ff"]), ["your-activity"])?.hidden, [
       "00000000000000ff",
     ]);
-    assert.equal(decode_state(with_hidden(["not-an-id"]), "your-activity"), null);
-    assert.equal(decode_state(with_hidden(Array(MAX_HIDDEN_ROWS + 1).fill("00000000000000ff")), "your-activity"), null);
+    assert.equal(decode_state(with_hidden(["not-an-id"]), ["your-activity"]), null);
+    assert.equal(
+      decode_state(with_hidden(Array(MAX_HIDDEN_ROWS + 1).fill("00000000000000ff")), ["your-activity"]),
+      null,
+    );
+  });
+
+  test("one issue can cover several sections, with every row under its own section", () => {
+    const items: Report_Item[] = [
+      { kind: "unknown_key", section: "Profile", path: ["ProfileViews"], count: 1 },
+      { kind: "unknown_section", count: 2 },
+      ...SAMPLE_ITEMS,
+      { kind: "missing_section", section: "Comment", received: "undefined" },
+    ];
+    const slugs = ["export-layout", "profile", "comment", "your-activity", "comment"];
+    const { state, body } = render_issue_document(merge_state(null, slugs, items, "2026-12-03", "abc1234"));
+
+    assert.deepEqual(state.sections, ["comment", "profile", "your-activity", "export-layout"]);
+    assert.equal(
+      body.split("\n")[0],
+      "<!-- ttwrapped:schema-drift:v2 sections=comment,profile,your-activity,export-layout -->",
+    );
+    assert.deepEqual(parse_issue_slugs(body), state.sections);
+    assert.match(body, /for \*\*Comment\*\*, \*\*Profile\*\*, \*\*Your Activity\*\* and \*\*the export layout\*\*\./);
+    assert.deepEqual(decode_state(body, state.sections), state);
+    assert.equal(decode_state(body, ["profile"]), null);
+
+    const fence_start = body.indexOf("```text\n") + 8;
+    const rows = body.slice(fence_start, body.indexOf("\n```", fence_start)).split("\n");
+    assert.equal(rows.length, items.length);
+    assert.deepEqual(
+      rows.map((row) => row.split(/[ :]/)[0]),
+      ["Comment", "Profile", "Your", "Your", "Your", "Top"],
+      "rows are grouped by section in issue order",
+    );
+  });
+
+  test("an issue filed before issues could cover several sections still decodes, and is rewritten in the new form", () => {
+    const current = merge_state(null, ["your-activity"], SAMPLE_ITEMS, "2026-12-03", "abc1234");
+    const { sections, rows, ...rest } = current;
+    const v1_state = {
+      ...rest,
+      v: 1,
+      section: sections[0],
+      rows: rows.map(({ section, ...row }) => {
+        assert.equal(section, "your-activity");
+        return row;
+      }),
+    };
+    const v1_body = [
+      "<!-- ttwrapped:schema-drift:v1 section=your-activity -->",
+      "Earlier text",
+      `<!-- ttwrapped-drift-state:v1 ${Buffer.from(JSON.stringify(v1_state)).toString("base64")} -->`,
+    ].join("\n");
+
+    assert.deepEqual(parse_issue_slugs(v1_body), ["your-activity"]);
+    const decoded = decode_state(v1_body, ["your-activity"]);
+    assert.deepEqual(decoded, current);
+    assert.equal(decode_state(v1_body, ["comment"]), null);
+
+    const rewritten = render_issue_document(merge_state(decoded, ["your-activity"], [], "2026-12-04", "abc1234")).body;
+    assert.ok(rewritten.startsWith("<!-- ttwrapped:schema-drift:v2 sections=your-activity -->"));
+    assert.equal(decode_state(rewritten, ["your-activity"])?.days_seen, 2);
+  });
+
+  test("a row outside the issue's sections makes the state undecodable", () => {
+    const { state, body } = render_issue_document(
+      merge_state(null, ["your-activity"], SAMPLE_ITEMS, "2026-12-03", "abc1234"),
+    );
+    const [first_row, ...other_rows] = state.rows;
+    assert.ok(first_row);
+    const foreign = { ...state, rows: [{ ...first_row, section: "comment" }, ...other_rows] };
+    const edited = body.replace(encode_state(state), Buffer.from(JSON.stringify(foreign)).toString("base64"));
+    assert.equal(decode_state(edited, ["your-activity"]), null);
   });
 
   test("evicts rows until the body is under the limit", () => {
     const long_path = Array.from({ length: 8 }, (_, index) => `${index}${"x".repeat(95)}`);
-    const base = merge_state(null, "your-activity", [], "2026-12-01", "abc1234");
+    const base = merge_state(null, ["your-activity"], [], "2026-12-01", "abc1234");
     const rows = Array.from({ length: MAX_ROWS }, (_, index) => ({
       id: index.toString(16).padStart(16, "0"),
+      section: "your-activity",
       kind: "unknown_key" as const,
       path: [...long_path.slice(0, 7), `n${index}`],
       count_max: 1 as const,

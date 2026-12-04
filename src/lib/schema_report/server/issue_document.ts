@@ -2,7 +2,14 @@ import "server-only";
 import { z } from "zod";
 import type { Section_Name } from "@/stores/schema_drift";
 import { render_row } from "../render_rows";
-import { EXPORT_LAYOUT_SLUG, ISSUE_SLUGS, MAX_PATH_SEGMENTS, section_from_slug } from "../report_constants";
+import {
+  EXPORT_LAYOUT_SLUG,
+  ISSUE_SLUGS,
+  MAX_PATH_SEGMENTS,
+  MAX_REPORT_ITEMS,
+  section_from_slug,
+  section_slug,
+} from "../report_constants";
 import {
   Json_Type_Schema,
   Missing_Section_Received_Schema,
@@ -14,14 +21,17 @@ import {
 import { describe_expected, fnv1a_64, resolve_path } from "../schema_walker";
 
 export const MAX_ROWS = 100;
-export const MAX_NEW_ROWS_PER_WRITE = 20;
+/** As many as one report can hold, so a single report is always filed whole. */
+export const MAX_NEW_ROWS_PER_WRITE = MAX_REPORT_ITEMS;
 export const MAX_BODY_CHARS = 30000;
 export const MAX_HIDDEN_ROWS = 100;
 const MAX_BUILDS = 10;
 const ROW_TEXT_PAD_LIMIT = 100;
 
-const MARKER_PATTERN = /^<!-- ttwrapped:schema-drift:v1 section=([a-z0-9-]{1,64}) -->/;
-const STATE_PATTERN = /<!-- ttwrapped-drift-state:v1 ([A-Za-z0-9+/]{1,80000}={0,2}) -->/;
+const MARKER_PATTERN = /^<!-- ttwrapped:schema-drift:v2 sections=([a-z0-9,-]{1,1000}) -->/;
+/** Issues filed before an issue could cover several sections. */
+const MARKER_V1_PATTERN = /^<!-- ttwrapped:schema-drift:v1 section=([a-z0-9-]{1,64}) -->/;
+const STATE_PATTERN = /<!-- ttwrapped-drift-state:v[12] ([A-Za-z0-9+/]{1,80000}={0,2}) -->/;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TYPE_NAME = "(string|number|boolean|array|object|null|undefined)";
 const EXPECTED_PATTERN = new RegExp(`^${TYPE_NAME}( \\| ${TYPE_NAME}){0,6}$`);
@@ -31,7 +41,8 @@ const Build_Schema = z.string().regex(/^([0-9a-f]{7}|dev)$/);
 const Days_Schema = z.number().int().min(1).max(1_000_000);
 const Path_Schema = z.array(Segment_Schema).max(MAX_PATH_SEGMENTS);
 const Row_Id_Schema = z.string().regex(/^[0-9a-f]{16}$/);
-const Row_Base = { id: Row_Id_Schema, first: Day_Schema, last: Day_Schema, days: Days_Schema };
+const Slug_Schema = z.string().refine((slug) => ISSUE_SLUGS.includes(slug));
+const Row_Base = { id: Row_Id_Schema, section: Slug_Schema, first: Day_Schema, last: Day_Schema, days: Days_Schema };
 
 const Drift_Row_Schema = z.discriminatedUnion("kind", [
   z.strictObject({ ...Row_Base, kind: z.literal("missing_section"), received: Missing_Section_Received_Schema }),
@@ -48,8 +59,8 @@ const Drift_Row_Schema = z.discriminatedUnion("kind", [
 ]);
 
 const Drift_State_Schema = z.strictObject({
-  v: z.literal(1),
-  section: z.string().refine((slug) => ISSUE_SLUGS.includes(slug)),
+  v: z.literal(2),
+  sections: z.array(Slug_Schema).min(1).max(ISSUE_SLUGS.length),
   first_seen: Day_Schema,
   last_seen: Day_Schema,
   days_seen: Days_Schema,
@@ -63,20 +74,38 @@ export type Drift_Row = z.infer<typeof Drift_Row_Schema>;
 export type Drift_State = z.infer<typeof Drift_State_Schema>;
 export type Issue_Document = { state: Drift_State; body: string };
 
-export function issue_marker(slug: string): string {
-  return `<!-- ttwrapped:schema-drift:v1 section=${slug} -->`;
+export function issue_marker(slugs: string[]): string {
+  return `<!-- ttwrapped:schema-drift:v2 sections=${slugs.join(",")} -->`;
 }
 
-/** The section slug from the body marker, or null when the body is not one of ours. */
-export function parse_issue_slug(body: string): string | null {
-  const slug = MARKER_PATTERN.exec(body)?.[1];
-  return slug && ISSUE_SLUGS.includes(slug) ? slug : null;
+/**
+ * The section slugs an issue covers, from its body marker (one slug for issues filed before an issue could cover
+ * several), or null when the body is not one of ours.
+ */
+export function parse_issue_slugs(body: string): string[] | null {
+  const v1_slug = MARKER_V1_PATTERN.exec(body)?.[1];
+  if (v1_slug) return ISSUE_SLUGS.includes(v1_slug) ? [v1_slug] : null;
+
+  const slugs = MARKER_PATTERN.exec(body)?.[1]?.split(",");
+  return slugs && is_slug_list(slugs) ? slugs : null;
 }
 
-/** Issue titles are built from constants only. */
-export function issue_title(slug: string): string {
-  const section = section_from_slug(slug);
-  return section ? `Schema drift: ${section}` : "Schema drift: export layout";
+/** Issue titles are built from constants only: up to three section names, then how many more. */
+export function issue_title(slugs: string[]): string {
+  const names = slugs.map((slug) => section_from_slug(slug) ?? "export layout");
+  const shown = names.slice(0, 3).join(", ");
+  return names.length > 3 ? `Schema drift: ${shown} and ${names.length - 3} more` : `Schema drift: ${shown}`;
+}
+
+/** The issue slug an item is filed under: its section's, or the export layout's for top-level findings. */
+export function get_item_slug(item: Report_Item): string {
+  return "section" in item ? section_slug(item.section) : EXPORT_LAYOUT_SLUG;
+}
+
+/** Slugs listed once each, in issue order. */
+export function sort_slugs(slugs: Iterable<string>): string[] {
+  const unique = new Set(slugs);
+  return ISSUE_SLUGS.filter((slug) => unique.has(slug));
 }
 
 export function get_row_id(item: Report_Item): string {
@@ -117,18 +146,18 @@ export function has_visible_change(previous: Drift_State | null, next: Drift_Sta
 /**
  * Folds validated report items into the issue state (or a fresh one when `previous` is null or undecodable).
  * Per row and per issue it tracks first/last UTC day and the number of distinct days seen, never report counts.
- * At most 20 new rows per write; when the issue holds 100 rows the oldest single-day row is evicted, otherwise
- * the new row is dropped. The ids of evicted or dropped rows (here or by the body limit) go into `hidden`, which
- * stops growing at 100 ids, so each such row is counted once as not shown and is never added back.
+ * At most one report's worth of new rows per write (50); when the issue holds 100 rows the oldest single-day row is
+ * evicted, otherwise the new row is dropped. The ids of evicted or dropped rows (here or by the body limit) go into
+ * `hidden`, which stops growing at 100 ids, so each such row is counted once as not shown and is never added back.
  */
 export function merge_state(
   previous: Drift_State | null,
-  slug: string,
+  slugs: string[],
   items: Report_Item[],
   today: string,
   build: string,
 ): Drift_State {
-  const state: Drift_State = previous ? structuredClone(previous) : create_empty_state(slug, today);
+  const state: Drift_State = previous ? structuredClone(previous) : create_empty_state(slugs, today);
 
   if (state.last_seen !== today) {
     state.last_seen = today;
@@ -175,17 +204,16 @@ export function render_issue_document(state: Drift_State): Issue_Document {
 }
 
 export function render_issue_body(state: Drift_State): string {
-  const section = section_from_slug(state.section);
-  const subject = section ?? "the export layout";
-  const rows = state.rows.map((row) => ({ row, text: render_state_row(row, section) }));
+  const subject = format_subject(state.sections);
+  const rows = state.rows.map((row) => ({ row, text: render_state_row(row) }));
   const width = Math.min(Math.max(0, ...rows.map(({ text }) => text.length)), ROW_TEXT_PAD_LIMIT);
   const row_lines = rows.map(
     ({ row, text }) => `${text.padEnd(width)}   [first ${row.first}, last ${row.last}, ${format_days(row.days)}]`,
   );
 
   return [
-    issue_marker(state.section),
-    `**Automated, unverified report.** Visitors' browsers found parts of their TikTok export that don't match TTWrapped's schema for **${subject}**. Reports are anonymous and can be forged; reproduce with a fresh export before changing the schema. No values from any export are included; new field names are never published, only counts.`,
+    issue_marker(state.sections),
+    `**Automated, unverified report.** Visitors' browsers found parts of their TikTok export that don't match TTWrapped's schema for ${subject}. Reports are anonymous and can be forged; reproduce with a fresh export before changing the schema. No values from any export are included; new field names are never published, only counts.`,
     "",
     `- First seen: ${state.first_seen} · Last seen: ${state.last_seen} · Seen on ${format_days(state.days_seen)}`,
     `- Builds: ${state.builds.join(", ")}`,
@@ -197,7 +225,7 @@ export function render_issue_body(state: Drift_State): string {
     "",
     "What the server accepts: src/app/api/schema-report/route.ts",
     `Close as "completed" when fixed (a later build that still fails reopens it once). Close as "not planned" to ignore the rows listed. Don't edit this text; comment instead.`,
-    `<!-- ttwrapped-drift-state:v1 ${encode_state(state)} -->`,
+    `<!-- ttwrapped-drift-state:v2 ${encode_state(state)} -->`,
   ].join("\n");
 }
 
@@ -209,7 +237,7 @@ export function encode_state(state: Drift_State): string {
  * Reads the hidden state back from an issue body. Returns null when it is missing, edited or otherwise
  * undecodable; the caller then rebuilds it from the current report and keeps the same issue.
  */
-export function decode_state(body: string, slug: string): Drift_State | null {
+export function decode_state(body: string, slugs: string[]): Drift_State | null {
   const encoded = STATE_PATTERN.exec(body)?.[1];
   if (!encoded) return null;
 
@@ -220,13 +248,12 @@ export function decode_state(body: string, slug: string): Drift_State | null {
     return null;
   }
 
-  const parsed = Drift_State_Schema.safeParse(json);
-  if (!parsed.success || parsed.data.section !== slug) return null;
+  const parsed = Drift_State_Schema.safeParse(upgrade_v1_state(json));
+  if (!parsed.success || parsed.data.sections.join() !== slugs.join()) return null;
 
-  const section = section_from_slug(slug);
   const rows: Drift_Row[] = [];
   for (const row of parsed.data.rows) {
-    const item = to_report_item(row, section);
+    const item = parsed.data.sections.includes(row.section) ? to_report_item(row) : null;
     if (!item) return null;
     const id = get_row_id(item);
     if (!rows.some((existing) => existing.id === id)) rows.push({ ...row, id });
@@ -235,10 +262,30 @@ export function decode_state(body: string, slug: string): Drift_State | null {
   return { ...parsed.data, rows, hidden };
 }
 
-function create_empty_state(slug: string, today: string): Drift_State {
+/** A state from before an issue could cover several sections, in the current shape. */
+function upgrade_v1_state(json: unknown): unknown {
+  if (!is_record(json) || json.v !== 1) return json;
+  const { section, rows, ...rest } = json;
   return {
-    v: 1,
-    section: slug,
+    ...rest,
+    v: 2,
+    sections: [section],
+    rows: Array.isArray(rows) ? rows.map((row: unknown) => (is_record(row) ? { ...row, section } : row)) : rows,
+  };
+}
+
+function is_record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function is_slug_list(slugs: string[]): boolean {
+  return slugs.length > 0 && slugs.join() === sort_slugs(slugs).join() && slugs.length === new Set(slugs).size;
+}
+
+function create_empty_state(slugs: string[], today: string): Drift_State {
+  return {
+    v: 2,
+    sections: sort_slugs(slugs),
     first_seen: today,
     last_seen: today,
     days_seen: 1,
@@ -250,7 +297,7 @@ function create_empty_state(slug: string, today: string): Drift_State {
 }
 
 function create_row(item: Report_Item, today: string): Drift_Row {
-  const base = { id: get_row_id(item), first: today, last: today, days: 1 };
+  const base = { id: get_row_id(item), section: get_item_slug(item), first: today, last: today, days: 1 };
   switch (item.kind) {
     case "missing_section":
       return { ...base, kind: item.kind, received: item.received };
@@ -300,13 +347,14 @@ function hide_row(state: Drift_State, id: string) {
   if (state.hidden.length < MAX_HIDDEN_ROWS && !state.hidden.includes(id)) state.hidden = [...state.hidden, id];
 }
 
-function render_state_row(row: Drift_Row, section: Section_Name | null): string {
-  const item = to_report_item(row, section);
+function render_state_row(row: Drift_Row): string {
+  const item = to_report_item(row);
   if (!item) return "(unreadable row)";
   return render_row(item, row.kind === "invalid_subsection" ? row.expected : undefined);
 }
 
-function to_report_item(row: Drift_Row, section: Section_Name | null): Report_Item | null {
+function to_report_item(row: Drift_Row): Report_Item | null {
+  const section: Section_Name | null = section_from_slug(row.section);
   switch (row.kind) {
     case "missing_section":
       return section ? { kind: row.kind, section, received: row.received } : null;
@@ -322,9 +370,17 @@ function to_report_item(row: Drift_Row, section: Section_Name | null): Report_It
 }
 
 function compare_rows(a: Drift_Row, b: Drift_Row): number {
+  const by_section = ISSUE_SLUGS.indexOf(a.section) - ISSUE_SLUGS.indexOf(b.section);
+  if (by_section) return by_section;
   const a_key = JSON.stringify(["path" in a ? a.path : [], a.kind]);
   const b_key = JSON.stringify(["path" in b ? b.path : [], b.kind]);
   return a_key < b_key ? -1 : a_key > b_key ? 1 : 0;
+}
+
+/** "**Ads and data**", "**Profile** and **the export layout**", "**Comment**, **Post** and **Profile**". */
+function format_subject(slugs: string[]): string {
+  const names = slugs.map((slug) => `**${section_from_slug(slug) ?? "the export layout"}**`);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
 }
 
 function hash_row_identity(kind: string, section: string, path: string[], received: string): string {

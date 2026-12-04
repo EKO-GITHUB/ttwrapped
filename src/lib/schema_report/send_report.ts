@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { format_count } from "@/lib/format";
 import type { Report_Issue_Link, Report_Request, Report_Would_Create } from "./report_wire_schema";
 
 /**
@@ -6,7 +7,7 @@ import type { Report_Issue_Link, Report_Request, Report_Would_Create } from "./r
  * JSON contract can't express: non-JSON error pages (a Vercel WAF 403 or 429) and network failures.
  */
 export type Report_Outcome =
-  | { kind: "filed" | "already_known"; issues: Report_Issue_Link[] }
+  | { kind: "filed" | "already_known"; issues: Report_Issue_Link[]; unfiled: number }
   | { kind: "already_fixed" }
   | { kind: "dry_run"; would: Report_Would_Create[] }
   | { kind: "busy" }
@@ -20,12 +21,21 @@ export const REPORT_TIMEOUT_MS = 20000;
 const Success_Response_Schema = z.union([
   z.object({
     result: z.enum(["filed", "already_known"]),
-    issues: z.array(z.object({ section: z.string(), url: z.string() })),
+    issues: z.array(z.object({ section: z.string(), sections: z.array(z.string()).optional(), url: z.string() })),
+    unfiled: z.number().int().min(0).optional(),
   }),
   z.object({ result: z.literal("already_fixed") }),
   z.object({
     result: z.literal("dry_run"),
-    would: z.array(z.object({ section: z.string(), action: z.literal("create"), title: z.string(), body: z.string() })),
+    would: z.array(
+      z.object({
+        section: z.string(),
+        sections: z.array(z.string()).optional(),
+        action: z.literal("create"),
+        title: z.string(),
+        body: z.string(),
+      }),
+    ),
   }),
 ]);
 
@@ -80,7 +90,9 @@ export function get_outcome_message(outcome: Report_Outcome): string {
   switch (outcome.kind) {
     case "filed":
     case "already_known":
-      return "Thanks, your report was sent.";
+      return outcome.unfiled > 0
+        ? `Thanks, your report was sent, but ${format_count(outcome.unfiled)} of its lines couldn't be filed right now. They'll be filed when someone reports them again.`
+        : "Thanks, your report was sent.";
     case "already_fixed":
       return "This has already been fixed in a newer version of TTWrapped. Reload the page and upload your file again.";
     case "dry_run":
@@ -104,11 +116,20 @@ function read_success(json: unknown): Report_Outcome {
   switch (body.result) {
     case "filed":
     case "already_known":
-      return { kind: body.result, issues: body.issues.filter((issue) => is_github_url(issue.url)) };
+      return {
+        kind: body.result,
+        issues: body.issues
+          .filter((issue) => is_github_url(issue.url))
+          .map((issue) => ({ ...issue, sections: issue.sections ?? [issue.section] })),
+        unfiled: body.unfiled ?? 0,
+      };
     case "already_fixed":
       return { kind: "already_fixed" };
     case "dry_run":
-      return { kind: "dry_run", would: body.would };
+      return {
+        kind: "dry_run",
+        would: body.would.map((would) => ({ ...would, sections: would.sections ?? [would.section] })),
+      };
   }
 }
 

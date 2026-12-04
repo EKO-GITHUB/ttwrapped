@@ -101,8 +101,36 @@ describe("read_report_response", () => {
       [
         200,
         JSON.stringify({ result: "dry_run", would: [{ section: "comment", action: "create", title: "T", body: "B" }] }),
-        { kind: "dry_run", would: [{ section: "comment", action: "create", title: "T", body: "B" }] },
+        {
+          kind: "dry_run",
+          would: [{ section: "comment", sections: ["comment"], action: "create", title: "T", body: "B" }],
+        },
       ],
+      [
+        200,
+        JSON.stringify({
+          result: "dry_run",
+          would: [{ section: "comment", sections: ["comment", "post"], action: "create", title: "T", body: "B" }],
+        }),
+        {
+          kind: "dry_run",
+          would: [{ section: "comment", sections: ["comment", "post"], action: "create", title: "T", body: "B" }],
+        },
+      ],
+      [
+        200,
+        JSON.stringify({
+          result: "filed",
+          issues: [{ section: "comment", sections: ["comment", "post"], url: "https://github.com/o/r/issues/1" }],
+          unfiled: 3,
+        }),
+        {
+          kind: "filed",
+          issues: [{ section: "comment", sections: ["comment", "post"], url: "https://github.com/o/r/issues/1" }],
+          unfiled: 3,
+        },
+      ],
+      [200, JSON.stringify({ result: "filed", issues: [], unfiled: -1 }), { kind: "unavailable" }],
       [200, "<html>proxy</html>", { kind: "unavailable" }],
       [200, JSON.stringify({ result: "something_new" }), { kind: "unavailable" }],
       [429, JSON.stringify({ error: "busy", retry_after: 60 }), { kind: "busy" }],
@@ -135,15 +163,16 @@ describe("read_report_response", () => {
     for (const result of ["filed", "already_known"] as const) {
       assert.deepEqual(read_report_response(200, JSON.stringify({ result, issues })), {
         kind: result,
-        issues: [issues[0]],
+        issues: [{ ...issues[0], sections: ["your-activity"] }],
+        unfiled: 0,
       });
     }
   });
 
   test("uses the spec's wording for every outcome", () => {
     const messages: [Report_Outcome, string][] = [
-      [{ kind: "filed", issues: [] }, "Thanks, your report was sent."],
-      [{ kind: "already_known", issues: [] }, "Thanks, your report was sent."],
+      [{ kind: "filed", issues: [], unfiled: 0 }, "Thanks, your report was sent."],
+      [{ kind: "already_known", issues: [], unfiled: 0 }, "Thanks, your report was sent."],
       [
         { kind: "already_fixed" },
         "This has already been fixed in a newer version of TTWrapped. Reload the page and upload your file again.",
@@ -155,6 +184,10 @@ describe("read_report_response", () => {
       [{ kind: "network_error", can_retry: true }, "Couldn't reach the server (an ad blocker may be blocking it)."],
     ];
     for (const [outcome, message] of messages) assert.equal(get_outcome_message(outcome), message);
+    assert.equal(
+      get_outcome_message({ kind: "filed", issues: [], unfiled: 3 }),
+      "Thanks, your report was sent, but 3 of its lines couldn't be filed right now. They'll be filed when someone reports them again.",
+    );
 
     assert.deepEqual(
       messages.map(([outcome]) => is_report_answered(outcome)),
@@ -168,7 +201,7 @@ describe("read_report_response", () => {
 });
 
 describe("client to route round trip (dry run)", () => {
-  test("the report built from a drifted export is accepted and answered with the would-be issue", async () => {
+  test("the report built from a drifted export is accepted and answered with one would-be issue holding every line", async () => {
     const saved_env = { VERCEL_ENV: process.env.VERCEL_ENV, SCHEMA_REPORT_LIVE: process.env.SCHEMA_REPORT_LIVE };
     delete process.env.VERCEL_ENV;
     delete process.env.SCHEMA_REPORT_LIVE;
@@ -191,7 +224,8 @@ describe("client to route round trip (dry run)", () => {
       assert.ok(outcome.kind === "dry_run" && outcome.would.length === 1);
       const [would] = outcome.would;
       assert.ok(would);
-      assert.equal(would.title, "Schema drift: Your Activity");
+      assert.equal(would.title, "Schema drift: Your Activity, export layout");
+      assert.ok(would.body.includes("Top level: 1 unrecognised section"));
       assert.ok(would.body.includes("Your Activity > Fundraiser: expected object, got missing"));
       assert.ok(!would.body.includes("NewFollowerField"));
     } finally {
@@ -215,7 +249,7 @@ describe("store send_schema_report", () => {
     await pending;
 
     assert.equal(useData_store.getState().schema_report_status, "sent");
-    assert.deepEqual(useData_store.getState().schema_report_result, { kind: "filed", issues: [] });
+    assert.deepEqual(useData_store.getState().schema_report_result, { kind: "filed", issues: [], unfiled: 0 });
     await useData_store.getState().send_schema_report(REPORT);
     assert.equal(calls.length, 1);
   });

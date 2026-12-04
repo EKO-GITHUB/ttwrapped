@@ -6,6 +6,7 @@ import { ISSUE_SLUGS, SECTION_NAMES } from "@/lib/schema_report/report_constants
 import type { Report_Item } from "@/lib/schema_report/report_wire_schema";
 import { type Github_State, create_github_state } from "@/lib/schema_report/server/github_client";
 import {
+  type Drift_State,
   MAX_NEW_ROWS_PER_WRITE,
   MAX_ROWS,
   decode_state,
@@ -56,8 +57,8 @@ function run(items: Report_Item[], config: Github_Config = create_test_config())
   return process_report(items, config, { state, deps: { fetch: fake.fetch, now: clock.now, sleep: clock.sleep } });
 }
 
-function seed_tracked(slug: string, items: Report_Item[], overrides: Partial<Fake_Issue> = {}) {
-  const body = render_issue_document(merge_state(null, slug, items, "2026-11-30", "0000aaa")).body;
+function seed_tracked(slugs: string | string[], items: Report_Item[], overrides: Partial<Fake_Issue> = {}) {
+  const body = render_issue_document(merge_state(null, [slugs].flat(), items, "2026-11-30", "0000aaa")).body;
   return fake.add_issue({
     body,
     created_at: new Date(clock.now_ms - 3 * DAY).toISOString(),
@@ -73,7 +74,8 @@ describe("process_report against a fake GitHub", () => {
     assert.equal(outcome.http_status, 200);
     assert.deepEqual(outcome.response, {
       result: "filed",
-      issues: [{ section: "your-activity", url: `https://github.com/${REPO}/issues/1` }],
+      unfiled: 0,
+      issues: [{ section: "your-activity", sections: ["your-activity"], url: `https://github.com/${REPO}/issues/1` }],
     });
     assert.deepEqual(outcome.log, { r: "filed", at: null, w: null, gh: 200, ghreq: "ABCD:1234:5678" });
 
@@ -82,8 +84,8 @@ describe("process_report against a fake GitHub", () => {
     assert.ok(issue);
     assert.equal(issue.title, "Schema drift: Your Activity");
     assert.deepEqual(issue.labels, [{ name: "schema-drift" }]);
-    assert.ok(issue.body.startsWith("<!-- ttwrapped:schema-drift:v1 section=your-activity -->"));
-    assert.equal(decode_state(issue.body, "your-activity")?.rows.length, 2);
+    assert.ok(issue.body.startsWith("<!-- ttwrapped:schema-drift:v2 sections=your-activity -->"));
+    assert.equal(decode_state(issue.body, ["your-activity"])?.rows.length, 2);
 
     assert.deepEqual(
       fake.calls.map((call) => `${call.method} ${call.path.split("?")[0]}`),
@@ -123,7 +125,8 @@ describe("process_report against a fake GitHub", () => {
     const with_new_row = await run([DATE_ITEM, FOLLOWER_ITEM]);
     assert.deepEqual(with_new_row.response, {
       result: "already_known",
-      issues: [{ section: "your-activity", url: `https://github.com/${REPO}/issues/1` }],
+      unfiled: 0,
+      issues: [{ section: "your-activity", sections: ["your-activity"], url: `https://github.com/${REPO}/issues/1` }],
     });
     assert.equal(fake.writes().length, writes_after_create);
     assert.ok(
@@ -141,7 +144,7 @@ describe("process_report against a fake GitHub", () => {
 
     const patches = fake.writes().filter((call) => call.method === "PATCH");
     assert.equal(patches.length, 1);
-    const decoded = decode_state(issue_at(0).body, "your-activity");
+    const decoded = decode_state(issue_at(0).body, ["your-activity"]);
     assert.equal(decoded?.days_seen, 2);
     assert.equal(decoded?.last_seen, "2026-12-04");
     assert.equal(decoded?.rows[0]?.days, 2);
@@ -173,7 +176,7 @@ describe("process_report against a fake GitHub", () => {
     assert.equal(reopened.response && "result" in reopened.response && reopened.response.result, "filed");
     assert.equal(issue_at(0).state, "open");
     assert.equal(issue_at(0).state_reason, "reopened");
-    assert.deepEqual(decode_state(issue_at(0).body, "your-activity")?.reopened_builds, ["def5678"]);
+    assert.deepEqual(decode_state(issue_at(0).body, ["your-activity"])?.reopened_builds, ["def5678"]);
 
     close_issue(1, "completed", newer_build.build_time_ms - MINUTE);
     clock.now_ms += HOUR;
@@ -337,7 +340,8 @@ describe("process_report against a fake GitHub", () => {
     const outcome = await run([DATE_ITEM]);
     assert.deepEqual(outcome.response, {
       result: "filed",
-      issues: [{ section: "your-activity", url: `https://github.com/${REPO}/issues/1` }],
+      unfiled: 0,
+      issues: [{ section: "your-activity", sections: ["your-activity"], url: `https://github.com/${REPO}/issues/1` }],
     });
     assert.equal(issue_at(1).state, "closed");
     assert.equal(issue_at(1).state_reason, "duplicate");
@@ -345,7 +349,7 @@ describe("process_report against a fake GitHub", () => {
 
     clock.now_ms += DAY;
     await run([DATE_ITEM, FOLLOWER_ITEM]);
-    const winner_state = decode_state(issue_at(0).body, "your-activity");
+    const winner_state = decode_state(issue_at(0).body, ["your-activity"]);
     assert.equal(winner_state?.rows.length, 2, "the next report folds rows into the winner");
   });
 
@@ -357,6 +361,125 @@ describe("process_report against a fake GitHub", () => {
     assert.equal(issue_at(0).state, "open");
     assert.equal(issue_at(1).state, "closed");
     assert.equal(issue_at(1).state_reason, "duplicate");
+  });
+
+  test("housekeeping keeps a newer issue open while it covers a section no older issue covers", async () => {
+    seed_tracked("your-activity", [DATE_ITEM]);
+    seed_tracked(["comment", "your-activity"], [COMMENT_ITEM, DATE_ITEM]);
+    seed_tracked(["comment", "your-activity"], [COMMENT_ITEM, DATE_ITEM]);
+
+    await run([{ kind: "missing_section", section: "Post", received: "null" }]);
+    assert.equal(issue_at(0).state, "open");
+    assert.equal(issue_at(1).state, "open");
+    assert.equal(issue_at(2).state_reason, "duplicate");
+  });
+
+  test("a report covering sections no issue covers yet files every line in one new issue", async () => {
+    const items: Report_Item[] = [
+      ...SECTION_NAMES.slice(0, 4).map(
+        (section): Report_Item => ({ kind: "missing_section", section, received: "null" }),
+      ),
+      DATE_ITEM,
+      FOLLOWER_ITEM,
+      { kind: "unknown_section", count: 2 },
+    ];
+    const slugs = ["ads-and-data", "app-settings", "comment", "direct-message", "your-activity", "export-layout"];
+
+    const outcome = await run(items);
+    assert.deepEqual(outcome.response, {
+      result: "filed",
+      unfiled: 0,
+      issues: [{ section: "ads-and-data", sections: slugs, url: `https://github.com/${REPO}/issues/1` }],
+    });
+    assert.equal(fake.issues.length, 1);
+    assert.equal(issue_at(0).title, "Schema drift: Ads and data, App Settings, Comment and 3 more");
+    assert.equal(decode_state(issue_at(0).body, slugs)?.rows.length, items.length);
+  });
+
+  test("sections an issue covers update it, the others go into one new issue, and later reports find both", async () => {
+    seed_tracked("comment", [COMMENT_ITEM]);
+    clock.now_ms += DAY;
+    const profile_item: Report_Item = { kind: "unknown_key", section: "Profile", path: [], count: 1 };
+
+    const outcome = await run([COMMENT_ITEM, DATE_ITEM, profile_item]);
+    assert.deepEqual(outcome.response, {
+      result: "filed",
+      unfiled: 0,
+      issues: [
+        { section: "profile", sections: ["profile", "your-activity"], url: `https://github.com/${REPO}/issues/2` },
+        { section: "comment", sections: ["comment"], url: `https://github.com/${REPO}/issues/1` },
+      ],
+    });
+    assert.equal(fake.writes().filter((call) => call.method === "PATCH").length, 1);
+    assert.equal(decode_state(issue_at(0).body, ["comment"])?.days_seen, 2);
+
+    clock.now_ms += DAY;
+    const later = await run([{ kind: "missing_section", section: "Profile", received: "null" }, DATE_ITEM]);
+    assert.equal(later.response && "result" in later.response && later.response.result, "filed");
+    assert.equal(fake.issues.length, 2);
+    assert.equal(decode_state(issue_at(1).body, ["profile", "your-activity"])?.rows.length, 3);
+  });
+
+  test("when creating is blocked, lines for existing issues are still filed and the rest is counted as unfiled", async () => {
+    seed_tracked("comment", [COMMENT_ITEM]);
+    clock.now_ms += DAY;
+    for (let index = 0; index < 4; index++) {
+      fake.add_issue({ body: "x", labels: [], created_at: new Date(clock.now_ms - 2 * HOUR).toISOString() });
+    }
+
+    const outcome = await run([COMMENT_ITEM, DATE_ITEM, FOLLOWER_ITEM]);
+    assert.equal(outcome.http_status, 200);
+    assert.deepEqual(outcome.response, {
+      result: "filed",
+      unfiled: 2,
+      issues: [{ section: "comment", sections: ["comment"], url: `https://github.com/${REPO}/issues/1` }],
+    });
+    assert.equal(fake.writes().filter((call) => call.method === "POST").length, 0);
+  });
+
+  test("a combined create closes as a duplicate when earlier issues already cover all of its sections", async () => {
+    fake.on_before_create(() => {
+      if (fake.issues.length) return;
+      seed_tracked("comment", [COMMENT_ITEM]);
+      seed_tracked("your-activity", [DATE_ITEM]);
+    });
+
+    const outcome = await run([COMMENT_ITEM, DATE_ITEM]);
+    assert.deepEqual(outcome.response, {
+      result: "filed",
+      unfiled: 0,
+      issues: [
+        { section: "comment", sections: ["comment"], url: `https://github.com/${REPO}/issues/1` },
+        { section: "your-activity", sections: ["your-activity"], url: `https://github.com/${REPO}/issues/2` },
+      ],
+    });
+    assert.equal(issue_at(2).state, "closed");
+    assert.equal(issue_at(2).state_reason, "duplicate");
+  });
+
+  test("a combined create stays open when an earlier issue covers only some of its sections", async () => {
+    fake.on_before_create(() => {
+      if (!fake.issues.length) seed_tracked("comment", [COMMENT_ITEM]);
+    });
+
+    await run([COMMENT_ITEM, DATE_ITEM]);
+    assert.equal(issue_at(1).state, "open");
+    assert.deepEqual(decode_state(issue_at(1).body, ["comment", "your-activity"])?.rows.length, 2);
+  });
+
+  test("an issue filed in the older one-section form is still found, updated and rewritten in the new form", async () => {
+    const issue = seed_tracked("your-activity", [DATE_ITEM]);
+    issue.body = to_v1_body(issue.body);
+    assert.ok(issue.body.startsWith("<!-- ttwrapped:schema-drift:v1 section=your-activity -->"));
+    clock.now_ms += DAY;
+
+    const outcome = await run([DATE_ITEM, FOLLOWER_ITEM]);
+    assert.equal(outcome.response && "result" in outcome.response && outcome.response.result, "filed");
+    assert.equal(fake.issues.length, 1);
+    assert.ok(issue_at(0).body.startsWith("<!-- ttwrapped:schema-drift:v2 sections=your-activity -->"));
+    const state_after = decode_state(issue_at(0).body, ["your-activity"]);
+    assert.equal(state_after?.rows.length, 2);
+    assert.equal(state_after?.first_seen, "2026-11-30");
   });
 
   test("a POST is never retried", async () => {
@@ -408,7 +531,7 @@ describe("process_report against a fake GitHub", () => {
     assert.equal(state.creates_paused_until_ms, clock.now_ms + HOUR);
   });
 
-  test("the per-request budget allows 1 create and 3 PATCHes, spaced at least 1 s apart", async () => {
+  test("the per-request budget allows 1 create and 3 PATCHes, spaced at least 1 s apart; the rest is unfiled", async () => {
     const existing: Report_Item[] = [
       { kind: "missing_section", section: "Ads and data", received: "null" },
       { kind: "missing_section", section: "App Settings", received: "null" },
@@ -428,6 +551,10 @@ describe("process_report against a fake GitHub", () => {
     const writes = fake.writes();
     assert.equal(writes.filter((call) => call.method === "PATCH").length, 3);
     assert.equal(writes.filter((call) => call.method === "POST").length, 1);
+    assert.equal(outcome.response && "unfiled" in outcome.response && outcome.response.unfiled, 1);
+    const created = fake.issues.at(-1);
+    assert.equal(created?.title, "Schema drift: Post, Profile");
+    assert.equal(decode_state(created?.body ?? "", ["post", "profile"])?.rows.length, 2);
     for (const [index, write] of writes.entries()) {
       const previous = writes[index - 1];
       if (!previous) continue;
@@ -477,7 +604,8 @@ describe("process_report against a fake GitHub", () => {
     const outcome = await run([DATE_ITEM]);
     assert.deepEqual(outcome.response, {
       result: "filed",
-      issues: [{ section: "your-activity", url: `https://github.com/${REPO}/issues/3` }],
+      unfiled: 0,
+      issues: [{ section: "your-activity", sections: ["your-activity"], url: `https://github.com/${REPO}/issues/3` }],
     });
     assert.equal(issue_at(2).user.login, BOT_LOGIN);
   });
@@ -489,7 +617,7 @@ describe("process_report against a fake GitHub", () => {
     const outcome = await run([DATE_ITEM]);
     assert.equal(outcome.response && "result" in outcome.response && outcome.response.result, "filed");
     assert.equal(fake.issues.length, 1);
-    assert.equal(decode_state(issue_at(0).body, "your-activity")?.rows.length, 1);
+    assert.equal(decode_state(issue_at(0).body, ["your-activity"])?.rows.length, 1);
   });
 
   test("a tripped create guard is checked once per request, not once per section", async () => {
@@ -540,11 +668,17 @@ describe("process_report against a fake GitHub", () => {
 
   test("an open issue with no room for a new row is not patched for it on the same day", async () => {
     const items = your_activity_leaf_items().slice(0, MAX_ROWS);
-    let full = merge_state(null, "your-activity", [], "2026-12-02", "abc1234");
+    let full = merge_state(null, ["your-activity"], [], "2026-12-02", "abc1234");
     for (let start = 0; start < MAX_ROWS; start += MAX_NEW_ROWS_PER_WRITE) {
-      full = merge_state(full, "your-activity", items.slice(start, start + 20), "2026-12-02", "abc1234");
+      full = merge_state(
+        full,
+        ["your-activity"],
+        items.slice(start, start + MAX_NEW_ROWS_PER_WRITE),
+        "2026-12-02",
+        "abc1234",
+      );
     }
-    full = merge_state(full, "your-activity", items, "2026-12-03", "abc1234");
+    full = merge_state(full, ["your-activity"], items, "2026-12-03", "abc1234");
     assert.equal(full.rows.length, MAX_ROWS);
     fake.add_issue({ body: render_issue_body(full), updated_at: new Date(clock.now_ms - HOUR).toISOString() });
 
@@ -666,6 +800,25 @@ function your_activity_leaf_items(): Report_Item[] {
       (received): Report_Item => ({ kind: "invalid_subsection", section: "Your Activity", path, received }),
     ),
   );
+}
+
+/** An issue body in the form used before an issue could cover several sections. */
+function to_v1_body(body: string): string {
+  const encoded = /ttwrapped-drift-state:v2 (\S+) -->/.exec(body)?.[1];
+  assert.ok(encoded);
+  const state = JSON.parse(Buffer.from(encoded, "base64").toString("utf8")) as Drift_State;
+  const rows = state.rows.map((row) => {
+    const older: Record<string, unknown> = { ...row };
+    delete older.section;
+    return older;
+  });
+  const v1_state = { ...state, v: 1, section: state.sections[0], rows };
+  delete (v1_state as Record<string, unknown>).sections;
+  return [
+    `<!-- ttwrapped:schema-drift:v1 section=${state.sections[0]} -->`,
+    "Earlier text",
+    `<!-- ttwrapped-drift-state:v1 ${Buffer.from(JSON.stringify(v1_state)).toString("base64")} -->`,
+  ].join("\n");
 }
 
 function slug_of(item: Report_Item): string {
