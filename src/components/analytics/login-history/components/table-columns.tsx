@@ -32,20 +32,6 @@ export const login_history_table_columns: Data_Table_Column<Login_History_Item>[
     ),
   },
   {
-    id: "system",
-    header: "System",
-    fit: true,
-    cell: (row) =>
-      row.DeviceSystem ? (
-        <Badge variant="secondary">{row.DeviceSystem}</Badge>
-      ) : (
-        <Empty_Value
-          label="Unknown"
-          className="text-xs"
-        />
-      ),
-  },
-  {
     id: "network",
     header: "Network",
     fit: true,

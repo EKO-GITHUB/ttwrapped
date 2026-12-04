@@ -12,7 +12,7 @@ export default function Profile_Header() {
   const biodescription = profile["Profile Info"].ProfileMap.bioDescription;
   const follower_count = profile["Profile Info"].ProfileMap.followerCount;
   const following_count = profile["Profile Info"].ProfileMap.followingCount;
-  const likes_received = profile["Profile Info"].ProfileMap.likesReceived;
+  const likes_received = to_count(profile["Profile Info"].ProfileMap.likesReceived);
 
   return (
     <div className="flex flex-col gap-6 md:flex-row">
@@ -30,11 +30,13 @@ export default function Profile_Header() {
 
       <div className="min-w-0 flex-1 space-y-3">
         <div>
-          <p className="text-2xl font-bold text-foreground">{display_name}</p>
-          <p className="text-lg text-muted-foreground">@{username}</p>
+          <p className="text-2xl font-bold text-balance wrap-anywhere text-foreground">{display_name}</p>
+          <p className="text-lg wrap-anywhere text-muted-foreground">@{username}</p>
         </div>
 
-        {biodescription && biodescription !== "None" && <p className="text-sm text-foreground/80">{biodescription}</p>}
+        {biodescription && biodescription !== "None" && (
+          <p className="text-sm wrap-break-word text-foreground/80">{biodescription}</p>
+        )}
 
         <Stat_Grid className="grid-cols-3 sm:grid-cols-3">
           <Stat_Tile
@@ -49,11 +51,16 @@ export default function Profile_Header() {
           />
           <Stat_Tile
             icon={Heart}
-            label="Likes"
+            label="Likes received"
             value={likes_received}
           />
         </Stat_Grid>
       </div>
     </div>
   );
+}
+
+function to_count(value: string) {
+  const trimmed = value.trim();
+  return /^\d+$/.test(trimmed) ? Number(trimmed) : trimmed;
 }

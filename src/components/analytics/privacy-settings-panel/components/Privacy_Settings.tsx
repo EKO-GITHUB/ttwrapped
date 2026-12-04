@@ -1,6 +1,6 @@
 "use client";
 
-import { Shield } from "lucide-react";
+import { Lock } from "lucide-react";
 import { Setting_Row } from "@/components/analytics/shared/Setting_Row";
 import { useData_store } from "@/stores/useData_store";
 import Setting_Group from "./Setting_Group";
@@ -19,7 +19,7 @@ export default function Privacy_Settings() {
   return (
     <Setting_Group
       title="Privacy"
-      icon={Shield}
+      icon={Lock}
     >
       {privacy_settings.map((setting) => (
         <Setting_Row

@@ -19,9 +19,7 @@ export default function Block_List() {
     return <Empty_Block_List />;
   }
 
-  const blocked_users = app_settings["Block List"].BlockList.sort(
-    (a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime(),
-  );
+  const blocked_users = app_settings["Block List"].BlockList;
 
   if (blocked_users.length === 0) return <No_Blocked_Users />;
 

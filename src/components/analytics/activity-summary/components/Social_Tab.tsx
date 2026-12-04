@@ -15,13 +15,13 @@ export default function Social_Tab({ activity }: { activity: Your_Activity }) {
         <Stat_Tile
           size="lg"
           icon={Users}
-          label="Followers"
+          label="Followers in your export"
           value={followers.length}
         />
         <Stat_Tile
           size="lg"
           icon={UserCheck}
-          label="Following"
+          label="Following in your export"
           value={following.length}
         />
       </Stat_Grid>

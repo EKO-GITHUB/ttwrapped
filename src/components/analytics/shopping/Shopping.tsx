@@ -18,11 +18,8 @@ export default function Shopping() {
     return <Empty_Shopping />;
   }
 
-  const browsing_history =
-    tiktok_shop["Product Browsing History"].ProductBrowsingHistories.sort(
-      (a, b) => new Date(b.browsing_date).getTime() - new Date(a.browsing_date).getTime(),
-    ) || [];
-  const cart_items = tiktok_shop["Shopping Cart List"].ShoppingCart || [];
+  const browsing_history = tiktok_shop["Product Browsing History"].ProductBrowsingHistories;
+  const cart_items = tiktok_shop["Shopping Cart List"].ShoppingCart;
 
   if (browsing_history.length === 0 && cart_items.length === 0) {
     return <No_Data />;
@@ -33,7 +30,12 @@ export default function Shopping() {
       value="shopping"
       title="TikTok Shop"
       description="Your shopping activity and cart"
-      icon={<ShoppingBag className="h-6 w-6" />}
+      icon={
+        <ShoppingBag
+          aria-hidden
+          className="size-6"
+        />
+      }
       badge={shop_badge(browsing_history.length, cart_items.length)}
     >
       <Section_Body>
@@ -69,9 +71,15 @@ export default function Shopping() {
 function No_Data() {
   return (
     <Data_Section_Card
-      value="ad-tracking"
-      title="Ads & Tracking"
-      icon={<ShoppingBag className="h-6 w-6" />}
+      value="shopping"
+      title="TikTok Shop"
+      description="Your shopping activity and cart"
+      icon={
+        <ShoppingBag
+          aria-hidden
+          className="size-6"
+        />
+      }
     >
       <Empty_State
         variant="no_items"

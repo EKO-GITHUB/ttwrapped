@@ -11,6 +11,7 @@ import { useData_store } from "@/stores/useData_store";
 import { Off_TikTok_Activity_DataList } from "@/types/TikTok_Data_Schema";
 import Activity_Table from "./components/Activity_Table";
 import Ad_Interests_Section from "./components/Ad_Interests_Section";
+import { format_event_name } from "./components/table-columns";
 
 export default function Ad_Tracking_Sections() {
   const ads_and_data_is_valid = useData_store((state) => state.ads_and_data_is_valid);
@@ -63,15 +64,15 @@ function Activity_Section({ activities }: { activities: Off_TikTok_Activity_Data
     const filtered_activities =
       selected_source === "all" ? activities : activities.filter((activity) => activity.Source === selected_source);
 
-    const events = new Set(filtered_activities.map((activity) => activity.Event));
-    return Array.from(events).sort();
+    const events = new Set(filtered_activities.map((activity) => activity.Event).filter((event) => event.trim()));
+    return Array.from(events).sort((a, b) => format_event_name(a).localeCompare(format_event_name(b)));
   }, [activities, selected_source]);
 
   const available_sources = useMemo(() => {
     const filtered_activities =
       selected_event === "all" ? activities : activities.filter((activity) => activity.Event === selected_event);
 
-    const sources = new Set(filtered_activities.map((activity) => activity.Source));
+    const sources = new Set(filtered_activities.map((activity) => activity.Source).filter((source) => source.trim()));
     return Array.from(sources).sort();
   }, [activities, selected_event]);
 
@@ -112,6 +113,7 @@ function Activity_Section({ activities }: { activities: Off_TikTok_Activity_Data
           on_change={set_selected_event}
           options={available_events}
           all_label="All events"
+          format_option={format_event_name}
         />
         <Filter_Select
           label="Source"

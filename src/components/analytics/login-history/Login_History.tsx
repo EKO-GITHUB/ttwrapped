@@ -1,4 +1,4 @@
-import { CalendarDays, Shield } from "lucide-react";
+import { CalendarDays, LogIn } from "lucide-react";
 import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
@@ -21,7 +21,12 @@ export default function Login_History() {
       value="login-history"
       title="Login History"
       description="Security and device login activity"
-      icon={<Shield className="h-6 w-6" />}
+      icon={
+        <LogIn
+          aria-hidden
+          className="size-6"
+        />
+      }
       badge={pluralize(login_history.length, "login", "logins")}
     >
       <Section_Body>

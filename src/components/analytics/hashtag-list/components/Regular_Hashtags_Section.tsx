@@ -1,47 +1,71 @@
 "use client";
 
-import { Hash } from "lucide-react";
+import { ExternalLink, Hash } from "lucide-react";
+import { useId } from "react";
 import Subsection_Heading from "@/components/analytics/shared/Subsection_Heading";
-import Link_Button from "@/components/custom/Link_Button";
 import { useData_store } from "@/stores/useData_store";
+import type { Your_Activity } from "@/types/TikTok_Data_Schema";
 
 export default function Regular_Hashtags_Section() {
+  const heading_id = useId();
   const your_activity = useData_store((state) => state.your_activity)!;
 
-  const hashtags = your_activity.Hashtag.HashtagList;
+  const hashtags = unique_hashtags(your_activity.Hashtag.HashtagList);
   const has_favorite_hashtags = your_activity["Favorite Hashtags"].FavoriteHashtagList.length > 0;
 
   if (hashtags.length === 0) return null;
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-3">
+    <section
+      aria-labelledby={has_favorite_hashtags ? heading_id : undefined}
+      className="grid min-w-0 grid-cols-1 gap-3"
+    >
       {has_favorite_hashtags && (
         <Subsection_Heading
+          id={heading_id}
           icon={Hash}
           title="All hashtags"
           count={hashtags.length}
         />
       )}
-      <div className="flex flex-wrap gap-3">
-        {hashtags.map((hashtag, index) => (
-          <div
-            key={`regular-${index}`}
-            className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/50"
+      <ul className="flex flex-wrap gap-2">
+        {hashtags.map((hashtag) => (
+          <li
+            key={hashtag.name}
+            className="min-w-0"
           >
-            <Hash
-              aria-hidden
-              className="size-4 shrink-0 text-muted-foreground"
-            />
-            <span className="font-medium wrap-anywhere text-foreground">{hashtag.HashtagName}</span>
-            <Link_Button
-              href={hashtag.HashtagLink}
-              show_icon={false}
-            >
-              View
-            </Link_Button>
-          </div>
+            {hashtag.link ? (
+              <a
+                href={hashtag.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-9 max-w-full items-center gap-1 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted pointer-coarse:min-h-11"
+              >
+                <span className="min-w-0 wrap-anywhere">#{hashtag.name}</span>
+                <ExternalLink
+                  aria-hidden
+                  className="size-3.5 shrink-0 text-muted-foreground"
+                />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ) : (
+              <span className="inline-flex min-h-9 max-w-full items-center rounded-md bg-muted px-3 text-sm font-medium wrap-anywhere text-foreground">
+                #{hashtag.name}
+              </span>
+            )}
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
+}
+
+export function unique_hashtags(hashtags: Your_Activity["Hashtag"]["HashtagList"]) {
+  const by_name = new Map<string, { name: string; link: string }>();
+  for (const hashtag of hashtags) {
+    const name = hashtag.HashtagName.trim().replace(/^#/, "");
+    if (!name || by_name.has(name)) continue;
+    by_name.set(name, { name, link: hashtag.HashtagLink.trim() });
+  }
+  return Array.from(by_name.values());
 }

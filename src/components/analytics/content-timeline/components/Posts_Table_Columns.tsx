@@ -1,5 +1,8 @@
+"use client";
+
 import { TooltipProvider } from "@radix-ui/react-tooltip";
-import { ExternalLink, ImageOff, MessageSquare, Repeat2, Split } from "lucide-react";
+import { ExternalLink, ImageOff } from "lucide-react";
+import { useState } from "react";
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
@@ -14,29 +17,12 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
     id: "cover_image",
     header: "Preview",
     fit: true,
-    cell: (row) => {
-      const cover_image = row.CoverImage;
-      const has_image = cover_image && cover_image.trim() !== "";
-
-      if (!has_image) {
-        return (
-          <div className="flex h-12 w-12 items-center justify-center rounded bg-muted">
-            <ImageOff className="h-5 w-5 text-muted-foreground" />
-          </div>
-        );
-      }
-
-      return (
-        <div className="relative h-12 w-12 overflow-hidden rounded">
-          <img
-            src={cover_image}
-            alt="Video thumbnail"
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        </div>
-      );
-    },
+    cell: (row) => (
+      <Post_Thumbnail
+        key={row.CoverImage}
+        src={row.CoverImage}
+      />
+    ),
   },
   {
     id: "date",
@@ -80,46 +66,34 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
   },
   {
     id: "who_can_view",
-    header: "Privacy",
+    header: "Who can view",
     fit: true,
-    cell: (row) => {
-      const privacy = row.WhoCanView;
-
-      return <Badge variant={get_privacy_badge_variant(privacy)}>{privacy}</Badge>;
-    },
+    cell: (row) =>
+      row.WhoCanView.trim() ? (
+        <Badge variant={PRIVACY_BADGE_VARIANTS[normalize_privacy(row.WhoCanView)]}>{row.WhoCanView}</Badge>
+      ) : (
+        <Empty_Value
+          label="Unknown"
+          className="text-xs"
+        />
+      ),
   },
   {
     id: "engagement",
-    header: "Engagement",
-    fit: true,
+    header: "Allowed",
     cell: (row) => {
-      const allow_comments = row.AllowComments.toLowerCase() === "yes" || row.AllowComments === "1";
-      const allow_duets = row.AllowDuets.toLowerCase() === "yes" || row.AllowDuets === "1";
-      const allow_stitches = row.AllowStitches.toLowerCase() === "yes" || row.AllowStitches === "1";
+      const allowed = get_allowed_interactions(row);
 
-      const enabled_count = [allow_comments, allow_duets, allow_stitches].filter(Boolean).length;
+      if (allowed.length === 0) {
+        return (
+          <Empty_Value
+            label="None"
+            className="text-sm"
+          />
+        );
+      }
 
-      return (
-        <TooltipProvider>
-          <Tooltip delayDuration={200}>
-            <Tooltip_Trigger asChild>
-              <div className="flex cursor-help items-center gap-1.5">
-                <MessageSquare className={`size-3.5 ${allow_comments ? "text-primary" : "text-muted-foreground/40"}`} />
-                <Repeat2 className={`size-3.5 ${allow_duets ? "text-primary" : "text-muted-foreground/40"}`} />
-                <Split className={`size-3.5 ${allow_stitches ? "text-primary" : "text-muted-foreground/40"}`} />
-              </div>
-            </Tooltip_Trigger>
-            <Tooltip_Content>
-              <div className="space-y-1">
-                <p className="font-semibold">{enabled_count} of 3 enabled</p>
-                <p>Comments: {allow_comments ? "✓" : "✗"}</p>
-                <p>Duets: {allow_duets ? "✓" : "✗"}</p>
-                <p>Stitches: {allow_stitches ? "✓" : "✗"}</p>
-              </div>
-            </Tooltip_Content>
-          </Tooltip>
-        </TooltipProvider>
-      );
+      return <span className="block min-w-32 text-sm text-foreground">{format_allowed_interactions(allowed)}</span>;
     },
   },
   {
@@ -207,9 +181,66 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
   },
 ];
 
-function get_privacy_badge_variant(privacy: string) {
-  const value = privacy.toLowerCase();
-  if (value === "public") return "success";
-  if (value.includes("friend")) return "info";
-  return "secondary";
+const PRIVACY_BADGE_VARIANTS = {
+  public: "success",
+  friends: "info",
+  private: "secondary",
+  other: "secondary",
+} as const;
+
+const INTERACTIONS = [
+  { field: "AllowComments", label: "comments" },
+  { field: "AllowDuets", label: "duets" },
+  { field: "AllowStitches", label: "stitches" },
+] as const;
+
+function Post_Thumbnail({ src }: { src: string }) {
+  const [has_error, set_has_error] = useState(false);
+
+  if (!src.trim() || has_error) {
+    return (
+      <div className="flex size-12 items-center justify-center rounded bg-muted">
+        <ImageOff
+          aria-hidden
+          className="size-5 text-muted-foreground"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt=""
+      width={48}
+      height={48}
+      loading="lazy"
+      onError={() => set_has_error(true)}
+      className="size-12 rounded bg-muted object-cover"
+    />
+  );
+}
+
+function normalize_privacy(value: string): keyof typeof PRIVACY_BADGE_VARIANTS {
+  const normalized = value.trim().toLowerCase();
+  if (normalized.includes("everyone") || normalized.includes("public")) return "public";
+  if (normalized.includes("friend") || normalized.includes("follower")) return "friends";
+  if (normalized.includes("only") || normalized.includes("private") || normalized === "self") return "private";
+  return "other";
+}
+
+export function is_allowed(value: string) {
+  const normalized = value.trim().toLowerCase();
+  return normalized === "yes" || normalized === "1" || normalized === "true";
+}
+
+function get_allowed_interactions(row: Post_Item) {
+  return INTERACTIONS.filter((interaction) => is_allowed(row[interaction.field])).map(
+    (interaction) => interaction.label,
+  );
+}
+
+function format_allowed_interactions(labels: string[]) {
+  const text = labels.join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

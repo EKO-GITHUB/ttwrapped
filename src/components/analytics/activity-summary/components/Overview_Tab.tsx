@@ -1,6 +1,6 @@
-import { History, Info, MessageCircle, Play, Share2 } from "lucide-react";
-import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
-import { Tooltip, Tooltip_Content, Tooltip_Provider, Tooltip_Trigger } from "@/components/ui/tooltip";
+import { FileArchive, Heart, History, MessageCircle, Play, Search, Share2, UserRound } from "lucide-react";
+import Stat_Grid, { Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
+import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { format_period_of } from "@/lib/format";
 import { Your_Activity } from "@/types/TikTok_Data_Schema";
 
@@ -10,74 +10,71 @@ export default function Overview_Tab({ activity }: { activity: Your_Activity }) 
   const like_list = activity["Like List"].ItemFavoriteList;
   const share_history = activity["Share History"].ShareHistoryList;
   const search_history = activity.Searches.SearchList;
-  const watch_period = format_period_of(watch_history.map((item) => item.Date));
 
   return (
-    <div className="grid gap-4 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in">
-      <Stat_Grid>
-        <Stat_Tile
-          size="lg"
-          icon={Play}
-          label="Videos watched"
-          value={summary.videosWatchedToTheEndSinceAccountRegistration}
-          detail="To the end, since you joined"
-          info={<Views_Info />}
-        />
-        <Stat_Tile
-          size="lg"
-          icon={History}
-          label="Watch history"
-          value={watch_history.length}
-          detail={watch_period ? `Entries from ${watch_period}` : "Entries in your export"}
-        />
-        <Stat_Tile
-          size="lg"
-          icon={Share2}
-          label="Videos shared"
-          value={summary.videosSharedSinceAccountRegistration}
-          detail="Since you joined"
-        />
-        <Stat_Tile
-          size="lg"
-          icon={MessageCircle}
-          label="Videos commented on"
-          value={summary.videosCommentedOnSinceAccountRegistration}
-          detail="Since you joined"
-        />
-      </Stat_Grid>
+    <Section_Body className="motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in">
+      <Subsection
+        icon={UserRound}
+        title="Since you joined TikTok"
+      >
+        <Stat_Grid className="sm:grid-cols-3">
+          <Stat_Tile
+            size="lg"
+            icon={Play}
+            label="Videos watched to the end"
+            value={summary.videosWatchedToTheEndSinceAccountRegistration}
+          />
+          <Stat_Tile
+            size="lg"
+            icon={Share2}
+            label="Videos shared"
+            value={summary.videosSharedSinceAccountRegistration}
+          />
+          <Stat_Tile
+            size="lg"
+            icon={MessageCircle}
+            label="Videos commented on"
+            value={summary.videosCommentedOnSinceAccountRegistration}
+          />
+        </Stat_Grid>
+        <p className="max-w-prose text-xs text-muted-foreground">
+          These are TikTok&apos;s running totals for your account. A video counts as watched only when you watch it to
+          the end. The numbers under &ldquo;In your export&rdquo; count the entries listed in your export, so they
+          usually differ.
+        </p>
+      </Subsection>
 
-      <Stat_List
-        items={[
-          { label: "Liked videos", value: like_list.length },
-          { label: "Searches", value: search_history.length },
-          { label: "Shares in your history", value: share_history.length },
-        ]}
-      />
-    </div>
-  );
-}
-
-function Views_Info() {
-  return (
-    <Tooltip_Provider>
-      <Tooltip>
-        <Tooltip_Trigger>
-          <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-        </Tooltip_Trigger>
-        <Tooltip_Content className="max-w-xs">
-          <p className="text-xs">
-            TikTok counts a view as soon as a video starts playing.
-            <a
-              href="https://support.tiktok.com/en/using-tiktok/growing-your-audience/analytics"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-1 underline"
-            >
-              Learn more
-            </a>
-          </p>
-        </Tooltip_Content>
-      </Tooltip>
-    </Tooltip_Provider>
+      <Subsection
+        icon={FileArchive}
+        title="In your export"
+      >
+        <Stat_Grid>
+          <Stat_Tile
+            icon={History}
+            label="Watch-history entries"
+            value={watch_history.length}
+            detail={format_period_of(watch_history.map((item) => item.Date)) || undefined}
+          />
+          <Stat_Tile
+            icon={Heart}
+            label="Liked videos"
+            value={like_list.length}
+            detail={format_period_of(like_list.map((item) => item.date)) || undefined}
+          />
+          <Stat_Tile
+            icon={Search}
+            label="Searches"
+            value={search_history.length}
+            detail={format_period_of(search_history.map((item) => item.Date)) || undefined}
+          />
+          <Stat_Tile
+            icon={Share2}
+            label="Shares"
+            value={share_history.length}
+            detail={format_period_of(share_history.map((item) => item.Date)) || undefined}
+          />
+        </Stat_Grid>
+      </Subsection>
+    </Section_Body>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Shield } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { useData_store } from "@/stores/useData_store";
@@ -18,7 +18,12 @@ export default function Privacy_Settings_Panel() {
       <Data_Section_Card
         value="privacy-settings"
         title="Privacy Settings"
-        icon={<Shield className="h-6 w-6" />}
+        icon={
+          <ShieldCheck
+            aria-hidden
+            className="size-6"
+          />
+        }
         has_error
       >
         <Empty_State
@@ -34,7 +39,12 @@ export default function Privacy_Settings_Panel() {
       value="privacy-settings"
       title="Privacy Settings"
       description="Your TikTok privacy and account settings"
-      icon={<Shield className="h-6 w-6" />}
+      icon={
+        <ShieldCheck
+          aria-hidden
+          className="size-6"
+        />
+      }
     >
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-6">
         <Privacy_Settings />

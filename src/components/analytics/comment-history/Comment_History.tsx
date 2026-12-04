@@ -19,9 +19,7 @@ export default function Comment_History() {
     return <Empty_Comment_History />;
   }
 
-  const comments = comment.Comments.CommentsList.sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
+  const comments = comment.Comments.CommentsList;
 
   if (comments.length === 0) return <No_Comments />;
 

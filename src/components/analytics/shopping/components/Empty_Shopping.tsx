@@ -1,4 +1,4 @@
-import { User } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 
@@ -7,7 +7,12 @@ export default function Empty_Shopping() {
     <Data_Section_Card
       value="shopping"
       title="TikTok Shop"
-      icon={<User className="h-6 w-6" />}
+      icon={
+        <ShoppingBag
+          aria-hidden
+          className="size-6"
+        />
+      }
       has_error
     >
       <Empty_State

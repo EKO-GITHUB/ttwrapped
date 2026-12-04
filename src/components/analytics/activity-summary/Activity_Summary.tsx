@@ -51,7 +51,7 @@ function Activity_Summary_Content({ your_activity }: { your_activity: Your_Activ
       title="Activity Summary"
       description="Overview of your activity, watch history, and interactions"
       icon={<Activity className="h-6 w-6" />}
-      badge={pluralize(your_activity["Watch History"].VideoList.length, "video watched", "videos watched")}
+      badge={pluralize(your_activity["Watch History"].VideoList.length, "watch-history entry", "watch-history entries")}
     >
       <Tabs
         value={active_tab}

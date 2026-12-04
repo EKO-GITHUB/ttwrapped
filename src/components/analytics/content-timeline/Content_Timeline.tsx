@@ -20,7 +20,7 @@ export default function Content_Timeline() {
     return <Empty_Content_Timeline />;
   }
 
-  const posts = post.Posts.VideoList.sort((a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime());
+  const posts = post.Posts.VideoList;
 
   const deleted_posts = post["Recently Deleted Posts"].PostList;
 

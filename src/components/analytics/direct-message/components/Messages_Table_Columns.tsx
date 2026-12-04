@@ -3,7 +3,6 @@ import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
 import Text_Cell from "@/components/analytics/shared/Text_Cell";
-import { Badge } from "@/components/ui/badge";
 
 export type Flat_Message = {
   date: string;
@@ -23,15 +22,7 @@ export const messages_table_columns: Data_Table_Column<Flat_Message>[] = [
   {
     id: "conversation_with",
     header: "Conversation With",
-    cell: (row) => {
-      const { conversation_with, is_sent } = row;
-      return (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium wrap-anywhere text-foreground">{conversation_with}</span>
-          <Badge variant={is_sent ? "info" : "success"}>{is_sent ? "Sent" : "Received"}</Badge>
-        </div>
-      );
-    },
+    cell: (row) => <span className="text-sm font-medium wrap-anywhere text-foreground">{row.conversation_with}</span>,
   },
   {
     id: "content",

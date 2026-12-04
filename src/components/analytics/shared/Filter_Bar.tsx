@@ -37,19 +37,24 @@ export default function Filter_Bar({
   );
 }
 
-/** One filter: a visible label above a select whose first option ("All …") turns the filter off. */
+/**
+ * One filter: a visible label above a select whose first option ("All …") turns the filter off. `format_option` turns
+ * a raw value into the text shown for it (an export code into words).
+ */
 export function Filter_Select({
   label,
   value,
   on_change,
   options,
   all_label,
+  format_option,
 }: {
   label: string;
   value: string;
   on_change: (value: string) => void;
   options: string[];
   all_label: string;
+  format_option?: (option: string) => string;
 }) {
   const id = useId();
 
@@ -78,7 +83,7 @@ export function Filter_Select({
               key={option}
               value={option}
             >
-              {option}
+              {format_option ? format_option(option) : option}
             </SelectItem>
           ))}
         </SelectContent>

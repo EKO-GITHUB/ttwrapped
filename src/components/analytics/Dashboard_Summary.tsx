@@ -30,21 +30,21 @@ export default function Dashboard_Summary() {
             <Stat_Tile
               size="lg"
               icon={Play}
-              label="Videos watched"
+              label="Videos watched to the end"
               value={your_activity["Activity Summary"].ActivitySummaryMap.videosWatchedToTheEndSinceAccountRegistration}
-              detail="To the end, since you joined"
+              detail="Since you joined TikTok"
             />
             <Stat_Tile
               size="lg"
               icon={History}
-              label="Watch history"
+              label="Watch-history entries"
               value={watch_history.length}
-              detail={watch_period ? `Entries from ${watch_period}` : "Entries in your export"}
+              detail={watch_period ? `In your export, ${watch_period}` : "In your export"}
             />
             <Stat_Tile
               size="lg"
               icon={Heart}
-              label="Likes"
+              label="Liked videos"
               value={your_activity["Like List"].ItemFavoriteList.length}
               detail={stats ? `${format_count(stats.like_count)} in the last 12 months` : undefined}
             />

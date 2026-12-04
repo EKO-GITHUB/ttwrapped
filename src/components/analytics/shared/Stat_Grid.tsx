@@ -13,8 +13,6 @@ type Stat_Tile_Props = {
   size?: "default" | "lg";
   /** "name" for text values (a shop or user name): wraps to two lines instead of overflowing. */
   kind?: "number" | "name";
-  /** Extra content after the label, such as an info tooltip. */
-  info?: ReactNode;
 };
 
 export type Stat_List_Item = { label: string; value: number | string; detail?: string };
@@ -57,15 +55,7 @@ export default function Stat_Grid({
   );
 }
 
-export function Stat_Tile({
-  label,
-  value,
-  detail,
-  icon: Icon,
-  size = "default",
-  kind = "number",
-  info,
-}: Stat_Tile_Props) {
+export function Stat_Tile({ label, value, detail, icon: Icon, size = "default", kind = "number" }: Stat_Tile_Props) {
   const shown_value = typeof value === "number" ? format_count(value) : value;
 
   return (
@@ -78,7 +68,6 @@ export function Stat_Tile({
           />
         )}
         <span className="min-w-0">{label}</span>
-        {info}
       </dt>
       {kind === "name" ? (
         <dd

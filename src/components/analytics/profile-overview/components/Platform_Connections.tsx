@@ -32,9 +32,11 @@ export default function Platform_Connections() {
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <div className="font-medium text-foreground">{platform.Name}</div>
-              <div className="text-sm text-muted-foreground">{platform.Platform}</div>
-              {platform.Description && <div className="mt-1 text-sm text-muted-foreground">{platform.Description}</div>}
+              <div className="font-medium wrap-anywhere text-foreground">{platform.Name}</div>
+              <div className="text-sm wrap-anywhere text-muted-foreground">{platform.Platform}</div>
+              {platform.Description && (
+                <div className="mt-1 text-sm wrap-break-word text-muted-foreground">{platform.Description}</div>
+              )}
             </div>
           </li>
         ))}

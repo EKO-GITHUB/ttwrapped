@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
 import {
+  format_count,
   format_date,
   format_decimal,
   format_month,
@@ -10,6 +11,7 @@ import {
   to_date,
 } from "@/lib/format";
 import { Post_Item } from "@/types/TikTok_Data_Schema";
+import { is_allowed } from "./Posts_Table_Columns";
 
 export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
   const analytics = useMemo(() => {
@@ -26,6 +28,7 @@ export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
     const avg_posts_per_month = posts_by_month.size > 0 ? total_posts / posts_by_month.size : 0;
     const most_recent_post = get_most_recent_post(posts);
     const most_active_month = get_most_active_month(posts_by_month);
+    const visibility = get_most_common_visibility(posts);
 
     return {
       total_posts,
@@ -38,6 +41,7 @@ export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
       avg_posts_per_month,
       most_recent_post,
       most_active_month,
+      visibility,
     };
   }, [posts]);
 
@@ -77,6 +81,15 @@ export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
             value: analytics.most_active_month.month,
             detail: pluralize(analytics.most_active_month.count, "post", "posts"),
           },
+          ...(analytics.visibility
+            ? [
+                {
+                  label: "Who can view",
+                  value: analytics.visibility.value,
+                  detail: `${format_count(analytics.visibility.count)} of ${pluralize(analytics.total_posts, "post", "posts")}`,
+                },
+              ]
+            : []),
           { label: "Comments allowed", value: `${analytics.comments_enabled_pct}%`, detail: "of posts" },
           { label: "Duets allowed", value: `${analytics.duets_enabled_pct}%`, detail: "of posts" },
           { label: "Stitches allowed", value: `${analytics.stitches_enabled_pct}%`, detail: "of posts" },
@@ -110,10 +123,7 @@ function get_most_liked_post(posts: Post_Item[]) {
 function calculate_engagement_percentage(posts: Post_Item[], field: "AllowComments" | "AllowDuets" | "AllowStitches") {
   if (posts.length === 0) return 0;
 
-  const enabled_count = posts.filter((post) => {
-    const value = post[field];
-    return value.toLowerCase() === "yes" || value === "1";
-  }).length;
+  const enabled_count = posts.filter((post) => is_allowed(post[field])).length;
 
   return Math.round((enabled_count / posts.length) * 100);
 }
@@ -154,4 +164,18 @@ function get_most_active_month(posts_by_month: Map<string, number>) {
 
   const [year = "", month = ""] = most_active.month.split("-");
   return { month: format_month(new Date(parseInt(year), parseInt(month) - 1)), count: most_active.count };
+}
+
+function get_most_common_visibility(posts: Post_Item[]) {
+  const counts = new Map<string, number>();
+  for (const post of posts) {
+    const value = post.WhoCanView.trim();
+    if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+
+  let most_common: { value: string; count: number } | null = null;
+  for (const [value, count] of counts) {
+    if (!most_common || count > most_common.count) most_common = { value, count };
+  }
+  return most_common;
 }
