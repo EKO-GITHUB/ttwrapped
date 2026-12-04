@@ -11,43 +11,48 @@ server route the app adds is the opt-in `/api/schema-report` for format reports 
 
 ## Development Commands
 
-### Running the Development Server
+The package manager is pnpm (`packageManager: pnpm@11.17.0` in `package.json`) on Node 24.x. Use `pnpm`, not npm: there
+is no `package-lock.json`.
 
 ```bash
-npm run dev
-# or
-pnpm dev
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm build        # production build
+pnpm start        # serve the production build
+pnpm lint         # ESLint
+pnpm typecheck    # tsc --noEmit
+pnpm test         # unit tests
+pnpm exec prettier --write .
 ```
 
-The app will be available at http://localhost:3000
+### Definition of Done
 
-### Building for Production
+A change is done only when all of these pass:
 
-```bash
-npm run build
-npm start
-```
+- `pnpm lint` reports 0 problems (warnings count; don't add disable comments to get there)
+- `pnpm typecheck` passes
+- `pnpm test` passes
+- `pnpm exec prettier --check .` reports no changes
 
-### Linting
+### Package Manager and Deployment
 
-```bash
-npm run lint
-```
+- `vercel.json` runs install and build through `npx pnpm@11.17.0` because Vercel otherwise picks pnpm by project
+  creation date. When you change pnpm's version, change `packageManager` in `package.json` and both commands in
+  `vercel.json` together.
+- `pnpm-workspace.yaml` holds pnpm settings: `allowBuilds` (packages allowed to run install scripts: esbuild, sharp,
+  unrs-resolver) and `overrides`. Add a package to `allowBuilds` only if it needs its install script.
+- `engines.node` is `24.x`, matching the Node.js version set in the Vercel project.
 
 ### Code Formatting
 
-Prettier is configured with Tailwind CSS plugin. Format code with:
+Prettier (`prettier.config.mjs`):
 
-```bash
-npx prettier --write .
-```
+- Print width 120, single attribute per line for JSX, LF line endings
+- Tailwind class sorting (`prettier-plugin-tailwindcss`, reading `src/app/globals.css`)
+- Import order (`@trivago/prettier-plugin-sort-imports`): packages, then `@/` imports, then relative imports
 
-Prettier configuration includes:
-
-- Print width: 120 characters
-- Single attribute per line for JSX
-- Tailwind class sorting enabled
-- LF line endings
+Line endings are LF everywhere: `.gitattributes` normalizes text files to LF (and marks images, fonts and archives
+binary) and `.editorconfig` sets LF, UTF-8 and 2-space indentation.
 
 ### Checking the Schema Against Real Exports
 
@@ -55,9 +60,9 @@ Put TikTok data exports (`*.json` or `*.zip`) into `schema_samples/` in the proj
 because exports contain personal data; never commit it.
 
 ```bash
-npm run schema:check               # validate every export like the app does
-npm run -s schema:check -- --json  # same, machine-readable (-s keeps npm's banner out of stdout)
-npm run schema:generate            # infer one merged Zod schema from all exports
+pnpm schema:check                  # validate every export like the app does
+pnpm schema:check --json           # same, machine-readable (pnpm's banner goes to stderr)
+pnpm schema:generate               # infer one merged Zod schema from all exports
 ```
 
 - `schema:check` lists missing sections, fallen-back subsections (expected/received types) and unknown keys, printing
@@ -69,7 +74,7 @@ npm run schema:generate            # infer one merged Zod schema from all export
 ### Running Tests
 
 ```bash
-npm test
+pnpm test
 ```
 
 - Runs `tsx --tsconfig tests/tsconfig.json --test "tests/**/*.test.ts"`: Node's built-in test runner (`node:test`,
@@ -83,109 +88,107 @@ npm test
 
 ### Core
 
-- **Framework**: Next.js 16.0.3 (App Router)
-- **React**: Version 19.2.0 (with React Compiler enabled)
-- **TypeScript**: Strict mode enabled
+- **Framework**: Next.js 16.0.10 (App Router)
+- **React**: 19.2.3 (with React Compiler enabled)
+- **TypeScript**: strict, plus `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters`
 - **Styling**: Tailwind CSS 4
+- **Package manager**: pnpm 11.17.0, Node 24.x
 
 ### State & Data
 
 - **State Management**: Zustand 5.0.8
 - **Schema Validation**: Zod 4.1.12 (runtime validation)
 - **ZIP Processing**: JSZip 3.10.1
-- **Tables**: TanStack React Table 8.21.3
+- **Tables**: the app's own `Data_Table` (no table library; see Tables)
 
 ### UI Components
 
 - **Component Library**: shadcn/ui (Radix UI primitives)
 - **Icons**: Lucide React 0.553
+- **Animation**: framer-motion 12 and canvas backgrounds
 - **Carousel**: Embla Carousel 8.6
+- **Slide export**: html2canvas-pro (loaded on demand)
 
 ## Project Structure
 
 ```
 src/
-├── app/                              # Next.js App Router pages
-│   ├── layout.tsx                   # Root layout (TikTok Sans font)
-│   ├── page.tsx                     # Home page wrapper
+├── app/                              # Next.js App Router
+│   ├── layout.tsx                   # Root layout (TikTok Sans via next/font, site-wide metadata)
+│   ├── page.tsx                     # Home page
+│   ├── error.tsx                    # Error boundary for a page ("Try again" / "Start over")
+│   ├── global-error.tsx             # Error boundary for the root layout (renders its own <html>)
+│   ├── not-found.tsx                # 404 page
+│   ├── robots.ts / sitemap.ts       # robots.txt and sitemap.xml
 │   ├── globals.css                  # Global styles and Tailwind imports
+│   ├── api/schema-report/route.ts   # Opt-in format report endpoint
 │   ├── home/
-│   │   ├── Home_Page.tsx            # Main home page component
-│   │   ├── Header.tsx               # Page header
-│   │   ├── error/
-│   │   │   └── Error_Display.tsx    # Error handling display
-│   │   └── sections/                # Home page info sections
+│   │   ├── TTWrapped.tsx            # Upload / slideshow / dashboard switch
+│   │   ├── Header.tsx
+│   │   ├── error/Error_Display.tsx  # Upload error display
+│   │   └── sections/                # Home page info sections (privacy, instructions, tech stack, ...)
 │   ├── terms/page.tsx               # Terms of service
 │   └── usage/page.tsx               # Usage guide
 ├── components/
-│   ├── custom/                      # Custom reusable components
-│   │   ├── File_Upload.tsx          # Main file upload handler (JSON/ZIP)
-│   │   ├── Activity_Map.tsx         # Activity visualization
-│   │   ├── DeferredRender.tsx       # Lazy loading wrapper
-│   │   ├── Empty_State.tsx          # No data fallback UI
-│   │   └── Pretty_Zod_Error.tsx     # Zod validation error display
-│   ├── layout/                      # Layout primitives
-│   │   ├── Data_Section_Card.tsx    # Accordion card wrapper
-│   │   └── Footer.tsx               # Site footer
-│   ├── page/                        # Page-level dashboard components
-│   │   ├── Analytics_Dashboard.tsx  # Main analytics container
-│   │   ├── Profile_Overview.tsx     # User profile card
-│   │   ├── activity-summary/        # Activity analysis tabs
-│   │   ├── ad-tracking/             # Ad interests & tracking
-│   │   ├── login-history/           # Login timeline & analytics
-│   │   └── shopping/                # Cart & browsing history
-│   ├── slideshow/                   # "Wrapped" slideshow feature
-│   │   ├── Story_Slideshow.tsx      # Main slideshow controller
-│   │   ├── Slideshow_Complete.tsx   # Post-slideshow options
-│   │   ├── calculate_watch_stats.ts # Watch time calculation
-│   │   ├── format_*.ts              # Number/time formatters
-│   │   ├── calculate_user_profile/  # User personality categorization
-│   │   │   ├── calculate_user_profile.ts
-│   │   │   └── profiles.ts          # 64 profile definitions
-│   │   └── slides/                  # Individual slide components
+│   ├── analytics/                   # Dashboard
+│   │   ├── Analytics_Dashboard.tsx  # Dashboard container
+│   │   ├── shared/                  # Data_Table, Activity_Table (search), Date_Cell
+│   │   └── <section>/               # One folder per data section, each with components/
+│   ├── custom/                      # Reusable components (File_Upload, Activity_Map, Schema_Report_*, ...)
+│   ├── layout/                      # Data_Section_Card, Footer, Site_Nav
+│   ├── slideshow/                   # "Wrapped" slideshow
+│   │   ├── Story_Slideshow.tsx      # Slideshow controller
+│   │   ├── Slideshow_Complete.tsx   # Post-slideshow options (rewatch, download images, dashboard)
+│   │   ├── export_slide_as_image.tsx
+│   │   ├── backgrounds/             # Canvas-animated slide backgrounds (useCanvasAnimation)
+│   │   └── slides/                  # Slide components
 │   └── ui/                          # shadcn/ui components
+├── demo_data_generator/             # Fake export for demo mode
 ├── hooks/
-│   └── useMobile.tsx                # Mobile breakpoint hook (768px)
+│   └── useReduced_Motion.ts         # prefers-reduced-motion
 ├── lib/
+│   ├── page_metadata.ts             # Per-page metadata (canonical, Open Graph, Twitter)
+│   ├── schema_report/               # Format report client + server/ (GitHub)
 │   └── utils.ts                     # cn() utility (clsx + twMerge)
 ├── stores/
-│   └── app_store.ts                 # Zustand state management
+│   ├── useData_store.ts             # Zustand store
+│   ├── types.ts                     # Store state and action types
+│   ├── parse_file.ts / validate_sections.ts / build_state.ts
+│   ├── schema_drift.ts              # Schema issues (fallen-back subsections, unknown keys)
+│   ├── generate_slides.ts           # Which slides to show
+│   ├── calculate_stats.ts / calculate_watch_stats.ts
+│   └── calculate_user_profile.ts / profiles.ts  # Personality profiles
 └── types/
-    └── TikTok_Data_Schema.ts        # Zod schemas + TypeScript types (637 lines)
+    └── TikTok_Data_Schema.ts        # Zod schemas + TypeScript types
 ```
 
 ## Architecture
 
 ### Application Flow
 
-1. **Upload**: User uploads TikTok data export (JSON file or ZIP archive)
+1. **Upload**: User uploads TikTok data export (JSON file or ZIP archive), or opens the demo
 2. **Validation**: File parsed and validated against 11 Zod schemas
-3. **Slideshow**: Auto-playing "Wrapped" experience with 10+ slides
+3. **Slideshow**: Auto-playing "Wrapped" experience
 4. **Complete**: Options to re-watch, download images, or view dashboard
 5. **Dashboard**: Full analytics with tabbed sections
 
 ### State Management (Zustand)
 
-The app store (`/src/stores/app_store.ts`) manages:
+The store (`src/stores/useData_store.ts`, types in `src/stores/types.ts`) holds:
 
-```typescript
-type App_State = {
-  json_data: TikTok_Data | null; // Complete parsed export
-  data_sections: Data_Sections_State; // 11 validated sections
-  schema_validation: Schema_Validation_State; // Validation status per section
-  error: string | null;
-  view_state: "upload" | "slideshow" | "complete" | "dashboard";
-  is_loading: boolean;
-  slideshow_backgrounds: string[]; // Shuffled backgrounds (persisted)
-};
-```
+- One field per data section plus `<section>_is_valid` (e.g. `your_activity`, `your_activity_is_valid`)
+- `stats` (slide numbers), `slides`, `schema_issues`, `schema_report_status` / `schema_report_result`
+- `error`, `view_state` (`"upload" | "slideshow" | "complete" | "dashboard"`), `is_loading`, `is_demo_mode`,
+  `is_exporting`
 
 **Key Actions:**
 
-- `handle_file_load(data)`: Validates all sections, sets state, transitions to slideshow
-- `handle_error(error)`: Resets state, shows error
-- `go_to_slideshow/complete/dashboard()`: View navigation
-- `get_validation_summary()`: Returns valid/invalid section counts
+- `handle_file_load(file)`: parses and validates the export, builds state, goes to the slideshow
+- `load_demo_data()`: loads the generated demo export
+- `handle_error(error)`, `reset()`
+- `go_to_slideshow/complete/dashboard()`: view navigation
+- `get_validation_summary()`, `get_did_subsection_fall_back(ref)`
+- `send_schema_report(report)`
 
 ### Data Validation
 
@@ -199,38 +202,36 @@ Partial validation allowed (some sections can fail while others succeed).
 
 ### Slideshow System
 
-**Location**: `/src/components/slideshow/`
+**Location**: `src/components/slideshow/`, slide list in `src/stores/generate_slides.ts`
 
 **Controller** (`Story_Slideshow.tsx`):
 
-- Auto-advances every 5 seconds with smooth progress animation
-- Touch navigation: left third (prev), center (pause), right third (next)
-- Uses RequestAnimationFrame for smooth progress bar
-- Backgrounds shuffled once per session and stored in state
+- Auto-advances every 5 seconds; the progress bar is driven by requestAnimationFrame
+- Pointer: left third (previous), center (pause), right third (next). The zones are labelled buttons
+- Keyboard: Left/Right arrows navigate, Space pauses, Escape closes
+- The slideshow is a modal `role="dialog"`: it takes focus on open, keeps Tab inside, and announces the slide number
+  through an `aria-live` region
 
-**Slides Generated**:
+**Slides**: Welcome, then the stat slides (videos, watch time, sessions, daily average, download size, likes, comments,
+shares, direct messages, overview/personality), then Complete. A stat slide is skipped when its source subsection fell
+back during validation; with no stat slide left, `Slideshow_Validation_Error` is shown instead.
 
-1. Welcome (profile intro)
-2. Videos watched count
-3. Total watch time
-4. Session statistics
-5. Daily average metrics
-6. Download size equivalent
-7. Likes & favorites
-8. Comments made
-9. Shares
-10. Profile overview (personality type)
-11. Complete
+**Reduced motion**: respect `prefers-reduced-motion` in every animation you add.
 
-**User Profile Categorization**:
+- framer-motion: the slideshow is wrapped in `MotionConfig reducedMotion="user"`
+- Canvas backgrounds: read `useReduced_Motion()`, draw `REDUCED_MOTION_FRAMES` frames (from `useCanvasAnimation.tsx`)
+  so the scene is laid out, then stop
+- CSS: use Tailwind's `motion-safe:` / `motion-reduce:` variants
+
+**User Profile Categorization** (`src/stores/calculate_user_profile.ts`, `profiles.ts`):
 
 - 4 dimensions: Consumption, Engagement, Sharing, Creation
 - Each dimension: low/medium/high
-- Results in 64 unique personality profiles with names/descriptions/avatars
+- 81 profiles with names, descriptions and avatars
 
 ### Watch Stats Calculation
 
-**Location**: `calculate_watch_stats.ts`
+**Location**: `src/stores/calculate_watch_stats.ts`
 
 Algorithm:
 
@@ -238,6 +239,29 @@ Algorithm:
 2. Group into sessions (30-min gap = session boundary)
 3. Estimate watch time per video (gap between views, capped at 3 min)
 4. Calculate totals, averages, longest session, download estimates
+
+### Tables
+
+Dashboard tables use `Data_Table` (`src/components/analytics/shared/Data_Table.tsx`); don't add a table library.
+TanStack Table's `useReactTable` made the React Compiler skip every component that used it.
+
+- Columns are `Data_Table_Column<Row>`: `id`, `header`, `cell(row)`, and optional `sort_value(row)` (makes the column
+  sortable) and `search_value(row)` (text the search box matches)
+- Use `Date_Cell` and `date_sort_value` for date columns
+- `Activity_Table` wraps `Data_Table` with a title and a search box
+- Every table needs a `caption` (visually hidden) for screen readers; `row_details` adds expandable rows
+
+### SEO and Metadata
+
+- Each page exports `metadata = page_metadata({ title, description, path })` (`src/lib/page_metadata.ts`), which sets
+  the canonical URL, Open Graph and Twitter tags. `layout.tsx` sets `metadataBase` (`https://ttwrapped.com`)
+- Add new public pages to `src/app/sitemap.ts`; `robots.ts` keeps `/api/` out of crawlers
+
+### Error Pages
+
+- `src/app/error.tsx`: errors inside a page. "Try again" re-renders; "Start over" also resets the store
+- `src/app/global-error.tsx`: errors in the root layout; must render its own `<html>` and `<body>`
+- `src/app/not-found.tsx`: 404
 
 ### Schema Drift Reports (`/api/schema-report`)
 
@@ -292,14 +316,19 @@ Environment variables (values belong in Vercel or an untracked `.env.local`, nev
 
 ### TypeScript Configuration
 
-- Target: ES2017
-- Strict mode enabled
+- Target: ES2022
+- `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`
 - Path aliases: `@/*` → `./src/*`
 - JSX mode: `react-jsx`
+
+With `noUncheckedIndexedAccess`, `list[i]` and `record[key]` are `T | undefined`. Handle the undefined case: a guard,
+`for...of`, `.at(-1)` with a check, or a `??` fallback. Use `!` only when the value exists by construction (for
+example right after a length check). Data from the export or from HTTP input always needs a real guard.
 
 ### ESLint Configuration
 
 - Uses Next.js core web vitals and TypeScript configs
+- `@next/next/no-img-element` is off: export images are plain `<img>` on purpose (see Data Privacy)
 - Ignores: `.next/`, `out/`, `build/`, `next-env.d.ts`
 
 ## Development Guidelines
@@ -308,7 +337,7 @@ Environment variables (values belong in Vercel or an untracked `.env.local`, nev
 
 - **custom/**: Generic reusable components (File_Upload, Empty_State)
 - **layout/**: Layout primitives (Data_Section_Card, Footer)
-- **page/**: Feature-specific dashboard sections
+- **analytics/**: Dashboard sections, one folder per data section; shared table pieces in `analytics/shared/`
 - **slideshow/**: Wrapped slideshow system & slides
 - **ui/**: shadcn/ui component wrappers
 
@@ -318,7 +347,7 @@ Environment variables (values belong in Vercel or an untracked `.env.local`, nev
 
 - **Component files**: PascalCase with underscores (e.g., `Home_Page.tsx`, `Slide_Overview.tsx`)
 - **Type files**: PascalCase (e.g., `TikTok_Data_Schema.ts`)
-- **Hook files**: camelCase with "use" prefix (e.g., `useMobile.tsx`)
+- **Hook files**: "use" prefix (e.g., `useReduced_Motion.ts`)
 - **Variables & functions**: snake_case (e.g., `json_data`, `handle_file_load`, `calculate_watch_stats`)
 - **Type names**: PascalCase (e.g., `TikTok_Data`, `Watch_Stats`)
 
@@ -347,7 +376,7 @@ Environment variables (values belong in Vercel or an untracked `.env.local`, nev
 Always use `@/*` for imports within src:
 
 ```typescript
-import { useData_store } from "@/stores/app_store";
+import { useData_store } from "@/stores/useData_store";
 import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 ```
 
@@ -369,17 +398,19 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 
 ### Key Files
 
-- **Type definitions**: `src/types/TikTok_Data_Schema.ts` (637 lines of Zod schemas)
-- **State management**: `src/stores/app_store.ts`
+- **Type definitions**: `src/types/TikTok_Data_Schema.ts` (Zod schemas)
+- **State management**: `src/stores/useData_store.ts`
 - **Slideshow controller**: `src/components/slideshow/Story_Slideshow.tsx`
-- **Profile categorization**: `src/components/slideshow/calculate_user_profile/`
+- **Profile categorization**: `src/stores/calculate_user_profile.ts` and `src/stores/profiles.ts`
+- **Dashboard tables**: `src/components/analytics/shared/Data_Table.tsx`
+- **Page metadata**: `src/lib/page_metadata.ts`
 - **Format report endpoint**: `src/app/api/schema-report/route.ts` (shared logic in `src/lib/schema_report/`)
 
 ### Assets
 
-- 57 slideshow background images in `/public/slideshow_backgrounds/`
-- 81 profile avatars in `/public/user_profiles/`: the 1024 px PNG originals and the 150 px WebP copies the slideshow
-  shows (made with sharp; regenerate the WebP when a PNG changes)
+- 93 video-wall images in `/public/slideshow_backgrounds/video_wall/` (used by `Scrolling_Background_Snippets`)
+- 81 profile avatars in `/public/user_profiles/`: the 1024 px PNG originals, older JPG copies (unused) and the 150 px
+  WebP copies the slideshow shows (made with sharp; regenerate the WebP when a PNG changes)
 
 ## Important Instruction Reminders
 
