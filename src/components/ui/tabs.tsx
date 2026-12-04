@@ -92,7 +92,7 @@ function TabsTrigger({ value, className, onClick, ...props }: React.ComponentPro
       data-slot="tabs-trigger"
       onClick={handle_click}
       className={cn(
-        "inline-flex min-h-9 items-center justify-center gap-2 rounded-md border border-transparent px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground outline-hidden transition-[color,background-color,border-color,box-shadow] duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-input data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm pointer-coarse:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex min-h-9 items-center justify-center gap-2 rounded-md border border-transparent px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground outline-hidden transition-[color,background-color,border-color,box-shadow] duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-input data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm pointer-coarse:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -114,7 +114,7 @@ function TabsContent({ value, className, children, ...props }: React.ComponentPr
       data-state={is_selected ? "active" : "inactive"}
       data-slot="tabs-content"
       className={cn(
-        "min-w-0 flex-1 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "min-w-0 flex-1 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
         className,
       )}
       {...props}
