@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { REDUCED_MOTION_FRAMES } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
 import { useData_store } from "@/stores/useData_store";
@@ -38,7 +38,7 @@ export function Background_Overview() {
     const shapes: Floating_Shape[] = [];
     let animation_frame: number;
 
-    const colors = ["#FF6B9D", "#4ECDC4", "#A29BFE", "#74B9FF", "#55E6C1"];
+    const colors = ["#FF6B9D", "#4ECDC4", "#A29BFE", "#74B9FF", "#55E6C1"] as const;
 
     for (let i = 0; i < 8; i++) {
       shapes.push({
@@ -47,7 +47,7 @@ export function Background_Overview() {
         vx: (Math.random() - 0.5) * 0.3,
         vy: (Math.random() - 0.5) * 0.3,
         size: 60 + Math.random() * 80,
-        color: colors[Math.floor(Math.random() * colors.length)],
+        color: colors[Math.floor(Math.random() * colors.length)] ?? colors[0],
         rotation: is_exporting ? Math.random() * Math.PI * 2 * 10 : Math.random() * Math.PI * 2,
         rotation_speed: (Math.random() - 0.5) * 0.01,
         opacity: 0.15 + Math.random() * 0.1,

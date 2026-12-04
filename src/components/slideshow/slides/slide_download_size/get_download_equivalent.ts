@@ -300,7 +300,7 @@ const thresholds = Object.keys(download_amounts)
 const random_seed = Math.floor(Math.random() * 1000);
 
 export function get_download_equivalent(size: number): string {
-  let selected_threshold = thresholds[0];
+  let selected_threshold = 0;
   for (const threshold of thresholds) {
     if (size >= threshold) {
       selected_threshold = threshold;
@@ -309,7 +309,7 @@ export function get_download_equivalent(size: number): string {
     }
   }
 
-  const download_options = download_amounts[selected_threshold];
+  const download_options = download_amounts[selected_threshold] ?? [];
   const index = random_seed % download_options.length;
-  return download_options[index];
+  return download_options[index] ?? "";
 }

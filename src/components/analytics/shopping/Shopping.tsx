@@ -1,5 +1,4 @@
 import { FileQuestion, ShoppingBag, ShoppingCart } from "lucide-react";
-import React from "react";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { useData_store } from "@/stores/useData_store";

@@ -18,7 +18,7 @@ const ENV_KEYS = [
   "SCHEMA_REPORT_GH_BOT_LOGIN",
 ];
 
-const VALID_ITEMS: Report_Item[] = [
+const VALID_ITEMS: [Report_Item, Report_Item, Report_Item] = [
   { kind: "missing_section", section: "Comment", received: "undefined" },
   { kind: "unknown_key", section: "Your Activity", path: ["Follower"], count: 2 },
   {
@@ -73,7 +73,10 @@ describe("POST /api/schema-report in dry-run mode", () => {
     assert.ok(body.would[0].body.includes("- Builds: dev"));
 
     assert.equal(logs.length, 1);
-    assert.equal(logs[0].line, `schema_report {"mode":"dry_run","r":"dry_run","n":3,"stale":0,"gh":null,"ghreq":null}`);
+    assert.equal(
+      first_log_line(),
+      `schema_report {"mode":"dry_run","r":"dry_run","n":3,"stale":0,"gh":null,"ghreq":null}`,
+    );
   });
 
   test("accepts charset=utf-8 and Sec-Fetch-Site: same-origin", async () => {
@@ -91,14 +94,14 @@ describe("POST /api/schema-report in dry-run mode", () => {
     const response = await POST(make_request(stale));
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { result: "already_fixed" });
-    assert.match(logs[0].line, /"r":"already_fixed","n":0,"stale":1/);
+    assert.match(first_log_line(), /"r":"already_fixed","n":0,"stale":1/);
   });
 
   test("drops stale items and keeps the rest", async () => {
     const mixed = { ...report(VALID_ITEMS), schema_fp: "0000000000000000" };
     const response = await POST(make_request(mixed));
     assert.equal(response.status, 200);
-    assert.match(logs[0].line, /"n":2,"stale":1/);
+    assert.match(first_log_line(), /"n":2,"stale":1/);
   });
 
   const rejections: [string, () => Request, number, string, string][] = [
@@ -283,12 +286,10 @@ describe("POST /api/schema-report in dry-run mode", () => {
       assert.deepEqual(JSON.parse(text), { error });
       assert_safe_headers(response);
       assert.equal(logs.length, 1);
-      assert.equal(
-        logs[0].line,
-        `schema_report {"mode":"dry_run","r":"${code}","n":0,"stale":0,"gh":null,"ghreq":null}`,
-      );
+      const line = first_log_line();
+      assert.equal(line, `schema_report {"mode":"dry_run","r":"${code}","n":0,"stale":0,"gh":null,"ghreq":null}`);
       for (const secret of ["alice", "NewKey", "hello", "admin", "evil", "Commént", "K49"]) {
-        assert.ok(!text.includes(secret) && !logs[0].line.includes(secret), secret);
+        assert.ok(!text.includes(secret) && !line.includes(secret), secret);
       }
     });
   }
@@ -309,7 +310,7 @@ describe("POST /api/schema-report modes", () => {
     const response = await POST(make_request(report(VALID_ITEMS), { origin: "https://ttwrapped.com" }));
     assert.equal(response.status, 503);
     assert.deepEqual(await response.json(), { error: "unavailable" });
-    assert.match(logs[0].line, /"mode":"off","r":"mode_off"/);
+    assert.match(first_log_line(), /"mode":"off","r":"mode_off"/);
   });
 
   test("a preview deployment also allows its own origin", async () => {
@@ -332,6 +333,12 @@ describe("POST /api/schema-report modes", () => {
     assert.equal((await response.json()).result, "dry_run");
   });
 });
+
+function first_log_line(): string {
+  const [first] = logs;
+  assert.ok(first, "the route logged a line");
+  return first.line;
+}
 
 function report(items: Report_Item[]): Report_Request {
   return { v: 1, schema_fp: schema_fingerprint(), truncated: false, items };

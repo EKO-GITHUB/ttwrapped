@@ -81,7 +81,7 @@ function report_unknown_sections(root: Record<string, unknown>, collector: Issue
 
   unknown_sections.forEach((key, index) =>
     add_issue(collector, {
-      section: names[index],
+      section: names[index] ?? "*",
       kind: "unknown_key",
       path: [],
       expected: ["undefined"],

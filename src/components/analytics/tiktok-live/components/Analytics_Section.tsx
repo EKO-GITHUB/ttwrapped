@@ -146,7 +146,7 @@ function get_peak_month(streams_by_month: Map<string, number>) {
     }
   });
 
-  const [year, month] = most_active.month.split("-");
+  const [year = "", month = ""] = most_active.month.split("-");
   const date = new Date(parseInt(year), parseInt(month) - 1);
   const formatted_month = date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   return { month: formatted_month, count: most_active.count };

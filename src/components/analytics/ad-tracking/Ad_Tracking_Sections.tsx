@@ -1,7 +1,7 @@
 "use client";
 
 import { Activity, FileQuestion, Filter, Target, X } from "lucide-react";
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

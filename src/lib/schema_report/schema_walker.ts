@@ -185,10 +185,10 @@ function step_into(node: Schema_Node, segment: string): Schema_Node | null {
   const inner = unwrap_all(node);
   if (inner.def.type !== "union") return step_container(inner, segment);
 
-  const matches = get_options(inner)
+  const [match, ...other_matches] = get_options(inner)
     .map(unwrap_all)
     .filter((option) => step_container(option, segment) !== null);
-  return matches.length === 1 ? step_container(matches[0], segment) : null;
+  return match && other_matches.length === 0 ? step_container(match, segment) : null;
 }
 
 function step_container(node: Schema_Node, segment: string): Schema_Node | null {

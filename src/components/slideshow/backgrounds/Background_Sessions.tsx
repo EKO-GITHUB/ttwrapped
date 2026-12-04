@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
 type Node = {
@@ -29,7 +29,7 @@ export function Background_Sessions() {
   const clusters_ref = useRef<Cluster[]>([]);
   const frame_count_ref = useRef<number>(0);
 
-  const cluster_colors = ["#FF0080", "#00F2EA", "#FE2C55", "#25F4EE", "#FFD700", "#9D4EDD"];
+  const cluster_colors = ["#FF0080", "#00F2EA", "#FE2C55", "#25F4EE", "#FFD700", "#9D4EDD"] as const;
 
   const draw = (ctx: CanvasRenderingContext2D) => {
     const canvas = ctx.canvas;
@@ -41,7 +41,7 @@ export function Background_Sessions() {
         x: padding + Math.random() * (canvas.width - padding * 2),
         y: padding + Math.random() * (canvas.height - padding * 2),
         radius: 80 + Math.random() * 40,
-        color: cluster_colors[i % cluster_colors.length],
+        color: cluster_colors[i % cluster_colors.length] ?? cluster_colors[0],
         pulse: 0,
         pulse_speed: 0.01 + Math.random() * 0.01,
       }));
@@ -50,8 +50,7 @@ export function Background_Sessions() {
     const clusters = clusters_ref.current;
 
     if (nodes_ref.current.length === 0) {
-      const create_node = (cluster_index: number): Node => {
-        const cluster = clusters[cluster_index];
+      const create_node = (cluster: Cluster, cluster_index: number): Node => {
         const angle = Math.random() * Math.PI * 2;
         const distance = Math.random() * cluster.radius;
         return {
@@ -67,9 +66,10 @@ export function Background_Sessions() {
         };
       };
 
-      nodes_ref.current = Array.from({ length: 80 }, () => {
+      nodes_ref.current = Array.from({ length: 80 }).flatMap(() => {
         const cluster_index = Math.floor(Math.random() * clusters.length);
-        return create_node(cluster_index);
+        const cluster = clusters[cluster_index];
+        return cluster ? [create_node(cluster, cluster_index)] : [];
       });
     }
 
@@ -102,6 +102,7 @@ export function Background_Sessions() {
       if (Math.random() < 0.005) node.cluster_index = Math.floor(Math.random() * clusters.length);
 
       const target_cluster = clusters[node.cluster_index];
+      if (!target_cluster) return;
       const angle = Math.random() * Math.PI * 2;
       const distance = Math.random() * target_cluster.radius * 0.8;
       node.target_x = target_cluster.x + Math.cos(angle) * distance;
@@ -132,9 +133,11 @@ export function Background_Sessions() {
 
     const connection_distance = 120;
     for (let i = 0; i < nodes.length; i++) {
+      const node_a = nodes[i];
+      if (!node_a) continue;
       for (let j = i + 1; j < nodes.length; j++) {
-        const node_a = nodes[i];
         const node_b = nodes[j];
+        if (!node_b) continue;
         const dx = node_b.x - node_a.x;
         const dy = node_b.y - node_a.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
@@ -143,7 +146,7 @@ export function Background_Sessions() {
           const opacity = (1 - distance / connection_distance) * 0.3;
           const cluster_a = clusters[node_a.cluster_index];
           ctx.strokeStyle =
-            node_a.cluster_index === node_b.cluster_index
+            cluster_a && node_a.cluster_index === node_b.cluster_index
               ? `${cluster_a.color}${Math.floor(opacity * 255)
                   .toString(16)
                   .padStart(2, "0")}`
@@ -160,6 +163,7 @@ export function Background_Sessions() {
 
     nodes.forEach((node) => {
       const cluster = clusters[node.cluster_index];
+      if (!cluster) return;
       const pulse_factor = Math.sin(frame_count_ref.current * 0.05 + node.pulse_phase) * 0.4 + 0.6;
       const current_size = node.size * pulse_factor;
 

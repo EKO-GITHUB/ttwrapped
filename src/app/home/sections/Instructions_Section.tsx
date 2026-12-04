@@ -51,6 +51,7 @@ const steps = [
 export default function Instructions_Section() {
   const [selected_step, set_selected_step] = useState<number | null>(null);
   const touch_start_x = useRef<number | null>(null);
+  const selected = selected_step === null ? undefined : steps[selected_step];
 
   const go_to_previous = () => {
     if (selected_step !== null && selected_step > 0) {
@@ -65,13 +66,13 @@ export default function Instructions_Section() {
   };
 
   const handle_touch_start = (e: React.TouchEvent) => {
-    touch_start_x.current = e.touches[0].clientX;
+    touch_start_x.current = e.touches[0]?.clientX ?? null;
   };
 
   const handle_touch_end = (e: React.TouchEvent) => {
-    if (touch_start_x.current === null) return;
+    const touch_end_x = e.changedTouches[0]?.clientX;
+    if (touch_start_x.current === null || touch_end_x === undefined) return;
 
-    const touch_end_x = e.changedTouches[0].clientX;
     const diff = touch_start_x.current - touch_end_x;
     const swipe_threshold = 50;
 
@@ -139,12 +140,12 @@ export default function Instructions_Section() {
         >
           <VisuallyHidden>
             <DialogTitle>
-              {selected_step !== null
-                ? `Step ${selected_step + 1}: ${steps[selected_step].description}`
+              {selected_step !== null && selected
+                ? `Step ${selected_step + 1}: ${selected.description}`
                 : "Image preview"}
             </DialogTitle>
           </VisuallyHidden>
-          {selected_step !== null && (
+          {selected_step !== null && selected && (
             <div
               className="flex h-full flex-col items-center justify-center gap-4"
               onTouchStart={handle_touch_start}
@@ -161,8 +162,8 @@ export default function Instructions_Section() {
 
               <div className="relative h-full w-full max-w-md">
                 <Image
-                  src={steps[selected_step].image}
-                  alt={`Step ${selected_step + 1}: ${steps[selected_step].description}`}
+                  src={selected.image}
+                  alt={`Step ${selected_step + 1}: ${selected.description}`}
                   sizes="(min-width: 480px) 448px, 95vw"
                   fill
                   className="object-contain"
@@ -180,7 +181,7 @@ export default function Instructions_Section() {
 
               <div className="left-0 grid w-full justify-center justify-items-center gap-2 rounded-md bg-white/60 p-1 text-center">
                 <Step_Badge number={selected_step + 1} />
-                <p className="mt-2 px-4 text-sm text-gray-800">{steps[selected_step].description}</p>
+                <p className="mt-2 px-4 text-sm text-gray-800">{selected.description}</p>
                 <p className="mt-1 text-xs text-gray-600">
                   {selected_step + 1} / {steps.length}
                 </p>

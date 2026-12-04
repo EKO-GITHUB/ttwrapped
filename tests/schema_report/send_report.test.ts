@@ -14,7 +14,7 @@ import {
   read_report_response,
   send_report,
 } from "@/lib/schema_report/send_report";
-import type { Schema_Issue } from "@/stores/schema_drift";
+import { type Schema_Issue, is_plain_object } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
 import { validate_sections } from "@/stores/validate_sections";
 
@@ -65,7 +65,9 @@ describe("send_report", () => {
     }
 
     assert.equal(calls.length, 1);
-    const [{ url, init }] = calls;
+    const [call] = calls;
+    assert.ok(call);
+    const { url, init } = call;
     assert.equal(url, REPORT_ENDPOINT);
     assert.equal(init.method, "POST");
     assert.deepEqual(init.headers, { "Content-Type": "application/json" });
@@ -187,9 +189,11 @@ describe("client to route round trip (dry run)", () => {
       const outcome = await send_report(report, false);
       assert.equal(outcome.kind, "dry_run");
       assert.ok(outcome.kind === "dry_run" && outcome.would.length === 1);
-      assert.equal(outcome.would[0].title, "Schema drift: Your Activity");
-      assert.ok(outcome.would[0].body.includes("Your Activity > Fundraiser: expected object, got missing"));
-      assert.ok(!outcome.would[0].body.includes("NewFollowerField"));
+      const [would] = outcome.would;
+      assert.ok(would);
+      assert.equal(would.title, "Schema drift: Your Activity");
+      assert.ok(would.body.includes("Your Activity > Fundraiser: expected object, got missing"));
+      assert.ok(!would.body.includes("NewFollowerField"));
     } finally {
       console.info = original_info;
       for (const [key, value] of Object.entries(saved_env)) {
@@ -331,21 +335,30 @@ function json_response(status: number, body: unknown): Promise<Response> {
 
 function capture_console() {
   const methods = ["log", "info", "warn", "error", "debug"] as const;
-  const originals = methods.map((method) => console[method]);
+  const originals = methods.map((method) => ({ method, original: console[method] }));
   const lines: string[] = [];
   for (const method of methods) console[method] = (...args: unknown[]) => lines.push(args.map(String).join(" "));
   return {
     lines,
-    restore: () => methods.forEach((method, index) => (console[method] = originals[index])),
+    restore: () => originals.forEach(({ method, original }) => (console[method] = original)),
   };
 }
 
 function create_drifted_export() {
-  const data = generate_demo_data() as unknown as Record<string, Record<string, Record<string, unknown>>>;
-  const activity = data["Your Activity"];
+  const data: Record<string, unknown> = generate_demo_data();
+  const activity = get_object_at(data, "Your Activity");
   delete activity.Fundraiser;
-  (activity["Watch History"].VideoList as Record<string, unknown>[])[0].Date = 1733000000;
-  activity.Follower.NewFollowerField = "x";
-  (data as Record<string, unknown>)["New Top Level Section"] = {};
+  get_object_at(activity, "Watch History", "VideoList", 0).Date = 1733000000;
+  get_object_at(activity, "Follower").NewFollowerField = "x";
+  data["New Top Level Section"] = {};
   return data;
+}
+
+function get_object_at(root: unknown, ...path: (string | number)[]): Record<string, unknown> {
+  const value = path.reduce<unknown>(
+    (current, key) => (typeof current === "object" && current !== null ? Reflect.get(current, key) : undefined),
+    root,
+  );
+  assert.ok(is_plain_object(value), `the demo export has an object at ${path.join(" > ")}`);
+  return value;
 }

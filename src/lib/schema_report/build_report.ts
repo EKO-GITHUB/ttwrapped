@@ -88,7 +88,7 @@ function map_unknown_keys(issues: Schema_Issue[]): Report_Item[] {
     const section = is_top_level ? null : (issue.section as Section_Name);
     const parent_path = is_top_level ? [] : issue.path.slice(0, -1);
     const name = is_top_level ? issue.section : issue.path[issue.path.length - 1];
-    if (!is_top_level && (!issue.path.length || parent_path.length > MAX_PATH_SEGMENTS)) continue;
+    if (name === undefined || (!is_top_level && parent_path.length > MAX_PATH_SEGMENTS)) continue;
 
     const group_key = JSON.stringify([section, parent_path]);
     const group = groups.get(group_key) ?? { section, path: parent_path, names: new Set<string>() };
@@ -158,8 +158,10 @@ function get_path(item: Report_Item): string[] {
 }
 
 function compare_paths(a: string[], b: string[]): number {
-  for (let index = 0; index < Math.min(a.length, b.length); index++) {
-    const result = compare_text(a[index], b[index]);
+  for (const [index, segment] of a.entries()) {
+    const other = b[index];
+    if (other === undefined) break;
+    const result = compare_text(segment, other);
     if (result) return result;
   }
   return a.length - b.length;

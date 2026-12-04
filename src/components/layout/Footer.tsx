@@ -1,7 +1,6 @@
 import { GithubIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
 
 export default function Footer() {
   const current_year = new Date().getFullYear();

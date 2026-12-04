@@ -79,6 +79,7 @@ describe("process_report against a fake GitHub", () => {
 
     assert.equal(fake.issues.length, 1);
     const [issue] = fake.issues;
+    assert.ok(issue);
     assert.equal(issue.title, "Schema drift: Your Activity");
     assert.deepEqual(issue.labels, [{ name: "schema-drift" }]);
     assert.ok(issue.body.startsWith("<!-- ttwrapped:schema-drift:v1 section=your-activity -->"));
@@ -95,7 +96,8 @@ describe("process_report against a fake GitHub", () => {
       ],
     );
 
-    const token_call = fake.calls[0];
+    const [token_call] = fake.calls;
+    assert.ok(token_call);
     assert.deepEqual(token_call.body, { repository_ids: [777], permissions: { issues: "write" } });
     assert_valid_jwt(token_call.headers.authorization);
 
@@ -107,7 +109,7 @@ describe("process_report against a fake GitHub", () => {
       assert.equal(call.init.redirect, "manual");
       assert.ok(call.init.signal instanceof AbortSignal);
     }
-    for (const call of fake.calls.slice(1)) assert.match(call.headers.authorization, /^Bearer ghs_fake/);
+    for (const call of fake.calls.slice(1)) assert.match(call.headers.authorization ?? "", /^Bearer ghs_fake/);
   });
 
   test("a repeat within the cooldown writes nothing, even with new rows", async () => {
@@ -139,10 +141,10 @@ describe("process_report against a fake GitHub", () => {
 
     const patches = fake.writes().filter((call) => call.method === "PATCH");
     assert.equal(patches.length, 1);
-    const decoded = decode_state(fake.issues[0].body, "your-activity");
+    const decoded = decode_state(issue_at(0).body, "your-activity");
     assert.equal(decoded?.days_seen, 2);
     assert.equal(decoded?.last_seen, "2026-12-04");
-    assert.equal(decoded?.rows[0].days, 2);
+    assert.equal(decoded?.rows[0]?.days, 2);
 
     clock.now_ms += MINUTE;
     await run([DATE_ITEM]);
@@ -158,7 +160,7 @@ describe("process_report against a fake GitHub", () => {
     const outcome = await run([DATE_ITEM]);
     assert.equal(outcome.response && "result" in outcome.response && outcome.response.result, "already_known");
     assert.equal(fake.writes().length, writes_before);
-    assert.equal(fake.issues[0].state, "closed");
+    assert.equal(issue_at(0).state, "closed");
   });
 
   test("a closed issue reopens once per newer build whose fix did not hold", async () => {
@@ -169,20 +171,20 @@ describe("process_report against a fake GitHub", () => {
     const newer_build = create_test_config({ build: "def5678", build_time_ms: clock.now_ms - MINUTE });
     const reopened = await run([DATE_ITEM], newer_build);
     assert.equal(reopened.response && "result" in reopened.response && reopened.response.result, "filed");
-    assert.equal(fake.issues[0].state, "open");
-    assert.equal(fake.issues[0].state_reason, "reopened");
-    assert.deepEqual(decode_state(fake.issues[0].body, "your-activity")?.reopened_builds, ["def5678"]);
+    assert.equal(issue_at(0).state, "open");
+    assert.equal(issue_at(0).state_reason, "reopened");
+    assert.deepEqual(decode_state(issue_at(0).body, "your-activity")?.reopened_builds, ["def5678"]);
 
     close_issue(1, "completed", newer_build.build_time_ms - MINUTE);
     clock.now_ms += HOUR;
     const again = await run([DATE_ITEM], newer_build);
     assert.equal(again.response && "result" in again.response && again.response.result, "already_known");
-    assert.equal(fake.issues[0].state, "closed");
+    assert.equal(issue_at(0).state, "closed");
 
     const next_build = create_test_config({ build: "0123abc", build_time_ms: clock.now_ms - MINUTE });
     clock.now_ms += HOUR;
     await run([DATE_ITEM], next_build);
-    assert.equal(fake.issues[0].state, "open");
+    assert.equal(issue_at(0).state, "open");
   });
 
   test("closed as not planned mutes the listed rows; new rows reopen it once", async () => {
@@ -192,11 +194,11 @@ describe("process_report against a fake GitHub", () => {
 
     const muted = await run([DATE_ITEM]);
     assert.equal(muted.response && "result" in muted.response && muted.response.result, "already_known");
-    assert.equal(fake.issues[0].state, "closed");
+    assert.equal(issue_at(0).state, "closed");
 
     const with_new = await run([DATE_ITEM, FOLLOWER_ITEM]);
     assert.equal(with_new.response && "result" in with_new.response && with_new.response.result, "filed");
-    assert.equal(fake.issues[0].state, "open");
+    assert.equal(issue_at(0).state, "open");
   });
 
   test("the owner's kill-switch issue stops all writes", async () => {
@@ -337,13 +339,13 @@ describe("process_report against a fake GitHub", () => {
       result: "filed",
       issues: [{ section: "your-activity", url: `https://github.com/${REPO}/issues/1` }],
     });
-    assert.equal(fake.issues[1].state, "closed");
-    assert.equal(fake.issues[1].state_reason, "duplicate");
-    assert.equal(fake.issues[0].state, "open");
+    assert.equal(issue_at(1).state, "closed");
+    assert.equal(issue_at(1).state_reason, "duplicate");
+    assert.equal(issue_at(0).state, "open");
 
     clock.now_ms += DAY;
     await run([DATE_ITEM, FOLLOWER_ITEM]);
-    const winner_state = decode_state(fake.issues[0].body, "your-activity");
+    const winner_state = decode_state(issue_at(0).body, "your-activity");
     assert.equal(winner_state?.rows.length, 2, "the next report folds rows into the winner");
   });
 
@@ -352,9 +354,9 @@ describe("process_report against a fake GitHub", () => {
     seed_tracked("your-activity", [DATE_ITEM]);
 
     await run([COMMENT_ITEM]);
-    assert.equal(fake.issues[0].state, "open");
-    assert.equal(fake.issues[1].state, "closed");
-    assert.equal(fake.issues[1].state_reason, "duplicate");
+    assert.equal(issue_at(0).state, "open");
+    assert.equal(issue_at(1).state, "closed");
+    assert.equal(issue_at(1).state_reason, "duplicate");
   });
 
   test("a POST is never retried", async () => {
@@ -396,7 +398,7 @@ describe("process_report against a fake GitHub", () => {
     fake.settings.drop_labels_on_create = true;
     const added = await run([DATE_ITEM]);
     assert.equal(added.log.w, null);
-    assert.deepEqual(fake.issues[0].labels, [{ name: "schema-drift" }]);
+    assert.deepEqual(issue_at(0).labels, [{ name: "schema-drift" }]);
 
     fake.settings.ignore_label_endpoint = true;
     const outcome = await run([COMMENT_ITEM]);
@@ -426,8 +428,10 @@ describe("process_report against a fake GitHub", () => {
     const writes = fake.writes();
     assert.equal(writes.filter((call) => call.method === "PATCH").length, 3);
     assert.equal(writes.filter((call) => call.method === "POST").length, 1);
-    for (let index = 1; index < writes.length; index++) {
-      assert.ok(writes[index].at_ms - writes[index - 1].at_ms >= 1000, "writes are spaced");
+    for (const [index, write] of writes.entries()) {
+      const previous = writes[index - 1];
+      if (!previous) continue;
+      assert.ok(write.at_ms - previous.at_ms >= 1000, "writes are spaced");
     }
   });
 
@@ -475,7 +479,7 @@ describe("process_report against a fake GitHub", () => {
       result: "filed",
       issues: [{ section: "your-activity", url: `https://github.com/${REPO}/issues/3` }],
     });
-    assert.equal(fake.issues[2].user.login, BOT_LOGIN);
+    assert.equal(issue_at(2).user.login, BOT_LOGIN);
   });
 
   test("an undecodable state is rebuilt on the same issue", async () => {
@@ -485,7 +489,7 @@ describe("process_report against a fake GitHub", () => {
     const outcome = await run([DATE_ITEM]);
     assert.equal(outcome.response && "result" in outcome.response && outcome.response.result, "filed");
     assert.equal(fake.issues.length, 1);
-    assert.equal(decode_state(fake.issues[0].body, "your-activity")?.rows.length, 1);
+    assert.equal(decode_state(issue_at(0).body, "your-activity")?.rows.length, 1);
   });
 
   test("a tripped create guard is checked once per request, not once per section", async () => {
@@ -561,7 +565,7 @@ describe("process_report against a fake GitHub", () => {
     const outcome = await run([DATE_ITEM], config);
     assert.equal(outcome.http_status, 200);
     assert.equal(fake.calls.filter((call) => call.path.includes("access_tokens")).length, 0);
-    assert.equal(fake.calls[0].headers.authorization, "Bearer github_pat_0123456789abcdefghijklmn");
+    assert.equal(fake.calls[0]?.headers.authorization, "Bearer github_pat_0123456789abcdefghijklmn");
   });
 });
 
@@ -580,7 +584,7 @@ describe("concurrent requests on one warm instance", () => {
   test("parallel reports for one section create one issue and no duplicates", async () => {
     const outcomes = await Promise.all(Array.from({ length: 8 }, () => run([COMMENT_ITEM])));
     assert.equal(fake.issues.length, 1);
-    assert.equal(fake.issues[0].state, "open");
+    assert.equal(issue_at(0).state, "open");
     assert.deepEqual(
       outcomes.map((outcome) => outcome.response && "result" in outcome.response && outcome.response.result),
       ["filed", ...Array(7).fill("already_known")],
@@ -627,6 +631,12 @@ describe("concurrent requests on one warm instance", () => {
   });
 });
 
+function issue_at(index: number): Fake_Issue {
+  const issue = fake.issues[index];
+  assert.ok(issue, `fake GitHub has an issue at index ${index}`);
+  return issue;
+}
+
 function close_issue(number: number, reason: "completed" | "not_planned", closed_at_ms: number) {
   const issue = fake.issues.find((candidate) => candidate.number === number)!;
   issue.state = "closed";
@@ -662,9 +672,11 @@ function slug_of(item: Report_Item): string {
   return "section" in item ? item.section.toLowerCase().replace(/ /g, "-") : "export-layout";
 }
 
-function assert_valid_jwt(authorization: string) {
+function assert_valid_jwt(authorization: string | undefined) {
+  assert.ok(authorization, "has an Authorization header");
   const jwt = authorization.replace(/^Bearer /, "");
   const [header, payload, signature] = jwt.split(".");
+  assert.ok(header && payload && signature, "the JWT has a header, payload and signature");
   assert.deepEqual(JSON.parse(Buffer.from(header, "base64url").toString()), { alg: "RS256", typ: "JWT" });
   const claims = JSON.parse(Buffer.from(payload, "base64url").toString());
   assert.equal(claims.iss, "Iv1.testclient");

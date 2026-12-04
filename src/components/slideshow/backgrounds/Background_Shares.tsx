@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { REDUCED_MOTION_FRAMES } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
 import { useData_store } from "@/stores/useData_store";
@@ -66,7 +66,7 @@ export function Background_Shares() {
       "#55E6C1",
       "#F8B500",
       "#FC427B",
-    ];
+    ] as const;
 
     const create_share_burst = (x?: number, y?: number): Share_Burst => {
       const padding = 100;
@@ -74,7 +74,7 @@ export function Background_Shares() {
         x: x ?? padding + Math.random() * (canvas.width - padding * 2),
         y: y ?? padding + Math.random() * (canvas.height - padding * 2),
         rings: [],
-        color: colors[Math.floor(Math.random() * colors.length)],
+        color: colors[Math.floor(Math.random() * colors.length)] ?? colors[0],
         next_ring_time: 0,
       };
     };
@@ -128,6 +128,7 @@ export function Background_Shares() {
 
       for (let i = 0; i < 5; i++) {
         const burst = share_bursts[Math.floor(Math.random() * share_bursts.length)];
+        if (!burst) continue;
         const arrow = create_share_arrow(burst);
         arrow.distance = Math.random() * arrow.max_distance * 0.8;
         share_arrows.push(arrow);
@@ -235,6 +236,7 @@ export function Background_Shares() {
 
       for (let i = burst.rings.length - 1; i >= 0; i--) {
         const ring = burst.rings[i];
+        if (!ring) continue;
         ring.radius += ring.speed;
         ring.opacity = 1 - ring.radius / ring.max_radius;
 
@@ -275,6 +277,7 @@ export function Background_Shares() {
 
       for (let i = share_arrows.length - 1; i >= 0; i--) {
         const arrow = share_arrows[i];
+        if (!arrow) continue;
         if (!update_arrow(arrow)) {
           share_arrows.splice(i, 1);
         } else {

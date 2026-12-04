@@ -91,8 +91,10 @@ async function generate_schema(): Promise<number> {
 function index_dynamic_keys(data: unknown): unknown {
   DYNAMIC_KEY_PATHS.forEach((key_path) => {
     const parent = read_path(data, key_path.slice(0, -1));
-    const key = key_path[key_path.length - 1];
-    if (is_plain_object(parent) && is_plain_object(parent[key])) parent[key] = index_keys(parent[key]);
+    const key = key_path.at(-1);
+    if (key !== undefined && is_plain_object(parent) && is_plain_object(parent[key])) {
+      parent[key] = index_keys(parent[key]);
+    }
   });
   return data;
 }

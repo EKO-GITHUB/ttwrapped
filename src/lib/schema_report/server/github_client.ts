@@ -230,7 +230,7 @@ export async function get_recent_bot_creates(ctx: Github_Context): Promise<{ cou
   const listed_count = issues.filter((issue) => issue.author === bot && issue.created_at_ms >= since_ms).length;
   const own_count = ctx.state.recent_creates_ms.filter((sent_ms) => sent_ms >= since_ms).length;
   const oldest = issues[issues.length - 1];
-  const is_uncertain = issues.length >= GUARD_PAGE_SIZE && oldest.created_at_ms >= since_ms;
+  const is_uncertain = issues.length >= GUARD_PAGE_SIZE && oldest !== undefined && oldest.created_at_ms >= since_ms;
   return { count: Math.max(listed_count, own_count), is_uncertain };
 }
 

@@ -27,8 +27,7 @@ export default function Slideshow_Complete() {
     const slides_to_export = slides.filter((slide) => slide.id !== "complete");
 
     try {
-      for (let i = 0; i < slides_to_export.length; i++) {
-        const slide = slides_to_export[i];
+      for (const [i, slide] of slides_to_export.entries()) {
         await export_slide_as_image(slide, i + 1);
         set_download_progress(((i + 1) / slides_to_export.length) * 100);
       }

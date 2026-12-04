@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
 import { useData_store } from "@/stores/useData_store";
 
@@ -58,7 +58,7 @@ export function Scrolling_Background_Snippets() {
             key={index}
             index={index}
             background_indices={background_indices}
-            duration={durations[index]}
+            duration={durations[index] ?? 200}
           />
         ))}
       </div>

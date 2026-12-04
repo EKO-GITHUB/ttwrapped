@@ -133,10 +133,10 @@ function json_response(status: number, body: Report_Response, retry_after_s: num
 /** Exactly application/json; a charset parameter, if present, must be utf-8. Blocks text/plain form CSRF. */
 function is_json_content_type(value: string | null): boolean {
   if (!value) return false;
-  const [media_type, ...parameters] = value.split(";");
+  const [media_type = "", ...parameters] = value.split(";");
   if (media_type.trim().toLowerCase() !== "application/json") return false;
   return parameters.every((parameter) => {
-    const [name, ...rest] = parameter.split("=");
+    const [name = "", ...rest] = parameter.split("=");
     if (name.trim().toLowerCase() !== "charset") return true;
     return (
       rest

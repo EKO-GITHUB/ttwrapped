@@ -291,6 +291,7 @@ function evict_row(state: Drift_State, single_day_only: boolean): boolean {
   });
   if (oldest_index === -1) return false;
   const [evicted] = state.rows.splice(oldest_index, 1);
+  if (!evicted) return false;
   hide_row(state, evicted.id);
   return true;
 }

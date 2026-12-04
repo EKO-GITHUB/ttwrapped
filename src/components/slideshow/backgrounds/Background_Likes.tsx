@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
 type Particle = {
@@ -34,7 +34,8 @@ export function Background_Likes() {
     const particles = particles_ref.current;
     const gravity = 0.3;
     const friction = 0.99;
-    const colors = ["#FF0050", "#00F2EA", "#FE2C55", "#25F4EE", "#FFFFFF", "#FFD700"];
+    const colors = ["#FF0050", "#00F2EA", "#FE2C55", "#25F4EE", "#FFFFFF", "#FFD700"] as const;
+    const shapes = ["circle", "square", "triangle"] as const;
 
     const create_particle = (x: number, y: number, burst: boolean = false): Particle => {
       const angle = burst ? Math.random() * Math.PI * 2 : Math.PI / 2 + (Math.random() - 0.5) * 0.3;
@@ -48,9 +49,8 @@ export function Background_Likes() {
         rotation: Math.random() * Math.PI * 2,
         rotation_speed: (Math.random() - 0.5) * 0.2,
         size: Math.random() * 8 + 6,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        shape:
-          Math.random() > 0.3 ? (["circle", "square", "triangle"] as const)[Math.floor(Math.random() * 3)] : "heart",
+        color: colors[Math.floor(Math.random() * colors.length)] ?? colors[0],
+        shape: Math.random() > 0.3 ? (shapes[Math.floor(Math.random() * shapes.length)] ?? shapes[0]) : "heart",
         opacity: 1,
         lifetime: 0,
         max_lifetime: Math.random() * 180 + 120,
@@ -125,6 +125,7 @@ export function Background_Likes() {
     const update_particles = () => {
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
+        if (!p) continue;
         p.vy += gravity;
         p.vx *= friction;
         p.vy *= friction;

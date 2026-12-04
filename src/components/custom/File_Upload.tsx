@@ -31,16 +31,16 @@ export default function File_Upload() {
     e.preventDefault();
     setIsDragging(false);
 
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-      handleFile(files[0]);
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      handleFile(file);
     }
   };
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files && files.length > 0) {
-      handleFile(files[0]);
+    const file = e.target.files?.[0];
+    if (file) {
+      handleFile(file);
     }
   };
 

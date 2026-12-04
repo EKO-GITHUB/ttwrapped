@@ -209,7 +209,7 @@ function group_activity_by_day<T>(data: T[], date_field: keyof T) {
     if (typeof date_value === "string") {
       const date = new Date(date_value);
       if (!isNaN(date.getTime()) && date.getFullYear() >= 2010) {
-        const day_key = date.toISOString().split("T")[0];
+        const day_key = date.toISOString().slice(0, 10);
         activity_by_day.set(day_key, (activity_by_day.get(day_key) || 0) + 1);
       }
     }
@@ -219,12 +219,14 @@ function group_activity_by_day<T>(data: T[], date_field: keyof T) {
 
 function get_week_aligned_range(activity_by_day: Map<string, number>) {
   const sorted_dates = Array.from(activity_by_day.keys()).sort();
-  if (sorted_dates.length === 0) {
+  const first_key = sorted_dates[0];
+  const last_key = sorted_dates.at(-1);
+  if (!first_key || !last_key) {
     return null;
   }
 
-  const first_date = new Date(sorted_dates[0]);
-  const last_date = new Date(sorted_dates[sorted_dates.length - 1]);
+  const first_date = new Date(first_key);
+  const last_date = new Date(last_key);
 
   const start_date = new Date(first_date);
   start_date.setDate(start_date.getDate() - start_date.getDay());
@@ -240,7 +242,7 @@ function generate_day_data(start_date: Date, end_date: Date, activity_by_day: Ma
   const current = new Date(start_date);
 
   while (current <= end_date) {
-    const day_key = current.toISOString().split("T")[0];
+    const day_key = current.toISOString().slice(0, 10);
     const count = activity_by_day.get(day_key) || 0;
     all_days.push({
       date: new Date(current),
@@ -262,15 +264,7 @@ function group_into_weeks(all_days: Day_Data[]): Day_Data[][] {
 }
 
 function transpose_weeks_to_days(weeks: Day_Data[][]): (Day_Data | null)[][] {
-  const days_by_week: (Day_Data | null)[][] = [[], [], [], [], [], [], []];
-
-  weeks.forEach((week) => {
-    for (let day_index = 0; day_index < 7; day_index++) {
-      days_by_week[day_index].push(week[day_index] || null);
-    }
-  });
-
-  return days_by_week;
+  return Array.from({ length: 7 }, (_, day_index) => weeks.map((week) => week[day_index] ?? null));
 }
 
 function generate_month_labels_with_colspan(weeks: Day_Data[][]): Month_Label[] {
@@ -284,8 +278,9 @@ function generate_month_labels_with_colspan(weeks: Day_Data[][]): Month_Label[] 
       const month = first_day.date.getMonth();
 
       if (month !== current_month) {
-        if (current_colspan > 0) {
-          month_labels[month_labels.length - 1].colspan = current_colspan;
+        const previous_label = month_labels.at(-1);
+        if (current_colspan > 0 && previous_label) {
+          previous_label.colspan = current_colspan;
         }
 
         month_labels.push({
@@ -300,8 +295,9 @@ function generate_month_labels_with_colspan(weeks: Day_Data[][]): Month_Label[] 
     }
   });
 
-  if (current_colspan > 0 && month_labels.length > 0) {
-    month_labels[month_labels.length - 1].colspan = current_colspan;
+  const last_label = month_labels.at(-1);
+  if (current_colspan > 0 && last_label) {
+    last_label.colspan = current_colspan;
   }
 
   return month_labels;

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
 type Wave_Bar = {
@@ -16,7 +16,7 @@ type Wave_Bar = {
 
 export function Background_Daily_Avg() {
   const wave_bars_ref = useRef<Wave_Bar[]>([]);
-  const colors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A", "#98D8C8", "#F7DC6F", "#BB8FCE", "#85C1E2"];
+  const colors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A", "#98D8C8", "#F7DC6F", "#BB8FCE", "#85C1E2"] as const;
 
   const draw = (ctx: CanvasRenderingContext2D) => {
     const time = performance.now() * 0.001;
@@ -32,7 +32,7 @@ export function Background_Daily_Avg() {
         amplitude: 30 + Math.random() * 40,
         speed: 0.3 + Math.random() * 0.4,
         phase: Math.random() * Math.PI * 2,
-        color: colors[i % colors.length],
+        color: colors[i % colors.length] ?? colors[0],
         opacity: 0.15 + Math.random() * 0.15,
       }));
     }
@@ -85,17 +85,24 @@ export function Background_Daily_Avg() {
 
       ctx.fillStyle = gradient;
       ctx.beginPath();
-      ctx.moveTo(points[0].x, points[0].y - bar.height / 2);
-      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y - bar.height / 2);
-      for (let i = points.length - 1; i >= 0; i--) ctx.lineTo(points[i].x, points[i].y + bar.height / 2);
+      points.forEach((point, i) => {
+        if (i === 0) ctx.moveTo(point.x, point.y - bar.height / 2);
+        else ctx.lineTo(point.x, point.y - bar.height / 2);
+      });
+      for (let i = points.length - 1; i >= 0; i--) {
+        const point = points[i];
+        if (point) ctx.lineTo(point.x, point.y + bar.height / 2);
+      }
       ctx.closePath();
       ctx.fill();
 
       ctx.strokeStyle = `${bar.color}80`;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+      points.forEach((point, i) => {
+        if (i === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      });
       ctx.stroke();
 
       ctx.restore();
@@ -117,8 +124,10 @@ export function Background_Daily_Avg() {
     ctx.shadowColor = "rgba(163,163,163,0.5)";
     ctx.shadowBlur = 10;
     ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+    points.forEach((point, i) => {
+      if (i === 0) ctx.moveTo(point.x, point.y);
+      else ctx.lineTo(point.x, point.y);
+    });
     ctx.stroke();
     ctx.restore();
 

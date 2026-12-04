@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
 type Time_Orb = {
@@ -71,6 +71,7 @@ export function Background_Watch_Time() {
 
     for (let i = orbs.length - 1; i >= 0; i--) {
       const orb = orbs[i];
+      if (!orb) continue;
       orb.x += orb.vx;
       orb.y += orb.vy;
 

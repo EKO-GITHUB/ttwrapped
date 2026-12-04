@@ -136,7 +136,8 @@ function calculate_median_length(comments: Comment_Item[]) {
   if (comments.length === 0) return 0;
   const lengths = comments.map((c) => c.comment.length).sort((a, b) => a - b);
   const mid = Math.floor(lengths.length / 2);
-  return lengths.length % 2 === 0 ? Math.round((lengths[mid - 1] + lengths[mid]) / 2) : lengths[mid];
+  const upper = lengths[mid] ?? 0;
+  return lengths.length % 2 === 0 ? Math.round(((lengths[mid - 1] ?? upper) + upper) / 2) : upper;
 }
 
 function get_most_used_emoji(comments: Comment_Item[]) {
@@ -203,7 +204,7 @@ function get_most_active_month(comments_by_month: Map<string, number>) {
     }
   });
 
-  const [year, month] = most_active.month.split("-");
+  const [year = "", month = ""] = most_active.month.split("-");
   const date = new Date(parseInt(year), parseInt(month) - 1);
   const formatted_month = date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   return { month: formatted_month, count: most_active.count };

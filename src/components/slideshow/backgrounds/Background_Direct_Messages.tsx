@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { REDUCED_MOTION_FRAMES } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
 import { useData_store } from "@/stores/useData_store";
@@ -49,7 +49,7 @@ export function Background_Direct_Messages() {
     let animation_frame: number;
     let frame_count = is_exporting ? 100 : 0;
 
-    const colors = ["#FF6B9D", "#4ECDC4", "#45B7D1", "#A29BFE", "#74B9FF", "#55E6C1", "#FD79A8", "#F8B500"];
+    const colors = ["#FF6B9D", "#4ECDC4", "#45B7D1", "#A29BFE", "#74B9FF", "#55E6C1", "#FD79A8", "#F8B500"] as const;
 
     const initialize_dots = () => {
       message_dots.length = 0;
@@ -63,7 +63,7 @@ export function Background_Direct_Messages() {
           x: padding,
           y: y + (Math.random() - 0.5) * 40,
           size: 8 + Math.random() * 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
+          color: colors[Math.floor(Math.random() * colors.length)] ?? colors[0],
           pulse_phase: Math.random() * Math.PI * 2,
           side: "left",
         });
@@ -72,7 +72,7 @@ export function Background_Direct_Messages() {
           x: canvas.width - padding,
           y: y + (Math.random() - 0.5) * 40,
           size: 8 + Math.random() * 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
+          color: colors[Math.floor(Math.random() * colors.length)] ?? colors[0],
           pulse_phase: Math.random() * Math.PI * 2,
           side: "right",
         });
@@ -81,7 +81,7 @@ export function Background_Direct_Messages() {
 
     resize_canvas();
 
-    const create_message_path = (): Message_Path => {
+    const create_message_path = (): Message_Path | undefined => {
       const start_side = Math.random() > 0.5 ? "left" : "right";
 
       const left_dots = message_dots.filter((d) => d.side === "left");
@@ -96,6 +96,8 @@ export function Background_Direct_Messages() {
         start_side === "left"
           ? right_dots[Math.floor(Math.random() * right_dots.length)]
           : left_dots[Math.floor(Math.random() * left_dots.length)];
+
+      if (!start_dot || !end_dot) return undefined;
 
       const points: { x: number; y: number }[] = [];
       const num_control_points = 3 + Math.floor(Math.random() * 3);
@@ -128,8 +130,10 @@ export function Background_Direct_Messages() {
 
     const get_point_on_curve = (points: { x: number; y: number }[], t: number): { x: number; y: number } => {
       if (points.length === 2) {
-        const x = points[0].x + (points[1].x - points[0].x) * t;
-        const y = points[0].y + (points[1].y - points[0].y) * t;
+        const [start, end] = points;
+        if (!start || !end) return { x: 0, y: 0 };
+        const x = start.x + (end.x - start.x) * t;
+        const y = start.y + (end.y - start.y) * t;
         return { x, y };
       }
 
@@ -139,6 +143,7 @@ export function Background_Direct_Messages() {
 
       const p0 = points[segment_index];
       const p1 = points[segment_index + 1];
+      if (!p0 || !p1) return { x: 0, y: 0 };
 
       const x = p0.x + (p1.x - p0.x) * segment_t;
       const y = p0.y + (p1.y - p0.y) * segment_t;
@@ -230,6 +235,7 @@ export function Background_Direct_Messages() {
     if (is_exporting) {
       for (let i = 0; i < 4; i++) {
         const path = create_message_path();
+        if (!path) continue;
         path.progress = 0.2 + Math.random() * 0.6;
         path.lifetime = Math.floor(Math.random() * 100);
         message_paths.push(path);
@@ -241,13 +247,15 @@ export function Background_Direct_Messages() {
       frame_count++;
 
       if (frame_count % 40 === 0 && message_paths.length < 8) {
-        message_paths.push(create_message_path());
+        const path = create_message_path();
+        if (path) message_paths.push(path);
       }
 
       message_dots.forEach(draw_message_dot);
 
       for (let i = message_paths.length - 1; i >= 0; i--) {
         const path = message_paths[i];
+        if (!path) continue;
         if (!update_message_path(path)) {
           message_paths.splice(i, 1);
         } else {

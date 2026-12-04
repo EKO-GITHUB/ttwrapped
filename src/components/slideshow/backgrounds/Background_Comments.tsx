@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { REDUCED_MOTION_FRAMES } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
 import { useData_store } from "@/stores/useData_store";
@@ -55,7 +55,7 @@ export function Background_Comments() {
       "#A29BFE",
       "#FD79A8",
       "#74B9FF",
-    ];
+    ] as const;
 
     const create_speech_bubble = (): Speech_Bubble => {
       const spawn_from_bottom = Math.random() > 0.5;
@@ -68,7 +68,7 @@ export function Background_Comments() {
         width: 60 + Math.random() * 80,
         height: 40 + Math.random() * 40,
         opacity: 0.6 + Math.random() * 0.3,
-        color: colors[Math.floor(Math.random() * colors.length)],
+        color: colors[Math.floor(Math.random() * colors.length)] ?? colors[0],
         has_dots: Math.random() > 0.4,
         dot_animation_phase: Math.random() * Math.PI * 2,
         tail_direction: Math.random() > 0.5 ? "left" : "right",

@@ -189,7 +189,7 @@ function print_summary(reports: File_Report[]) {
 function group_by_subsection(issues: Schema_Issue[]): Map<string, Schema_Issue[]> {
   const groups = new Map<string, Schema_Issue[]>();
   issues.forEach((issue) => {
-    const area = format_path([issue.section, issue.path[0]]);
+    const area = format_path([issue.section, ...issue.path.slice(0, 1)]);
     groups.set(area, [...(groups.get(area) ?? []), issue]);
   });
   return groups;

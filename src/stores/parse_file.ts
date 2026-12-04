@@ -20,14 +20,15 @@ async function extract_json_content(file: File, extension: string): Promise<stri
 export async function extract_from_zip(data: Blob | Uint8Array): Promise<string> {
   const { default: JSZip } = await import("jszip");
   const zip = await JSZip.loadAsync(data);
-  const json_files = Object.keys(zip.files).filter((name) => name.endsWith(".json") && !zip.files[name].dir);
+  const json_entries = Object.entries(zip.files).filter(([name, entry]) => name.endsWith(".json") && !entry.dir);
+  const json_entry = json_entries.find(([name]) => name.includes("user_data")) ?? json_entries[0];
 
-  if (json_files.length === 0) {
+  if (!json_entry) {
     throw new Error("No JSON file found in the ZIP archive");
   }
 
-  const json_file_name = json_files.find((name) => name.includes("user_data")) || json_files[0];
-  return await zip.files[json_file_name].async("string");
+  const [, json_file] = json_entry;
+  return await json_file.async("string");
 }
 
 async function read_json_file(file: File): Promise<string> {

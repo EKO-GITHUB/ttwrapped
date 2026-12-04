@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { Background_Panel } from "@/components/slideshow/backgrounds/Background_Panel";
 import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 

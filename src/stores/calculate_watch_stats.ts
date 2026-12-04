@@ -50,13 +50,21 @@ export function calculate_watch_stats(section_state: Partial<App_State>): Watch_
     .filter((v) => !isNaN(v.timestamp) && v.timestamp >= one_year_ago)
     .sort((a, b) => a.timestamp - b.timestamp);
 
-  if (sorted.length === 0) {
+  const first_video = sorted[0];
+  const last_video = sorted[sorted.length - 1];
+
+  if (!first_video || !last_video) {
     return create_empty_stats();
   }
 
   const total_videos = sorted.length;
 
   const { total_watch_time_ms, sessions } = calculate_sessions_with_watch_time(sorted);
+  const first_session = sessions[0];
+
+  if (!first_session) {
+    return create_empty_stats();
+  }
 
   const session_count = sessions.length;
   const total_watch_time_minutes = total_watch_time_ms / (1000 * 60);
@@ -67,13 +75,13 @@ export function calculate_watch_stats(section_state: Partial<App_State>): Watch_
 
   const longest_session = sessions.reduce(
     (max, s) => (s.watch_time_minutes > max.watch_time_minutes ? s : max),
-    sessions[0],
+    first_session,
   );
 
   const estimated_download_gb = (total_videos * MB_PER_VIDEO) / 1024;
 
-  const first_watch_date = new Date(sorted[0].timestamp);
-  const last_watch_date = new Date(sorted[sorted.length - 1].timestamp);
+  const first_watch_date = new Date(first_video.timestamp);
+  const last_watch_date = new Date(last_video.timestamp);
 
   const first_day_midnight = new Date(first_watch_date);
   first_day_midnight.setHours(0, 0, 0, 0);
@@ -131,12 +139,17 @@ function calculate_sessions_with_watch_time(sorted: { timestamp: number }[]): {
   }[] = [];
   let total_watch_time_ms = 0;
 
-  let session_start = sorted[0].timestamp;
+  const first = sorted[0];
+
+  if (!first) {
+    return { total_watch_time_ms, sessions };
+  }
+
+  let session_start = first.timestamp;
   let session_watch_time_ms = 0;
   let video_count = 1;
 
-  for (let i = 0; i < sorted.length; i++) {
-    const current = sorted[i];
+  for (const [i, current] of sorted.entries()) {
     const next = sorted[i + 1];
 
     if (next) {

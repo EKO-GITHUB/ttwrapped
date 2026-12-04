@@ -179,7 +179,7 @@ const thresholds = Object.keys(skills)
 const random_seed = Math.floor(Math.random() * 1000);
 
 export function get_skill_you_could_have_learned(minutes: number): string {
-  let selected_threshold = thresholds[0];
+  let selected_threshold = 0;
   for (const threshold of thresholds) {
     if (minutes >= threshold) {
       selected_threshold = threshold;
@@ -188,7 +188,7 @@ export function get_skill_you_could_have_learned(minutes: number): string {
     }
   }
 
-  const skill_options = skills[selected_threshold];
+  const skill_options = skills[selected_threshold] ?? [];
   const index = random_seed % skill_options.length;
-  return skill_options[index];
+  return skill_options[index] ?? "";
 }

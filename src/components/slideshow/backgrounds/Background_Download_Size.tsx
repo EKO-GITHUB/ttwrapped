@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
 type Data_Column = {
@@ -12,8 +12,8 @@ type Data_Column = {
   glow_intensity: number;
 };
 
-const binary_chars = ["0", "1"];
-const hex_chars = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"];
+const binary_chars = ["0", "1"] as const;
+const hex_chars = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"] as const;
 
 export function Background_Download_Size() {
   const columns_ref = useRef<Data_Column[]>([]);
@@ -33,8 +33,8 @@ export function Background_Download_Size() {
 
       const get_random_character = () =>
         Math.random() < 0.6
-          ? binary_chars[Math.floor(Math.random() * binary_chars.length)]
-          : hex_chars[Math.floor(Math.random() * hex_chars.length)];
+          ? (binary_chars[Math.floor(Math.random() * binary_chars.length)] ?? binary_chars[0])
+          : (hex_chars[Math.floor(Math.random() * hex_chars.length)] ?? hex_chars[0]);
 
       const columns: Data_Column[] = [];
 
@@ -72,7 +72,7 @@ export function Background_Download_Size() {
 
       for (let i = 0; i < column.characters.length; i++) {
         const y = column.y_positions[i];
-        if (y < 0 || y > canvas.height) continue;
+        if (y === undefined || y < 0 || y > canvas.height) continue;
 
         const distance_from_lead = i === 0 ? 0 : i;
         const opacity = Math.max(0, 1 - distance_from_lead * 0.05);
@@ -80,6 +80,7 @@ export function Background_Download_Size() {
 
         const is_lead = i === 0;
         const char = column.characters[i];
+        if (char === undefined) continue;
         const is_size_unit = char.length > 1;
 
         if (is_lead) {
@@ -101,14 +102,17 @@ export function Background_Download_Size() {
     const update_column = (column: Data_Column) => {
       const get_random_character = () =>
         Math.random() < 0.6
-          ? binary_chars[Math.floor(Math.random() * binary_chars.length)]
-          : hex_chars[Math.floor(Math.random() * hex_chars.length)];
+          ? (binary_chars[Math.floor(Math.random() * binary_chars.length)] ?? binary_chars[0])
+          : (hex_chars[Math.floor(Math.random() * hex_chars.length)] ?? hex_chars[0]);
 
       for (let i = 0; i < column.y_positions.length; i++) {
-        column.y_positions[i] += column.speed;
+        const current_y = column.y_positions[i];
+        if (current_y === undefined) continue;
+        const y = current_y + column.speed;
+        column.y_positions[i] = y;
 
-        if (column.y_positions[i] > canvas.height + 100) {
-          column.y_positions[i] = i > 0 ? column.y_positions[i - 1] - 20 : -20;
+        if (y > canvas.height + 100) {
+          column.y_positions[i] = i > 0 ? (column.y_positions[i - 1] ?? 0) - 20 : -20;
           column.characters[i] = get_random_character();
         }
       }

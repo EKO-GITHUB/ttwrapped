@@ -115,6 +115,7 @@ function calculate_top_shop(items: Product_Browsing_History_Item[] | Shopping_Ca
   if (shop_counts.size === 0) return "N/A";
 
   const top_shop = Array.from(shop_counts.entries()).sort((a, b) => b[1] - a[1])[0];
+  if (!top_shop) return "N/A";
   return `${top_shop[0]} (${top_shop[1]})`;
 }
 
@@ -122,7 +123,7 @@ function group_browsing_by_day(browsing_history: Product_Browsing_History_Item[]
   const by_day = new Map<string, number>();
   browsing_history.forEach((item) => {
     const date = new Date(item.browsing_date);
-    const day_key = date.toISOString().split("T")[0];
+    const day_key = date.toISOString().slice(0, 10);
     by_day.set(day_key, (by_day.get(day_key) || 0) + 1);
   });
   return by_day;
@@ -138,6 +139,7 @@ function calculate_avg_per_day(by_day: Map<string, number>) {
 function calculate_peak_day(by_day: Map<string, number>) {
   if (by_day.size === 0) return "N/A";
   const peak = Array.from(by_day.entries()).sort((a, b) => b[1] - a[1])[0];
+  if (!peak) return "N/A";
   const date = new Date(peak[0]);
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }

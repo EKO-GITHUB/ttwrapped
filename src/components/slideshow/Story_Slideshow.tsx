@@ -136,11 +136,11 @@ export default function Story_Slideshow() {
     }
   }, [current_index, is_paused, go_next, slides.length, update_progress]);
 
-  if (slides.length === 0) {
+  const current_slide = slides[current_index];
+  if (!current_slide) {
     return <Slideshow_Validation_Error affected_areas={get_affected_areas(schema_issues)} />;
   }
 
-  const current_slide = slides[current_index];
   const invert_colors = current_index == 0;
 
   return (
@@ -311,10 +311,10 @@ function Status_Text({ is_paused, invert_colors }: { is_paused: boolean; invert_
 
 function keep_focus_inside(container: HTMLElement, event: KeyboardEvent) {
   const focusable = Array.from(container.querySelectorAll<HTMLElement>("button:not([disabled])"));
-  if (focusable.length === 0) return;
-
   const first = focusable[0];
-  const last = focusable[focusable.length - 1];
+  const last = focusable.at(-1);
+  if (!first || !last) return;
+
   const active = document.activeElement;
 
   if (event.shiftKey && (active === first || active === container)) {

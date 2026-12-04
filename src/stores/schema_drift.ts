@@ -114,8 +114,10 @@ export function build_empty_value(schema: z.core.$ZodType): unknown {
       return false;
     case "optional":
       return undefined;
-    case "union":
-      return build_empty_value(def.options[0]);
+    case "union": {
+      const [first_option] = def.options;
+      return first_option ? build_empty_value(first_option) : null;
+    }
     default:
       return null;
   }
@@ -162,7 +164,7 @@ function follow_path(schema: z.core.$ZodType, value: unknown, raw_path: Property
     const def: Zod_Def | null = node ? get_def(unwrap(node)) : null;
     if (def?.type === "object" && typeof segment === "string" && Object.hasOwn(def.shape, segment)) {
       path.push(segment);
-      node = def.shape[segment];
+      node = def.shape[segment] ?? null;
     } else if (def?.type === "array") {
       path.push("[]");
       node = def.element;
@@ -190,7 +192,9 @@ function walk_unknown_keys(
   if (def.type === "object" && is_plain_object(value)) {
     const unknown_keys = Object.keys(value).filter((key) => !Object.hasOwn(def.shape, key));
     const names = name_unknown_keys(unknown_keys);
-    unknown_keys.forEach((key, index) => on_unknown_key([...path, names[index]], get_json_type_name(value[key])));
+    unknown_keys.forEach((key, index) =>
+      on_unknown_key([...path, names[index] ?? "*"], get_json_type_name(value[key])),
+    );
 
     for (const [key, child] of Object.entries(def.shape)) {
       if (Object.hasOwn(value, key)) walk_unknown_keys(child, value[key], [...path, key], on_unknown_key);
@@ -248,7 +252,7 @@ function get_def(schema: z.core.$ZodType): Zod_Def {
 function sample_items<T>(items: T[]): T[] {
   if (items.length <= MAX_SAMPLED_ITEMS) return items;
   const step = items.length / MAX_SAMPLED_ITEMS;
-  return Array.from({ length: MAX_SAMPLED_ITEMS }, (_, index) => items[Math.floor(index * step)]);
+  return Array.from({ length: MAX_SAMPLED_ITEMS }, (_, index) => items[Math.floor(index * step)]!);
 }
 
 function read_child(value: unknown, segment: PropertyKey): unknown {

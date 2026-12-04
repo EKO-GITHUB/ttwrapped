@@ -68,9 +68,11 @@ describe("issue document", () => {
   test("the body is the fixed template plus vocabulary-only rows", () => {
     const { body } = render_issue_document(merge_state(null, "your-activity", SAMPLE_ITEMS, "2026-12-03", "abc1234"));
     const lines = body.split("\n");
+    const last_line = lines.at(-1);
 
     assert.equal(lines[0], "<!-- ttwrapped:schema-drift:v1 section=your-activity -->");
     assert.equal(parse_issue_slug(body), "your-activity");
+    assert.ok(lines[1] !== undefined);
     assert.match(lines[1], /^\*\*Automated, unverified report\.\*\* .*\*\*Your Activity\*\*/);
     assert.equal(lines[3], "- First seen: 2026-12-03 · Last seen: 2026-12-03 · Seen on 1 day");
     assert.equal(lines[4], "- Builds: abc1234");
@@ -84,7 +86,8 @@ describe("issue document", () => {
     assert.ok(rows.some((row) => row.includes("Watch History > VideoList > [] > Date: expected string, got number")));
     assert.ok(rows.every((row) => row.endsWith("[first 2026-12-03, last 2026-12-03, 1 day]")));
 
-    assert.match(lines[lines.length - 1], /^<!-- ttwrapped-drift-state:v1 [A-Za-z0-9+/]+={0,2} -->$/);
+    assert.ok(last_line !== undefined);
+    assert.match(last_line, /^<!-- ttwrapped-drift-state:v1 [A-Za-z0-9+/]+={0,2} -->$/);
     const non_ascii = [...body].filter((char) => char.charCodeAt(0) > 0x7e);
     assert.deepEqual([...new Set(non_ascii)], ["·"]);
     assert.ok(!body.slice(body.indexOf("```text") + 7, body.lastIndexOf("```")).includes("`"));
@@ -103,7 +106,9 @@ describe("issue document", () => {
       "abc1234",
     );
     assert.equal(state.rows.length, 1);
-    assert.equal(state.rows[0].kind === "unknown_key" && state.rows[0].count_max, 4);
+    const [row] = state.rows;
+    assert.ok(row);
+    assert.equal(row.kind === "unknown_key" && row.count_max, 4);
     assert.equal(count_new_rows(state, [two]), 0);
   });
 
@@ -121,7 +126,8 @@ describe("issue document", () => {
 
   test("tolerates an undecodable or edited state", () => {
     const { body } = render_issue_document(merge_state(null, "your-activity", SAMPLE_ITEMS, "2026-12-03", "abc1234"));
-    const encoded = /ttwrapped-drift-state:v1 (\S+) -->/.exec(body)![1];
+    const encoded = /ttwrapped-drift-state:v1 (\S+) -->/.exec(body)?.[1];
+    assert.ok(encoded);
     const tampered_rows = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
     tampered_rows.rows[0].path = ["Watch History", "<script>"];
     const tampered = Buffer.from(JSON.stringify(tampered_rows)).toString("base64");
@@ -278,7 +284,9 @@ describe("issue document", () => {
     const with_hidden = (hidden: unknown) =>
       body.replace(encode_state(state), Buffer.from(JSON.stringify({ ...state, hidden })).toString("base64"));
 
-    assert.deepEqual(decode_state(with_hidden([state.rows[0].id, "00000000000000ff"]), "your-activity")?.hidden, [
+    const [first_row] = state.rows;
+    assert.ok(first_row);
+    assert.deepEqual(decode_state(with_hidden([first_row.id, "00000000000000ff"]), "your-activity")?.hidden, [
       "00000000000000ff",
     ]);
     assert.equal(decode_state(with_hidden(["not-an-id"]), "your-activity"), null);

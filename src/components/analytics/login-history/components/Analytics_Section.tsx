@@ -85,7 +85,7 @@ function group_logins_by_day(login_history: Login_History_Item[]) {
   const logins_by_day = new Map<string, number>();
   login_history.forEach((login) => {
     const date = new Date(login.Date);
-    const day_key = date.toISOString().split("T")[0];
+    const day_key = date.toISOString().slice(0, 10);
     logins_by_day.set(day_key, (logins_by_day.get(day_key) || 0) + 1);
   });
   return logins_by_day;
@@ -163,7 +163,7 @@ function calculate_most_common_day_of_week(login_history: Login_History_Item[]) 
   });
 
   return {
-    day: day_names[most_common_day_of_week.day],
+    day: day_names[most_common_day_of_week.day] ?? "N/A",
     count: most_common_day_of_week.count,
   };
 }
@@ -174,20 +174,22 @@ function calculate_avg_time_between_logins(login_history: Login_History_Item[]) 
 
   login_history.forEach((login) => {
     const date = new Date(login.Date);
-    const day_key = date.toISOString().split("T")[0];
-    if (!logins_by_day.has(day_key)) {
-      logins_by_day.set(day_key, []);
+    const day_key = date.toISOString().slice(0, 10);
+    const dates = logins_by_day.get(day_key);
+    if (dates) {
+      dates.push(date);
+    } else {
+      logins_by_day.set(day_key, [date]);
     }
-    logins_by_day.get(day_key)!.push(date);
   });
 
   logins_by_day.forEach((dates) => {
     if (dates.length > 1) {
       const sorted = dates.sort((a, b) => a.getTime() - b.getTime());
-      for (let i = 1; i < sorted.length; i++) {
-        const diff_ms = sorted[i].getTime() - sorted[i - 1].getTime();
-        time_diffs.push(diff_ms);
-      }
+      sorted.slice(1).forEach((date, index) => {
+        const previous = sorted[index];
+        if (previous) time_diffs.push(date.getTime() - previous.getTime());
+      });
     }
   });
 

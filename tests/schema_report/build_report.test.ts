@@ -7,7 +7,7 @@ import { render_row } from "@/lib/schema_report/render_rows";
 import { MAX_REPORT_BYTES, SECTION_NAMES } from "@/lib/schema_report/report_constants";
 import { Report_Request_Schema, is_valid_envelope } from "@/lib/schema_report/report_wire_schema";
 import { check_report_item } from "@/lib/schema_report/schema_walker";
-import type { Schema_Issue } from "@/stores/schema_drift";
+import { type Schema_Issue, is_plain_object } from "@/stores/schema_drift";
 import { validate_sections } from "@/stores/validate_sections";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 
@@ -86,29 +86,29 @@ describe("build_report", () => {
   });
 
   test("keys whose names the store hides count as 4 or more, not as one", () => {
-    const rows_for = (edit: (data: Record<string, Record<string, Record<string, unknown>>>) => void) => {
-      const data = generate_demo_data() as unknown as Record<string, Record<string, Record<string, unknown>>>;
-      edit(data);
+    const rows_for = (edit: (data: Record<string, unknown>, follower: Record<string, unknown>) => void) => {
+      const data: Record<string, unknown> = generate_demo_data();
+      edit(data, get_object_at(data, "Your Activity", "Follower"));
       return build_report(validate_sections(data).schema_issues).items.map((item) => render_row(item));
     };
 
     assert.deepEqual(
-      rows_for((data) => ["NewA", "NewB", "NewC"].forEach((key) => (data["Your Activity"].Follower[key] = 1))),
+      rows_for((_data, follower) => ["NewA", "NewB", "NewC"].forEach((key) => (follower[key] = 1))),
       ["Your Activity > Follower: 3 unrecognised fields"],
     );
     assert.deepEqual(
-      rows_for((data) => {
-        for (let index = 0; index < 21; index++) data["Your Activity"].Follower[`NewKey${index}`] = index;
+      rows_for((_data, follower) => {
+        for (let index = 0; index < 21; index++) follower[`NewKey${index}`] = index;
       }),
       ["Your Activity > Follower: 4 or more unrecognised fields"],
     );
     assert.deepEqual(
-      rows_for((data) => ["1abc", "2abc"].forEach((key) => (data["Your Activity"].Follower[key] = 1))),
+      rows_for((_data, follower) => ["1abc", "2abc"].forEach((key) => (follower[key] = 1))),
       ["Your Activity > Follower: 4 or more unrecognised fields"],
     );
     assert.deepEqual(
       rows_for((data) => {
-        for (let index = 0; index < 30; index++) (data as Record<string, unknown>)[`Extra Section ${index}`] = {};
+        for (let index = 0; index < 30; index++) data[`Extra Section ${index}`] = {};
       }),
       ["Top level: 4 or more unrecognised sections"],
     );
@@ -188,18 +188,29 @@ describe("build_report", () => {
 });
 
 function create_drifted_export() {
-  const data = generate_demo_data() as unknown as Record<string, Record<string, Record<string, unknown>>>;
-  const activity = data["Your Activity"];
-  (activity["Watch History"].VideoList as Record<string, unknown>[])[0].Date = 5;
-  activity.Follower.NewKey = 1;
-  activity.Follower.OtherKey = "x";
-  data["TikTok Shop"]["Current Payment Information"].PayCard = "card";
-  const chats = data["Direct Message"]["Direct Messages"].ChatHistory as Record<string, Record<string, unknown>[]>;
-  chats[Object.keys(chats)[0]][0].Content = 3;
-  delete (data as Record<string, unknown>).Comment;
-  (data as Record<string, unknown>)["Brand New"] = {};
-  (data as Record<string, unknown>)["also new"] = 1;
+  const data: Record<string, unknown> = generate_demo_data();
+  get_object_at(data, "Your Activity", "Watch History", "VideoList", 0).Date = 5;
+  const follower = get_object_at(data, "Your Activity", "Follower");
+  follower.NewKey = 1;
+  follower.OtherKey = "x";
+  get_object_at(data, "TikTok Shop", "Current Payment Information").PayCard = "card";
+  const chats = get_object_at(data, "Direct Message", "Direct Messages", "ChatHistory");
+  const [first_chat] = Object.keys(chats);
+  assert.ok(first_chat !== undefined, "the demo export has a chat");
+  get_object_at(chats, first_chat, 0).Content = 3;
+  delete data.Comment;
+  data["Brand New"] = {};
+  data["also new"] = 1;
   return data;
+}
+
+function get_object_at(root: unknown, ...path: (string | number)[]): Record<string, unknown> {
+  const value = path.reduce<unknown>(
+    (current, key) => (typeof current === "object" && current !== null ? Reflect.get(current, key) : undefined),
+    root,
+  );
+  assert.ok(is_plain_object(value), `the demo export has an object at ${path.join(" > ")}`);
+  return value;
 }
 
 function unknown_key(section: string, path: string[]): Schema_Issue {
