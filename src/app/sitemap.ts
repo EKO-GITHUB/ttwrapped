@@ -1,27 +1,10 @@
-export default async function sitemap() {
-  const home_page = {
-    url: `https://ttwrapped.com`,
-    lastModified: new Date(),
-    changeFrequency: "daily",
-    priority: 1,
-  };
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/page_metadata";
 
-  const terms = create_default_entry("terms");
-  const usage = create_default_entry("usage");
-
-  const all_results = [];
-  all_results.push(home_page);
-  all_results.push(terms);
-  all_results.push(usage);
-  return all_results;
-}
-
-function create_default_entry(link: string) {
-  const website_name = "https://ttwrapped.com";
-  return {
-    url: `${website_name}/${link}`,
-    lastModified: new Date(),
-    changeFrequency: "daily",
-    priority: 0.8,
-  };
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: SITE_URL, priority: 1 },
+    { url: `${SITE_URL}/terms`, priority: 0.8 },
+    { url: `${SITE_URL}/usage`, priority: 0.8 },
+  ];
 }

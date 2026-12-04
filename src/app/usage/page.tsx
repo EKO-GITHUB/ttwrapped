@@ -1,5 +1,13 @@
 import Link from "next/link";
 import Footer from "@/components/layout/Footer";
+import { page_metadata } from "@/lib/page_metadata";
+
+export const metadata = page_metadata({
+  title: "Usage Guidelines - TTWrapped",
+  description:
+    "How to use TTWrapped: supported export formats, sharing your results, understanding your data and troubleshooting.",
+  path: "/usage",
+});
 
 export default function Usage_Guidelines() {
   return (

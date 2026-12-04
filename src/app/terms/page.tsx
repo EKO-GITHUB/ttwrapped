@@ -1,5 +1,13 @@
 import Link from "next/link";
 import Footer from "@/components/layout/Footer";
+import { page_metadata } from "@/lib/page_metadata";
+
+export const metadata = page_metadata({
+  title: "Terms of Service - TTWrapped",
+  description:
+    "The terms for using TTWrapped, the free, open-source tool that analyzes your TikTok data export in your browser.",
+  path: "/terms",
+});
 
 export default function Terms_Of_Service() {
   return (
