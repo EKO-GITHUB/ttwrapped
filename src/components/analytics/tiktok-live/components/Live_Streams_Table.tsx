@@ -8,10 +8,10 @@ export default function Live_Streams_Table({ live_streams }: { live_streams: Liv
   return (
     <div className="grid grid-cols-1 gap-4">
       <div className="flex items-center justify-between">
-        <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h4 className="flex items-center gap-2 font-semibold text-foreground">
           <Video className="h-5 w-5" />
           Live Streams Watched
-          <span className="text-sm font-normal text-gray-500 dark:text-gray-400">({live_streams.length})</span>
+          <span className="text-sm font-normal text-muted-foreground">({live_streams.length})</span>
         </h4>
       </div>
 
@@ -34,7 +34,7 @@ export default function Live_Streams_Table({ live_streams }: { live_streams: Liv
 function Stream_Comments({ comments }: { comments: Live_Stream_Row["Comments"] }) {
   return (
     <div className="space-y-2">
-      <h5 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Comments ({comments.length})</h5>
+      <h5 className="text-sm font-semibold text-foreground">Comments ({comments.length})</h5>
       <div className="space-y-3">
         {comments.map((comment, index) => {
           const is_deleted =
@@ -44,9 +44,9 @@ function Stream_Comments({ comments }: { comments: Live_Stream_Row["Comments"] }
             return (
               <div
                 key={index}
-                className="rounded-lg border border-orange-200 bg-orange-50 p-3 dark:border-orange-800/50 dark:bg-orange-900/20"
+                className="rounded-lg border border-orange-200 bg-orange-50 p-3"
               >
-                <div className="text-sm text-orange-800 italic dark:text-orange-200">
+                <div className="text-sm text-orange-800 italic">
                   Comment / Live View deleted. TikTok preserves this entry as a placeholder in your data export
                 </div>
               </div>
@@ -56,9 +56,9 @@ function Stream_Comments({ comments }: { comments: Live_Stream_Row["Comments"] }
           return (
             <div
               key={index}
-              className="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-900"
+              className="rounded-lg border border-border bg-card p-3"
             >
-              <div className="mb-1 text-xs text-gray-500 dark:text-gray-400">
+              <div className="mb-1 text-xs text-muted-foreground">
                 {new Date(comment.CommentTime).toLocaleString("en-US", {
                   month: "short",
                   day: "numeric",
@@ -67,7 +67,7 @@ function Stream_Comments({ comments }: { comments: Live_Stream_Row["Comments"] }
                   minute: "2-digit",
                 })}
               </div>
-              <div className="text-sm text-gray-900 dark:text-gray-100">{comment.CommentContent}</div>
+              <div className="text-sm text-foreground">{comment.CommentContent}</div>
             </div>
           );
         })}

@@ -26,22 +26,22 @@ export default function Activity_Table<Row>({
   return (
     <div className="w-full min-w-0 space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h4 className="flex items-center gap-2 font-semibold text-foreground">
           {icon}
           {title}
-          <span className="text-sm font-normal text-gray-500 dark:text-gray-400">({rows.length})</span>
+          <span className="text-sm font-normal text-muted-foreground">({rows.length})</span>
         </h4>
 
         {searchable && (
           <div className="relative">
-            <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
               value={query}
               onChange={(e) => set_query(e.target.value)}
               placeholder="Search..."
               aria-label={`Search ${title}`}
-              className="h-9 w-full rounded-lg border border-gray-200 bg-white pr-4 pl-9 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 sm:w-64 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="h-9 w-full rounded-lg border border-border bg-background pr-4 pl-9 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 sm:w-64"
             />
           </div>
         )}
@@ -52,7 +52,7 @@ export default function Activity_Table<Row>({
         rows={visible_rows}
         caption={title}
         initial_sort={initial_sort}
-        cell_class_name="text-sm text-gray-600 dark:text-gray-300"
+        cell_class_name="text-sm text-muted-foreground"
       />
     </div>
   );

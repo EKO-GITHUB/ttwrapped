@@ -8,7 +8,7 @@ export default function Site_Nav() {
   const reset = useData_store((state) => state.reset);
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-black/5 bg-white/80 backdrop-blur-md">
+    <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
       <div className="container mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <Link
           href="/"
@@ -21,7 +21,7 @@ export default function Site_Nav() {
             height={28}
             alt="TTWrapped logo"
           />
-          <span className="text-lg font-semibold text-black/80">TTWrapped</span>
+          <span className="text-lg font-semibold text-foreground/80">TTWrapped</span>
         </Link>
       </div>
     </nav>

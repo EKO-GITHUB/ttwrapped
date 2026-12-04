@@ -24,7 +24,7 @@ export default function Overview_Tab({ activity }: { activity: Your_Activity }) 
             <Tooltip_Provider>
               <Tooltip>
                 <Tooltip_Trigger>
-                  <Info className="h-4 w-4 text-gray-400 hover:text-blue-500" />
+                  <Info className="h-4 w-4 text-muted-foreground hover:text-blue-500" />
                 </Tooltip_Trigger>
                 <Tooltip_Content className="max-w-xs">
                   <p className="text-xs">
@@ -58,8 +58,8 @@ export default function Overview_Tab({ activity }: { activity: Your_Activity }) 
         />
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-6 dark:border-gray-800 dark:bg-gray-800/50">
-        <h3 className="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">Quick Stats</h3>
+      <div className="rounded-xl border border-border bg-muted/50 p-6">
+        <h3 className="mb-4 text-lg font-semibold text-foreground">Quick Stats</h3>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
           <QuickStat
             label="Total Watched"
@@ -86,8 +86,8 @@ export default function Overview_Tab({ activity }: { activity: Your_Activity }) 
 function QuickStat({ label, value }: { label: string; value: number }) {
   return (
     <div className="text-center">
-      <div className="text-xl font-bold text-gray-900 dark:text-gray-100">{value.toLocaleString()}</div>
-      <div className="text-xs text-gray-500 dark:text-gray-400">{label}</div>
+      <div className="text-xl font-bold text-foreground">{value.toLocaleString()}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
     </div>
   );
 }

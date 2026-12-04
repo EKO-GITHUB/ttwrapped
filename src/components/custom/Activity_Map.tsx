@@ -27,36 +27,11 @@ type Activity_Map_Props<T> = {
 };
 
 const COLOR_SCHEMES = {
-  green: [
-    "bg-[#9be9a8] dark:bg-[#0e4429]",
-    "bg-[#40c463] dark:bg-[#006d32]",
-    "bg-[#30a14e] dark:bg-[#26a641]",
-    "bg-[#216e39] dark:bg-[#39d353]",
-  ],
-  purple: [
-    "bg-purple-300 dark:bg-purple-900/60",
-    "bg-purple-400 dark:bg-purple-800/80",
-    "bg-purple-500 dark:bg-purple-700",
-    "bg-purple-600 dark:bg-purple-600",
-  ],
-  blue: [
-    "bg-blue-300 dark:bg-blue-900/60",
-    "bg-blue-400 dark:bg-blue-800/80",
-    "bg-blue-500 dark:bg-blue-700",
-    "bg-blue-600 dark:bg-blue-600",
-  ],
-  orange: [
-    "bg-orange-300 dark:bg-orange-900/60",
-    "bg-orange-400 dark:bg-orange-800/80",
-    "bg-orange-500 dark:bg-orange-700",
-    "bg-orange-600 dark:bg-orange-600",
-  ],
-  red: [
-    "bg-red-300 dark:bg-red-900/60",
-    "bg-red-400 dark:bg-red-800/80",
-    "bg-red-500 dark:bg-red-700",
-    "bg-red-600 dark:bg-red-600",
-  ],
+  green: ["bg-[#9be9a8]", "bg-[#40c463]", "bg-[#30a14e]", "bg-[#216e39]"],
+  purple: ["bg-purple-300", "bg-purple-400", "bg-purple-500", "bg-purple-600"],
+  blue: ["bg-blue-300", "bg-blue-400", "bg-blue-500", "bg-blue-600"],
+  orange: ["bg-orange-300", "bg-orange-400", "bg-orange-500", "bg-orange-600"],
+  red: ["bg-red-300", "bg-red-400", "bg-red-500", "bg-red-600"],
 };
 
 export default function Activity_Map<T>({
@@ -93,7 +68,7 @@ export default function Activity_Map<T>({
   }
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card p-6 shadow-sm">
       <Tooltip_Provider delayDuration={50}>
         <div className="w-full overflow-x-auto pb-2">
           <table className="mx-auto border-separate border-spacing-[4px]">
@@ -105,7 +80,7 @@ export default function Activity_Map<T>({
                   <td
                     key={index}
                     colSpan={month.colspan}
-                    className="text-left text-xs text-gray-500 dark:text-gray-400"
+                    className="text-left text-xs text-muted-foreground"
                     style={{ height: "24px", verticalAlign: "bottom" }}
                   >
                     {month.label}
@@ -119,7 +94,7 @@ export default function Activity_Map<T>({
                   key={day_index}
                   className="h-[14px]"
                 >
-                  <td className="relative h-[14px] w-[32px] pr-2 text-right text-[10px] leading-[14px] text-gray-500 dark:text-gray-400">
+                  <td className="relative h-[14px] w-[32px] pr-2 text-right text-[10px] leading-[14px] text-muted-foreground">
                     {day_index === 1 && <span>Mon</span>}
                     {day_index === 3 && <span>Wed</span>}
                     {day_index === 5 && <span>Fri</span>}
@@ -146,7 +121,7 @@ export default function Activity_Map<T>({
                             }}
                           />
                         </Tooltip_Trigger>
-                        <Tooltip_Content className="relative bg-gray-900 pr-8 text-xs text-white dark:bg-gray-700">
+                        <Tooltip_Content className="relative pr-8">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -161,7 +136,7 @@ export default function Activity_Map<T>({
                             <span className="font-semibold">
                               {day.count} {day.count === 1 ? singular_label : plural_label}
                             </span>{" "}
-                            <span className="text-gray-400">on</span>{" "}
+                            <span className="text-slate-400">on</span>{" "}
                             {day.date.toLocaleDateString("en-US", {
                               weekday: "short",
                               month: "short",
@@ -185,10 +160,10 @@ export default function Activity_Map<T>({
         </div>
       </Tooltip_Provider>
 
-      <div className="mt-6 flex items-center justify-end gap-2 text-xs text-gray-500 dark:text-gray-400">
+      <div className="mt-6 flex items-center justify-end gap-2 text-xs text-muted-foreground">
         <span>Less</span>
         <div className="flex gap-[4px]">
-          <div className="h-[14px] w-[14px] rounded-[3px] bg-[#ebedf0] dark:bg-[#161b22]"></div>
+          <div className="h-[14px] w-[14px] rounded-[3px] bg-muted"></div>
           {color_scheme.map((color_class, index) => (
             <div
               key={index}
@@ -304,7 +279,7 @@ function generate_month_labels_with_colspan(weeks: Day_Data[][]): Month_Label[] 
 }
 
 function get_color_class(count: number, max_count: number, color_scheme: string[]) {
-  if (count === 0) return "bg-[#ebedf0] dark:bg-[#161b22]";
+  if (count === 0) return "bg-muted";
 
   if (max_count === 0) return color_scheme[0];
 

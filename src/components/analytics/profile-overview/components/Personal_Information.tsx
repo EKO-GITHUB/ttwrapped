@@ -21,7 +21,7 @@ export default function Personal_Information() {
 
   return (
     <div>
-      <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300">
+      <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground/80">
         <User className="h-4 w-4" />
         Personal Information
       </h4>

@@ -45,7 +45,7 @@ export default function Analytics_Section({ messages }: { messages: Flat_Message
   }, [messages]);
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+    <div className="rounded-lg border border-border bg-muted/50 p-4">
       <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
         <Metric
           label="Total Conversations"
@@ -295,9 +295,9 @@ function calculate_mention_stats(messages: Flat_Message[]) {
 function Metric({ label, value, subtext }: { label: string; value: string | number; subtext?: string }) {
   return (
     <div className="flex flex-col">
-      <span className="text-xs text-gray-500 dark:text-gray-400">{label}</span>
-      <span className="mt-0.5 text-lg font-semibold text-gray-900 dark:text-gray-100">{value}</span>
-      {subtext && <span className="text-xs text-gray-500 dark:text-gray-400">{subtext}</span>}
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="mt-0.5 text-lg font-semibold text-foreground">{value}</span>
+      {subtext && <span className="text-xs text-muted-foreground">{subtext}</span>}
     </div>
   );
 }

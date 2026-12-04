@@ -20,19 +20,19 @@ export default function Browsing_Table({ browsing_history }: { browsing_history:
   return (
     <div className="grid grid-cols-1 gap-4">
       <div className="flex items-center justify-between">
-        <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h4 className="flex items-center gap-2 font-semibold text-foreground">
           <Eye className="h-5 w-5" />
           Browsing History
-          <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+          <span className="text-sm font-normal text-muted-foreground">
             ({filtered_items.length} of {browsing_history.length})
           </span>
         </h4>
       </div>
 
       {available_shops.length > 0 && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+        <div className="rounded-lg border border-border bg-muted/50 p-4">
           <div className="flex items-center gap-3">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Filter by Shop:</label>
+            <label className="text-sm font-medium text-foreground/80">Filter by Shop:</label>
             <Select
               value={selected_shop}
               onValueChange={set_selected_shop}
@@ -55,7 +55,7 @@ export default function Browsing_Table({ browsing_history }: { browsing_history:
             {selected_shop !== "all" && (
               <button
                 onClick={() => set_selected_shop("all")}
-                className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                className="text-sm text-muted-foreground hover:text-foreground/80"
               >
                 Clear
               </button>

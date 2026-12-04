@@ -117,7 +117,7 @@ export default function Schema_Report_Dialog({
         </div>
 
         <details className="text-sm">
-          <summary className="w-fit cursor-pointer rounded-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+          <summary className="w-fit cursor-pointer rounded-sm font-medium outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             Exact data that will be sent
           </summary>
           <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs">

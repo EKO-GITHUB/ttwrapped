@@ -23,7 +23,7 @@ export default function Login_History() {
     >
       <div className="grid w-full min-w-0 grid-cols-1 gap-4">
         <Analytics_Section login_history={login_history} />
-        <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h3 className="flex items-center gap-2 font-semibold text-foreground">
           <Lock className="h-4 w-4" /> Login History ({login_history.length.toLocaleString() ?? "0"})
         </h3>
         <Activity_Map

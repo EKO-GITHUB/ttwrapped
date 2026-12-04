@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Settings, X } from "lucide-react";
+import { Check, Minus, Settings } from "lucide-react";
 
 type Live_Settings_Props = {
   go_live_settings: {
@@ -35,12 +35,12 @@ export default function Go_Live_Settings({ go_live_settings, watch_live_settings
   return (
     <div className="grid grid-cols-1 gap-6">
       <div className="grid grid-cols-1 gap-4">
-        <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h3 className="flex items-center gap-2 font-semibold text-foreground">
           <Settings className="h-4 w-4" /> Go Live Settings
         </h3>
 
-        <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
-          <div className="divide-y divide-gray-200 dark:divide-gray-700">
+        <div className="rounded-lg border border-border bg-card">
+          <div className="divide-y divide-border">
             <Setting_Row
               label="Allow agencies to find and invite you"
               value={go_live_settings_map["Allow agencies to find and invite you"]}
@@ -81,15 +81,13 @@ export default function Go_Live_Settings({ go_live_settings, watch_live_settings
         </div>
 
         {hidden_keywords && hidden_keywords.length > 0 && (
-          <div className="rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
-            <h4 className="mb-3 text-sm font-semibold text-gray-900 dark:text-gray-100">
-              Hidden Keywords ({hidden_keywords.length})
-            </h4>
+          <div className="rounded-lg border border-border bg-muted/50 p-4">
+            <h4 className="mb-3 text-sm font-semibold text-foreground">Hidden Keywords ({hidden_keywords.length})</h4>
             <div className="flex flex-wrap gap-2">
               {hidden_keywords.map((keyword, idx) => (
                 <span
                   key={idx}
-                  className="inline-block rounded bg-red-100 px-2 py-1 text-xs font-medium text-red-700 dark:bg-red-900/30 dark:text-red-300"
+                  className="inline-block rounded bg-red-100 px-2 py-1 text-xs font-medium text-red-700"
                 >
                   {keyword}
                 </span>
@@ -100,12 +98,12 @@ export default function Go_Live_Settings({ go_live_settings, watch_live_settings
       </div>
 
       <div className="grid grid-cols-1 gap-4">
-        <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h3 className="flex items-center gap-2 font-semibold text-foreground">
           <Settings className="h-4 w-4" /> Watch Live Settings
         </h3>
 
-        <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
-          <div className="divide-y divide-gray-200 dark:divide-gray-700">
+        <div className="rounded-lg border border-border bg-card">
+          <div className="divide-y divide-border">
             <Setting_Row
               label="App"
               value={watch_live_settings.WatchLiveSettingsMap.app}
@@ -127,23 +125,21 @@ function Setting_Row({ label, value }: { label: string; value: string }) {
 
   return (
     <div className="flex items-center justify-between px-4 py-3">
-      <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
+      <span className="text-sm text-foreground/80">{label}</span>
       <div className="flex items-center gap-2">
         {is_enabled && (
           <>
-            <Check className="h-4 w-4 text-green-600 dark:text-green-400" />
-            <span className="text-sm font-medium text-green-600 dark:text-green-400">Enabled</span>
+            <Check className="h-4 w-4 text-success" />
+            <span className="text-sm font-medium text-success">Enabled</span>
           </>
         )}
         {is_disabled && (
           <>
-            <X className="h-4 w-4 text-red-600 dark:text-red-400" />
-            <span className="text-sm font-medium text-red-600 dark:text-red-400">Disabled</span>
+            <Minus className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-muted-foreground">Disabled</span>
           </>
         )}
-        {!is_enabled && !is_disabled && (
-          <span className="text-sm font-medium text-gray-600 dark:text-gray-400">{value}</span>
-        )}
+        {!is_enabled && !is_disabled && <span className="text-sm font-medium text-muted-foreground">{value}</span>}
       </div>
     </div>
   );

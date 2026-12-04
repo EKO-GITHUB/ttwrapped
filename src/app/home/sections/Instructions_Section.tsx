@@ -86,8 +86,8 @@ export default function Instructions_Section() {
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-gradient-to-r from-blue-50 to-purple-50 p-4 sm:p-8 dark:border-gray-800 dark:from-blue-950/20 dark:to-purple-950/20">
-      <h2 className="mb-4 text-center text-lg font-bold text-gray-900 sm:mb-6 sm:text-2xl dark:text-gray-100">
+    <div className="rounded-xl border border-border bg-gradient-to-r from-blue-50 to-purple-50 p-4 sm:p-8">
+      <h2 className="mb-4 text-center text-lg font-bold text-foreground sm:mb-6 sm:text-2xl">
         How to Get Your TikTok Data
       </h2>
 
@@ -99,7 +99,7 @@ export default function Instructions_Section() {
                 <button
                   type="button"
                   onClick={() => set_selected_step(index)}
-                  className="relative aspect-[9/16] w-full max-w-[160px] cursor-pointer overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg transition-transform hover:scale-[1.02] sm:max-w-[280px] sm:rounded-2xl dark:border-gray-700"
+                  className="relative aspect-[9/16] w-full max-w-[160px] cursor-pointer overflow-hidden rounded-xl border border-border bg-card shadow-lg transition-transform hover:scale-[1.02] sm:max-w-[280px] sm:rounded-2xl"
                 >
                   <Image
                     src={step.image}
@@ -111,7 +111,7 @@ export default function Instructions_Section() {
                 </button>
                 <div className="text-center">
                   <Step_Badge number={index + 1} />
-                  <p className="mt-1 text-xs text-gray-700 sm:mt-2 sm:text-sm dark:text-gray-300">{step.description}</p>
+                  <p className="mt-1 text-xs text-foreground/80 sm:mt-2 sm:text-sm">{step.description}</p>
                 </div>
               </div>
             </CarouselItem>
@@ -121,11 +121,11 @@ export default function Instructions_Section() {
         <CarouselNext className="-right-4 h-7 w-7 cursor-pointer sm:-right-12 sm:h-8 sm:w-8" />
       </Carousel>
 
-      <div className="mt-3 text-center text-sm text-gray-500 sm:mt-4 sm:text-xs dark:text-gray-400">
+      <div className="mt-3 text-center text-sm text-muted-foreground sm:mt-4 sm:text-xs">
         Tap to enlarge • Swipe to navigate
       </div>
-      <div className={"my-2 w-full rounded-md border border-t border-black/10"}></div>
-      <div className="mt-3 flex justify-center text-center text-xs text-gray-500 sm:mt-4 sm:text-xs dark:text-gray-400">
+      <div className={"my-2 w-full rounded-md border border-t border-border"}></div>
+      <div className="mt-3 flex justify-center text-center text-xs text-muted-foreground sm:mt-4 sm:text-xs">
         Note that this process can vary depending on your device, app version and future TikTok updates. We recommend
         using careful judgment when following these steps.
       </div>
@@ -135,7 +135,7 @@ export default function Instructions_Section() {
         onOpenChange={(open) => !open && set_selected_step(null)}
       >
         <DialogContent
-          className="h-[85vh] max-h-[90vh] w-[95vw] max-w-[95vw] border-none bg-white/90 p-2 sm:p-4"
+          className="h-[85vh] max-h-[90vh] w-[95vw] max-w-[95vw] border-none bg-background/90 p-2 sm:p-4"
           showCloseButton={true}
         >
           <VisuallyHidden>
@@ -179,10 +179,10 @@ export default function Instructions_Section() {
                 <ChevronRight size={24} />
               </button>
 
-              <div className="left-0 grid w-full justify-center justify-items-center gap-2 rounded-md bg-white/60 p-1 text-center">
+              <div className="left-0 grid w-full justify-center justify-items-center gap-2 rounded-md bg-background/60 p-1 text-center">
                 <Step_Badge number={selected_step + 1} />
-                <p className="mt-2 px-4 text-sm text-gray-800">{selected.description}</p>
-                <p className="mt-1 text-xs text-gray-600">
+                <p className="mt-2 px-4 text-sm text-foreground">{selected.description}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
                   {selected_step + 1} / {steps.length}
                 </p>
               </div>
@@ -196,7 +196,7 @@ export default function Instructions_Section() {
 
 function Step_Badge({ number }: { number: number }) {
   return (
-    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
       {number}
     </span>
   );

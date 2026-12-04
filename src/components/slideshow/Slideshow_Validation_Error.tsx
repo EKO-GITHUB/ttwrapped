@@ -35,7 +35,7 @@ export function Slideshow_Validation_Error({ affected_areas }: { affected_areas:
         <div className="pt-4">
           <button
             onClick={go_to_dashboard}
-            className="rounded-full bg-white px-8 py-4 text-lg font-semibold text-blue-800 transition-all hover:scale-105 hover:cursor-pointer hover:bg-gray-100 active:scale-95"
+            className="rounded-full bg-white px-8 py-4 text-lg font-semibold text-blue-800 transition-colors hover:cursor-pointer hover:bg-slate-100 focus-visible:outline-white motion-reduce:transition-none"
           >
             View Full Analytics Dashboard
           </button>

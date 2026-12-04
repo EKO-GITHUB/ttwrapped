@@ -101,7 +101,7 @@ function video_link_column<Row>(get_link: (row: Row) => string, label: string): 
         href={get_link(row)}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
+        className="flex items-center gap-1 text-blue-600 hover:underline"
       >
         {label} <ExternalLink className="h-3 w-3" />
       </a>

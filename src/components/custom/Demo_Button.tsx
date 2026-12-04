@@ -13,10 +13,10 @@ export default function Demo_Button() {
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="flex items-center gap-2 text-sm text-black/60">
-        <div className="h-px flex-1 bg-black/20" />
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="h-px flex-1 bg-border" />
         <span>OR</span>
-        <div className="h-px flex-1 bg-black/20" />
+        <div className="h-px flex-1 bg-border" />
       </div>
 
       <Button
@@ -30,7 +30,7 @@ export default function Demo_Button() {
         Show Demo
       </Button>
 
-      <p className="text-center text-sm text-black/60">
+      <p className="text-center text-sm text-muted-foreground">
         Experience TTWrapped with sample data before uploading your own
       </p>
     </div>

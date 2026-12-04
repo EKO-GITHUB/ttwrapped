@@ -18,7 +18,7 @@ export default function Profile_Header() {
     <div className="flex flex-col gap-6 md:flex-row">
       {profile_photo && profile_photo !== "None" && (
         <div className="flex-shrink-0">
-          <div className="relative h-32 w-32 overflow-hidden rounded-full border-4 border-gray-200 dark:border-gray-700">
+          <div className="relative h-32 w-32 overflow-hidden rounded-full border-4 border-border">
             <img
               src={profile_photo}
               alt={display_name}
@@ -30,13 +30,11 @@ export default function Profile_Header() {
 
       <div className="flex-1 space-y-3">
         <div>
-          <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{display_name}</h3>
-          <p className="text-lg text-gray-600 dark:text-gray-400">@{username}</p>
+          <h3 className="text-2xl font-bold text-foreground">{display_name}</h3>
+          <p className="text-lg text-muted-foreground">@{username}</p>
         </div>
 
-        {biodescription && biodescription !== "None" && (
-          <p className="text-sm text-gray-700 dark:text-gray-300">{biodescription}</p>
-        )}
+        {biodescription && biodescription !== "None" && <p className="text-sm text-foreground/80">{biodescription}</p>}
 
         <div className="grid grid-cols-3 gap-3">
           <Stat_Card

@@ -50,12 +50,12 @@ export default function File_Upload() {
 
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-8 transition-all duration-200 ${
+      className={`flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-8 transition-colors duration-150 ${
         is_loading
-          ? "cursor-wait border-black/20 bg-black/5"
+          ? "cursor-wait border-slate-300 bg-muted"
           : isDragging
-            ? "cursor-pointer border-blue-500 bg-blue-50"
-            : "cursor-pointer border-black/20 bg-white hover:border-black/40 hover:bg-black/5"
+            ? "cursor-pointer border-primary bg-primary/5"
+            : "cursor-pointer border-slate-300 bg-card hover:border-slate-400 hover:bg-muted"
       }`}
       onDragOver={is_loading ? undefined : handleDragOver}
       onDragLeave={is_loading ? undefined : handleDragLeave}
@@ -64,21 +64,21 @@ export default function File_Upload() {
     >
       {is_loading ? (
         <Loader2
-          className="animate-spin text-black/60"
+          className="animate-spin text-muted-foreground"
           size={48}
         />
       ) : (
         <Upload
-          className={`${isDragging ? "text-blue-500" : "text-black/60"}`}
+          className={isDragging ? "text-primary" : "text-muted-foreground"}
           size={48}
         />
       )}
 
       <div className="text-center">
-        <p className="text-lg font-semibold text-black">
+        <p className="text-lg font-semibold text-foreground">
           {is_loading ? "Processing your data..." : fileName ? fileName : "Upload TikTok Data"}
         </p>
-        <p className="text-sm text-black/60">
+        <p className="text-sm text-muted-foreground">
           {is_loading
             ? "This may take a moment"
             : fileName

@@ -33,7 +33,7 @@ export default function Block_List() {
       <div className="grid w-full min-w-0 grid-cols-1 gap-4">
         <Analytics_Section blocked_users={blocked_users} />
 
-        <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h3 className="flex items-center gap-2 font-semibold text-foreground">
           <UserX className="h-4 w-4" /> Blocking Activity
         </h3>
 
@@ -60,10 +60,10 @@ function No_Blocked_Users() {
       description="Users you've blocked and blocking activity patterns"
       icon={<UserX className="h-6 w-6" />}
     >
-      <div className="rounded-lg border border-gray-200 bg-gray-50/50 p-8 text-center dark:border-gray-700 dark:bg-gray-800/50">
-        <UserX className="mx-auto h-12 w-12 text-gray-400" />
-        <h3 className="mt-2 text-sm font-semibold text-gray-900 dark:text-gray-100">No blocked users</h3>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+      <div className="rounded-lg border border-border bg-muted/50 p-8 text-center">
+        <UserX className="mx-auto h-12 w-12 text-muted-foreground" />
+        <h3 className="mt-2 text-sm font-semibold text-foreground">No blocked users</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
           You haven&apos;t blocked any users, or they were not included in your TikTok data export.
         </p>
       </div>

@@ -7,7 +7,7 @@ type Setting_Group_Props = {
 export default function Setting_Group({ title, icon, children }: Setting_Group_Props) {
   return (
     <div>
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300">
+      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground/80">
         {icon}
         {title}
       </h3>

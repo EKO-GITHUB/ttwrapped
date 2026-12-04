@@ -27,13 +27,13 @@ export const live_streams_table_columns: Data_Table_Column<Live_Stream_Row>[] = 
     cell: (row) => {
       const comments_count = row.Comments.length;
 
-      let badge_color = "bg-gray-100 text-gray-700 dark:bg-gray-800/50 dark:text-gray-300";
+      let badge_color = "bg-secondary text-secondary-foreground";
       if (comments_count >= 11) {
-        badge_color = "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300";
+        badge_color = "bg-pink-100 text-pink-700";
       } else if (comments_count >= 6) {
-        badge_color = "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300";
+        badge_color = "bg-purple-100 text-purple-700";
       } else if (comments_count >= 1) {
-        badge_color = "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300";
+        badge_color = "bg-blue-100 text-blue-700";
       }
 
       return (

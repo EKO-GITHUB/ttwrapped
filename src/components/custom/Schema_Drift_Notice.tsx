@@ -17,18 +17,16 @@ export default function Schema_Drift_Notice({ className }: { className?: string 
     <div
       role="status"
       className={cn(
-        "rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20",
+        "rounded-xl border border-warning/40 bg-warning-subtle p-4 text-warning-subtle-foreground",
         className,
       )}
     >
       <div className="flex gap-3">
-        <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+        <Info className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
 
         <div className="grid min-w-0 gap-2 text-sm">
-          <p className="font-medium text-amber-900 dark:text-amber-100">
-            Some parts of your export couldn&apos;t be read
-          </p>
-          <p className="text-amber-800 dark:text-amber-200">
+          <p className="font-medium">Some parts of your export couldn&apos;t be read</p>
+          <p>
             This is probably because TikTok changed its export format. These parts are left out of your Wrapped, and on
             the dashboard they may be missing or show as empty or zero. Everything else is shown as usual.
           </p>
@@ -38,7 +36,7 @@ export default function Schema_Drift_Notice({ className }: { className?: string 
               <li key={area}>
                 <Badge
                   variant="outline"
-                  className="max-w-full border-amber-300 bg-white whitespace-normal text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+                  className="max-w-full border-warning/40 bg-card whitespace-normal text-warning-subtle-foreground"
                 >
                   {area}
                 </Badge>

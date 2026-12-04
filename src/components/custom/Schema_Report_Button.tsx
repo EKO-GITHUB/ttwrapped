@@ -36,7 +36,7 @@ export default function Schema_Report_Button() {
   };
 
   return (
-    <div className="grid gap-2 border-t border-amber-200 pt-3 text-amber-900 dark:border-amber-900/50 dark:text-amber-100">
+    <div className="grid gap-2 border-t border-warning/40 pt-3 text-warning-subtle-foreground">
       {status_message && (
         <p
           ref={status_ref}
@@ -59,11 +59,7 @@ export default function Schema_Report_Button() {
           >
             {status === "idle" ? "Report to developer" : "Review and try again"}
           </Button>
-          {status === "idle" && (
-            <span className="text-amber-800 dark:text-amber-200">
-              Optional. You&apos;ll see exactly what&apos;s sent first.
-            </span>
-          )}
+          {status === "idle" && <span>Optional. You&apos;ll see exactly what&apos;s sent first.</span>}
         </div>
       )}
 

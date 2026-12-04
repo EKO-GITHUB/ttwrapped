@@ -21,7 +21,7 @@ export default function Date_Cell({ date }: { date: string }) {
             <Date_Display
               date={date}
               format="relative"
-              className="text-xs text-gray-500 underline decoration-dashed dark:text-gray-400"
+              className="text-xs text-muted-foreground underline decoration-dashed"
             />
           </div>
         </Tooltip_Trigger>

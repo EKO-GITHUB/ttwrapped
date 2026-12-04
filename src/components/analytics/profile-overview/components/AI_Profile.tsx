@@ -11,11 +11,11 @@ export default function AI_Profile() {
 
   return (
     <div>
-      <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300">
+      <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground/80">
         <User className="h-4 w-4" />
         AI Generated Profile
       </h4>
-      <div className="relative h-48 w-48 overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+      <div className="relative h-48 w-48 overflow-hidden rounded-lg border border-border">
         <img
           src={ai_self}
           alt="AI Self"

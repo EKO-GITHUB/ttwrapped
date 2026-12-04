@@ -40,7 +40,7 @@ export default function Shopping() {
 
         {browsing_history.length > 0 && (
           <>
-            <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+            <h3 className="flex items-center gap-2 font-semibold text-foreground">
               <ShoppingCart className="h-4 w-4" /> Browsing History ({browsing_history.length.toLocaleString() ?? "0"})
             </h3>
             <Activity_Map
@@ -69,13 +69,13 @@ function No_Data() {
       icon={<ShoppingBag className="h-6 w-6" />}
     >
       <div
-        className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-12 text-center dark:border-gray-700 dark:bg-gray-900/50`}
+        className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-muted/50 p-12 text-center`}
       >
-        <div className="mb-4 text-gray-400 dark:text-gray-600">
+        <div className="mb-4 text-muted-foreground">
           <FileQuestion className="h-12 w-12" />
         </div>
-        <h3 className="mb-2 text-lg font-semibold text-gray-700 dark:text-gray-300">{"No Data"}</h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400">{"There is no TikTok Shop data"}</p>
+        <h3 className="mb-2 text-lg font-semibold text-foreground/80">{"No Data"}</h3>
+        <p className="text-sm text-muted-foreground">{"There is no TikTok Shop data"}</p>
       </div>
     </Data_Section_Card>
   );

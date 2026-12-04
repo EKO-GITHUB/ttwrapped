@@ -15,14 +15,14 @@ export default function Usage_Guidelines() {
       <div className="container mx-auto max-w-4xl grow px-4 py-8">
         <Link
           href="/"
-          className="mb-8 inline-block text-sm text-black/60 hover:text-black"
+          className="mb-8 inline-block text-sm text-muted-foreground hover:text-foreground"
         >
           &larr; Back to Home
         </Link>
 
         <h1 className="mb-8 text-4xl font-bold">Usage Guidelines</h1>
 
-        <div className="space-y-6 text-gray-700">
+        <div className="space-y-6 text-foreground/80">
           <p className="text-lg">
             Welcome to TTWrapped! These guidelines will help you get the most out of your TikTok data analysis while
             using our service responsibly.
@@ -39,7 +39,7 @@ export default function Usage_Guidelines() {
                 <strong>ZIP files (.zip)</strong> - The compressed archive containing your JSON data
               </li>
             </ul>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Note: Make sure to request your data in JSON format, not text. The text format is not supported.
             </p>
           </section>

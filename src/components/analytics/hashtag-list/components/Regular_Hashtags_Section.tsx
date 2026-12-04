@@ -14,17 +14,15 @@ export default function Regular_Hashtags_Section() {
 
   return (
     <div>
-      {has_favorite_hashtags && (
-        <h3 className="mb-3 text-sm font-semibold text-gray-700 dark:text-gray-300">All Hashtags</h3>
-      )}
+      {has_favorite_hashtags && <h3 className="mb-3 text-sm font-semibold text-foreground/80">All Hashtags</h3>}
       <div className="flex flex-wrap gap-3">
         {hashtags.map((hashtag, index) => (
           <div
             key={`regular-${index}`}
-            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white p-3 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800/50"
+            className="flex items-center gap-2 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/50"
           >
-            <Hash className="h-4 w-4 text-gray-500" />
-            <span className="font-medium text-gray-900 dark:text-gray-100">{hashtag.HashtagName}</span>
+            <Hash className="h-4 w-4 text-muted-foreground" />
+            <span className="font-medium text-foreground">{hashtag.HashtagName}</span>
             <Link_Button
               href={hashtag.HashtagLink}
               show_icon={false}

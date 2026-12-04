@@ -19,7 +19,7 @@ export default function Filter_Select({
     <div className="flex items-center gap-2">
       <label
         htmlFor={id}
-        className="text-sm text-gray-600 dark:text-gray-400"
+        className="text-sm text-muted-foreground"
       >
         {label}
       </label>

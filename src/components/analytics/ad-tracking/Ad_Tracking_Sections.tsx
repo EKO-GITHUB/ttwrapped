@@ -117,10 +117,10 @@ function Activity_Section({ activities }: { activities: Off_TikTok_Activity_Data
 function Activity_Section_Header({ filtered_count, total_count }: { filtered_count: number; total_count: number }) {
   return (
     <div className="flex items-center justify-between">
-      <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+      <h4 className="flex items-center gap-2 font-semibold text-foreground">
         <Activity className="h-5 w-5" />
         Off-TikTok Activity
-        <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+        <span className="text-sm font-normal text-muted-foreground">
           ({filtered_count} of {total_count})
         </span>
       </h4>
@@ -148,9 +148,9 @@ function Filter_Bar({
   has_active_filters: boolean;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+    <div className="overflow-x-auto rounded-lg border border-border bg-muted/50 p-4">
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+        <div className="flex items-center gap-2 text-foreground/80">
           <Filter className="h-4 w-4" />
           <span className="text-sm font-medium">Filters:</span>
         </div>
@@ -178,7 +178,7 @@ function Filter_Bar({
         {has_active_filters && (
           <button
             onClick={on_clear_filters}
-            className="flex items-center gap-1.5 rounded-md bg-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+            className="flex items-center gap-1.5 rounded-md bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
           >
             <X className="h-3.5 w-3.5" />
             Clear Filters
@@ -208,7 +208,7 @@ function Filter_Select({
     <div className="flex items-center gap-2">
       <label
         htmlFor={id}
-        className="text-sm text-gray-600 dark:text-gray-400"
+        className="text-sm text-muted-foreground"
       >
         {label}
       </label>
@@ -246,13 +246,13 @@ function No_Data() {
       icon={<Target className="h-6 w-6" />}
     >
       <div
-        className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-12 text-center dark:border-gray-700 dark:bg-gray-900/50`}
+        className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-muted/50 p-12 text-center`}
       >
-        <div className="mb-4 text-gray-400 dark:text-gray-600">
+        <div className="mb-4 text-muted-foreground">
           <FileQuestion className="h-12 w-12" />
         </div>
-        <h3 className="mb-2 text-lg font-semibold text-gray-700 dark:text-gray-300">{"No Data"}</h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400">{"There is no Ad Tracking data"}</p>
+        <h3 className="mb-2 text-lg font-semibold text-foreground/80">{"No Data"}</h3>
+        <p className="text-sm text-muted-foreground">{"There is no Ad Tracking data"}</p>
       </div>
     </Data_Section_Card>
   );

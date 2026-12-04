@@ -28,30 +28,32 @@ export default function Empty_State({
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-12 text-center dark:border-gray-700 dark:bg-gray-900/50 ${className}`}
+      className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-muted/50 p-12 text-center ${className}`}
     >
-      <div className="mb-4 text-gray-400 dark:text-gray-600">{icon || <FileQuestion className="h-12 w-12" />}</div>
-      <h3 className="mb-2 text-lg font-semibold text-gray-700 dark:text-gray-300">{message}</h3>
-      {description && <p className="text-sm text-gray-500 dark:text-gray-400">{description}</p>}
+      <div className="mb-4 text-muted-foreground">{icon || <FileQuestion className="h-12 w-12" />}</div>
+      <h3 className="mb-2 text-lg font-semibold text-foreground/80">{message}</h3>
+      {description && <p className="text-sm text-muted-foreground">{description}</p>}
       <div className={"grid w-max max-w-full min-w-0 justify-start overflow-x-auto text-start text-xs"}>
-        <p className="text-gray-500 dark:text-gray-400">{"{"}</p>
+        <p className="text-muted-foreground">{"{"}</p>
         <p>
-          <span className={cn("ml-4", highlighted_section == "Ads and data" ? "text-red-600" : "text-black")}>
+          <span className={cn("ml-4", highlighted_section == "Ads and data" ? "text-destructive" : "text-foreground")}>
             {'    "Ads and data": {...}'}
           </span>
         </p>
         <p>
-          <span className={cn("ml-4", highlighted_section == "App Settings" ? "text-red-600" : "text-black")}>
+          <span className={cn("ml-4", highlighted_section == "App Settings" ? "text-destructive" : "text-foreground")}>
             {'    "App Settings": {...}'}
           </span>
         </p>
         <p>
-          <span className={cn("ml-4", highlighted_section == "Comment" ? "text-red-600" : "text-black")}>
+          <span className={cn("ml-4", highlighted_section == "Comment" ? "text-destructive" : "text-foreground")}>
             {'    "Comment": {...}'}
           </span>
         </p>
         <p>
-          <span className={cn("ml-4", highlighted_section == "Direct Message" ? "text-red-600" : "text-black")}>
+          <span
+            className={cn("ml-4", highlighted_section == "Direct Message" ? "text-destructive" : "text-foreground")}
+          >
             {'    "Direct Message": {...}'}
           </span>
         </p>
@@ -59,43 +61,45 @@ export default function Empty_State({
           <span
             className={cn(
               "ml-4",
-              highlighted_section == "Income Plus Wallet Transactions" ? "text-red-600" : "text-black",
+              highlighted_section == "Income Plus Wallet Transactions" ? "text-destructive" : "text-foreground",
             )}
           >
             {'    "Income Plus Wallet Transactions": {...}'}
           </span>
         </p>
         <p>
-          <span className={cn("ml-4", highlighted_section == "Location Review" ? "text-red-600" : "text-black")}>
+          <span
+            className={cn("ml-4", highlighted_section == "Location Review" ? "text-destructive" : "text-foreground")}
+          >
             {'    "Location Review": {...}'}
           </span>
         </p>
         <p>
-          <span className={cn("ml-4", highlighted_section == "Post" ? "text-red-600" : "text-black")}>
+          <span className={cn("ml-4", highlighted_section == "Post" ? "text-destructive" : "text-foreground")}>
             {'    "Post": {...}'}
           </span>
         </p>
         <p>
-          <span className={cn("ml-4", highlighted_section == "Profile" ? "text-red-600" : "text-black")}>
+          <span className={cn("ml-4", highlighted_section == "Profile" ? "text-destructive" : "text-foreground")}>
             {'    "Profile": {...}'}
           </span>
         </p>
         <p>
-          <span className={cn("ml-4", highlighted_section == "TikTok Shop" ? "text-red-600" : "text-black")}>
+          <span className={cn("ml-4", highlighted_section == "TikTok Shop" ? "text-destructive" : "text-foreground")}>
             {'    "TikTok Shop": {...}'}
           </span>
         </p>
         <p>
-          <span className={cn("ml-4", highlighted_section == "Tiktok Live" ? "text-red-600" : "text-black")}>
+          <span className={cn("ml-4", highlighted_section == "Tiktok Live" ? "text-destructive" : "text-foreground")}>
             {'    "Tiktok Live": {...}'}
           </span>
         </p>
         <p>
-          <span className={cn("ml-4", highlighted_section == "Your Activity" ? "text-red-600" : "text-black")}>
+          <span className={cn("ml-4", highlighted_section == "Your Activity" ? "text-destructive" : "text-foreground")}>
             {'    "Your Activity": {...}'}
           </span>
         </p>
-        <p className="text-gray-500 dark:text-gray-400">{"}"}</p>
+        <p className="text-muted-foreground">{"}"}</p>
       </div>
     </div>
   );

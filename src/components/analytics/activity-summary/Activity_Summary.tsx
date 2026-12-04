@@ -52,7 +52,7 @@ function Activity_Summary_Content({ your_activity }: { your_activity: Your_Activ
       icon={<Activity className="h-6 w-6" />}
     >
       <div className="space-y-8">
-        <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-4 dark:border-gray-800">
+        <div className="flex flex-wrap gap-2 border-b border-border pb-4">
           <TabButton
             active={activeTab === "overview"}
             onClick={() => setActiveTab("overview")}
@@ -108,10 +108,8 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-        active
-          ? "bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
-          : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+      className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 ${
+        active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted"
       }`}
     >
       {icon}

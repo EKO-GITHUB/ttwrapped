@@ -23,7 +23,7 @@ export default function Interactions_Tab({ activity }: { activity: Your_Activity
       <div className="grid w-full min-w-0 animate-in grid-cols-1 gap-8 duration-300 fade-in">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="grid grid-cols-1 gap-2">
-            <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+            <h3 className="flex items-center gap-2 font-semibold text-foreground">
               <Heart className="h-4 w-4" /> Likes Activity ({like_list.length.toLocaleString() ?? "0"})
             </h3>
             <Activity_Map
@@ -37,7 +37,7 @@ export default function Interactions_Tab({ activity }: { activity: Your_Activity
           </div>
 
           <div className="grid gap-2">
-            <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+            <h3 className="flex items-center gap-2 font-semibold text-foreground">
               <Share2 className="h-4 w-4" /> Shares Activity ({share_history.length.toLocaleString() ?? "0"})
             </h3>
             <Activity_Map
@@ -81,13 +81,11 @@ export default function Interactions_Tab({ activity }: { activity: Your_Activity
         </div>
 
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2 dark:border-gray-800">
+          <div className="flex flex-wrap gap-2 border-b border-border pb-2">
             <button
               onClick={() => setActiveSubTab("favorites")}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
-                activeSubTab === "favorites"
-                  ? "bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100"
-                  : "text-gray-600 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800/50"
+              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                activeSubTab === "favorites" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"
               }`}
             >
               <Star className="h-4 w-4" />
@@ -95,10 +93,8 @@ export default function Interactions_Tab({ activity }: { activity: Your_Activity
             </button>
             <button
               onClick={() => setActiveSubTab("likes")}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
-                activeSubTab === "likes"
-                  ? "bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100"
-                  : "text-gray-600 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800/50"
+              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                activeSubTab === "likes" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"
               }`}
             >
               <Heart className="h-4 w-4" />
@@ -106,10 +102,8 @@ export default function Interactions_Tab({ activity }: { activity: Your_Activity
             </button>
             <button
               onClick={() => setActiveSubTab("searches")}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
-                activeSubTab === "searches"
-                  ? "bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100"
-                  : "text-gray-600 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800/50"
+              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                activeSubTab === "searches" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"
               }`}
             >
               <Search className="h-4 w-4" />

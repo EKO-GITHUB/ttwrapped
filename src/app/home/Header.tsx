@@ -9,7 +9,7 @@ export default function Header() {
 
   return (
     <div className="mb-6 text-center">
-      <h1 className="mb-2 flex items-center justify-center justify-items-center gap-4 text-5xl font-bold text-gray-900 dark:text-gray-100">
+      <h1 className="mb-2 flex items-center justify-center justify-items-center gap-4 text-5xl font-bold text-foreground">
         <Image
           src="/logo.svg"
           width={40}
@@ -26,9 +26,7 @@ export default function Header() {
           </Badge>
         )}
       </h1>
-      <p className="text-lg text-gray-600 dark:text-gray-400">
-        Upload your TikTok data export to view your complete analytics
-      </p>
+      <p className="text-lg text-muted-foreground">Upload your TikTok data export to view your complete analytics</p>
     </div>
   );
 }

@@ -11,7 +11,7 @@ export default function Platform_Connections() {
 
   return (
     <div>
-      <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300">
+      <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground/80">
         <ExternalLink className="h-4 w-4" />
         Platform Connections
       </h4>
@@ -19,7 +19,7 @@ export default function Platform_Connections() {
         {platform_info.map((platform, index) => (
           <div
             key={index}
-            className="flex items-start gap-3 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"
+            className="flex items-start gap-3 rounded-lg border border-border bg-card p-4"
           >
             {platform["Profile Photo"] && (
               <div className="relative h-12 w-12 overflow-hidden rounded-full">
@@ -32,11 +32,9 @@ export default function Platform_Connections() {
               </div>
             )}
             <div className="flex-1">
-              <div className="font-medium text-gray-900 dark:text-gray-100">{platform.Name}</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">{platform.Platform}</div>
-              {platform.Description && (
-                <div className="mt-1 text-sm text-gray-500 dark:text-gray-500">{platform.Description}</div>
-              )}
+              <div className="font-medium text-foreground">{platform.Name}</div>
+              <div className="text-sm text-muted-foreground">{platform.Platform}</div>
+              {platform.Description && <div className="mt-1 text-sm text-muted-foreground">{platform.Description}</div>}
             </div>
           </div>
         ))}

@@ -9,10 +9,10 @@ export default function Posts_Table({ posts }: { posts: Post_Item[] }) {
   return (
     <div className="grid grid-cols-1 gap-4">
       <div className="flex items-center justify-between">
-        <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h4 className="flex items-center gap-2 font-semibold text-foreground">
           <Video className="h-5 w-5" />
           Posts
-          <span className="text-sm font-normal text-gray-500 dark:text-gray-400">({posts.length})</span>
+          <span className="text-sm font-normal text-muted-foreground">({posts.length})</span>
         </h4>
       </div>
 

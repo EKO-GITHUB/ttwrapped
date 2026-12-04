@@ -21,21 +21,21 @@ export default function Messages_Table({ messages }: { messages: Flat_Message[] 
   return (
     <div className="grid grid-cols-1 gap-4">
       <div className="flex items-center justify-between">
-        <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h4 className="flex items-center gap-2 font-semibold text-foreground">
           <MessageCircle className="h-5 w-5" />
           Messages
-          <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+          <span className="text-sm font-normal text-muted-foreground">
             ({filtered_messages.length}
             {selected_conversation !== "all" && ` of ${messages.length}`})
           </span>
         </h4>
 
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+          <Filter className="h-4 w-4 text-muted-foreground" />
           <select
             value={selected_conversation}
             onChange={(e) => set_selected_conversation(e.target.value)}
-            className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 transition-colors hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:border-gray-500"
+            className="rounded border border-slate-300 bg-background px-3 py-1.5 text-sm text-foreground transition-colors hover:border-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
           >
             <option value="all">All Conversations</option>
             {unique_conversations.map((conversation) => (

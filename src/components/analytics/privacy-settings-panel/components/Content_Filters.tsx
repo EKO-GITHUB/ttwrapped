@@ -22,13 +22,13 @@ export default function Content_Filters() {
           title="Content Filters (Following Feed)"
           icon={<Eye className="h-4 w-4" />}
         >
-          <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-            <div className="text-sm font-medium text-gray-900 dark:text-gray-100">Filtered Keywords</div>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <div className="text-sm font-medium text-foreground">Filtered Keywords</div>
             <div className="mt-2 flex flex-wrap gap-2">
               {following_feed_filters.map((keyword, index) => (
                 <span
                   key={index}
-                  className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                  className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
                 >
                   {keyword}
                 </span>
@@ -43,13 +43,13 @@ export default function Content_Filters() {
           title="Content Filters (For You Feed)"
           icon={<Eye className="h-4 w-4" />}
         >
-          <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-            <div className="text-sm font-medium text-gray-900 dark:text-gray-100">Filtered Keywords</div>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <div className="text-sm font-medium text-foreground">Filtered Keywords</div>
             <div className="mt-2 flex flex-wrap gap-2">
               {for_you_feed_filters.map((keyword, index) => (
                 <span
                   key={index}
-                  className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                  className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
                 >
                   {keyword}
                 </span>

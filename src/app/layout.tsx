@@ -4,6 +4,7 @@ import { TikTok_Sans } from "next/font/google";
 import React from "react";
 import Site_Nav from "@/components/layout/Site_Nav";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/page_metadata";
+import { cn } from "@/lib/utils";
 import "./globals.css";
 
 const tiktok_sans = TikTok_Sans({
@@ -29,7 +30,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={tiktok_sans.variable}
+      className={cn(tiktok_sans.variable, "scheme-light")}
     >
       <head>
         <meta
@@ -37,7 +38,7 @@ export default function RootLayout({
           content={`${SITE_URL}/logo.png`}
         />
       </head>
-      <body className="font-tiktok">
+      <body className="font-sans">
         <Site_Nav />
         {children}
         <Analytics />

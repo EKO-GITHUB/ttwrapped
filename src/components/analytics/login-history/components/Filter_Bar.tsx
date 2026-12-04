@@ -21,9 +21,9 @@ export default function Filter_Bar({
   has_active_filters: boolean;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+    <div className="overflow-x-auto rounded-lg border border-border bg-muted/50 p-4">
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+        <div className="flex items-center gap-2 text-foreground/80">
           <Filter className="h-4 w-4" />
           <span className="text-sm font-medium">Filters:</span>
         </div>
@@ -51,7 +51,7 @@ export default function Filter_Bar({
         {has_active_filters && (
           <button
             onClick={on_clear_filters}
-            className="flex items-center gap-1.5 rounded-md bg-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+            className="flex items-center gap-1.5 rounded-md bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
           >
             <X className="h-3.5 w-3.5" />
             Clear Filters

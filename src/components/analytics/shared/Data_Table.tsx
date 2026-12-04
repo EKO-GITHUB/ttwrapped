@@ -86,11 +86,11 @@ export default function Data_Table<Row>({
   };
 
   return (
-    <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+    <div className="overflow-hidden rounded-lg border border-border">
       <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-max">
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-gray-50 dark:bg-gray-800/50">
+          <thead className="bg-muted/50">
             <tr>
               {row_details && (
                 <th
@@ -107,13 +107,13 @@ export default function Data_Table<Row>({
                     key={column.id}
                     scope="col"
                     aria-sort={direction === "asc" ? "ascending" : direction === "desc" ? "descending" : undefined}
-                    className="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase dark:text-gray-300"
+                    className="px-4 py-3 text-left text-xs font-semibold tracking-wider text-foreground/80 uppercase"
                   >
                     {column.sort_value ? (
                       <button
                         type="button"
                         onClick={() => handle_sort(column.id)}
-                        className="inline-flex items-center gap-1 tracking-wider uppercase hover:text-gray-900 dark:hover:text-gray-100"
+                        className="inline-flex items-center gap-1 tracking-wider uppercase hover:text-foreground"
                       >
                         {column.header}
                         <Sort_Icon direction={direction} />
@@ -126,12 +126,12 @@ export default function Data_Table<Row>({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+          <tbody className="divide-y divide-border bg-card">
             {page_rows.length === 0 && (
               <tr>
                 <td
                   colSpan={column_count}
-                  className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400"
+                  className="px-4 py-8 text-center text-sm text-muted-foreground"
                 >
                   No results
                 </td>
@@ -143,7 +143,7 @@ export default function Data_Table<Row>({
               const details_id = `${id_prefix}-details-${index}`;
               return (
                 <Fragment key={index}>
-                  <tr className="transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                  <tr className="transition-colors hover:bg-muted/50">
                     {row_details && (
                       <td className="px-4 py-3">
                         {can_expand && (
@@ -153,12 +153,12 @@ export default function Data_Table<Row>({
                             aria-expanded={is_expanded}
                             aria-controls={is_expanded ? details_id : undefined}
                             aria-label={row_details.label(row)}
-                            className="rounded p-1 transition-colors hover:bg-gray-200 dark:hover:bg-gray-700"
+                            className="rounded p-1 transition-colors hover:bg-accent"
                           >
                             {is_expanded ? (
-                              <ChevronDown className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                              <ChevronDown className="h-4 w-4 text-muted-foreground" />
                             ) : (
-                              <ChevronRight className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                              <ChevronRight className="h-4 w-4 text-muted-foreground" />
                             )}
                           </button>
                         )}
@@ -177,7 +177,7 @@ export default function Data_Table<Row>({
                     <tr id={details_id}>
                       <td
                         colSpan={column_count}
-                        className="bg-gray-50 px-4 py-4 dark:bg-gray-800/30"
+                        className="bg-muted/50 px-4 py-4"
                       >
                         {row_details.render(row)}
                       </td>
@@ -190,12 +190,12 @@ export default function Data_Table<Row>({
         </table>
       </div>
 
-      <div className="flex items-center justify-between border-t border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-800/50">
+      <div className="flex items-center justify-between border-t border-border bg-muted/50 px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-700 dark:text-gray-300">
+          <span className="text-sm text-foreground/80">
             Page {current_page + 1} of {page_count}
           </span>
-          {summary && <span className="text-sm text-gray-500 dark:text-gray-400">{summary}</span>}
+          {summary && <span className="text-sm text-muted-foreground">{summary}</span>}
         </div>
 
         <div className="flex items-center gap-2">
@@ -232,7 +232,7 @@ export default function Data_Table<Row>({
 function Sort_Icon({ direction }: { direction: Sort_Direction | null }) {
   if (direction === "asc") return <ArrowUp className="h-3.5 w-3.5" />;
   if (direction === "desc") return <ArrowDown className="h-3.5 w-3.5" />;
-  return <ArrowUpDown className="h-3.5 w-3.5 text-gray-400" />;
+  return <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" />;
 }
 
 function Page_Button({
@@ -252,7 +252,7 @@ function Page_Button({
       onClick={on_click}
       disabled={disabled}
       aria-label={label}
-      className="rounded p-1 transition-colors hover:bg-gray-200 disabled:opacity-50 disabled:hover:bg-transparent dark:hover:bg-gray-700"
+      className="rounded p-1 transition-colors hover:bg-accent disabled:opacity-50 disabled:hover:bg-transparent"
     >
       <Icon className="h-5 w-5" />
     </button>

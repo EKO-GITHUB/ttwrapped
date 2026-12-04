@@ -36,10 +36,10 @@ export default function Login_Table({ login_history }: { login_history: Login_Hi
   return (
     <div className="w-full min-w-0 space-y-4">
       <div className="flex items-center justify-between">
-        <h4 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h4 className="flex items-center gap-2 font-semibold text-foreground">
           <History className="h-5 w-5" />
           Login Events
-          <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+          <span className="text-sm font-normal text-muted-foreground">
             ({filtered_logins.length} of {login_history.length})
           </span>
         </h4>

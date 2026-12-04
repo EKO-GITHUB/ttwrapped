@@ -33,7 +33,7 @@ export default function Comment_History() {
       <div className="grid w-full min-w-0 grid-cols-1 gap-4">
         <Analytics_Section comments={comments} />
 
-        <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+        <h3 className="flex items-center gap-2 font-semibold text-foreground">
           <MessageSquare className="h-4 w-4" /> Commenting Activity
         </h3>
 
@@ -60,10 +60,10 @@ function No_Comments() {
       description="Your comments on TikTok videos and engagement patterns"
       icon={<MessageSquare className="h-6 w-6" />}
     >
-      <div className="rounded-lg border border-gray-200 bg-gray-50/50 p-8 text-center dark:border-gray-700 dark:bg-gray-800/50">
-        <MessageSquare className="mx-auto h-12 w-12 text-gray-400" />
-        <h3 className="mt-2 text-sm font-semibold text-gray-900 dark:text-gray-100">No comments found</h3>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+      <div className="rounded-lg border border-border bg-muted/50 p-8 text-center">
+        <MessageSquare className="mx-auto h-12 w-12 text-muted-foreground" />
+        <h3 className="mt-2 text-sm font-semibold text-foreground">No comments found</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
           You haven&apos;t posted any comments yet, or they were not included in your TikTok data export.
         </p>
       </div>

@@ -30,8 +30,8 @@ export default function Analytics_Section({
   }, [browsing_history, cart_items]);
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
-      <h3 className="mb-4 text-sm font-semibold text-gray-700 dark:text-gray-300">Shopping Analytics</h3>
+    <div className="rounded-lg border border-border bg-muted/50 p-4">
+      <h3 className="mb-4 text-sm font-semibold text-foreground/80">Shopping Analytics</h3>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
         <Metric
           label="Products Browsed"
@@ -77,8 +77,8 @@ export default function Analytics_Section({
 function Metric({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="flex flex-col">
-      <span className="text-xs text-gray-500 dark:text-gray-400">{label}</span>
-      <span className="text-lg font-semibold text-gray-900 dark:text-gray-100">{value}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-lg font-semibold text-foreground">{value}</span>
     </div>
   );
 }

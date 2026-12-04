@@ -15,15 +15,15 @@ export default function Terms_Of_Service() {
       <div className="container mx-auto max-w-4xl grow px-4 py-8">
         <Link
           href="/"
-          className="mb-8 inline-block text-sm text-black/60 hover:text-black"
+          className="mb-8 inline-block text-sm text-muted-foreground hover:text-foreground"
         >
           &larr; Back to Home
         </Link>
 
         <h1 className="mb-8 text-4xl font-bold">Terms of Service</h1>
 
-        <div className="space-y-6 text-gray-700">
-          <p className="text-sm text-gray-500">Last updated: December 2026</p>
+        <div className="space-y-6 text-foreground/80">
+          <p className="text-sm text-muted-foreground">Last updated: December 2026</p>
 
           <section className="space-y-3">
             <h2 className="text-2xl font-semibold">1. Acceptance of Terms</h2>
