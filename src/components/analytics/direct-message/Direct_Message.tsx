@@ -13,19 +13,33 @@ import { Flat_Message } from "./components/Messages_Table_Columns";
 
 export default function Direct_Message() {
   const direct_message_is_valid = useData_store((state) => state.direct_message_is_valid);
-  const direct_message = useData_store((state) => state.direct_message)!;
-  const profile = useData_store((state) => state.profile)!;
+  const direct_message = useData_store((state) => state.direct_message);
+  const profile = useData_store((state) => state.profile);
   const profile_is_valid = useData_store((state) => state.profile_is_valid);
 
-  if (!direct_message_is_valid || !profile_is_valid) {
+  if (!direct_message_is_valid || !profile_is_valid || !direct_message) {
     return <Empty_Direct_Message />;
   }
 
-  const { messages, user_username } = useMemo(() => {
-    const user = infer_user_username(direct_message, profile);
-    const msgs = flatten_messages(direct_message["Direct Messages"].ChatHistory, user);
-    const sorted_msgs = msgs.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    return { messages: sorted_msgs, user_username: user };
+  return (
+    <Direct_Message_Content
+      direct_message={direct_message}
+      profile={profile}
+    />
+  );
+}
+
+function Direct_Message_Content({
+  direct_message,
+  profile,
+}: {
+  direct_message: Direct_Message_Type;
+  profile: Profile | null;
+}) {
+  const messages = useMemo(() => {
+    const user_username = infer_user_username(direct_message, profile);
+    const flat_messages = flatten_messages(direct_message["Direct Messages"].ChatHistory, user_username);
+    return flat_messages.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [direct_message, profile]);
 
   if (messages.length === 0) return <No_Messages />;
@@ -39,10 +53,7 @@ export default function Direct_Message() {
       badge={messages.length}
     >
       <div className="grid w-full min-w-0 grid-cols-1 gap-4">
-        <Analytics_Section
-          messages={messages}
-          user_username={user_username}
-        />
+        <Analytics_Section messages={messages} />
 
         <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
           <MessageCircle className="h-4 w-4" /> Messaging Activity
@@ -75,7 +86,7 @@ function No_Messages() {
         <MessageCircle className="mx-auto h-12 w-12 text-gray-400" />
         <h3 className="mt-2 text-sm font-semibold text-gray-900 dark:text-gray-100">No messages found</h3>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          You haven't sent or received any direct messages, or they were not included in your TikTok data export.
+          You haven&apos;t sent or received any direct messages, or they were not included in your TikTok data export.
         </p>
       </div>
     </Data_Section_Card>
@@ -99,7 +110,10 @@ function infer_user_username(direct_message: Direct_Message_Type, profile: Profi
   return potential_users[0] || "Unknown";
 }
 
-function flatten_messages(chat_history: Record<string, any[]>, user_username: string): Flat_Message[] {
+function flatten_messages(
+  chat_history: Direct_Message_Type["Direct Messages"]["ChatHistory"],
+  user_username: string,
+): Flat_Message[] {
   const messages: Flat_Message[] = [];
 
   Object.entries(chat_history).forEach(([conversation_with, message_list]) => {

@@ -37,7 +37,6 @@ export function Background_Overview() {
 
     const shapes: Floating_Shape[] = [];
     let animation_frame: number;
-    let frame_count = is_exporting ? 100 : 0;
 
     const colors = ["#FF6B9D", "#4ECDC4", "#A29BFE", "#74B9FF", "#55E6C1"];
 
@@ -84,7 +83,6 @@ export function Background_Overview() {
 
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      frame_count++;
 
       shapes.forEach((shape) => {
         update_shape(shape);

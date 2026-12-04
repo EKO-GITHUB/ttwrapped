@@ -5,6 +5,7 @@ import React, { useMemo, useState } from "react";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { useData_store } from "@/stores/useData_store";
+import type { Your_Activity } from "@/types/TikTok_Data_Schema";
 import Interactions_Tab from "./components/Interactions_Tab";
 import Overview_Tab from "./components/Overview_Tab";
 import Social_Tab from "./components/Social_Tab";
@@ -12,15 +13,13 @@ import Watch_History_Tab from "./components/Watch_History_Tab";
 
 export default function Activity_Summary() {
   const your_activity_is_valid = useData_store((state) => state.your_activity_is_valid);
-  const your_activity = useData_store((state) => state.your_activity)!;
+  const your_activity = useData_store((state) => state.your_activity);
 
-  const [activeTab, setActiveTab] = useState<"overview" | "watch" | "interactions" | "social">("overview");
-
-  if (!your_activity_is_valid) {
+  if (!your_activity_is_valid || !your_activity) {
     return (
       <Data_Section_Card
-        value="shopping"
-        title="TikTok Shop"
+        value="activity-summary"
+        title="Activity Summary"
         icon={<Activity className="h-6 w-6" />}
         badge={0}
       >
@@ -32,6 +31,12 @@ export default function Activity_Summary() {
       </Data_Section_Card>
     );
   }
+
+  return <Activity_Summary_Content your_activity={your_activity} />;
+}
+
+function Activity_Summary_Content({ your_activity }: { your_activity: Your_Activity }) {
+  const [activeTab, setActiveTab] = useState<"overview" | "watch" | "interactions" | "social">("overview");
 
   const liked_and_favorited_links = useMemo(() => {
     const liked_links = new Set(your_activity["Like List"].ItemFavoriteList.map((item) => item.link));

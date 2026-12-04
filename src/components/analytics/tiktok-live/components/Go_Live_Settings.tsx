@@ -121,18 +121,6 @@ export default function Go_Live_Settings({ go_live_settings, watch_live_settings
   );
 }
 
-function format_date(date_string: string) {
-  if (!date_string) return "Never";
-  const date = new Date(date_string);
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 function Setting_Row({ label, value }: { label: string; value: string }) {
   const is_enabled = value.toLowerCase() === "on" || value.toLowerCase() === "yes" || value.toLowerCase() === "true";
   const is_disabled = value.toLowerCase() === "off" || value.toLowerCase() === "no" || value.toLowerCase() === "false";

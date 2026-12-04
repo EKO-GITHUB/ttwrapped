@@ -1,12 +1,7 @@
 import { useMemo } from "react";
 import { Flat_Message } from "./Messages_Table_Columns";
 
-type Analytics_Props = {
-  messages: Flat_Message[];
-  user_username: string;
-};
-
-export default function Analytics_Section({ messages, user_username }: Analytics_Props) {
+export default function Analytics_Section({ messages }: { messages: Flat_Message[] }) {
   const analytics = useMemo(() => {
     const total_conversations = get_total_conversations(messages);
     const total_messages = messages.length;
@@ -47,7 +42,7 @@ export default function Analytics_Section({ messages, user_username }: Analytics
       emoji_stats,
       mention_stats,
     };
-  }, [messages, user_username]);
+  }, [messages]);
 
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">

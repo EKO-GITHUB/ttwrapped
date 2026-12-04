@@ -74,7 +74,7 @@ function No_Live_Streams() {
         <Video className="mx-auto h-12 w-12 text-gray-400" />
         <h3 className="mt-2 text-sm font-semibold text-gray-900 dark:text-gray-100">No live streams watched</h3>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          You haven't watched any LIVE streams, or they were not included in your TikTok data export.
+          You haven&apos;t watched any LIVE streams, or they were not included in your TikTok data export.
         </p>
       </div>
     </Data_Section_Card>

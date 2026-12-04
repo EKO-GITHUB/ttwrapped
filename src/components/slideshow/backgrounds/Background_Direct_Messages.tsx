@@ -83,7 +83,6 @@ export function Background_Direct_Messages() {
 
     const create_message_path = (): Message_Path => {
       const start_side = Math.random() > 0.5 ? "left" : "right";
-      const padding = 80;
 
       const left_dots = message_dots.filter((d) => d.side === "left");
       const right_dots = message_dots.filter((d) => d.side === "right");

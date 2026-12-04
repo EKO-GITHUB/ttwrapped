@@ -69,12 +69,12 @@ export default function Activity_Map<T>({
 }: Activity_Map_Props<T>) {
   const [open_tooltip, set_open_tooltip] = useState<string | null>(null);
 
-  const { days_by_week, max_count, month_labels, total_count } = useMemo(() => {
+  const { days_by_week, max_count, month_labels } = useMemo(() => {
     const activity_by_day = group_activity_by_day(data, date_field);
     const date_range = get_week_aligned_range(activity_by_day);
 
     if (!date_range) {
-      return { days_by_week: [], max_count: 0, month_labels: [], total_count: 0 };
+      return { days_by_week: [], max_count: 0, month_labels: [] };
     }
 
     const all_days = generate_day_data(date_range.start_date, date_range.end_date, activity_by_day);
@@ -82,9 +82,8 @@ export default function Activity_Map<T>({
     const days_by_week = transpose_weeks_to_days(weeks);
     const max_count = Math.max(...Array.from(activity_by_day.values()));
     const month_labels = generate_month_labels_with_colspan(weeks);
-    const total_count = Array.from(activity_by_day.values()).reduce((a, b) => a + b, 0);
 
-    return { days_by_week, max_count, month_labels, total_count };
+    return { days_by_week, max_count, month_labels };
   }, [data, date_field]);
 
   const color_scheme = COLOR_SCHEMES[color];
@@ -98,6 +97,7 @@ export default function Activity_Map<T>({
       <Tooltip_Provider delayDuration={50}>
         <div className="w-full overflow-x-auto pb-2">
           <table className="mx-auto border-separate border-spacing-[4px]">
+            <caption className="sr-only">{title}</caption>
             <thead>
               <tr>
                 <td className="h-[14px] w-[32px]" />
@@ -278,7 +278,7 @@ function generate_month_labels_with_colspan(weeks: Day_Data[][]): Month_Label[] 
   let current_month = -1;
   let current_colspan = 0;
 
-  weeks.forEach((week, index) => {
+  weeks.forEach((week) => {
     const first_day = week[0];
     if (first_day) {
       const month = first_day.date.getMonth();
