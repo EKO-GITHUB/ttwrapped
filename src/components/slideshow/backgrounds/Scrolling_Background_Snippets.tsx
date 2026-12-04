@@ -38,8 +38,13 @@ export function Scrolling_Background_Snippets() {
 
   const [durations] = useState(() => Array.from({ length: COLUMN_COUNT }, () => 200 + Math.random() * 150));
 
+  // Opacity and blur sit on this untransformed wrapper, not on each snippet: html2canvas-pro 2 leaves out elements with
+  // their own opacity or filter inside a transformed ancestor, so exported images would lose the wall.
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div
+      className="absolute inset-0 overflow-hidden"
+      style={{ opacity: 0.2, filter: "blur(1px)" }}
+    >
       <div
         className="absolute flex"
         style={{
@@ -87,8 +92,6 @@ function Scrolling_Column({ index, background_indices, duration }: Scrolling_Col
         backgroundImage: `url(/slideshow_backgrounds/video_wall/bg-video-wall-${bg_index}.jpg)`,
         backgroundSize: "cover",
         backgroundPosition: "center",
-        opacity: 0.2,
-        filter: "blur(1px)",
       }}
     />
   );

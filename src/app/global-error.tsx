@@ -34,7 +34,7 @@ export default function Global_Error({ error, reset }: { error: Error & { digest
               type="button"
               variant="outline"
               size="lg"
-              onClick={() => window.location.assign("/")}
+              onClick={handle_go_home}
             >
               Go to the home page
             </Button>
@@ -43,4 +43,10 @@ export default function Global_Error({ error, reset }: { error: Error & { digest
       </body>
     </html>
   );
+}
+
+// A full page load on purpose: the root layout failed, and a client-side navigation to the path already shown would
+// leave this error boundary in place.
+function handle_go_home() {
+  window.location.assign(new URL("/", window.location.origin));
 }

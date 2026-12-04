@@ -376,9 +376,11 @@ describe("process_report against a fake GitHub", () => {
 
   test("a report covering sections no issue covers yet files every line in one new issue", async () => {
     const items: Report_Item[] = [
-      ...SECTION_NAMES.slice(0, 4).map(
-        (section): Report_Item => ({ kind: "missing_section", section, received: "null" }),
-      ),
+      ...SECTION_NAMES.slice(0, 4).map((section): Report_Item => ({
+        kind: "missing_section",
+        section,
+        received: "null",
+      })),
       DATE_ITEM,
       FOLLOWER_ITEM,
       { kind: "unknown_section", count: 2 },
@@ -625,9 +627,11 @@ describe("process_report against a fake GitHub", () => {
       fake.add_issue({ body: "x", labels: [], created_at: new Date(clock.now_ms - 2 * HOUR).toISOString() });
     }
     const one_per_slug: Report_Item[] = [
-      ...SECTION_NAMES.slice(0, 5).map(
-        (section): Report_Item => ({ kind: "missing_section", section, received: "null" }),
-      ),
+      ...SECTION_NAMES.slice(0, 5).map((section): Report_Item => ({
+        kind: "missing_section",
+        section,
+        received: "null",
+      })),
       ...SECTION_NAMES.slice(5).map((section): Report_Item => ({ kind: "unknown_key", section, path: [], count: 1 })),
       { kind: "unknown_section", count: 1 },
     ];
@@ -727,9 +731,11 @@ describe("concurrent requests on one warm instance", () => {
 
   test("parallel reports with new rows PATCH an open issue once per cooldown", async () => {
     seed_tracked("comment", [COMMENT_ITEM]);
-    const variants = (["null", "array", "string", "number", "boolean"] as const).map(
-      (received): Report_Item => ({ kind: "missing_section", section: "Comment", received }),
-    );
+    const variants = (["null", "array", "string", "number", "boolean"] as const).map((received): Report_Item => ({
+      kind: "missing_section",
+      section: "Comment",
+      received,
+    }));
 
     await Promise.all(variants.map((item) => run([item])));
     assert.equal(fake.writes().filter((call) => call.method === "PATCH").length, 1);
@@ -796,9 +802,12 @@ function your_activity_leaf_items(): Report_Item[] {
     }
   };
   return leaf_paths(TikTok_Data_Schema.shape["Your Activity"] as z.ZodType, []).flatMap((path) =>
-    (["boolean", "null", "object"] as const).map(
-      (received): Report_Item => ({ kind: "invalid_subsection", section: "Your Activity", path, received }),
-    ),
+    (["boolean", "null", "object"] as const).map((received): Report_Item => ({
+      kind: "invalid_subsection",
+      section: "Your Activity",
+      path,
+      received,
+    })),
   );
 }
 

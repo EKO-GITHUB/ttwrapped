@@ -1,7 +1,8 @@
 "use client";
 
-import { ExternalLink, Instagram, Youtube } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
+import { Instagram_Icon, YouTube_Icon } from "@/components/custom/Brand_Icons";
 import Link_Button from "@/components/custom/Link_Button";
 import { useData_store } from "@/stores/useData_store";
 
@@ -24,7 +25,7 @@ export default function Connected_Accounts() {
             href={instagram_link}
             show_icon={false}
           >
-            <Instagram className="mr-2 h-4 w-4" />
+            <Instagram_Icon className="mr-2 h-4 w-4" />
             Instagram
           </Link_Button>
         )}
@@ -33,7 +34,7 @@ export default function Connected_Accounts() {
             href={youtube_link}
             show_icon={false}
           >
-            <Youtube className="mr-2 h-4 w-4" />
+            <YouTube_Icon className="mr-2 h-4 w-4" />
             YouTube
           </Link_Button>
         )}

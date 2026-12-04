@@ -1,4 +1,5 @@
-import { Bug, ExternalLink, GitFork, Github, Star } from "lucide-react";
+import { Bug, ExternalLink, GitFork, Star } from "lucide-react";
+import { GitHub_Icon } from "@/components/custom/Brand_Icons";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { Button } from "@/components/ui/button";
 
@@ -6,7 +7,7 @@ export default function Open_Source_Section() {
   return (
     <Data_Section_Card
       value="github"
-      icon={<Github className="h-6 w-6" />}
+      icon={<GitHub_Icon className="h-6 w-6" />}
       title="Open Source"
     >
       <div className="space-y-4">
@@ -55,7 +56,7 @@ export default function Open_Source_Section() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Github />
+              <GitHub_Icon />
               View on GitHub
               <ExternalLink />
             </a>

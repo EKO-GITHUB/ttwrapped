@@ -84,13 +84,7 @@ export type Report_Would_Create = {
 };
 
 export type Report_Error_Code =
-  | "bad_request"
-  | "forbidden"
-  | "too_large"
-  | "unsupported_media_type"
-  | "invalid_report"
-  | "busy"
-  | "unavailable";
+  "bad_request" | "forbidden" | "too_large" | "unsupported_media_type" | "invalid_report" | "busy" | "unavailable";
 
 /**
  * Response contract of POST /api/schema-report. Sections are slugs such as "your-activity". `unfiled` counts the

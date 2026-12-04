@@ -512,17 +512,23 @@ describe("issue document", () => {
 
 function all_unknown_key_items(): Report_Item[] {
   const section_schema = TikTok_Data_Schema.shape["Your Activity"] as z.ZodType;
-  const unknown_keys = collect_object_paths(section_schema).map(
-    (path): Report_Item => ({ kind: "unknown_key", section: "Your Activity", path, count: 1 }),
-  );
+  const unknown_keys = collect_object_paths(section_schema).map((path): Report_Item => ({
+    kind: "unknown_key",
+    section: "Your Activity",
+    path,
+    count: 1,
+  }));
   return [...unknown_keys, ...all_invalid_items()];
 }
 
 function all_invalid_items(): Report_Item[] {
   return collect_leaf_paths(TikTok_Data_Schema.shape["Your Activity"] as z.ZodType).flatMap((path) =>
-    (["boolean", "null"] as const).map(
-      (received): Report_Item => ({ kind: "invalid_subsection", section: "Your Activity", path, received }),
-    ),
+    (["boolean", "null"] as const).map((received): Report_Item => ({
+      kind: "invalid_subsection",
+      section: "Your Activity",
+      path,
+      received,
+    })),
   );
 }
 

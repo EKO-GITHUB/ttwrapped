@@ -11,7 +11,7 @@ server route the app adds is the opt-in `/api/schema-report` for format reports 
 
 ## Development Commands
 
-The package manager is pnpm (`packageManager: pnpm@11.17.0` in `package.json`) on Node 24.x. Use `pnpm`, not npm: there
+The package manager is pnpm (`packageManager: pnpm@12.26.0` in `package.json`) on Node 24.x. Use `pnpm`, not npm: there
 is no `package-lock.json`.
 
 ```bash
@@ -36,11 +36,12 @@ A change is done only when all of these pass:
 
 ### Package Manager and Deployment
 
-- `vercel.json` runs install and build through `npx pnpm@11.17.0` because Vercel otherwise picks pnpm by project
+- `vercel.json` runs install and build through `npx pnpm@12.26.0` because Vercel otherwise picks pnpm by project
   creation date. When you change pnpm's version, change `packageManager` in `package.json` and both commands in
   `vercel.json` together.
 - `pnpm-workspace.yaml` holds pnpm settings: `allowBuilds` (packages allowed to run install scripts: esbuild, sharp,
-  unrs-resolver) and `overrides`. Add a package to `allowBuilds` only if it needs its install script.
+  unrs-resolver), `overrides` and `peerDependencyRules` (lets the ESLint plugins `eslint-config-next` uses accept ESLint
+  10 until they list it). Add a package to `allowBuilds` only if it needs its install script.
 - `engines.node` is `24.x`, matching the Node.js version set in the Vercel project.
 
 ### Code Formatting
@@ -88,26 +89,28 @@ pnpm test
 
 ### Core
 
-- **Framework**: Next.js 16.0.10 (App Router)
-- **React**: 19.2.3 (with React Compiler enabled)
-- **TypeScript**: strict, plus `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters`
+- **Framework**: Next.js 16.5.0 (App Router)
+- **React**: 19.3.1 (with React Compiler enabled)
+- **TypeScript**: 6.0, strict, plus `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters`. Pinned to
+  `~6.0` because typescript-eslint (through `eslint-config-next`) supports TypeScript below 6.1
 - **Styling**: Tailwind CSS 4
-- **Package manager**: pnpm 11.17.0, Node 24.x
+- **Package manager**: pnpm 12.26.0, Node 24.x
 
 ### State & Data
 
-- **State Management**: Zustand 5.0.8
-- **Schema Validation**: Zod 4.1.12 (runtime validation)
-- **ZIP Processing**: JSZip 3.10.1
+- **State Management**: Zustand 5.1.0
+- **Schema Validation**: Zod 4.6.7 (runtime validation)
+- **ZIP Processing**: JSZip 3.10.2
 - **Tables**: the app's own `Data_Table` (no table library; see Tables)
 
 ### UI Components
 
 - **Component Library**: shadcn/ui (Radix UI primitives)
-- **Icons**: Lucide React 0.553
-- **Animation**: framer-motion 12 and canvas backgrounds
+- **Icons**: Lucide React 1.x; brand marks (GitHub, Instagram, YouTube) are in `custom/Brand_Icons.tsx`, since Lucide 1
+  has none
+- **Animation**: framer-motion 14 and canvas backgrounds
 - **Carousel**: Embla Carousel 8.6
-- **Slide export**: html2canvas-pro (loaded on demand)
+- **Slide export**: html2canvas-pro 2 (loaded on demand)
 
 ## Project Structure
 
@@ -234,7 +237,8 @@ dashboard. A stat slide is skipped when its source subsection fell back during v
 **Exported images** (`export_slide_as_image.tsx`): each slide is laid out at 432×768 and drawn by html2canvas-pro at
 `EXPORT_SCALE` 2.5 (1080×1920). html2canvas misreads Tailwind v4's `in oklab` gradients and draws seams where a
 repeating gradient tile ends, so slide backgrounds and scrims (`Slide_Scrims.tsx`) use plain rgba/hex gradients with
-`bg-no-repeat`.
+`bg-no-repeat`. html2canvas-pro 2 leaves out an element with its own `opacity` or `filter` inside a transformed
+ancestor, so put those on an untransformed wrapper (as `Scrolling_Background_Snippets.tsx` does).
 
 **Reduced motion**: respect `prefers-reduced-motion` in every animation you add.
 

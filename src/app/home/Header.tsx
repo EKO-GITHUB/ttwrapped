@@ -1,8 +1,7 @@
 import { cn } from "@/lib/utils";
 
 type Header_Props =
-  | { variant: "hero" }
-  | { variant: "compact"; title: string; description?: string; className?: string };
+  { variant: "hero" } | { variant: "compact"; title: string; description?: string; className?: string };
 
 export default function Header(props: Header_Props) {
   if (props.variant === "compact") {

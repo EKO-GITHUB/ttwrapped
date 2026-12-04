@@ -253,15 +253,12 @@ describe("POST /api/schema-report in dry-run mode", () => {
       () =>
         make_request(
           report(
-            Array.from(
-              { length: 51 },
-              (_, index): Report_Item => ({
-                kind: "unknown_key",
-                section: "Your Activity",
-                path: ["Follower", `K${index}`],
-                count: 1,
-              }),
-            ),
+            Array.from({ length: 51 }, (_, index): Report_Item => ({
+              kind: "unknown_key",
+              section: "Your Activity",
+              path: ["Follower", `K${index}`],
+              count: 1,
+            })),
           ),
         ),
       422,

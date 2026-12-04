@@ -1,6 +1,7 @@
-import { Check, GithubIcon } from "lucide-react";
+import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { GitHub_Icon } from "@/components/custom/Brand_Icons";
 import { cn, page_container } from "@/lib/utils";
 
 const FEATURES = ["100% open source", "Privacy-first", "Client-side processing"];
@@ -79,10 +80,7 @@ function Author_Link() {
         <div className="text-sm font-semibold">Murad Tochiev</div>
         <div className="text-xs text-muted-foreground">@EKO-GITHUB</div>
       </div>
-      <GithubIcon
-        className="text-foreground/80"
-        size={18}
-      />
+      <GitHub_Icon className="size-4.5 text-foreground/80" />
     </Link>
   );
 }

@@ -18,13 +18,11 @@ export default function Watch_History_Tab({
 }) {
   const enhanced_watch_history = useMemo(
     () =>
-      watch_history.map(
-        (item): Watch_History_Row => ({
-          ...item,
-          is_liked: liked_links.has(item.Link),
-          is_favorited: favorited_links.has(item.Link),
-        }),
-      ),
+      watch_history.map((item): Watch_History_Row => ({
+        ...item,
+        is_liked: liked_links.has(item.Link),
+        is_favorited: favorited_links.has(item.Link),
+      })),
     [watch_history, liked_links, favorited_links],
   );
 

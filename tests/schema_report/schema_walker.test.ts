@@ -191,9 +191,11 @@ describe("check_report_item rejects forged paths", () => {
   });
 
   test("envelope: more than 5 missing sections, duplicates and a non-solo unrecognised_export", () => {
-    const missing = SECTION_NAMES.slice(0, 6).map(
-      (section): Report_Item => ({ kind: "missing_section", section, received: "undefined" }),
-    );
+    const missing = SECTION_NAMES.slice(0, 6).map((section): Report_Item => ({
+      kind: "missing_section",
+      section,
+      received: "undefined",
+    }));
     assert.equal(is_valid_envelope(missing.slice(0, 5)), true);
     assert.equal(is_valid_envelope(missing), false);
 

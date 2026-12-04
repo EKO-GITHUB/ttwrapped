@@ -173,15 +173,13 @@ describe("build_report", () => {
   });
 
   test("six or more missing sections collapse into unrecognised_export", () => {
-    const all_missing = SECTION_NAMES.map(
-      (section): Schema_Issue => ({
-        section,
-        kind: "missing_section",
-        path: [],
-        expected: ["object"],
-        received: "undefined",
-      }),
-    );
+    const all_missing = SECTION_NAMES.map((section): Schema_Issue => ({
+      section,
+      kind: "missing_section",
+      path: [],
+      expected: ["object"],
+      received: "undefined",
+    }));
     const extra = unknown_key("Your Activity", ["Follower", "X"]);
     assert.deepEqual(build_report([...all_missing, extra]).items, [
       { kind: "unrecognised_export", sections_found: "0" },
