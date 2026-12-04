@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { z } from "zod";
 import type { Report_Item } from "@/lib/schema_report/report_wire_schema";
+import { resolve_path } from "@/lib/schema_report/schema_walker";
 import {
   type Drift_State,
   MAX_BODY_CHARS,
@@ -20,6 +21,7 @@ import {
   render_issue_body,
   render_issue_document,
 } from "@/lib/schema_report/server/issue_document";
+import { STAT_SLIDE_SOURCES } from "@/stores/slide_sources";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 
 const SAMPLE_ITEMS: Report_Item[] = [
@@ -417,6 +419,63 @@ describe("issue document", () => {
         ),
       ),
     );
+  });
+
+  test("the body says which slides the rows skip, and how to reproduce and fix them", () => {
+    const body_for = (slugs: string[], items: Report_Item[], build = "abc1234") =>
+      render_issue_document(merge_state(null, slugs, items, "2026-12-03", build)).body;
+    const line_of = (body: string, prefix: string) => body.split("\n").find((line) => line.startsWith(prefix));
+
+    const watch_history = body_for(["your-activity"], [SAMPLE_ITEMS[0]!, SAMPLE_ITEMS[1]!]);
+    assert.equal(
+      line_of(watch_history, "- Slides skipped:"),
+      "- Slides skipped: Videos, Watch time, Sessions, Daily average, Download size, Overview",
+    );
+    assert.equal(
+      line_of(watch_history, "- Schema as of the last build:"),
+      "- Schema as of the last build: https://github.com/EKO-GITHUB/ttwrapped/blob/abc1234/src/types/TikTok_Data_Schema.ts",
+    );
+    assert.ok(watch_history.includes("run `pnpm schema:check`"));
+    assert.equal(line_of(watch_history, "- Found elsewhere:"), undefined);
+
+    const unknown_only = body_for(["your-activity"], [SAMPLE_ITEMS[1]!], "dev");
+    assert.equal(line_of(unknown_only, "- Slides skipped:"), "- Slides skipped: none");
+    assert.equal(
+      line_of(unknown_only, "- Schema as of the last build:"),
+      "- Schema as of the last build: src/types/TikTok_Data_Schema.ts",
+    );
+
+    const moved = body_for(
+      ["comment", "your-activity"],
+      [
+        { kind: "missing_section", section: "Comment", received: "undefined" },
+        { kind: "found_elsewhere", section: "Comment", path: ["Comments"], found_in: "top_level", fits: true },
+        {
+          kind: "found_elsewhere",
+          section: "Your Activity",
+          path: ["Favorite Videos"],
+          found_in: "Profile",
+          fits: true,
+        },
+      ],
+    );
+    assert.equal(line_of(moved, "- Slides skipped:"), "- Slides skipped: Likes, Comments, Overview");
+    assert.ok(line_of(moved, "- Found elsewhere:")?.includes("`newer_layout_locations` in `src/stores/constants.ts`"));
+    const rows = moved.split("\n").filter((line) => line.includes("[first "));
+    assert.ok(rows[0]?.startsWith("Comment: section missing"), "a section's own row comes before its subsections");
+
+    const unrecognised = body_for(["export-layout"], [{ kind: "unrecognised_export", sections_found: "0" }]);
+    assert.equal(
+      line_of(unrecognised, "- Slides skipped:"),
+      `- Slides skipped: ${STAT_SLIDE_SOURCES.map((slide) => slide.label).join(", ")}`,
+    );
+  });
+
+  test("every subsection a slide reads is in the schema", () => {
+    for (const slide of STAT_SLIDE_SOURCES) {
+      for (const ref of slide.depends_on)
+        assert.ok(resolve_path(ref.section, [ref.subsection]), `${slide.id} ${ref.subsection}`);
+    }
   });
 
   test("a row outside the issue's sections makes the state undecodable", () => {

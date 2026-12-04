@@ -156,6 +156,7 @@ src/
 │   ├── parse_file.ts / validate_sections.ts / build_state.ts
 │   ├── schema_drift.ts              # Schema issues (fallen-back subsections, unknown keys)
 │   ├── generate_slides.ts           # Which slides to show
+│   ├── slide_sources.ts             # Subsections each stat slide reads (no components; the report server uses it)
 │   ├── calculate_stats.ts / calculate_watch_stats.ts
 │   └── calculate_user_profile.ts / profiles.ts  # Personality profiles
 └── types/
@@ -209,7 +210,8 @@ top-level key only the newer layout has are reported under the section in `newer
 
 ### Slideshow System
 
-**Location**: `src/components/slideshow/`, slide list in `src/stores/generate_slides.ts`
+**Location**: `src/components/slideshow/`, slide list in `src/stores/generate_slides.ts` (the subsections each stat
+slide reads are in `src/stores/slide_sources.ts`)
 
 **Controller** (`Story_Slideshow.tsx`):
 
@@ -301,8 +303,10 @@ without the user's click and confirmation, and nothing is sent in demo mode.
 - **GitHub** (`src/lib/schema_report/server/`): an issue, labelled `schema-drift`, covers one or more sections (the
   export layout counts as one), listed in its body marker. A report's lines for sections an issue already covers update
   that issue; all its other lines go into one new issue, so a report is never split across creates. Writes stay within
-  a fixed per-request budget; lines left over are counted as `unfiled` in the response, and the app says so. An open
-  issue by the repo owner labelled `schema-drift` and `schema-drift-paused` is a kill switch.
+  a fixed per-request budget; lines left over are counted as `unfiled` in the response, and the app says so. Below the
+  lines, the body says which slides they skip (from `slide_sources.ts`) and how to fix them: `pnpm schema:check` on a
+  fresh export, the schema file at the last build, and `newer_layout_locations` when a subsection was found elsewhere.
+  An open issue by the repo owner labelled `schema-drift` and `schema-drift-paused` is a kill switch.
 - **Modes** (`server/report_config.ts`):
   - `live`: `VERCEL_ENV=production`, `SCHEMA_REPORT_LIVE=1`, complete GitHub config and a commit SHA.
   - `dry_run`: any non-production environment, including `next dev` and a local `next start` (`VERCEL_ENV` unset). No

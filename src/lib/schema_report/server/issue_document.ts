@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import type { Section_Name } from "@/stores/schema_drift";
+import type { Section_Name, Subsection_Ref } from "@/stores/schema_drift";
+import { STAT_SLIDE_SOURCES } from "@/stores/slide_sources";
 import { render_row } from "../render_rows";
 import {
   EXPORT_LAYOUT_SLUG,
@@ -20,6 +21,7 @@ import {
   Unknown_Count_Schema,
 } from "../report_wire_schema";
 import { describe_expected, fnv1a_64, resolve_path } from "../schema_walker";
+import { PRODUCTION_REPO } from "./report_config";
 
 export const MAX_ROWS = 100;
 /** As many as one report can hold, so a single report is always filed whole. */
@@ -28,6 +30,7 @@ export const MAX_BODY_CHARS = 30000;
 export const MAX_HIDDEN_ROWS = 100;
 const MAX_BUILDS = 10;
 const ROW_TEXT_PAD_LIMIT = 100;
+const SCHEMA_FILE = "src/types/TikTok_Data_Schema.ts";
 
 const MARKER_PATTERN = /^<!-- ttwrapped:schema-drift:v2 sections=([a-z0-9,-]{1,1000}) -->/;
 /** Issues filed before an issue could cover several sections. */
@@ -233,6 +236,10 @@ export function render_issue_body(state: Drift_State): string {
     "```",
     ...(state.hidden.length ? [format_not_shown(state.hidden.length)] : []),
     "",
+    ...render_impact(state.rows),
+    "",
+    ...render_fix_steps(state),
+    "",
     "What the server accepts: src/app/api/schema-report/route.ts",
     `Close as "completed" when fixed (a later build that still fails reopens it once). Close as "not planned" to ignore the rows listed. Don't edit this text; comment instead.`,
     `<!-- ttwrapped-drift-state:v2 ${encode_state(state)} -->`,
@@ -383,18 +390,60 @@ function to_report_item(row: Drift_Row): Report_Item | null {
   }
 }
 
+/** By section, then path with a parent before its children ("Comment: section missing" before "Comment > ..."). */
 function compare_rows(a: Drift_Row, b: Drift_Row): number {
   const by_section = ISSUE_SLUGS.indexOf(a.section) - ISSUE_SLUGS.indexOf(b.section);
   if (by_section) return by_section;
-  const a_key = JSON.stringify(["path" in a ? a.path : [], a.kind]);
-  const b_key = JSON.stringify(["path" in b ? b.path : [], b.kind]);
-  return a_key < b_key ? -1 : a_key > b_key ? 1 : 0;
+  const a_path = "path" in a ? a.path : [];
+  const b_path = "path" in b ? b.path : [];
+  for (const [index, segment] of a_path.entries()) {
+    const other = b_path[index];
+    if (other === undefined) break;
+    if (segment !== other) return segment < other ? -1 : 1;
+  }
+  return a_path.length - b_path.length || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0);
 }
 
 /** "**Ads and data**", "**Profile** and **the export layout**", "**Comment**, **Post** and **Profile**". */
 function format_subject(slugs: string[]): string {
   const names = slugs.map((slug) => `**${section_from_slug(slug) ?? "the export layout"}**`);
   return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
+}
+
+/** What visitors miss: the slides the listed rows skip, and how the app treats the rest. */
+function render_impact(rows: Drift_Row[]): string[] {
+  const skipped = STAT_SLIDE_SOURCES.filter((slide) =>
+    slide.depends_on.some((ref) => rows.some((row) => does_row_skip(row, ref))),
+  );
+  return [
+    "**Impact**",
+    `- Slides skipped: ${skipped.length ? skipped.map((slide) => slide.label).join(", ") : "none"}`,
+    "- A subsection with a missing or mistyped line above is read as empty, as is a missing section; unrecognised fields and sections are ignored.",
+  ];
+}
+
+/** A slide is skipped when a subsection it reads, or that subsection's whole section, fell back. */
+function does_row_skip(row: Drift_Row, ref: Subsection_Ref): boolean {
+  if (row.kind === "unrecognised_export") return true;
+  if (row.section !== section_slug(ref.section)) return false;
+  if (row.kind === "missing_section") return true;
+  return (row.kind === "invalid_subsection" || row.kind === "found_elsewhere") && row.path[0] === ref.subsection;
+}
+
+function render_fix_steps(state: Drift_State): string[] {
+  const build = state.builds.at(-1);
+  const schema =
+    build && build !== "dev" ? `https://github.com/${PRODUCTION_REPO}/blob/${build}/${SCHEMA_FILE}` : SCHEMA_FILE;
+  return [
+    "**To fix**",
+    "- Reproduce: put a fresh TikTok export in `schema_samples/` and run `pnpm schema:check`.",
+    `- Schema as of the last build: ${schema}`,
+    ...(state.rows.some((row) => row.kind === "found_elsewhere")
+      ? [
+          "- Found elsewhere: if TikTok moved it, add the place to `newer_layout_locations` in `src/stores/constants.ts`; if its format differs, update the schema too.",
+        ]
+      : []),
+  ];
 }
 
 function hash_row_identity(kind: string, section: string, path: string[], received: string): string {

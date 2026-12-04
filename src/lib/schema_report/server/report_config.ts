@@ -23,7 +23,8 @@ export type Report_Config = {
 
 type Env = Record<string, string | undefined>;
 
-const PRODUCTION_REPO = "EKO-GITHUB/ttwrapped";
+/** Where TTWrapped's code lives and where production files its issues. */
+export const PRODUCTION_REPO = "EKO-GITHUB/ttwrapped";
 const DEFAULT_PRODUCTION_ORIGIN = "https://ttwrapped.com";
 const LOCAL_ORIGIN = "http://localhost:3000";
 const DEV_BUILD = "dev";
