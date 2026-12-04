@@ -1,115 +1,76 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
+import { Slide_Context, Slide_Entrance, Slide_Label, slide_type } from "@/components/slideshow/Slide_Text";
+import { pluralize } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { useData_store } from "@/stores/useData_store";
 import { Direct_Message_Item } from "@/types/TikTok_Data_Schema";
 
+const MEDALS = ["🥇", "🥈", "🥉"] as const;
+
 export function Slide_Direct_Messages() {
   const direct_message = useData_store((state) => state.direct_message);
-  const is_exporting = useData_store((state) => state.is_exporting);
+  if (!direct_message) return null;
 
-  const top_friends = get_top_chatted_friends(direct_message!["Direct Messages"].ChatHistory);
+  const top_friends = get_top_chatted_friends(direct_message["Direct Messages"].ChatHistory);
 
   if (top_friends.length === 0) {
     return (
       <>
-        <motion.p
-          className="mb-4 text-2xl font-medium opacity-90"
-          {...(!is_exporting && {
-            initial: { opacity: 0, y: -20 },
-            animate: { opacity: 0.9, y: 0 },
-            transition: { duration: 0.5, delay: 0.2 },
-          })}
+        <Slide_Label>Your Top Friends</Slide_Label>
+        <Slide_Entrance
+          as="div"
+          delay={0.25}
         >
-          Your Top Friends
-        </motion.p>
-        <motion.div
-          {...(!is_exporting && {
-            initial: { opacity: 0, scale: 0.5 },
-            animate: { opacity: 0.6, scale: 1 },
-            transition: { duration: 0.5, delay: 0.5 },
-          })}
-        >
-          <MessageCircle className="mb-4 h-20 w-20 opacity-60" />
-        </motion.div>
-        <motion.p
-          className="text-xl opacity-80"
-          {...(!is_exporting && {
-            initial: { opacity: 0 },
-            animate: { opacity: 0.8 },
-            transition: { duration: 0.5, delay: 0.8 },
-          })}
-        >
-          No direct messages found
-        </motion.p>
+          <MessageCircle
+            aria-hidden="true"
+            className="mb-4 size-20 opacity-60"
+          />
+        </Slide_Entrance>
+        <Slide_Context>No direct messages found</Slide_Context>
       </>
     );
   }
 
   return (
     <>
-      <motion.p
-        className="mb-4 text-2xl font-medium opacity-90"
-        {...(!is_exporting && {
-          initial: { opacity: 0, y: -20 },
-          animate: { opacity: 0.9, y: 0 },
-          transition: { duration: 0.5, delay: 0.2 },
-        })}
-      >
-        Your Top Friends
-      </motion.p>
-      <motion.p
-        className="mb-2 text-lg opacity-70"
-        {...(!is_exporting && {
-          initial: { opacity: 0 },
-          animate: { opacity: 0.7 },
-          transition: { duration: 0.5, delay: 0.4 },
-        })}
+      <Slide_Label>Your Top Friends</Slide_Label>
+      <Slide_Context
+        delay={0.2}
+        className="mb-6"
       >
         Who you chatted most with
-      </motion.p>
+      </Slide_Context>
 
-      <div className="w-full max-w-lg space-y-4 px-6">
+      <ol className="grid w-full max-w-sm gap-3">
         {top_friends.map((friend, index) => (
-          <motion.div
+          <Slide_Entrance
+            as="li"
             key={friend.name}
-            className="flex items-center gap-4 rounded-xl bg-slate-800/80 p-4 backdrop-blur-sm"
-            {...(!is_exporting && {
-              initial: { opacity: 0, x: -50, scale: 0.8 },
-              animate: { opacity: 1, x: 0, scale: 1 },
-              transition: {
-                duration: 0.5,
-                delay: 0.6 + index * 0.2,
-                type: "spring",
-                bounce: 0.3,
-              },
-            })}
+            delay={0.4 + index * 0.15}
+            className="flex items-center gap-4 rounded-xl bg-slate-800/80 p-4 text-left"
           >
-            <motion.div
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 text-2xl font-bold"
-              {...(!is_exporting && {
-                initial: { rotate: -180, scale: 0 },
-                animate: { rotate: 0, scale: 1 },
-                transition: {
-                  duration: 0.6,
-                  delay: 0.8 + index * 0.2,
-                  type: "spring",
-                  bounce: 0.5,
-                },
-              })}
+            <span
+              aria-hidden="true"
+              className="grid size-12 shrink-0 place-items-center rounded-full bg-white/20 text-2xl"
             >
-              {index === 0 ? "🥇" : index === 1 ? "🥈" : "🥉"}
-            </motion.div>
-            <div className="flex-1 text-left">
-              <p className="text-base font-semibold">{friend.name}</p>
-              <p className="text-sm opacity-80">
-                {friend.message_count} message{friend.message_count !== 1 ? "s" : ""}
-              </p>
-            </div>
-          </motion.div>
+              {MEDALS[index]}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span
+                title={friend.name}
+                className={cn("line-clamp-2 font-semibold wrap-anywhere", slide_type.body)}
+              >
+                {friend.name}
+              </span>
+              <span className={cn("block tabular-nums", slide_type.body)}>
+                {pluralize(friend.message_count, "message", "messages")}
+              </span>
+            </span>
+          </Slide_Entrance>
         ))}
-      </div>
+      </ol>
     </>
   );
 }
@@ -123,8 +84,6 @@ function get_top_chatted_friends(chat_history: Record<string, Direct_Message_Ite
       const message_date = new Date(message.Date);
       return !isNaN(message_date.getTime()) && message_date >= one_year_ago;
     });
-
-    console.log(name, recent_messages.length);
 
     return {
       name: name.replaceAll("Chat History with ", "").replaceAll(":", ""),

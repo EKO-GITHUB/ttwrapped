@@ -46,18 +46,23 @@ describe("format_decimal", () => {
 });
 
 describe("format_compact", () => {
-  test("matches the slideshow's former format_number", () => {
+  test("shortens big numbers to at most one decimal", () => {
     assert.equal(format_compact(0), "0");
     assert.equal(format_compact(999), "999");
     assert.equal(format_compact(12.6), "13");
-    assert.equal(format_compact(1000), "1.0K");
     assert.equal(format_compact(1250), "1.3K");
     assert.equal(format_compact(12345), "12.3K");
     assert.equal(format_compact(1500000), "1.5M");
   });
 
-  test("rolls over to the next unit instead of printing 1000.0K", () => {
-    assert.equal(format_compact(999950), "1.0M");
+  test("drops a trailing .0", () => {
+    assert.equal(format_compact(1000), "1K");
+    assert.equal(format_compact(50000), "50K");
+    assert.equal(format_compact(123100), "123.1K");
+  });
+
+  test("rolls over to the next unit instead of printing 1000K", () => {
+    assert.equal(format_compact(999950), "1M");
   });
 });
 

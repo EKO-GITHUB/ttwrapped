@@ -68,19 +68,19 @@ export default function Schema_Report_Dialog({
     >
       <DialogContent
         ref={content_ref}
-        className="max-h-[90dvh] overflow-y-auto outline-none sm:max-w-2xl"
+        className="max-h-[90dvh] overflow-y-auto outline-none sm:max-w-xl"
         onOpenAutoFocus={handle_open_auto_focus}
         onCloseAutoFocus={on_close_auto_focus}
       >
         <DialogHeader>
           <DialogTitle>Send a format report?</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-base/7">
             Part of your export didn&apos;t match what TTWrapped expects, probably because TikTok changed its export
             format. You can send the report below to the developer so it can be fixed.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-2 text-sm text-muted-foreground">
+        <div className="grid gap-3 text-base/7 text-muted-foreground">
           <p>
             <strong className="text-foreground">What&apos;s sent:</strong> the problems listed below, described only by
             TikTok section and field names that TTWrapped already knows and data types such as text or number, plus
@@ -112,8 +112,8 @@ export default function Schema_Report_Dialog({
               <li key={get_envelope_key(item)}>{render_row(item)}</li>
             ))}
           </ul>
-          {omitted_count > 0 && <p className="text-xs text-muted-foreground">+{omitted_count} more not included</p>}
-          <p className="text-xs text-muted-foreground">The server adds the app version and the date.</p>
+          {omitted_count > 0 && <p className="text-sm text-muted-foreground">+{omitted_count} more not included</p>}
+          <p className="text-sm text-muted-foreground">The server adds the app version and the date.</p>
         </div>
 
         <details className="text-sm">
@@ -129,7 +129,7 @@ export default function Schema_Report_Dialog({
           <p
             role="status"
             aria-live="polite"
-            className={cn("text-sm font-medium", !status_message && "sr-only")}
+            className={cn("text-base font-medium", !status_message && "sr-only")}
           >
             {status_message}
           </p>

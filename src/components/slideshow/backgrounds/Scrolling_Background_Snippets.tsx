@@ -1,8 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useState } from "react";
+import { useSlide_Motion_Paused } from "@/components/slideshow/useSlide_Motion_Paused";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
+import { cn } from "@/lib/utils";
 import { useData_store } from "@/stores/useData_store";
 
 const TOTAL_BACKGROUNDS = 93;
@@ -69,11 +70,12 @@ export function Scrolling_Background_Snippets() {
 function Scrolling_Column({ index, background_indices, duration }: Scrolling_Column_Props) {
   const is_exporting = useData_store((state) => state.is_exporting);
   const reduced_motion = useReduced_Motion();
+  const is_paused = useSlide_Motion_Paused();
 
   const direction = index % 2 === 0 ? -1 : 1;
   const total_height = SNIPPETS_PER_COLUMN * (SNIPPET_HEIGHT + SNIPPET_GAP);
 
-  const [random_offset] = useState(() => Math.random() * total_height * direction);
+  const [start_fraction] = useState(() => Math.random());
 
   const render_snippet = (bg_index: number, key: string) => (
     <div
@@ -91,41 +93,33 @@ function Scrolling_Column({ index, background_indices, duration }: Scrolling_Col
     />
   );
 
+  const is_still = is_exporting || reduced_motion;
+
   return (
     <div
       className="relative flex-shrink-0"
       style={{ width: "115px" }}
     >
-      {!is_exporting && !reduced_motion ? (
-        <motion.div
-          className="flex flex-col"
-          style={{ gap: `${SNIPPET_GAP}px` }}
-          initial={{ y: 0 }}
-          animate={{
-            y: direction === -1 ? -total_height : total_height,
-          }}
-          transition={{
-            duration: duration,
-            repeat: Infinity,
-            repeatType: "loop",
-            ease: "linear",
-          }}
-        >
-          {background_indices.map((bg_index, i) => render_snippet(bg_index, `a-${i}`))}
-          {background_indices.map((bg_index, i) => render_snippet(bg_index, `b-${i}`))}
-        </motion.div>
-      ) : (
-        <div
-          className="flex flex-col"
-          style={{
-            gap: `${SNIPPET_GAP}px`,
-            transform: `translateY(${random_offset}px)`,
-          }}
-        >
-          {background_indices.map((bg_index, i) => render_snippet(bg_index, `a-${i}`))}
-          {background_indices.map((bg_index, i) => render_snippet(bg_index, `b-${i}`))}
-        </div>
-      )}
+      <div
+        className={cn(
+          "flex flex-col",
+          !is_still && (direction === -1 ? "animate-video-wall-up" : "animate-video-wall-down"),
+        )}
+        style={{
+          gap: `${SNIPPET_GAP}px`,
+          paddingBottom: `${SNIPPET_GAP}px`,
+          ...(is_still
+            ? { transform: `translateY(${start_fraction * total_height * direction}px)` }
+            : {
+                animationDuration: `${duration}s`,
+                animationDelay: `${-start_fraction * duration}s`,
+                animationPlayState: is_paused ? "paused" : "running",
+              }),
+        }}
+      >
+        {background_indices.map((bg_index, i) => render_snippet(bg_index, `a-${i}`))}
+        {background_indices.map((bg_index, i) => render_snippet(bg_index, `b-${i}`))}
+      </div>
     </div>
   );
 }

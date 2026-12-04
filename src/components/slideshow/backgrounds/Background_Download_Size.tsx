@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
+import { type Canvas_Frame, useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
 type Data_Column = {
   x: number;
@@ -17,19 +17,18 @@ const hex_chars = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "
 
 export function Background_Download_Size() {
   const columns_ref = useRef<Data_Column[]>([]);
+  const layout_size_ref = useRef({ width: 0, height: 0 });
 
-  const draw = (ctx: CanvasRenderingContext2D) => {
-    const canvas = ctx.canvas;
-
-    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+  const draw = (ctx: CanvasRenderingContext2D, frame: Readonly<Canvas_Frame>) => {
+    const layout_size = layout_size_ref.current;
+    if (layout_size.width !== frame.width || layout_size.height !== frame.height) {
+      layout_size_ref.current = { width: frame.width, height: frame.height };
       columns_ref.current = [];
     }
 
     if (columns_ref.current.length === 0) {
       const column_width = 20;
-      const column_count = Math.ceil(canvas.width / column_width);
+      const column_count = Math.ceil(frame.width / column_width);
 
       const get_random_character = () =>
         Math.random() < 0.6
@@ -46,7 +45,7 @@ export function Background_Download_Size() {
 
         for (let j = 0; j < char_count; j++) {
           characters.push(get_random_character());
-          y_positions.push(j * 20 - Math.random() * canvas.height);
+          y_positions.push(j * 20 - Math.random() * frame.height);
           opacity_values.push(0);
         }
 
@@ -64,7 +63,7 @@ export function Background_Download_Size() {
     }
 
     ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, frame.width, frame.height);
 
     const draw_column = (column: Data_Column) => {
       ctx.font = "14px 'Courier New', monospace";
@@ -72,7 +71,7 @@ export function Background_Download_Size() {
 
       for (let i = 0; i < column.characters.length; i++) {
         const y = column.y_positions[i];
-        if (y === undefined || y < 0 || y > canvas.height) continue;
+        if (y === undefined || y < 0 || y > frame.height) continue;
 
         const distance_from_lead = i === 0 ? 0 : i;
         const opacity = Math.max(0, 1 - distance_from_lead * 0.05);
@@ -111,7 +110,7 @@ export function Background_Download_Size() {
         const y = current_y + column.speed;
         column.y_positions[i] = y;
 
-        if (y > canvas.height + 100) {
+        if (y > frame.height + 100) {
           column.y_positions[i] = i > 0 ? (column.y_positions[i - 1] ?? 0) - 20 : -20;
           column.characters[i] = get_random_character();
         }
@@ -125,22 +124,22 @@ export function Background_Download_Size() {
 
     const draw_data_bars = () => {
       const bar_count = 8;
-      const bar_width = canvas.width / bar_count;
+      const bar_width = frame.width / bar_count;
 
       for (let i = 0; i < bar_count; i++) {
         const x = i * bar_width;
-        const height = (Math.sin(Date.now() * 0.001 + i) * 0.5 + 0.5) * 60 + 20;
+        const height = (Math.sin(frame.time + i) * 0.5 + 0.5) * 60 + 20;
 
-        const gradient = ctx.createLinearGradient(x, canvas.height, x, canvas.height - height);
+        const gradient = ctx.createLinearGradient(x, frame.height, x, frame.height - height);
         gradient.addColorStop(0, "rgba(0, 255, 100, 0.15)");
         gradient.addColorStop(1, "rgba(0, 255, 100, 0)");
 
         ctx.fillStyle = gradient;
-        ctx.fillRect(x, canvas.height - height, bar_width - 2, height);
+        ctx.fillRect(x, frame.height - height, bar_width - 2, height);
 
         ctx.strokeStyle = "rgba(0, 255, 100, 0.3)";
         ctx.lineWidth = 1;
-        ctx.strokeRect(x, canvas.height - height, bar_width - 2, height);
+        ctx.strokeRect(x, frame.height - height, bar_width - 2, height);
       }
     };
 
@@ -156,7 +155,7 @@ export function Background_Download_Size() {
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0"
+      className="absolute inset-0 size-full"
     />
   );
 }

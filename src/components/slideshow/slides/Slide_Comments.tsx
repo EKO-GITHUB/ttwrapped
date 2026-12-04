@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Animated_Number } from "@/components/slideshow/Animated_Number";
+import { Slide_Context, Slide_Hero, Slide_Label } from "@/components/slideshow/Slide_Text";
 import { format_compact } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import { Comment } from "@/types/TikTok_Data_Schema";
@@ -9,7 +9,6 @@ import { Comment } from "@/types/TikTok_Data_Schema";
 export function Slide_Comments() {
   const comment = useData_store((state) => state.comment);
   const stats = useData_store((state) => state.stats);
-  const is_exporting = useData_store((state) => state.is_exporting);
 
   if (!comment || !stats) return null;
 
@@ -18,101 +17,21 @@ export function Slide_Comments() {
 
   return (
     <>
-      <motion.p
-        className="mb-4 text-lg font-medium opacity-80"
-        {...(!is_exporting && {
-          initial: { opacity: 0, y: -20 },
-          animate: { opacity: 0.8, y: 0 },
-          transition: { duration: 0.5, delay: 0.2 },
-        })}
-      >
-        Comments Posted
-      </motion.p>
-      <motion.p
-        className="mb-4 text-7xl font-bold"
-        {...(!is_exporting && {
-          initial: { opacity: 0, scale: 0.5 },
-          animate: { opacity: 1, scale: 1 },
-          transition: { duration: 0.6, delay: 0.4, type: "spring", bounce: 0.3 },
-        })}
-      >
-        <motion.span
-          {...(!is_exporting && {
-            animate: { scale: [1, 1.05, 1] },
-            transition: { duration: 2, repeat: Infinity, repeatDelay: 1 },
-          })}
-        >
-          <Animated_Number
-            value={count}
-            duration={1.8}
-            format={format_compact}
-          />
-        </motion.span>
-      </motion.p>
-      <motion.p
-        className="text-xl opacity-80"
-        {...(!is_exporting && {
-          initial: { opacity: 0 },
-          animate: { opacity: 0.8 },
-          transition: { duration: 0.5, delay: 1.5 },
-        })}
-      >
-        {count > 100 ? "You love to share your thoughts!" : "Quality over quantity"}
-      </motion.p>
-      {top_emoji && (
-        <motion.div
-          className="mt-6 space-y-2"
-          {...(!is_exporting && {
-            initial: { opacity: 0, y: 20 },
-            animate: { opacity: 1, y: 0 },
-            transition: { duration: 0.5, delay: 2.0 },
-          })}
-        >
-          <motion.p
-            className="text-lg opacity-60"
-            {...(!is_exporting && {
-              initial: { opacity: 0 },
-              animate: { opacity: 0.6 },
-              transition: { duration: 0.5, delay: 2.2 },
-            })}
-          >
-            Your favorite emoji
-          </motion.p>
-          <motion.p
-            className="text-6xl"
-            {...(!is_exporting && {
-              initial: { opacity: 0, scale: 0.5, rotate: -180 },
-              animate: { opacity: 1, scale: 1, rotate: 0 },
-              transition: { duration: 0.8, delay: 2.4, type: "spring", bounce: 0.5 },
-            })}
-          >
-            <motion.span
-              {...(!is_exporting && {
-                animate: { rotate: [0, -10, 10, -10, 0] },
-                transition: { duration: 2, repeat: Infinity, repeatDelay: 2 },
-              })}
-            >
-              {top_emoji.emoji}
-            </motion.span>
-          </motion.p>
-          <motion.p
-            className="text-sm opacity-50"
-            {...(!is_exporting && {
-              initial: { opacity: 0 },
-              animate: { opacity: 0.5 },
-              transition: { duration: 0.5, delay: 2.8 },
-            })}
-          >
-            used{" "}
-            <Animated_Number
-              value={top_emoji.count}
-              duration={1.2}
-              format={format_compact}
-            />{" "}
-            times
-          </motion.p>
-        </motion.div>
-      )}
+      <Slide_Label>Comments Posted</Slide_Label>
+      <Slide_Hero>
+        <Animated_Number
+          value={count}
+          duration={1.8}
+          format={format_compact}
+        />
+      </Slide_Hero>
+      <Slide_Context>
+        {top_emoji
+          ? `Your go-to emoji: ${top_emoji.emoji}`
+          : count > 100
+            ? "You love to share your thoughts!"
+            : "Quality over quantity"}
+      </Slide_Context>
     </>
   );
 }

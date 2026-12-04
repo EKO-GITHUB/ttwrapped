@@ -1,41 +1,56 @@
 "use client";
 
 import React from "react";
+import { Edge_Scrim, TEXT_SCRIM } from "@/components/slideshow/Slide_Scrims";
 import { cn } from "@/lib/utils";
 import type { Slide } from "@/stores/types";
 
-const EXPORT_WIDTH = 1080 / 2.5;
-const EXPORT_HEIGHT = 1920 / 2.5;
+/** Laid out at 432×768 CSS pixels and drawn at 2.5×, so each image is 1080×1920, the size of a phone story. */
+export const EXPORT_SCALE = 2.5;
+const EXPORT_WIDTH = 1080 / EXPORT_SCALE;
+const EXPORT_HEIGHT = 1920 / EXPORT_SCALE;
 const ANIMATION_SETTLE_TIME = 500;
 const EXPORT_QUALITY = 1.0;
+
+/** Slides drawn on a light background, with dark text around them (the same slides as in the story). */
+export const LIGHT_SLIDE_IDS = new Set(["welcome"]);
+
+/** Slides whose background is busy at the bottom, so their logo goes at the top of the image. */
+const TOP_LOGO_SLIDE_IDS = new Set(["daily_avg", "download_size"]);
 
 function Slide_Export_Wrapper({
   background,
   content,
-  invert_colors,
-  logo_position = "bottom",
+  is_light,
+  logo_position,
 }: {
   background: React.ReactNode;
   content: React.ReactNode;
-  invert_colors: boolean;
-  logo_position?: "top" | "bottom";
+  is_light: boolean;
+  logo_position: "top" | "bottom";
 }) {
   const logo_section = (
     <div
       className={cn("relative z-10 flex items-center justify-center gap-2", logo_position === "top" ? "pt-4" : "pb-4")}
     >
-      <Logo />
-      <span className={cn("text-sm font-semibold opacity-90", invert_colors ? "text-black" : "text-white")}>
-        TTWrapped
+      <span className={cn("flex items-center gap-2 rounded-full px-3 py-1.5", is_light && "bg-white")}>
+        <Logo />
+        <span className={cn("text-sm font-semibold", is_light ? "text-black" : "text-white")}>TTWrapped</span>
       </span>
     </div>
   );
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden">
+    <div className="@container relative flex h-full w-full flex-col overflow-hidden">
       <div className="absolute z-0 h-full w-full">{background}</div>
+      {!is_light && <Edge_Scrim side={logo_position} />}
       {logo_position === "top" && logo_section}
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center text-white">
+      <div
+        className={cn(
+          "relative z-10 flex flex-1 flex-col items-center justify-center px-6 py-6 text-center text-white",
+          !is_light && TEXT_SCRIM,
+        )}
+      >
         {content}
       </div>
       {logo_position === "bottom" && logo_section}
@@ -66,8 +81,8 @@ export async function export_slide_as_image(slide: Slide, index: number): Promis
       <Slide_Export_Wrapper
         background={slide.background}
         content={slide.content}
-        invert_colors={index == 1}
-        logo_position={index == 5 || index == 6 ? "top" : "bottom"}
+        is_light={LIGHT_SLIDE_IDS.has(slide.id)}
+        logo_position={TOP_LOGO_SLIDE_IDS.has(slide.id) ? "top" : "bottom"}
       />,
     );
 
@@ -78,7 +93,7 @@ export async function export_slide_as_image(slide: Slide, index: number): Promis
     convert_lab_colors_to_rgb(container);
 
     const canvas = await html2canvas(container, {
-      scale: 1,
+      scale: EXPORT_SCALE,
       useCORS: true,
       allowTaint: true,
       backgroundColor: "#000000",
@@ -91,9 +106,15 @@ export async function export_slide_as_image(slide: Slide, index: number): Promis
       },
     });
 
-    const blob = await new Promise<Blob>((resolve) => {
-      canvas.toBlob((blob) => resolve(blob!), "image/png", EXPORT_QUALITY);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error("The browser could not encode the image"))),
+        "image/png",
+        EXPORT_QUALITY,
+      );
     });
+    canvas.width = 0;
+    canvas.height = 0;
 
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");

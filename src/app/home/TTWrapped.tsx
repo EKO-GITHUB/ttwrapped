@@ -89,8 +89,8 @@ export default function TTWrapped() {
       <div className={view_container}>
         <Header
           variant="compact"
-          title="Your Wrapped is Ready!"
-          description="What would you like to do next?"
+          title="That's a wrap!"
+          description="Ready to explore your full analytics?"
           className="mx-auto w-full max-w-lg"
         />
         <Slideshow_Complete />

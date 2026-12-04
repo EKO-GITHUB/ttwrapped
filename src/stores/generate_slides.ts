@@ -1,6 +1,5 @@
 import React from "react";
 import { Background_Comments } from "@/components/slideshow/backgrounds/Background_Comments";
-import { Background_Complete } from "@/components/slideshow/backgrounds/Background_Complete";
 import { Background_Daily_Avg } from "@/components/slideshow/backgrounds/Background_Daily_Avg";
 import { Background_Direct_Messages } from "@/components/slideshow/backgrounds/Background_Direct_Messages";
 import { Background_Download_Size } from "@/components/slideshow/backgrounds/Background_Download_Size";
@@ -12,7 +11,6 @@ import { Background_Videos } from "@/components/slideshow/backgrounds/Background
 import { Background_Watch_Time } from "@/components/slideshow/backgrounds/Background_Watch_Time";
 import { Background_Welcome } from "@/components/slideshow/backgrounds/Background_Welcome";
 import { Slide_Comments } from "@/components/slideshow/slides/Slide_Comments";
-import { Slide_Complete } from "@/components/slideshow/slides/Slide_Complete";
 import { Slide_Daily_Average } from "@/components/slideshow/slides/Slide_Daily_Average";
 import { Slide_Direct_Messages } from "@/components/slideshow/slides/Slide_Direct_Messages";
 import { Slide_Likes } from "@/components/slideshow/slides/Slide_Likes";
@@ -39,7 +37,6 @@ const FAVORITE_VIDEOS: Subsection_Ref = { section: "Your Activity", subsection: 
 const SHARE_HISTORY: Subsection_Ref = { section: "Your Activity", subsection: "Share History" };
 const COMMENTS: Subsection_Ref = { section: "Comment", subsection: "Comments" };
 const DIRECT_MESSAGES: Subsection_Ref = { section: "Direct Message", subsection: "Direct Messages" };
-const PROFILE_INFO: Subsection_Ref = { section: "Profile", subsection: "Profile Info" };
 const POSTS: Subsection_Ref = { section: "Post", subsection: "Posts" };
 
 const STAT_SLIDES: Stat_Slide_Definition[] = [
@@ -66,11 +63,14 @@ const STAT_SLIDES: Stat_Slide_Definition[] = [
     id: "overview",
     background: Background_Overview,
     content: Slide_Overview,
-    depends_on: [WATCH_HISTORY, LIKE_LIST, FAVORITE_VIDEOS, SHARE_HISTORY, COMMENTS, PROFILE_INFO, POSTS],
+    depends_on: [WATCH_HISTORY, LIKE_LIST, FAVORITE_VIDEOS, SHARE_HISTORY, COMMENTS, POSTS],
   },
 ];
 
-/** Skips every stat slide whose source data fell back. Returns no slides when no stat slide is left. */
+/**
+ * Skips every stat slide whose source data fell back. Returns no slides when no stat slide is left. The story ends on
+ * its last stat slide (normally Overview, the recap); the completion view then hands off to the dashboard.
+ */
 export function generate_slides(schema_issues: Schema_Issue[]): Slide[] {
   const stat_slides = STAT_SLIDES.filter((slide) =>
     slide.depends_on.every((ref) => !did_subsection_fall_back(schema_issues, ref)),
@@ -81,7 +81,6 @@ export function generate_slides(schema_issues: Schema_Issue[]): Slide[] {
   return [
     create_slide("welcome", Background_Welcome, Slide_Welcome),
     ...stat_slides.map((slide) => create_slide(slide.id, slide.background, slide.content)),
-    create_slide("complete", Background_Complete, Slide_Complete),
   ];
 }
 

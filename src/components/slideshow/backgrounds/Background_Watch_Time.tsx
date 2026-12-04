@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
+import { type Canvas_Frame, useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
 type Time_Orb = {
   x: number;
@@ -30,13 +30,11 @@ export function Background_Watch_Time() {
   const clock_hands_ref = useRef<Clock_Hand[]>([]);
   const frame_count_ref = useRef<number>(0);
 
-  const draw = (ctx: CanvasRenderingContext2D) => {
-    const canvas = ctx.canvas;
-
+  const draw = (ctx: CanvasRenderingContext2D, frame: Readonly<Canvas_Frame>) => {
     if (orbs_ref.current.length === 0) {
       const create_orb = (): Time_Orb => ({
-        x: Math.random() * canvas.width,
-        y: canvas.height + Math.random() * 100,
+        x: Math.random() * frame.width,
+        y: frame.height + Math.random() * 100,
         vx: (Math.random() - 0.5) * 0.5,
         vy: -(Math.random() * 0.8 + 0.3),
         size: Math.random() * 40 + 20,
@@ -51,8 +49,8 @@ export function Background_Watch_Time() {
 
     if (clock_hands_ref.current.length === 0) {
       const create_clock_hand = (): Clock_Hand => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
+        x: Math.random() * frame.width,
+        y: Math.random() * frame.height,
         angle: Math.random() * Math.PI * 2,
         rotation_speed: (Math.random() - 0.5) * 0.015,
         size: Math.random() * 50 + 40,
@@ -67,23 +65,21 @@ export function Background_Watch_Time() {
     const clock_hands = clock_hands_ref.current;
     frame_count_ref.current++;
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
     for (let i = orbs.length - 1; i >= 0; i--) {
       const orb = orbs[i];
       if (!orb) continue;
       orb.x += orb.vx;
       orb.y += orb.vy;
 
-      const distance_from_center_x = Math.abs(orb.x - canvas.width / 2);
+      const distance_from_center_x = Math.abs(orb.x - frame.width / 2);
       orb.vx += (Math.random() - 0.5) * 0.02;
-      orb.vx += (distance_from_center_x / canvas.width - 0.5) * -0.01;
+      orb.vx += (distance_from_center_x / frame.width - 0.5) * -0.01;
 
       if (orb.y < -orb.size * 2)
         orbs[i] = {
           ...orb,
-          x: Math.random() * canvas.width,
-          y: canvas.height + Math.random() * 100,
+          x: Math.random() * frame.width,
+          y: frame.height + Math.random() * 100,
           vx: (Math.random() - 0.5) * 0.5,
           vy: -(Math.random() * 0.8 + 0.3),
           size: Math.random() * 40 + 20,
@@ -92,8 +88,8 @@ export function Background_Watch_Time() {
           phase: Math.random() * Math.PI * 2,
           pulse_speed: Math.random() * 0.02 + 0.01,
         };
-      if (orb.x < -orb.size) orb.x = canvas.width + orb.size;
-      if (orb.x > canvas.width + orb.size) orb.x = -orb.size;
+      if (orb.x < -orb.size) orb.x = frame.width + orb.size;
+      if (orb.x > frame.width + orb.size) orb.x = -orb.size;
     }
 
     clock_hands.forEach((hand) => (hand.angle += hand.rotation_speed));
@@ -196,11 +192,9 @@ export function Background_Watch_Time() {
   const { canvasRef } = useCanvasAnimation(draw);
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 h-full w-full bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-950"
-      />
-    </div>
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 size-full bg-[linear-gradient(to_bottom_right,#0f172a,#1e3a8a,#1e1b4b)]"
+    />
   );
 }

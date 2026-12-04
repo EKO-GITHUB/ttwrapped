@@ -1,49 +1,35 @@
 "use client";
 
-import { useRef } from "react";
-import { Background_Panel } from "@/components/slideshow/backgrounds/Background_Panel";
-import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
+import { type Canvas_Frame, useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
-const start_time = Date.now();
+const GRID_SIZE = 20;
+const DOT_RADIUS = 1.5;
+const LOOP_SECONDS = 5;
 
 export function Background_Welcome() {
-  const startTimeRef = useRef<number>(start_time);
-
-  const draw = (ctx: CanvasRenderingContext2D) => {
-    const canvas = ctx.canvas;
-    const grid_size = 20;
-    const dot_radius = 1.5;
-    const animation_duration = 5000;
-
-    const elapsed = Date.now() - startTimeRef.current;
-    const progress = (elapsed % animation_duration) / animation_duration;
-
-    const offset_x = -40 + 40 * progress;
-    const offset_y = -40 + 40 * progress;
-
-    ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.fillStyle = "black";
-    for (let x = offset_x; x < canvas.width; x += grid_size) {
-      for (let y = offset_y; y < canvas.height; y += grid_size) {
-        ctx.beginPath();
-        ctx.arc(x, y, dot_radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  };
-
-  const { canvasRef } = useCanvasAnimation(draw);
+  const { canvasRef } = useCanvasAnimation(draw_dot_grid);
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 h-full w-full"
-      />
-
-      <Background_Panel className="bg-slate-800" />
-    </div>
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 size-full bg-white"
+    />
   );
+}
+
+function draw_dot_grid(ctx: CanvasRenderingContext2D, frame: Readonly<Canvas_Frame>) {
+  const progress = (frame.time % LOOP_SECONDS) / LOOP_SECONDS;
+  const offset = -2 * GRID_SIZE + 2 * GRID_SIZE * progress;
+
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, frame.width, frame.height);
+
+  ctx.fillStyle = "black";
+  for (let x = offset; x < frame.width; x += GRID_SIZE) {
+    for (let y = offset; y < frame.height; y += GRID_SIZE) {
+      ctx.beginPath();
+      ctx.arc(x, y, DOT_RADIUS, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 }

@@ -3,6 +3,36 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The Wrapped story is framed as a 9:16 card on screens wide and tall enough to hold one; smaller ones show it full-bleed. */
+@custom-variant story-frame {
+  @media (min-width: 48rem) and (min-height: 40rem) {
+    @slot;
+  }
+}
+
+@theme {
+  --animate-video-wall-up: video-wall-up linear infinite;
+  --animate-video-wall-down: video-wall-down linear infinite;
+
+  @keyframes video-wall-up {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  @keyframes video-wall-down {
+    from {
+      transform: translateY(-50%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
+import { type Canvas_Frame, useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
 type Node = {
   x: number;
@@ -31,15 +31,13 @@ export function Background_Sessions() {
 
   const cluster_colors = ["#FF0080", "#00F2EA", "#FE2C55", "#25F4EE", "#FFD700", "#9D4EDD"] as const;
 
-  const draw = (ctx: CanvasRenderingContext2D) => {
-    const canvas = ctx.canvas;
-
+  const draw = (ctx: CanvasRenderingContext2D, frame: Readonly<Canvas_Frame>) => {
     if (clusters_ref.current.length === 0) {
       const cluster_count = 25;
       const padding = 50;
       clusters_ref.current = Array.from({ length: cluster_count }, (_, i) => ({
-        x: padding + Math.random() * (canvas.width - padding * 2),
-        y: padding + Math.random() * (canvas.height - padding * 2),
+        x: padding + Math.random() * (frame.width - padding * 2),
+        y: padding + Math.random() * (frame.height - padding * 2),
         radius: 80 + Math.random() * 40,
         color: cluster_colors[i % cluster_colors.length] ?? cluster_colors[0],
         pulse: 0,
@@ -187,11 +185,9 @@ export function Background_Sessions() {
   const { canvasRef } = useCanvasAnimation(draw);
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 h-full w-full bg-gradient-to-br from-gray-900 via-slate-900 to-black"
-      />
-    </div>
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 size-full bg-[linear-gradient(to_bottom_right,#111827,#0f172a,#000000)]"
+    />
   );
 }

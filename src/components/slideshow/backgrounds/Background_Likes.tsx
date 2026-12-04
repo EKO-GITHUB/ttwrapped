@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
+import { type Canvas_Frame, useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
 type Particle = {
   x: number;
@@ -23,14 +23,7 @@ export function Background_Likes() {
   const has_burst_ref = useRef(false);
   const last_emission_ref = useRef<number>(0);
 
-  const draw = (ctx: CanvasRenderingContext2D, timestamp: number) => {
-    const canvas = ctx.canvas;
-
-    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-
+  const draw = (ctx: CanvasRenderingContext2D, frame: Readonly<Canvas_Frame>) => {
     const particles = particles_ref.current;
     const gravity = 0.3;
     const friction = 0.99;
@@ -59,8 +52,8 @@ export function Background_Likes() {
 
     if (!has_burst_ref.current) {
       const burst_count = 80;
-      const center_x = canvas.width / 2;
-      const center_y = canvas.height / 2;
+      const center_x = frame.width / 2;
+      const center_y = frame.height / 2;
 
       for (let i = 0; i < burst_count; i++) {
         particles.push(create_particle(center_x, center_y, true));
@@ -70,10 +63,10 @@ export function Background_Likes() {
     }
 
     const emission_interval = 300;
-    if (timestamp - last_emission_ref.current > emission_interval) {
-      const spawn_x = Math.random() * canvas.width;
+    if (frame.count - last_emission_ref.current > emission_interval) {
+      const spawn_x = Math.random() * frame.width;
       particles.push(create_particle(spawn_x, -20, false));
-      last_emission_ref.current = timestamp;
+      last_emission_ref.current = frame.count;
     }
 
     const draw_heart = (ctx: CanvasRenderingContext2D, x: number, y: number, size: number, rotation: number) => {
@@ -135,13 +128,12 @@ export function Background_Likes() {
         p.lifetime += 1;
         p.opacity = 1 - p.lifetime / p.max_lifetime;
 
-        if (p.lifetime >= p.max_lifetime || p.y > canvas.height + 50) {
+        if (p.lifetime >= p.max_lifetime || p.y > frame.height + 50) {
           particles.splice(i, 1);
         }
       }
     };
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     update_particles();
     particles.forEach(draw_particle);
   };
@@ -151,7 +143,7 @@ export function Background_Likes() {
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 bg-gradient-to-br from-pink-500 via-purple-600 to-indigo-700"
+      className="absolute inset-0 size-full bg-[linear-gradient(to_bottom_right,#db2777,#7e22ce,#3730a3)]"
     />
   );
 }

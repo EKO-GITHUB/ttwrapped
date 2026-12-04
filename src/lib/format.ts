@@ -5,11 +5,7 @@
 
 const count_formatter = new Intl.NumberFormat("en-US");
 const decimal_formatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-const compact_formatter = new Intl.NumberFormat("en-US", {
-  notation: "compact",
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
+const compact_formatter = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const date_formatters = {
   medium: new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }),
   long: new Intl.DateTimeFormat("en-US", { dateStyle: "long" }),
@@ -40,7 +36,7 @@ export function format_decimal(value: number | string): string {
   return number === null ? String(value) : decimal_formatter.format(number);
 }
 
-/** Short form for big numbers, as on the slides: 999 → "999", 1250 → "1.3K", 1500000 → "1.5M". */
+/** Short form for big numbers, as on the slides: 999 → "999", 1250 → "1.3K", 50000 → "50K", 1500000 → "1.5M". */
 export function format_compact(value: number): string {
   if (Math.abs(value) < 1000) return String(Math.round(value));
   return compact_formatter.format(value);

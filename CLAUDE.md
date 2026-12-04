@@ -206,21 +206,33 @@ Partial validation allowed (some sections can fail while others succeed).
 
 **Controller** (`Story_Slideshow.tsx`):
 
-- Auto-advances every 5 seconds; the progress bar is driven by requestAnimationFrame
-- Pointer: left third (previous), center (pause), right third (next). The zones are labelled buttons
+- Auto-advances; each slide lasts by its word count (words ÷ 3 s + 2 s, 5–15 s). The progress bar is driven by
+  requestAnimationFrame and stops while paused or while the tab is hidden
+- Pointer: left third (previous), center (pause), right third (next). The zones are labelled buttons, and a visible
+  Pause/Play button sits next to Close
+- Pausing (`useSlide_Motion_Paused`) also stops canvas loops, the video wall and count-ups
+- On screens at least 768 px wide and 640 px tall (the `story-frame` variant) the story is a centered 9:16 frame
+- Slide text uses the type scale in `Slide_Text.tsx` (`slide_type`: hero, title, context, body)
 - Keyboard: Left/Right arrows navigate, Space pauses, Escape closes
 - The slideshow is a modal `role="dialog"`: it takes focus on open, keeps Tab inside, and announces the slide number
   through an `aria-live` region
 
 **Slides**: Welcome, then the stat slides (videos, watch time, sessions, daily average, download size, likes, comments,
-shares, direct messages, overview/personality), then Complete. A stat slide is skipped when its source subsection fell
-back during validation; with no stat slide left, `Slideshow_Validation_Error` is shown instead.
+shares, direct messages, overview/personality). The story ends on Overview; the Complete view then leads to the
+dashboard. A stat slide is skipped when its source subsection fell back during validation; with no stat slide left,
+`Slideshow_Validation_Error` is shown instead.
+
+**Exported images** (`export_slide_as_image.tsx`): each slide is laid out at 432×768 and drawn by html2canvas-pro at
+`EXPORT_SCALE` 2.5 (1080×1920). html2canvas misreads Tailwind v4's `in oklab` gradients and draws seams where a
+repeating gradient tile ends, so slide backgrounds and scrims (`Slide_Scrims.tsx`) use plain rgba/hex gradients with
+`bg-no-repeat`.
 
 **Reduced motion**: respect `prefers-reduced-motion` in every animation you add.
 
 - framer-motion: the slideshow is wrapped in `MotionConfig reducedMotion="user"`
-- Canvas backgrounds: read `useReduced_Motion()`, draw `REDUCED_MOTION_FRAMES` frames (from `useCanvasAnimation.tsx`)
-  so the scene is laid out, then stop
+- Canvas backgrounds: `useCanvasAnimation.tsx` sizes each canvas from its own element at the device pixel ratio (the
+  export scale when exporting) and, under reduced motion, draws `REDUCED_MOTION_FRAMES` frames so the scene is laid
+  out, then stops
 - CSS: use Tailwind's `motion-safe:` / `motion-reduce:` variants
 
 **User Profile Categorization** (`src/stores/calculate_user_profile.ts`, `profiles.ts`):
