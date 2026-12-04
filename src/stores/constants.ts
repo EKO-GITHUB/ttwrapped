@@ -38,3 +38,61 @@ export const section_configs: Section_Config[] = [
   { key: "tiktok_live", data_key: "Tiktok Live", schema: Tiktok_Live_Schema },
   { key: "your_activity", data_key: "Your Activity", schema: Your_Activity_Schema },
 ];
+
+type Newer_Layout_Locations = {
+  [S in keyof TikTok_Data]?: { [K in keyof TikTok_Data[S] & string]?: string[] };
+};
+
+/**
+ * TikTok's newer export layout (first seen in December 2026) regroups the sections above. For each subsection it
+ * moved, the top-level keys newer exports keep it under, in order of preference. Validation reads a subsection from
+ * its own section first, so older exports work unchanged. Subsections not listed stay in their own section.
+ */
+export const newer_layout_locations: Newer_Layout_Locations = {
+  "Ads and data": {
+    "Ad Interests": ["Your Activity"],
+    "Instant Form Ads Responses": ["Your Activity"],
+    "Off TikTok Activity": ["Your Activity", "Profile And Settings"],
+  },
+  "App Settings": {
+    "Block List": ["Profile And Settings"],
+    Settings: ["Profile And Settings"],
+  },
+  "Income Plus Wallet Transactions": {
+    "Transaction History": ["Income+ Wallet"],
+  },
+  Profile: {
+    "AI-Moji": ["Profile And Settings"],
+    AISelfImage: ["Profile And Settings"],
+    Autofill: ["Profile And Settings"],
+    "Profile Info": ["Profile And Settings"],
+  },
+  "Tiktok Live": {
+    "Go Live History": ["TikTok Live"],
+    "Go Live Settings": ["TikTok Live"],
+    "Watch Live Comment": ["TikTok Live"],
+    "Watch Live History": ["TikTok Live"],
+    "Watch Live Settings": ["TikTok Live"],
+  },
+  "Your Activity": {
+    Collection: ["Likes and Favorites"],
+    "Favorite Collection": ["Likes and Favorites"],
+    "Favorite Comment": ["Likes and Favorites"],
+    "Favorite Effects": ["Likes and Favorites"],
+    "Favorite Hashtags": ["Likes and Favorites"],
+    "Favorite Location": ["Likes and Favorites"],
+    "Favorite Sounds": ["Likes and Favorites"],
+    "Favorite Videos": ["Likes and Favorites"],
+    Follower: ["Profile And Settings"],
+    Following: ["Profile And Settings"],
+    "Like List": ["Likes and Favorites"],
+  },
+};
+
+/** The section that unrecognised keys directly under a top-level key only the newer layout has are reported under. */
+export const newer_layout_owners: Record<string, keyof TikTok_Data> = {
+  "Income+ Wallet": "Income Plus Wallet Transactions",
+  "Likes and Favorites": "Your Activity",
+  "Profile And Settings": "Profile",
+  "TikTok Live": "Tiktok Live",
+};

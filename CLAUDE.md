@@ -200,6 +200,13 @@ The store (`src/stores/useData_store.ts`, types in `src/stores/types.ts`) holds:
 
 Partial validation allowed (some sections can fail while others succeed).
 
+TikTok's newer export layout (first seen in December 2026) moves subsections under other top-level keys: "Profile And
+Settings", "Likes and Favorites", "TikTok Live", "Income+ Wallet", and the Ads and data subsections under "Your
+Activity". `newer_layout_locations` in `src/stores/constants.ts` maps where each moved subsection lives; validation reads
+it from its own section first, then from those keys, so both layouts load into the same store fields. Schema issues
+(and so `schema:check` output and format reports) always use the schema's section names; unknown keys directly under a
+top-level key only the newer layout has are reported under the section in `newer_layout_owners`.
+
 ### Slideshow System
 
 **Location**: `src/components/slideshow/`, slide list in `src/stores/generate_slides.ts`

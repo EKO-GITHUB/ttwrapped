@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Section_Config, section_configs } from "./constants";
+import { Section_Config, newer_layout_locations, newer_layout_owners, section_configs } from "./constants";
 import {
   Issue_Collector,
   add_issue,
@@ -15,9 +15,10 @@ import { Validated_Sections } from "./types";
 
 /**
  * Validates a parsed TikTok export section by section, and within a section subsection by subsection.
- * A subsection that does not match the schema is replaced by an empty value of the right shape; a section is
- * only invalid when it is missing or not an object. Every difference is reported in `schema_issues`.
- * Pure: no browser APIs and no store access.
+ * A subsection is read from its own section or, in TikTok's newer layout, from where that layout keeps it
+ * (`newer_layout_locations`). A subsection that does not match the schema is replaced by an empty value of the right
+ * shape; a section is only invalid when none of it can be found. Every difference is reported in `schema_issues`,
+ * under the schema's section names. Pure: no browser APIs and no store access.
  */
 export function validate_sections(parsed_data: unknown): Validated_Sections {
   const collector: Issue_Collector = new Map();
@@ -25,12 +26,12 @@ export function validate_sections(parsed_data: unknown): Validated_Sections {
   const section_state: Record<string, unknown> = {};
 
   for (const config of section_configs) {
-    const section_data = validate_section(config, root[config.data_key], collector);
+    const section_data = validate_section(config, root, collector);
     section_state[config.key] = section_data;
     section_state[`${config.key}_is_valid`] = section_data !== null;
   }
 
-  report_unknown_sections(root, collector);
+  report_unknown_keys(root, collector);
 
   return {
     ...(section_state as Omit<Validated_Sections, "schema_issues">),
@@ -40,24 +41,31 @@ export function validate_sections(parsed_data: unknown): Validated_Sections {
 
 function validate_section(
   config: Section_Config,
-  raw_section: unknown,
+  root: Record<string, unknown>,
   collector: Issue_Collector,
 ): Record<string, unknown> | null {
-  if (!is_plain_object(raw_section)) {
+  const subsections = Object.entries(config.schema.shape).map(([subsection, schema]) => ({
+    subsection,
+    schema,
+    found: find_subsection(root, config.data_key, subsection),
+  }));
+
+  const own_section = root[config.data_key];
+  if (!is_plain_object(own_section) && subsections.every(({ found }) => !found)) {
     add_issue(collector, {
       section: config.data_key,
       kind: "missing_section",
       path: [],
       expected: ["object"],
-      received: get_json_type_name(raw_section),
+      received: get_json_type_name(own_section),
     });
     return null;
   }
 
   const section_data: Record<string, unknown> = {};
 
-  for (const [subsection, schema] of Object.entries(config.schema.shape)) {
-    const value = raw_section[subsection];
+  for (const { subsection, schema, found } of subsections) {
+    const value = found?.value;
     const result = z.safeParse(schema, value);
 
     if (result.success) {
@@ -67,16 +75,36 @@ function validate_section(
       const issues = describe_zod_issues(config.data_key, subsection, schema, value, result.error.issues);
       issues.forEach((issue) => add_issue(collector, issue));
     }
-  }
 
-  find_unknown_keys(config.data_key, config.schema, raw_section).forEach((issue) => add_issue(collector, issue));
+    find_unknown_keys(config.data_key, schema, value).forEach((issue) =>
+      add_issue(collector, { ...issue, path: [subsection, ...issue.path] }),
+    );
+  }
 
   return section_data;
 }
 
-function report_unknown_sections(root: Record<string, unknown>, collector: Issue_Collector) {
-  const known_sections = new Set<string>(section_configs.map((config) => config.data_key));
-  const unknown_sections = Object.keys(root).filter((key) => !known_sections.has(key));
+/** The subsection from its own section, else from where the newer layout keeps it; null when the export has neither. */
+function find_subsection(
+  root: Record<string, unknown>,
+  section: string,
+  subsection: string,
+): { value: unknown } | null {
+  const locations: Partial<Record<string, Partial<Record<string, string[]>>>> = newer_layout_locations;
+  for (const key of [section, ...(locations[section]?.[subsection] ?? [])]) {
+    const container = root[key];
+    if (is_plain_object(container) && Object.hasOwn(container, subsection)) return { value: container[subsection] };
+  }
+  return null;
+}
+
+/**
+ * Reports unknown top-level keys, and unknown keys directly under every known top-level key: under a top-level key
+ * only the newer layout has, they are reported under the section that owns it (`newer_layout_owners`).
+ */
+function report_unknown_keys(root: Record<string, unknown>, collector: Issue_Collector) {
+  const known_keys = get_known_keys();
+  const unknown_sections = Object.keys(root).filter((key) => !known_keys.has(key));
   const names = name_unknown_keys(unknown_sections);
 
   unknown_sections.forEach((key, index) =>
@@ -88,4 +116,40 @@ function report_unknown_sections(root: Record<string, unknown>, collector: Issue
       received: get_json_type_name(root[key]),
     }),
   );
+
+  for (const [key, { section, subsections }] of known_keys) {
+    const container = root[key];
+    if (!is_plain_object(container)) continue;
+
+    const unknown_keys = Object.keys(container).filter((child) => !subsections.has(child));
+    const child_names = name_unknown_keys(unknown_keys);
+    unknown_keys.forEach((child, index) =>
+      add_issue(collector, {
+        section,
+        kind: "unknown_key",
+        path: [child_names[index] ?? "*"],
+        expected: ["undefined"],
+        received: get_json_type_name(container[child]),
+      }),
+    );
+  }
+}
+
+/** Every top-level key either layout uses, with the section it is reported under and the subsections it can hold. */
+function get_known_keys(): Map<string, { section: string; subsections: Set<string> }> {
+  const known_keys = new Map<string, { section: string; subsections: Set<string> }>();
+  const add = (key: string, section: string, subsections: string[]) => {
+    const entry = known_keys.get(key) ?? { section, subsections: new Set<string>() };
+    subsections.forEach((subsection) => entry.subsections.add(subsection));
+    known_keys.set(key, entry);
+  };
+
+  for (const config of section_configs) add(config.data_key, config.data_key, Object.keys(config.schema.shape));
+  for (const [key, section] of Object.entries(newer_layout_owners)) add(key, section, []);
+  for (const [section, moved] of Object.entries(newer_layout_locations)) {
+    for (const [subsection, keys] of Object.entries(moved ?? {})) {
+      for (const key of keys ?? []) add(key, newer_layout_owners[key] ?? section, [subsection]);
+    }
+  }
+  return known_keys;
 }

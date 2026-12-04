@@ -95,7 +95,8 @@ export const Settings_Schema = z.object({
 export const App_Settings_Schema = z.object({
   "Block List": Block_List_Schema,
   Settings: Settings_Schema,
-  UserThirdPlatformInformation: z.record(z.string(), z.unknown()),
+  /** Left out of newer exports, which list connected platforms in Profile Info > ProfileMap > PlatformInfo. */
+  UserThirdPlatformInformation: z.record(z.string(), z.unknown()).optional(),
 });
 export type App_Settings = z.infer<typeof App_Settings_Schema>;
 
@@ -107,7 +108,8 @@ export const Comment_Item_Schema = z.object({
   date: z.string(),
   comment: z.string(),
   photo: z.string(),
-  url: z.string(),
+  /** Left out of newer exports. */
+  url: z.string().optional(),
 });
 export type Comment_Item = z.infer<typeof Comment_Item_Schema>;
 
@@ -326,7 +328,8 @@ export const Shopping_Cart_Item_Schema = z.object({
 export type Shopping_Cart_Item = z.infer<typeof Shopping_Cart_Item_Schema>;
 
 export const Shopping_Cart_List_Schema = z.object({
-  ShoppingCart: z.array(Shopping_Cart_Item_Schema),
+  /** Newer exports write null for an empty cart. */
+  ShoppingCart: z.array(Shopping_Cart_Item_Schema).nullable(),
 });
 
 export const Vouchers_Schema = z.object({
@@ -407,7 +410,8 @@ export const Watch_Live_Settings_Schema = z.object({
 export const Tiktok_Live_Schema = z.object({
   "Go Live History": Go_Live_History_Schema,
   "Go Live Settings": Go_Live_Settings_Schema,
-  "Watch Live Comment": z.record(z.string(), z.unknown()),
+  /** Left out of newer exports, which keep LIVE comments in Watch Live History. */
+  "Watch Live Comment": z.record(z.string(), z.unknown()).optional(),
   "Watch Live History": Watch_Live_History_Schema,
   "Watch Live Settings": Watch_Live_Settings_Schema,
 });
@@ -633,6 +637,10 @@ export type Your_Activity = z.infer<typeof Your_Activity_Schema>;
 // Main TikTok Data Schema
 // ============================================================================
 
+/**
+ * The export in TikTok's older layout. Newer exports keep some of these subsections under other top-level keys;
+ * `newer_layout_locations` in src/stores/constants.ts maps where.
+ */
 export const TikTok_Data_Schema = z.object({
   "Ads and data": Ads_And_Data_Schema,
   "App Settings": App_Settings_Schema,

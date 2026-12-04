@@ -19,7 +19,7 @@ export default function Shopping() {
   }
 
   const browsing_history = tiktok_shop["Product Browsing History"].ProductBrowsingHistories;
-  const cart_items = tiktok_shop["Shopping Cart List"].ShoppingCart;
+  const cart_items = tiktok_shop["Shopping Cart List"].ShoppingCart ?? [];
 
   if (browsing_history.length === 0 && cart_items.length === 0) {
     return <No_Data />;

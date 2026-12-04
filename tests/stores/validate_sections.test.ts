@@ -1,0 +1,156 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
+import { newer_layout_locations, newer_layout_owners, section_configs } from "@/stores/constants";
+import { is_plain_object } from "@/stores/schema_drift";
+import { validate_sections } from "@/stores/validate_sections";
+
+type Export = Record<string, Record<string, unknown>>;
+
+/** Where a real export in TikTok's newer layout (December 2026) keeps the subsections of the older layout. */
+const NEWER_LAYOUT: Record<string, [string, string][]> = {
+  "Your Activity": [
+    ["Ads and data", "Ad Interests"],
+    ["Ads and data", "Instant Form Ads Responses"],
+    ["Ads and data", "Off TikTok Activity"],
+  ],
+  "Profile And Settings": [
+    ["Profile", "AI-Moji"],
+    ["Profile", "AISelfImage"],
+    ["Profile", "Autofill"],
+    ["App Settings", "Block List"],
+    ["Your Activity", "Follower"],
+    ["Your Activity", "Following"],
+    ["Ads and data", "Off TikTok Activity"],
+    ["Profile", "Profile Info"],
+    ["App Settings", "Settings"],
+  ],
+  "Likes and Favorites": [
+    ["Your Activity", "Collection"],
+    ["Your Activity", "Favorite Collection"],
+    ["Your Activity", "Favorite Comment"],
+    ["Your Activity", "Favorite Effects"],
+    ["Your Activity", "Favorite Hashtags"],
+    ["Your Activity", "Favorite Location"],
+    ["Your Activity", "Favorite Sounds"],
+    ["Your Activity", "Favorite Videos"],
+    ["Your Activity", "Like List"],
+  ],
+  "TikTok Live": [
+    ["Tiktok Live", "Go Live History"],
+    ["Tiktok Live", "Go Live Settings"],
+    ["Tiktok Live", "Watch Live History"],
+    ["Tiktok Live", "Watch Live Settings"],
+  ],
+  "Income+ Wallet": [["Income Plus Wallet Transactions", "Transaction History"]],
+};
+
+const OLDER_ONLY_SECTIONS = [
+  "Ads and data",
+  "App Settings",
+  "Income Plus Wallet Transactions",
+  "Profile",
+  "Tiktok Live",
+];
+
+describe("validate_sections", () => {
+  test("reads an older export without issues", () => {
+    const result = validate_sections(create_older_export());
+    assert.deepEqual(result.schema_issues, []);
+    for (const config of section_configs) assert.equal(result[`${config.key}_is_valid`], true, config.data_key);
+  });
+
+  test("reads the same data from an export in the newer layout", () => {
+    const older = create_older_export();
+    const { schema_issues: older_issues, ...older_sections } = validate_sections(older);
+    const { schema_issues, ...newer_sections } = validate_sections(to_newer_layout(older));
+
+    assert.deepEqual(older_issues, []);
+    assert.deepEqual(schema_issues, []);
+    assert.deepEqual(newer_sections, older_sections);
+  });
+
+  test("reports unknown keys under a newer top-level key under the section that owns it", () => {
+    const newer = to_newer_layout(create_older_export());
+    newer["Profile And Settings"]!.ProfileViews = { ProfileViewList: [] };
+    newer["Likes and Favorites"]!["Favorite Drama"] = {};
+
+    const { schema_issues } = validate_sections(newer);
+    assert.deepEqual(
+      schema_issues.map(({ section, kind, path }) => ({ section, kind, path })),
+      [
+        { section: "Your Activity", kind: "unknown_key", path: ["Favorite Drama"] },
+        { section: "Profile", kind: "unknown_key", path: ["ProfileViews"] },
+      ],
+    );
+  });
+
+  test("a section is missing only when none of its subsections is anywhere", () => {
+    const newer = to_newer_layout(create_older_export());
+    delete newer["Income+ Wallet"];
+    delete newer["Likes and Favorites"];
+
+    const result = validate_sections(newer);
+    assert.equal(result.income_plus_wallet_transactions_is_valid, false);
+    assert.equal(result.your_activity_is_valid, true);
+    assert.deepEqual(
+      result.schema_issues
+        .filter((issue) => issue.kind !== "unknown_key")
+        .map(({ section, kind, path }) => `${kind} ${section} ${path.join(" > ")}`)
+        .sort(),
+      [
+        "missing_section Income Plus Wallet Transactions ",
+        ...NEWER_LAYOUT["Likes and Favorites"]!.map(
+          ([, subsection]) => `invalid_subsection Your Activity ${subsection}`,
+        ),
+      ].sort(),
+    );
+  });
+
+  test("accepts the null that newer exports write for an empty shopping cart", () => {
+    const newer = to_newer_layout(create_older_export());
+    newer["TikTok Shop"]!["Shopping Cart List"] = { ShoppingCart: null };
+
+    const result = validate_sections(newer);
+    assert.deepEqual(result.schema_issues, []);
+    assert.equal(result.tiktok_shop?.["Shopping Cart List"].ShoppingCart, null);
+  });
+
+  test("every top-level key of the newer layout is reported under a section", () => {
+    const sections = new Set<string>(section_configs.map((config) => config.data_key));
+    for (const moved of Object.values(newer_layout_locations)) {
+      for (const keys of Object.values(moved)) {
+        for (const key of keys ?? []) assert.ok(sections.has(key) || key in newer_layout_owners, key);
+      }
+    }
+  });
+});
+
+/** The demo export without what newer exports leave out (and older exports may have), so both layouts hold the same data. */
+function create_older_export(): Export {
+  const data = structuredClone(generate_demo_data()) as unknown as Export;
+  delete data["App Settings"]!.UserThirdPlatformInformation;
+  delete data["Tiktok Live"]!["Watch Live Comment"];
+  for (const comment of get_list(data, "Comment", "Comments", "CommentsList")) delete comment.url;
+  return data;
+}
+
+function to_newer_layout(older: Export): Export {
+  const newer = structuredClone(older);
+  for (const section of OLDER_ONLY_SECTIONS) delete newer[section];
+  for (const [key, moved] of Object.entries(NEWER_LAYOUT)) {
+    const container = newer[key] ?? {};
+    for (const [section, subsection] of moved) {
+      container[subsection] = structuredClone(older[section]![subsection]);
+      if (section === "Your Activity") delete newer[section]![subsection];
+    }
+    newer[key] = container;
+  }
+  return newer;
+}
+
+function get_list(data: Export, ...path: string[]): Record<string, unknown>[] {
+  const value = path.reduce<unknown>((current, key) => (is_plain_object(current) ? current[key] : undefined), data);
+  assert.ok(Array.isArray(value), path.join(" > "));
+  return value.filter(is_plain_object);
+}
