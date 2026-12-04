@@ -1,12 +1,12 @@
 "use client";
 
+import { motion } from "framer-motion";
+import { Clock, Heart, Layers, LucideIcon, MessageCircle, Play, Share2, UserPlus, Users } from "lucide-react";
+import Image from "next/image";
 import { format_number } from "@/components/slideshow/format_number";
 import { get_profile_definition } from "@/components/slideshow/slides/slide_overview/get_profile_definition";
 import { calculate_user_profile } from "@/stores/calculate_user_profile";
 import { useData_store } from "@/stores/useData_store";
-import { motion } from "framer-motion";
-import { Clock, Heart, Layers, LucideIcon, MessageCircle, Play, Share2, UserPlus, Users } from "lucide-react";
-import Image from "next/image";
 
 export function Slide_Overview() {
   const stats = useData_store((state) => state.stats);

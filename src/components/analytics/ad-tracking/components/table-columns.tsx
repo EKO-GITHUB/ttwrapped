@@ -1,7 +1,7 @@
+import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { ColumnDef } from "@tanstack/react-table";
 import Date_Display from "@/components/custom/Date_Display";
 import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
-import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { Off_TikTok_Activity_DataList } from "@/types/TikTok_Data_Schema";
 
 export const activity_table_columns: ColumnDef<Off_TikTok_Activity_DataList>[] = [

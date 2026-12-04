@@ -1,9 +1,9 @@
 "use client";
 
-import { useData_store } from "@/stores/useData_store";
-import { Direct_Message_Item } from "@/types/TikTok_Data_Schema";
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
+import { useData_store } from "@/stores/useData_store";
+import { Direct_Message_Item } from "@/types/TikTok_Data_Schema";
 
 export function Slide_Direct_Messages() {
   const direct_message = useData_store((state) => state.direct_message);

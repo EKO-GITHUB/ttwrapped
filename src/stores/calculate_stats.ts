@@ -1,5 +1,5 @@
-import { All_Stats, App_State } from "@/stores/types";
 import { calculate_watch_stats } from "@/stores/calculate_watch_stats";
+import { All_Stats, App_State } from "@/stores/types";
 
 export function calculate_stats(section_state: Partial<App_State>): All_Stats {
   const one_year_ago = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);

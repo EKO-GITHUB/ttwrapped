@@ -1,15 +1,15 @@
-import { social_columns } from "./table-columns";
 import { Users } from "lucide-react";
-import Stat_Card from "./Stat_Card";
-import { Your_Activity } from "@/types/TikTok_Data_Schema";
 import Activity_Table from "@/components/analytics/shared/Activity_Table";
+import { Your_Activity } from "@/types/TikTok_Data_Schema";
+import Stat_Card from "./Stat_Card";
+import { social_columns } from "./table-columns";
 
 export default function Social_Tab({ activity }: { activity: Your_Activity }) {
   const followers = activity.Follower.FansList;
   const following = activity.Following.Following;
 
   return (
-    <div className="animate-in fade-in space-y-6 duration-300">
+    <div className="animate-in space-y-6 duration-300 fade-in">
       <div className="grid gap-4 sm:grid-cols-2">
         <Stat_Card
           icon={<Users className="h-5 w-5" />}

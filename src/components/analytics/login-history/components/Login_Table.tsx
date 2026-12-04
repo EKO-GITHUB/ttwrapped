@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { flexRender, getCoreRowModel, getPaginationRowModel, useReactTable } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, History } from "lucide-react";
-import { login_history_table_columns } from "./table-columns";
-import Filter_Bar from "./Filter_Bar";
+import { useMemo, useState } from "react";
 import { Login_History_Item } from "@/types/TikTok_Data_Schema";
+import Filter_Bar from "./Filter_Bar";
+import { login_history_table_columns } from "./table-columns";
 
 export default function Login_Table({ login_history }: { login_history: Login_History_Item[] }) {
   const [selected_device, set_selected_device] = useState<string>("all");

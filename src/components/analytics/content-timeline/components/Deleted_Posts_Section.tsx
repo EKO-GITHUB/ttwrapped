@@ -61,9 +61,7 @@ export default function Deleted_Posts_Section({ deleted_posts }: { deleted_posts
                           {has_title && String(post_obj.Title).trim() !== "" && (
                             <p className="text-sm text-gray-700 dark:text-gray-300">{String(post_obj.Title)}</p>
                           )}
-                          {!has_title && (
-                            <p className="text-sm italic text-gray-400">No title available</p>
-                          )}
+                          {!has_title && <p className="text-sm text-gray-400 italic">No title available</p>}
                         </div>
                       </div>
 

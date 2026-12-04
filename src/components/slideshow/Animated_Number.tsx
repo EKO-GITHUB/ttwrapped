@@ -1,8 +1,8 @@
 "use client";
 
-import { useData_store } from "@/stores/useData_store";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect } from "react";
+import { useData_store } from "@/stores/useData_store";
 
 export function Animated_Number({
   value,

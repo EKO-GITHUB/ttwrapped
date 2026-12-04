@@ -1,8 +1,8 @@
 "use client";
 
 import { MessageSquare } from "lucide-react";
-import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import Activity_Map from "@/components/custom/Activity_Map";
+import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Comments_Table from "./components/Comments_Table";
@@ -17,7 +17,7 @@ export default function Comment_History() {
   }
 
   const comments = comment.Comments.CommentsList.sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
   );
 
   if (comments.length === 0) return <No_Comments />;

@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -9,8 +8,9 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, MessageSquare } from "lucide-react";
-import { comments_table_columns } from "./Comments_Table_Columns";
+import { useMemo } from "react";
 import { Comment_Item } from "@/types/TikTok_Data_Schema";
+import { comments_table_columns } from "./Comments_Table_Columns";
 
 export default function Comments_Table({ comments }: { comments: Comment_Item[] }) {
   const columns = useMemo(() => comments_table_columns, []);

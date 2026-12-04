@@ -1,11 +1,11 @@
 "use client";
 
+import { useRef, useState } from "react";
 import Schema_Report_Dialog, { Report_Issue_Links } from "@/components/custom/Schema_Report_Dialog";
 import { Button } from "@/components/ui/button";
 import { build_report_details } from "@/lib/schema_report/build_report";
 import { can_retry_report, get_outcome_message } from "@/lib/schema_report/send_report";
 import { useData_store } from "@/stores/useData_store";
-import { useRef, useState } from "react";
 
 /**
  * "Report to developer", inside the schema drift notice. Rendered only when reporting is enabled for this build, not

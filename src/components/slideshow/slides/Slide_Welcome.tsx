@@ -1,7 +1,7 @@
 "use client";
 
-import { useData_store } from "@/stores/useData_store";
 import { motion } from "framer-motion";
+import { useData_store } from "@/stores/useData_store";
 
 const one_year_ago = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
 const formatted_date = one_year_ago.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });

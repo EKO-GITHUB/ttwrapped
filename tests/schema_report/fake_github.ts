@@ -1,5 +1,5 @@
-import type { Github_Config } from "@/lib/schema_report/server/report_config";
 import { createHash, generateKeyPairSync } from "node:crypto";
+import type { Github_Config } from "@/lib/schema_report/server/report_config";
 
 export type Fake_Issue = {
   number: number;

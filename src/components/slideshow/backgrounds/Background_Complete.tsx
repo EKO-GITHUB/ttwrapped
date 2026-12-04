@@ -1,7 +1,7 @@
 "use client";
 
-import { useData_store } from "@/stores/useData_store";
 import React, { useEffect, useRef } from "react";
+import { useData_store } from "@/stores/useData_store";
 
 type Star = {
   x: number;

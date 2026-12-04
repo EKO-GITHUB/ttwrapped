@@ -1,8 +1,8 @@
 "use client";
 
+import React from "react";
 import { cn } from "@/lib/utils";
 import type { Slide } from "@/stores/types";
-import React from "react";
 
 const EXPORT_WIDTH = 1080 / 2.5;
 const EXPORT_HEIGHT = 1920 / 2.5;

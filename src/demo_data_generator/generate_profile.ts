@@ -1,5 +1,5 @@
-import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { faker } from "@faker-js/faker/locale/en";
+import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 
 export function generate_profile() {
   const profile: TikTok_Data["Profile"] = {

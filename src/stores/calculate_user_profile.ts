@@ -44,7 +44,6 @@ export function calculate_user_profile(
   shares: number,
   posts: number,
 ): User_Profile_Metrics {
-
   const consumption_score = videos_watched + watch_hours * 100;
 
   const engagement_absolute = likes + comments * 10 + favorites * 2;

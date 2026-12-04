@@ -1,8 +1,8 @@
 "use client";
 
 import { Hash } from "lucide-react";
-import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import Empty_State from "@/components/custom/Empty_State";
+import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { useData_store } from "@/stores/useData_store";
 import Favorite_Hashtags_Section from "./components/Favorite_Hashtags_Section";
 import Regular_Hashtags_Section from "./components/Regular_Hashtags_Section";

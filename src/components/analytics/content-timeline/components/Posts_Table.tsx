@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -9,8 +8,9 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Video } from "lucide-react";
-import { posts_table_columns } from "./Posts_Table_Columns";
+import { useMemo } from "react";
 import { Post_Item } from "@/types/TikTok_Data_Schema";
+import { posts_table_columns } from "./Posts_Table_Columns";
 
 export default function Posts_Table({ posts }: { posts: Post_Item[] }) {
   const columns = useMemo(() => posts_table_columns, []);

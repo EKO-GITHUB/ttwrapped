@@ -1,10 +1,10 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { Animated_Number } from "@/components/slideshow/Animated_Number";
 import { format_number } from "@/components/slideshow/format_number";
 import { useData_store } from "@/stores/useData_store";
 import { Comment } from "@/types/TikTok_Data_Schema";
-import { motion } from "framer-motion";
 
 export function Slide_Comments() {
   const comment = useData_store((state) => state.comment);

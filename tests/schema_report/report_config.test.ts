@@ -1,6 +1,6 @@
-import { get_report_config } from "@/lib/schema_report/server/report_config";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { get_report_config } from "@/lib/schema_report/server/report_config";
 import { get_test_key } from "./fake_github";
 
 const BUILD_TIME = "2026-12-01T00:00:00.000Z";

@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
 import { flexRender, getCoreRowModel, getPaginationRowModel, useReactTable } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
-import { activity_table_columns } from "./table-columns";
+import { useMemo } from "react";
 import { Off_TikTok_Activity_DataList } from "@/types/TikTok_Data_Schema";
+import { activity_table_columns } from "./table-columns";
 
 export default function Activity_Table({ activities }: { activities: Off_TikTok_Activity_DataList[] }) {
   const columns = useMemo(() => activity_table_columns, []);

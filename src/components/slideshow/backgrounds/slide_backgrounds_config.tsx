@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { Background_Comments } from "@/components/slideshow/backgrounds/Background_Comments";
 import { Background_Complete } from "@/components/slideshow/backgrounds/Background_Complete";
 import { Background_Daily_Avg } from "@/components/slideshow/backgrounds/Background_Daily_Avg";
@@ -12,7 +13,6 @@ import { Background_Shares } from "@/components/slideshow/backgrounds/Background
 import { Background_Videos } from "@/components/slideshow/backgrounds/Background_Videos";
 import { Background_Watch_Time } from "@/components/slideshow/backgrounds/Background_Watch_Time";
 import { Background_Welcome } from "@/components/slideshow/backgrounds/Background_Welcome";
-import React from "react";
 
 export const slide_backgrounds_config: Record<string, React.ReactNode> = {
   welcome: <Background_Welcome />,

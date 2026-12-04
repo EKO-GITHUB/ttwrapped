@@ -1,7 +1,7 @@
-import { format_timestamp } from "./format_timestamp";
-import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { faker } from "@faker-js/faker/locale/en";
 import { random_of_array } from "@/demo_data_generator/random_of_array";
+import { TikTok_Data } from "@/types/TikTok_Data_Schema";
+import { format_timestamp } from "./format_timestamp";
 
 export function generate_ads_and_data() {
   const ads_and_data: TikTok_Data["Ads and data"] = {

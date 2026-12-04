@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -9,8 +8,9 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, UserX } from "lucide-react";
-import { block_list_table_columns } from "./Block_List_Table_Columns";
+import { useMemo } from "react";
 import { Block_List_Item } from "@/types/TikTok_Data_Schema";
+import { block_list_table_columns } from "./Block_List_Table_Columns";
 
 export default function Block_List_Table({ blocked_users }: { blocked_users: Block_List_Item[] }) {
   const columns = useMemo(() => block_list_table_columns, []);

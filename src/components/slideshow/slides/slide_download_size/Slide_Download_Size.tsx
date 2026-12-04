@@ -1,11 +1,11 @@
 "use client";
 
+import { motion } from "framer-motion";
+import { HardDrive } from "lucide-react";
 import { Animated_Number } from "@/components/slideshow/Animated_Number";
 import { format_gb } from "@/components/slideshow/format_gb";
 import { get_download_equivalent } from "@/components/slideshow/slides/slide_download_size/get_download_equivalent";
 import { useData_store } from "@/stores/useData_store";
-import { motion } from "framer-motion";
-import { HardDrive } from "lucide-react";
 
 export function Slide_Download_Size() {
   const stats = useData_store((state) => state.stats);

@@ -1,5 +1,5 @@
-import { useData_store } from "@/stores/useData_store";
 import { AlertCircle } from "lucide-react";
+import { useData_store } from "@/stores/useData_store";
 
 export function Slideshow_Validation_Error({ affected_areas }: { affected_areas: string[] }) {
   const go_to_dashboard = useData_store((state) => state.go_to_dashboard);

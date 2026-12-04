@@ -1,5 +1,5 @@
 import React from "react";
-import { AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 type Icon_Section_Props = {
   icon: React.ReactNode;

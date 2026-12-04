@@ -1,9 +1,9 @@
+import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { ColumnDef } from "@tanstack/react-table";
+import { ExternalLink, ImageOff, MessageSquare, Repeat2, Split } from "lucide-react";
 import Date_Display from "@/components/custom/Date_Display";
 import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
-import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { Post_Item } from "@/types/TikTok_Data_Schema";
-import { ExternalLink, ImageOff, MessageSquare, Repeat2, Split } from "lucide-react";
 
 export const posts_table_columns: ColumnDef<Post_Item>[] = [
   {

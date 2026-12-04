@@ -1,6 +1,6 @@
-import { extract_from_zip } from "@/stores/parse_file";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { extract_from_zip } from "@/stores/parse_file";
 
 export const SCHEMA_SAMPLES_DIR = "schema_samples";
 export const schema_samples_path = path.resolve(process.cwd(), SCHEMA_SAMPLES_DIR);

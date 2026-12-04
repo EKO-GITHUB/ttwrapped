@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,7 +16,6 @@ import { type Report_Issue_Link, type Report_Request, get_envelope_key } from "@
 import { type Report_Outcome, can_retry_report, get_outcome_message } from "@/lib/schema_report/send_report";
 import { cn } from "@/lib/utils";
 import { useData_store } from "@/stores/useData_store";
-import { useRef } from "react";
 
 type Schema_Report_Dialog_Props = {
   report: Report_Request;
@@ -80,7 +80,7 @@ export default function Schema_Report_Dialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="text-muted-foreground grid gap-2 text-sm">
+        <div className="grid gap-2 text-sm text-muted-foreground">
           <p>
             <strong className="text-foreground">What&apos;s sent:</strong> the problems listed below, described only by
             TikTok section and field names that TTWrapped already knows and data types such as text or number, plus
@@ -106,21 +106,21 @@ export default function Schema_Report_Dialog({
         <div className="grid gap-1.5">
           <ul
             aria-label="Report lines"
-            className="bg-muted grid gap-1 rounded-md p-3 font-mono text-xs break-words whitespace-pre-wrap"
+            className="grid gap-1 rounded-md bg-muted p-3 font-mono text-xs break-words whitespace-pre-wrap"
           >
             {report.items.map((item) => (
               <li key={get_envelope_key(item)}>{render_row(item)}</li>
             ))}
           </ul>
-          {omitted_count > 0 && <p className="text-muted-foreground text-xs">+{omitted_count} more not included</p>}
-          <p className="text-muted-foreground text-xs">The server adds the app version and the date.</p>
+          {omitted_count > 0 && <p className="text-xs text-muted-foreground">+{omitted_count} more not included</p>}
+          <p className="text-xs text-muted-foreground">The server adds the app version and the date.</p>
         </div>
 
         <details className="text-sm">
-          <summary className="focus-visible:ring-ring/50 w-fit cursor-pointer rounded-sm font-medium outline-none focus-visible:ring-[3px]">
+          <summary className="w-fit cursor-pointer rounded-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
             Exact data that will be sent
           </summary>
-          <pre className="bg-muted mt-2 max-h-64 overflow-auto rounded-md p-3 font-mono text-xs">
+          <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs">
             {JSON.stringify(report, null, 2)}
           </pre>
         </details>
@@ -201,7 +201,7 @@ function Outcome_Details({ outcome }: { outcome: Report_Outcome }) {
           <p>
             Would create the issue <strong>{would.title}</strong> with this text:
           </p>
-          <pre className="bg-muted max-h-64 overflow-auto rounded-md p-3 font-mono text-xs break-words whitespace-pre-wrap">
+          <pre className="max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs break-words whitespace-pre-wrap">
             {would.body}
           </pre>
         </div>

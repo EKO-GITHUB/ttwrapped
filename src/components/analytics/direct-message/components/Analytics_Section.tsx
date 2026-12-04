@@ -52,14 +52,38 @@ export default function Analytics_Section({ messages, user_username }: Analytics
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
       <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
-        <Metric label="Total Conversations" value={analytics.total_conversations} />
-        <Metric label="Total Messages" value={analytics.total_messages} />
-        <Metric label="Messages Sent" value={analytics.messages_sent} />
-        <Metric label="Messages Received" value={analytics.messages_received} />
+        <Metric
+          label="Total Conversations"
+          value={analytics.total_conversations}
+        />
+        <Metric
+          label="Total Messages"
+          value={analytics.total_messages}
+        />
+        <Metric
+          label="Messages Sent"
+          value={analytics.messages_sent}
+        />
+        <Metric
+          label="Messages Received"
+          value={analytics.messages_received}
+        />
 
-        <Metric label="This Year" value={analytics.messages_this_year} subtext="messages" />
-        <Metric label="This Month" value={analytics.messages_this_month} subtext="messages" />
-        <Metric label="Most Recent" value={analytics.most_recent.formatted} subtext={analytics.most_recent.relative} />
+        <Metric
+          label="This Year"
+          value={analytics.messages_this_year}
+          subtext="messages"
+        />
+        <Metric
+          label="This Month"
+          value={analytics.messages_this_month}
+          subtext="messages"
+        />
+        <Metric
+          label="Most Recent"
+          value={analytics.most_recent.formatted}
+          subtext={analytics.most_recent.relative}
+        />
         <Metric
           label="Most Active Month"
           value={analytics.most_active_month.month}
@@ -71,12 +95,30 @@ export default function Analytics_Section({ messages, user_username }: Analytics
           value={analytics.most_active_conversation.username}
           subtext={`${analytics.most_active_conversation.count} messages`}
         />
-        <Metric label="Avg per Conversation" value={analytics.avg_per_conversation} subtext="messages" />
-        <Metric label="Sent/Received" value={analytics.sent_received_ratio.display} />
-        <Metric label="Peak Period" value={analytics.peak_period.period} subtext={`${analytics.peak_period.count} messages`} />
+        <Metric
+          label="Avg per Conversation"
+          value={analytics.avg_per_conversation}
+          subtext="messages"
+        />
+        <Metric
+          label="Sent/Received"
+          value={analytics.sent_received_ratio.display}
+        />
+        <Metric
+          label="Peak Period"
+          value={analytics.peak_period.period}
+          subtext={`${analytics.peak_period.count} messages`}
+        />
 
-        <Metric label="Avg. Message Length" value={analytics.avg_length} subtext="characters" />
-        <Metric label="Longest Message" value={`${analytics.longest.length} chars`} />
+        <Metric
+          label="Avg. Message Length"
+          value={analytics.avg_length}
+          subtext="characters"
+        />
+        <Metric
+          label="Longest Message"
+          value={`${analytics.longest.length} chars`}
+        />
         <Metric
           label="With Emojis"
           value={`${analytics.emoji_stats.percentage}%`}

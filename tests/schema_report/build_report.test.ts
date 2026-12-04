@@ -1,3 +1,6 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { z } from "zod";
 import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
 import { build_report, build_report_details } from "@/lib/schema_report/build_report";
 import { render_row } from "@/lib/schema_report/render_rows";
@@ -7,9 +10,6 @@ import { check_report_item } from "@/lib/schema_report/schema_walker";
 import type { Schema_Issue } from "@/stores/schema_drift";
 import { validate_sections } from "@/stores/validate_sections";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
-import assert from "node:assert/strict";
-import { describe, test } from "node:test";
-import { z } from "zod";
 
 describe("build_report", () => {
   test("demo data yields no items", () => {

@@ -1,7 +1,7 @@
 "use client";
 
-import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 import React, { useRef } from "react";
+import { useCanvasAnimation } from "@/components/slideshow/backgrounds/useCanvasAnimation";
 
 type Wave_Bar = {
   y_offset: number;

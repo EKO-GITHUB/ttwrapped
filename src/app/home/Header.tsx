@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import React from "react";
-import { useData_store } from "@/stores/useData_store";
 import { Badge } from "@/components/ui/badge";
+import { useData_store } from "@/stores/useData_store";
 
 export default function Header() {
   const is_demo_mode = useData_store((state) => state.is_demo_mode);

@@ -1,9 +1,9 @@
+import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { ColumnDef } from "@tanstack/react-table";
+import { z } from "zod";
 import Date_Display from "@/components/custom/Date_Display";
 import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
-import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { Product_Browsing_History_Item_Schema } from "@/types/TikTok_Data_Schema";
-import { z } from "zod";
 
 type Product_Browsing_History_Item = z.infer<typeof Product_Browsing_History_Item_Schema>;
 

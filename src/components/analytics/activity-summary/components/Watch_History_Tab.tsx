@@ -1,9 +1,9 @@
+import { Eye, History } from "lucide-react";
 import { useMemo } from "react";
+import Activity_Table from "@/components/analytics/shared/Activity_Table";
 import Activity_Map from "@/components/custom/Activity_Map";
 import DeferredRender from "@/components/custom/DeferredRender";
 import { create_watch_history_columns } from "./table-columns";
-import { Eye, History } from "lucide-react";
-import Activity_Table from "@/components/analytics/shared/Activity_Table";
 
 export default function Watch_History_Tab({
   watch_history,
@@ -28,7 +28,7 @@ export default function Watch_History_Tab({
 
   return (
     <DeferredRender>
-      <div className="animate-in fade-in grid w-full min-w-0 grid-cols-1 gap-6 duration-300">
+      <div className="grid w-full min-w-0 animate-in grid-cols-1 gap-6 duration-300 fade-in">
         <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
           <Eye className="h-4 w-4" /> Watch History ({enhanced_watch_history.length.toLocaleString() ?? "0"})
         </h3>

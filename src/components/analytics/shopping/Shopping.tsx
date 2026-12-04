@@ -1,12 +1,12 @@
 import { FileQuestion, ShoppingBag, ShoppingCart } from "lucide-react";
-import Empty_Shopping from "./components/Empty_Shopping";
+import React from "react";
+import Activity_Map from "@/components/custom/Activity_Map";
+import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Browsing_Table from "./components/Browsing_Table";
 import Cart_Table from "./components/Cart_Table";
-import Data_Section_Card from "@/components/layout/Data_Section_Card";
-import Activity_Map from "@/components/custom/Activity_Map";
-import { useData_store } from "@/stores/useData_store";
-import React from "react";
+import Empty_Shopping from "./components/Empty_Shopping";
 
 export default function Shopping() {
   const tiktok_shop_is_valid = useData_store((state) => state.tiktok_shop_is_valid);

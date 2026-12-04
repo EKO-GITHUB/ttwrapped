@@ -1,11 +1,11 @@
 "use client";
 
+import { Info } from "lucide-react";
 import Schema_Report_Button from "@/components/custom/Schema_Report_Button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { get_affected_areas } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
-import { Info } from "lucide-react";
 
 export default function Schema_Drift_Notice({ className }: { className?: string }) {
   const schema_issues = useData_store((state) => state.schema_issues);

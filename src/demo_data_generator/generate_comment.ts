@@ -1,6 +1,6 @@
+import { faker } from "@faker-js/faker/locale/en";
 import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { format_timestamp } from "./format_timestamp";
-import { faker } from "@faker-js/faker/locale/en";
 
 export function generate_comment() {
   const comment: TikTok_Data["Comment"] = {

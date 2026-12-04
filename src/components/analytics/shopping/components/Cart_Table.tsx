@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { flexRender, getCoreRowModel, getPaginationRowModel, useReactTable } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ShoppingCart } from "lucide-react";
-import { shopping_cart_columns } from "./cart-columns";
-import { Shopping_Cart_Item } from "@/types/TikTok_Data_Schema";
+import { useMemo, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Shopping_Cart_Item } from "@/types/TikTok_Data_Schema";
+import { shopping_cart_columns } from "./cart-columns";
 
 export default function Cart_Table({ cart_items }: { cart_items: Shopping_Cart_Item[] }) {
   const [selected_shop, set_selected_shop] = useState<string>("all");

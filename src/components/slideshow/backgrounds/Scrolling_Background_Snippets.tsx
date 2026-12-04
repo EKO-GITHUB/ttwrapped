@@ -1,8 +1,8 @@
 "use client";
 
-import { useData_store } from "@/stores/useData_store";
 import { motion } from "framer-motion";
 import React, { useState } from "react";
+import { useData_store } from "@/stores/useData_store";
 
 const TOTAL_BACKGROUNDS = 93;
 const COLUMN_COUNT = 24;

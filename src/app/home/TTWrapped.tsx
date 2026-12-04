@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { useEffect, useLayoutEffect } from "react";
 import Error_Display from "@/app/home/error/Error_Display";
 import { Disclaimer } from "@/app/home/sections/Disclaimer";
 import { Seo_Info_Section } from "@/app/home/sections/Seo_Info_Section";
@@ -7,8 +9,6 @@ import Demo_Button from "@/components/custom/Demo_Button";
 import File_Upload from "@/components/custom/File_Upload";
 import { Accordion } from "@/components/ui/accordion";
 import { useData_store } from "@/stores/useData_store";
-import dynamic from "next/dynamic";
-import { useEffect, useLayoutEffect } from "react";
 import Header from "./Header";
 import Instructions_Section from "./sections/Instructions_Section";
 import Open_Source_Section from "./sections/Open_Source_Section";

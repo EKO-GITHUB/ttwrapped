@@ -1,5 +1,5 @@
-import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { faker } from "@faker-js/faker/locale/en";
+import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { format_timestamp } from "./format_timestamp";
 
 export function generate_tiktok_shop() {

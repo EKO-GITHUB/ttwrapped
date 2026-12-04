@@ -1,7 +1,7 @@
 import { History, Info, Play, Share2 } from "lucide-react";
-import Stat_Card from "./Stat_Card";
-import { Your_Activity } from "@/types/TikTok_Data_Schema";
 import { Tooltip, Tooltip_Content, Tooltip_Provider, Tooltip_Trigger } from "@/components/ui/tooltip";
+import { Your_Activity } from "@/types/TikTok_Data_Schema";
+import Stat_Card from "./Stat_Card";
 
 export default function Overview_Tab({ activity }: { activity: Your_Activity }) {
   const summary = activity["Activity Summary"].ActivitySummaryMap;
@@ -11,7 +11,7 @@ export default function Overview_Tab({ activity }: { activity: Your_Activity }) 
   const search_history = activity.Searches.SearchList;
 
   return (
-    <div className="animate-in fade-in space-y-8 duration-300">
+    <div className="animate-in space-y-8 duration-300 fade-in">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="relative">
           <Stat_Card

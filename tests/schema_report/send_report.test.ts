@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, describe, test } from "node:test";
 import { POST } from "@/app/api/schema-report/route";
 import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
 import { build_report } from "@/lib/schema_report/build_report";
@@ -15,8 +17,6 @@ import {
 import type { Schema_Issue } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
 import { validate_sections } from "@/stores/validate_sections";
-import assert from "node:assert/strict";
-import { afterEach, beforeEach, describe, test } from "node:test";
 
 type Fetch_Call = { url: string; init: RequestInit };
 

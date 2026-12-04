@@ -1,10 +1,10 @@
 "use client";
 
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { get_affected_areas } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated_Background } from "./Animated_Background";
 import { Slideshow_Validation_Error } from "./Slideshow_Validation_Error";
 

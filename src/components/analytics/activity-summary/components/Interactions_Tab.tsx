@@ -1,13 +1,13 @@
 "use client";
 
+import { Activity, Heart, MapPin, Search, Share2, Star } from "lucide-react";
 import { useState } from "react";
+import Activity_Table from "@/components/analytics/shared/Activity_Table";
 import Activity_Map from "@/components/custom/Activity_Map";
 import DeferredRender from "@/components/custom/DeferredRender";
+import { Your_Activity } from "@/types/TikTok_Data_Schema";
 import Stat_Card from "./Stat_Card";
 import { favorite_videos_columns, likes_columns, searches_columns } from "./table-columns";
-import { Activity, Heart, MapPin, Search, Share2, Star } from "lucide-react";
-import { Your_Activity } from "@/types/TikTok_Data_Schema";
-import Activity_Table from "@/components/analytics/shared/Activity_Table";
 
 export default function Interactions_Tab({ activity }: { activity: Your_Activity }) {
   const like_list = activity["Like List"].ItemFavoriteList;
@@ -20,7 +20,7 @@ export default function Interactions_Tab({ activity }: { activity: Your_Activity
 
   return (
     <DeferredRender>
-      <div className="animate-in fade-in grid w-full min-w-0 grid-cols-1 gap-8 duration-300">
+      <div className="grid w-full min-w-0 animate-in grid-cols-1 gap-8 duration-300 fade-in">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="grid grid-cols-1 gap-2">
             <h3 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">

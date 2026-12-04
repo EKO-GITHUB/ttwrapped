@@ -1,8 +1,8 @@
-import Site_Nav from "@/components/layout/Site_Nav";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { TikTok_Sans } from "next/font/google";
 import React from "react";
+import Site_Nav from "@/components/layout/Site_Nav";
 import "./globals.css";
 
 const tiktok_sans = TikTok_Sans({

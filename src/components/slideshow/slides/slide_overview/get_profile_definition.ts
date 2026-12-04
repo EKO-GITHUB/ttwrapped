@@ -1,5 +1,5 @@
-import { PROFILES } from "@/stores/profiles";
 import { Profile_Definition } from "@/stores/calculate_user_profile";
+import { PROFILES } from "@/stores/profiles";
 
 export function get_profile_definition(combination_key: string): Profile_Definition {
   const found = PROFILES.find((p) => p.combination_key === combination_key);

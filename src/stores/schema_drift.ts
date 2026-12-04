@@ -1,5 +1,5 @@
-import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { z } from "zod";
+import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 
 export type Section_Name = keyof TikTok_Data;
 

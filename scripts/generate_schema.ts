@@ -1,7 +1,7 @@
-import { is_plain_object } from "@/stores/schema_drift";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { InputData, jsonInputForTargetLanguage, quicktype } from "quicktype-core";
+import { is_plain_object } from "@/stores/schema_drift";
 import {
   SCHEMA_SAMPLES_DIR,
   get_error_message,

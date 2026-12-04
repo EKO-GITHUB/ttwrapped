@@ -1,6 +1,6 @@
+import { z } from "zod";
 import type { Json_Type_Name } from "@/stores/schema_drift";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
-import { z } from "zod";
 import { MAX_SEGMENT_LENGTH, REPORT_LOGIC_VERSION, SCHEMA_KEY_PATTERN } from "./report_constants";
 import type { Report_Item } from "./report_wire_schema";
 

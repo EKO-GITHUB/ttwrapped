@@ -1,9 +1,9 @@
+import assert from "node:assert/strict";
+import { after, afterEach, before, beforeEach, describe, test } from "node:test";
 import { POST } from "@/app/api/schema-report/route";
 import { SECTION_NAMES } from "@/lib/schema_report/report_constants";
 import type { Report_Item, Report_Request } from "@/lib/schema_report/report_wire_schema";
 import { schema_fingerprint } from "@/lib/schema_report/schema_walker";
-import assert from "node:assert/strict";
-import { after, afterEach, before, beforeEach, describe, test } from "node:test";
 
 const ORIGIN = "http://localhost:3000";
 const ENV_KEYS = [

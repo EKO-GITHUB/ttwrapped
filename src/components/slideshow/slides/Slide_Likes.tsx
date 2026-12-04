@@ -1,10 +1,10 @@
 "use client";
 
+import { motion } from "framer-motion";
+import { Bookmark, HeartIcon } from "lucide-react";
 import { Animated_Number } from "@/components/slideshow/Animated_Number";
 import { format_number } from "@/components/slideshow/format_number";
 import { useData_store } from "@/stores/useData_store";
-import { motion } from "framer-motion";
-import { Bookmark, HeartIcon } from "lucide-react";
 
 export function Slide_Likes() {
   const stats = useData_store((state) => state.stats);

@@ -1,8 +1,8 @@
+import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { ColumnDef } from "@tanstack/react-table";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import Date_Display from "@/components/custom/Date_Display";
 import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
-import { TooltipProvider } from "@radix-ui/react-tooltip";
-import { ArrowUpRight, ArrowDownLeft } from "lucide-react";
 
 export type Flat_Message = {
   date: string;
@@ -93,7 +93,7 @@ export const messages_table_columns: ColumnDef<Flat_Message>[] = [
       const display_content = content?.trim() || null;
 
       if (!display_content) {
-        return <span className="text-sm italic text-gray-400">No text</span>;
+        return <span className="text-sm text-gray-400 italic">No text</span>;
       }
 
       const is_long = content.length > 100;
@@ -140,9 +140,7 @@ export const messages_table_columns: ColumnDef<Flat_Message>[] = [
           ) : (
             <ArrowDownLeft className="h-4 w-4 text-green-500 dark:text-green-400" />
           )}
-          <span className="text-xs capitalize text-gray-700 dark:text-gray-300">
-            {is_sent ? "Sent" : "Received"}
-          </span>
+          <span className="text-xs text-gray-700 capitalize dark:text-gray-300">{is_sent ? "Sent" : "Received"}</span>
         </div>
       );
     },

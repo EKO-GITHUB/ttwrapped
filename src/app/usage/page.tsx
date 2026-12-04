@@ -1,5 +1,5 @@
-import Footer from "@/components/layout/Footer";
 import Link from "next/link";
+import Footer from "@/components/layout/Footer";
 
 export default function Usage_Guidelines() {
   return (

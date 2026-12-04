@@ -1,3 +1,6 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { z } from "zod";
 import type { Report_Item } from "@/lib/schema_report/report_wire_schema";
 import {
   type Drift_State,
@@ -18,9 +21,6 @@ import {
   render_issue_document,
 } from "@/lib/schema_report/server/issue_document";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
-import assert from "node:assert/strict";
-import { describe, test } from "node:test";
-import { z } from "zod";
 
 const SAMPLE_ITEMS: Report_Item[] = [
   {

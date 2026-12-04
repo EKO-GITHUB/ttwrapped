@@ -1,7 +1,7 @@
 "use client";
 
-import { Scrolling_Background_Snippets } from "@/components/slideshow/backgrounds/Scrolling_Background_Snippets";
 import React from "react";
+import { Scrolling_Background_Snippets } from "@/components/slideshow/backgrounds/Scrolling_Background_Snippets";
 
 export function Background_Videos() {
   return (

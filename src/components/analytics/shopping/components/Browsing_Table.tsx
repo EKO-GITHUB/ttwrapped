@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { flexRender, getCoreRowModel, getPaginationRowModel, useReactTable } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye } from "lucide-react";
-import { browsing_history_columns } from "./browsing-columns";
-import { Product_Browsing_History_Item } from "@/types/TikTok_Data_Schema";
+import { useMemo, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Product_Browsing_History_Item } from "@/types/TikTok_Data_Schema";
+import { browsing_history_columns } from "./browsing-columns";
 
 export default function Browsing_Table({ browsing_history }: { browsing_history: Product_Browsing_History_Item[] }) {
   const [selected_shop, set_selected_shop] = useState<string>("all");

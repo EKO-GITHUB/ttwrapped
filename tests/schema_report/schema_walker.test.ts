@@ -1,3 +1,6 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { z } from "zod";
 import { SECTION_NAMES } from "@/lib/schema_report/report_constants";
 import { type Report_Item, Report_Item_Schema, is_valid_envelope } from "@/lib/schema_report/report_wire_schema";
 import {
@@ -14,9 +17,6 @@ import {
   Watch_History_Schema,
   Your_Activity_Schema,
 } from "@/types/TikTok_Data_Schema";
-import assert from "node:assert/strict";
-import { describe, test } from "node:test";
-import { z } from "zod";
 
 const fp = schema_fingerprint();
 

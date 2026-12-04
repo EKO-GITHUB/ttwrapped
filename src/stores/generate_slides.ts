@@ -1,3 +1,4 @@
+import React from "react";
 import { Background_Comments } from "@/components/slideshow/backgrounds/Background_Comments";
 import { Background_Complete } from "@/components/slideshow/backgrounds/Background_Complete";
 import { Background_Daily_Avg } from "@/components/slideshow/backgrounds/Background_Daily_Avg";
@@ -24,7 +25,6 @@ import { Slide_Overview } from "@/components/slideshow/slides/slide_overview/Sli
 import { Slide_Watch_Time } from "@/components/slideshow/slides/slide_watch_time/Slide_Watch_Time";
 import { Schema_Issue, Subsection_Ref, did_subsection_fall_back } from "@/stores/schema_drift";
 import { Slide } from "@/stores/types";
-import React from "react";
 
 type Stat_Slide_Definition = {
   id: string;

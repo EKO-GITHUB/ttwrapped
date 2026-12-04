@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -8,8 +7,9 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, MessageCircle, Filter } from "lucide-react";
-import { messages_table_columns, Flat_Message } from "./Messages_Table_Columns";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Filter, MessageCircle } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Flat_Message, messages_table_columns } from "./Messages_Table_Columns";
 
 export default function Messages_Table({ messages }: { messages: Flat_Message[] }) {
   const [selected_conversation, set_selected_conversation] = useState<string>("all");
@@ -62,11 +62,14 @@ export default function Messages_Table({ messages }: { messages: Flat_Message[] 
           <select
             value={selected_conversation}
             onChange={(e) => set_selected_conversation(e.target.value)}
-            className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 transition-colors hover:border-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:border-gray-500"
+            className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 transition-colors hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:border-gray-500"
           >
             <option value="all">All Conversations</option>
             {unique_conversations.map((conversation) => (
-              <option key={conversation} value={conversation}>
+              <option
+                key={conversation}
+                value={conversation}
+              >
                 {conversation}
               </option>
             ))}

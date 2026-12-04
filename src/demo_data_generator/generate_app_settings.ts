@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker/locale/en";
-import { format_timestamp } from "./format_timestamp";
 import { TikTok_Data } from "@/types/TikTok_Data_Schema";
+import { format_timestamp } from "./format_timestamp";
 
 export function generate_app_settings() {
   const app_settings: TikTok_Data["App Settings"] = {

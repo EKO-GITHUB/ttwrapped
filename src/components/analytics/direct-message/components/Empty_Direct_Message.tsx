@@ -1,6 +1,6 @@
 import { MessageCircle } from "lucide-react";
-import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import Empty_State from "@/components/custom/Empty_State";
+import Data_Section_Card from "@/components/layout/Data_Section_Card";
 
 export default function Empty_Direct_Message() {
   return (
