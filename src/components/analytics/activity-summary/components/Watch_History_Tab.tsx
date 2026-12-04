@@ -3,28 +3,29 @@ import { useMemo } from "react";
 import Activity_Table from "@/components/analytics/shared/Activity_Table";
 import Activity_Map from "@/components/custom/Activity_Map";
 import DeferredRender from "@/components/custom/DeferredRender";
-import { create_watch_history_columns } from "./table-columns";
+import type { Your_Activity } from "@/types/TikTok_Data_Schema";
+import { type Watch_History_Row, watch_history_columns } from "./table-columns";
 
 export default function Watch_History_Tab({
   watch_history,
   liked_links,
   favorited_links,
 }: {
-  watch_history: any[];
+  watch_history: Your_Activity["Watch History"]["VideoList"];
   liked_links: Set<string>;
   favorited_links: Set<string>;
 }) {
   const enhanced_watch_history = useMemo(
     () =>
-      watch_history.map((item) => ({
-        ...item,
-        is_liked: liked_links.has(item.Link),
-        is_favorited: favorited_links.has(item.Link),
-      })),
+      watch_history.map(
+        (item): Watch_History_Row => ({
+          ...item,
+          is_liked: liked_links.has(item.Link),
+          is_favorited: favorited_links.has(item.Link),
+        }),
+      ),
     [watch_history, liked_links, favorited_links],
   );
-
-  const columns = useMemo(() => create_watch_history_columns(), []);
 
   return (
     <DeferredRender>
@@ -42,12 +43,12 @@ export default function Watch_History_Tab({
         />
 
         <Activity_Table
-          data={enhanced_watch_history}
-          columns={columns}
+          rows={enhanced_watch_history}
+          columns={watch_history_columns}
           title="Watch History"
           icon={<History className="h-5 w-5" />}
           searchable={true}
-          defaultSorting={[{ id: "Date", desc: true }]}
+          initial_sort={{ id: "date", direction: "desc" }}
         />
       </div>
     </DeferredRender>

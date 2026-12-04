@@ -1,50 +1,21 @@
 import { TooltipProvider } from "@radix-ui/react-tooltip";
-import { ColumnDef } from "@tanstack/react-table";
-import Date_Display from "@/components/custom/Date_Display";
+import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
+import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
 import { Comment_Item } from "@/types/TikTok_Data_Schema";
 
-export const comments_table_columns: ColumnDef<Comment_Item>[] = [
+export const comments_table_columns: Data_Table_Column<Comment_Item>[] = [
   {
-    accessorKey: "date",
+    id: "date",
     header: "Date & Time",
-    cell: ({ getValue }) => {
-      const date_string = getValue() as string;
-      const formatted_date = new Date(date_string).toLocaleString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        timeZoneName: "short",
-      });
-      return (
-        <TooltipProvider>
-          <Tooltip delayDuration={200}>
-            <Tooltip_Trigger asChild>
-              <div className="max-w-max cursor-help">
-                <Date_Display
-                  date={date_string}
-                  format="relative"
-                  className="text-xs text-gray-500 underline decoration-dashed dark:text-gray-400"
-                />
-              </div>
-            </Tooltip_Trigger>
-            <Tooltip_Content>
-              <p>{formatted_date}</p>
-            </Tooltip_Content>
-          </Tooltip>
-        </TooltipProvider>
-      );
-    },
+    cell: (row) => <Date_Cell date={row.date} />,
+    sort_value: (row) => date_sort_value(row.date),
   },
   {
-    accessorKey: "comment",
+    id: "comment",
     header: "Comment",
-    cell: ({ getValue }) => {
-      const comment = getValue() as string;
-      const display_comment = comment && comment.trim() !== "" ? comment : null;
+    cell: (row) => {
+      const display_comment = row.comment && row.comment.trim() !== "" ? row.comment : null;
 
       if (!display_comment) {
         return <span className="text-sm text-gray-400 italic">No text</span>;

@@ -119,34 +119,34 @@ export default function Interactions_Tab({ activity }: { activity: Your_Activity
 
           {activeSubTab === "favorites" && (
             <Activity_Table
-              data={favorite_videos}
+              rows={favorite_videos}
               columns={favorite_videos_columns}
               title="Favorite Videos"
               icon={<Star className="h-5 w-5" />}
               searchable={true}
-              defaultSorting={[{ id: "Date", desc: true }]}
+              initial_sort={{ id: "date", direction: "desc" }}
             />
           )}
 
           {activeSubTab === "likes" && (
             <Activity_Table
-              data={like_list}
+              rows={like_list}
               columns={likes_columns}
               title="Liked Videos"
               icon={<Heart className="h-5 w-5" />}
               searchable={true}
-              defaultSorting={[{ id: "date", desc: true }]}
+              initial_sort={{ id: "date", direction: "desc" }}
             />
           )}
 
           {activeSubTab === "searches" && (
             <Activity_Table
-              data={search_history}
+              rows={search_history}
               columns={searches_columns}
               title="Search History"
               icon={<Search className="h-5 w-5" />}
               searchable={true}
-              defaultSorting={[{ id: "Date", desc: true }]}
+              initial_sort={{ id: "date", direction: "desc" }}
             />
           )}
         </div>

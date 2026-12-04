@@ -27,18 +27,20 @@ export default function Social_Tab({ activity }: { activity: Your_Activity }) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Activity_Table
-          data={followers}
+          rows={followers}
           columns={social_columns}
           title="Followers"
           icon={<Users className="h-5 w-5" />}
           searchable={true}
+          initial_sort={{ id: "date", direction: "desc" }}
         />
         <Activity_Table
-          data={following}
+          rows={following}
           columns={social_columns}
           title="Following"
           icon={<Users className="h-5 w-5" />}
           searchable={true}
+          initial_sort={{ id: "date", direction: "desc" }}
         />
       </div>
     </div>

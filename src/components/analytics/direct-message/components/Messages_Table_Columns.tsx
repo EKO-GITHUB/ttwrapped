@@ -1,7 +1,7 @@
 import { TooltipProvider } from "@radix-ui/react-tooltip";
-import { ColumnDef } from "@tanstack/react-table";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
-import Date_Display from "@/components/custom/Date_Display";
+import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
+import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
 
 export type Flat_Message = {
@@ -12,63 +12,18 @@ export type Flat_Message = {
   is_sent: boolean;
 };
 
-export const messages_table_columns: ColumnDef<Flat_Message>[] = [
+export const messages_table_columns: Data_Table_Column<Flat_Message>[] = [
   {
-    accessorKey: "date",
-    header: ({ column }) => {
-      return (
-        <button
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="flex items-center gap-1 hover:text-gray-900 dark:hover:text-gray-100"
-        >
-          Date & Time
-          <span className="text-gray-400">
-            {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-          </span>
-        </button>
-      );
-    },
-    sortingFn: (rowA, rowB) => {
-      const dateA = new Date(rowA.original.date).getTime();
-      const dateB = new Date(rowB.original.date).getTime();
-      return dateA - dateB;
-    },
-    cell: ({ getValue }) => {
-      const date_string = getValue() as string;
-      const formatted_date = new Date(date_string).toLocaleString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        timeZoneName: "short",
-      });
-      return (
-        <TooltipProvider>
-          <Tooltip delayDuration={200}>
-            <Tooltip_Trigger asChild>
-              <div className="max-w-max cursor-help">
-                <Date_Display
-                  date={date_string}
-                  format="relative"
-                  className="text-xs text-gray-500 underline decoration-dashed dark:text-gray-400"
-                />
-              </div>
-            </Tooltip_Trigger>
-            <Tooltip_Content>
-              <p>{formatted_date}</p>
-            </Tooltip_Content>
-          </Tooltip>
-        </TooltipProvider>
-      );
-    },
+    id: "date",
+    header: "Date & Time",
+    cell: (row) => <Date_Cell date={row.date} />,
+    sort_value: (row) => date_sort_value(row.date),
   },
   {
-    accessorKey: "conversation_with",
+    id: "conversation_with",
     header: "Conversation With",
-    cell: ({ row }) => {
-      const { conversation_with, is_sent } = row.original;
+    cell: (row) => {
+      const { conversation_with, is_sent } = row;
       return (
         <div className="flex items-center gap-2">
           <span className="font-medium text-gray-900 dark:text-gray-100">{conversation_with}</span>
@@ -86,10 +41,10 @@ export const messages_table_columns: ColumnDef<Flat_Message>[] = [
     },
   },
   {
-    accessorKey: "content",
+    id: "content",
     header: "Message",
-    cell: ({ getValue }) => {
-      const content = getValue() as string;
+    cell: (row) => {
+      const content = row.content;
       const display_content = content?.trim() || null;
 
       if (!display_content) {
@@ -117,22 +72,10 @@ export const messages_table_columns: ColumnDef<Flat_Message>[] = [
   },
   {
     id: "direction",
-    header: ({ column }) => {
-      return (
-        <button
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="flex items-center gap-1 hover:text-gray-900 dark:hover:text-gray-100"
-        >
-          Direction
-          <span className="text-gray-400">
-            {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-          </span>
-        </button>
-      );
-    },
-    accessorFn: (row) => (row.is_sent ? "sent" : "received"),
-    cell: ({ row }) => {
-      const is_sent = row.original.is_sent;
+    header: "Direction",
+    sort_value: (row) => (row.is_sent ? "sent" : "received"),
+    cell: (row) => {
+      const is_sent = row.is_sent;
       return (
         <div className="flex items-center gap-1">
           {is_sent ? (

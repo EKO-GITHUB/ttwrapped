@@ -1,16 +1,16 @@
 import { TooltipProvider } from "@radix-ui/react-tooltip";
-import { ColumnDef } from "@tanstack/react-table";
 import { ExternalLink, ImageOff, MessageSquare, Repeat2, Split } from "lucide-react";
-import Date_Display from "@/components/custom/Date_Display";
+import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
+import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
 import { Post_Item } from "@/types/TikTok_Data_Schema";
 
-export const posts_table_columns: ColumnDef<Post_Item>[] = [
+export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
   {
-    accessorKey: "CoverImage",
+    id: "cover_image",
     header: "Preview",
-    cell: ({ getValue }) => {
-      const cover_image = getValue() as string;
+    cell: (row) => {
+      const cover_image = row.CoverImage;
       const has_image = cover_image && cover_image.trim() !== "";
 
       if (!has_image) {
@@ -34,44 +34,16 @@ export const posts_table_columns: ColumnDef<Post_Item>[] = [
     },
   },
   {
-    accessorKey: "Date",
+    id: "date",
     header: "Date & Time",
-    cell: ({ getValue }) => {
-      const date_string = getValue() as string;
-      const formatted_date = new Date(date_string).toLocaleString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        timeZoneName: "short",
-      });
-      return (
-        <TooltipProvider>
-          <Tooltip delayDuration={200}>
-            <Tooltip_Trigger asChild>
-              <div className="max-w-max cursor-help">
-                <Date_Display
-                  date={date_string}
-                  format="relative"
-                  className="text-xs text-gray-500 underline decoration-dashed dark:text-gray-400"
-                />
-              </div>
-            </Tooltip_Trigger>
-            <Tooltip_Content>
-              <p>{formatted_date}</p>
-            </Tooltip_Content>
-          </Tooltip>
-        </TooltipProvider>
-      );
-    },
+    cell: (row) => <Date_Cell date={row.Date} />,
+    sort_value: (row) => date_sort_value(row.Date),
   },
   {
-    accessorKey: "Title",
+    id: "title",
     header: "Caption",
-    cell: ({ getValue }) => {
-      const title = getValue() as string;
+    cell: (row) => {
+      const title = row.Title;
       const display_title = title && title.trim() !== "" ? title : null;
       const truncated =
         display_title && display_title.length > 50 ? display_title.substring(0, 50) + "..." : display_title;
@@ -97,10 +69,10 @@ export const posts_table_columns: ColumnDef<Post_Item>[] = [
     },
   },
   {
-    accessorKey: "Likes",
+    id: "likes",
     header: "Likes",
-    cell: ({ getValue }) => {
-      const likes_string = getValue() as string;
+    cell: (row) => {
+      const likes_string = row.Likes;
       const likes = parseInt(likes_string, 10) || 0;
 
       let badge_color = "bg-gray-100 text-gray-700 dark:bg-gray-800/50 dark:text-gray-300";
@@ -118,10 +90,10 @@ export const posts_table_columns: ColumnDef<Post_Item>[] = [
     },
   },
   {
-    accessorKey: "WhoCanView",
+    id: "who_can_view",
     header: "Privacy",
-    cell: ({ getValue }) => {
-      const privacy = getValue() as string;
+    cell: (row) => {
+      const privacy = row.WhoCanView;
 
       let badge_color = "bg-gray-100 text-gray-700 dark:bg-gray-800/50 dark:text-gray-300";
       if (privacy.toLowerCase() === "public") {
@@ -138,10 +110,10 @@ export const posts_table_columns: ColumnDef<Post_Item>[] = [
   {
     id: "engagement",
     header: "Engagement",
-    cell: ({ row }) => {
-      const allow_comments = row.original.AllowComments.toLowerCase() === "yes" || row.original.AllowComments === "1";
-      const allow_duets = row.original.AllowDuets.toLowerCase() === "yes" || row.original.AllowDuets === "1";
-      const allow_stitches = row.original.AllowStitches.toLowerCase() === "yes" || row.original.AllowStitches === "1";
+    cell: (row) => {
+      const allow_comments = row.AllowComments.toLowerCase() === "yes" || row.AllowComments === "1";
+      const allow_duets = row.AllowDuets.toLowerCase() === "yes" || row.AllowDuets === "1";
+      const allow_stitches = row.AllowStitches.toLowerCase() === "yes" || row.AllowStitches === "1";
 
       const enabled_count = [allow_comments, allow_duets, allow_stitches].filter(Boolean).length;
 
@@ -175,10 +147,10 @@ export const posts_table_columns: ColumnDef<Post_Item>[] = [
     },
   },
   {
-    accessorKey: "Sound",
+    id: "sound",
     header: "Sound",
-    cell: ({ getValue }) => {
-      const sound = getValue() as string;
+    cell: (row) => {
+      const sound = row.Sound;
       const display_sound = sound && sound.trim() !== "" ? sound : null;
       const truncated =
         display_sound && display_sound.length > 30 ? display_sound.substring(0, 30) + "..." : display_sound;
@@ -204,10 +176,10 @@ export const posts_table_columns: ColumnDef<Post_Item>[] = [
     },
   },
   {
-    accessorKey: "Location",
+    id: "location",
     header: "Location",
-    cell: ({ getValue }) => {
-      const location = getValue() as string;
+    cell: (row) => {
+      const location = row.Location;
       const display_location = location && location.trim() !== "" ? location : null;
 
       if (!display_location) {
@@ -222,10 +194,10 @@ export const posts_table_columns: ColumnDef<Post_Item>[] = [
     },
   },
   {
-    accessorKey: "Link",
+    id: "link",
     header: "Link",
-    cell: ({ getValue }) => {
-      const link = getValue() as string;
+    cell: (row) => {
+      const link = row.Link;
       const has_link = link && link.trim() !== "";
 
       if (!has_link) {

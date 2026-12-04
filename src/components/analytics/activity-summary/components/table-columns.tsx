@@ -1,222 +1,111 @@
 "use client";
 
-import { ColumnDef } from "@tanstack/react-table";
 import { ExternalLink, Heart, Star } from "lucide-react";
+import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
+import { date_sort_value } from "@/components/analytics/shared/Date_Cell";
+import type { Your_Activity } from "@/types/TikTok_Data_Schema";
 
-type Enhanced_Watch_History_Item = {
-  Date: string;
-  Link: string;
+export type Watch_History_Row = Your_Activity["Watch History"]["VideoList"][number] & {
   is_liked: boolean;
   is_favorited: boolean;
 };
+type Favorite_Video = Your_Activity["Favorite Videos"]["FavoriteVideoList"][number];
+type Liked_Video = Your_Activity["Like List"]["ItemFavoriteList"][number];
+type Search_Item = Your_Activity["Searches"]["SearchList"][number];
+type Social_Item = Your_Activity["Follower"]["FansList"][number];
 
-export function create_watch_history_columns(): ColumnDef<Enhanced_Watch_History_Item>[] {
-  return [
-    {
-      accessorKey: "Date",
-      header: "Date",
-      cell: ({ row }) => {
-        const date = new Date(row.getValue("Date"));
-        return (
-          <span className="whitespace-nowrap">
-            {date.toLocaleDateString()} {date.toLocaleTimeString()}
-          </span>
-        );
-      },
-    },
-    {
-      accessorKey: "Link",
-      header: "Video",
-      cell: ({ row }) => {
-        const link = row.getValue("Link") as string;
-        return (
-          <a
-            href={link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
-          >
-            View Video <ExternalLink className="h-3 w-3" />
-          </a>
-        );
-      },
-    },
-    {
-      id: "status",
-      header: "",
-      cell: ({ row }) => {
-        const is_liked = row.original.is_liked;
-        const is_favorited = row.original.is_favorited;
+export const watch_history_columns: Data_Table_Column<Watch_History_Row>[] = [
+  date_column((row) => row.Date),
+  video_link_column((row) => row.Link, "View Video"),
+  {
+    id: "status",
+    header: <span className="sr-only">Liked or favorited</span>,
+    cell: (row) => {
+      if (!row.is_liked && !row.is_favorited) return null;
 
-        if (!is_liked && !is_favorited) return null;
-
-        return (
-          <div className="flex items-center gap-1">
-            {is_liked && (
-              <span title="Liked">
-                <Heart className="h-4 w-4 fill-red-500 text-red-500" />
-              </span>
-            )}
-            {is_favorited && (
-              <span title="Favorited">
-                <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
-              </span>
-            )}
-          </div>
-        );
-      },
+      return (
+        <div className="flex items-center gap-1">
+          {row.is_liked && (
+            <span title="Liked">
+              <Heart className="h-4 w-4 fill-red-500 text-red-500" />
+              <span className="sr-only">Liked</span>
+            </span>
+          )}
+          {row.is_favorited && (
+            <span title="Favorited">
+              <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
+              <span className="sr-only">Favorited</span>
+            </span>
+          )}
+        </div>
+      );
     },
-  ];
+  },
+];
+
+export const favorite_videos_columns: Data_Table_Column<Favorite_Video>[] = [
+  date_column((row) => row.Date),
+  video_link_column((row) => row.Link, "View Video"),
+];
+
+export const likes_columns: Data_Table_Column<Liked_Video>[] = [
+  date_column((row) => row.date),
+  video_link_column((row) => row.link, "View Video"),
+];
+
+export const searches_columns: Data_Table_Column<Search_Item>[] = [
+  date_column((row) => row.Date),
+  {
+    id: "search_term",
+    header: "Search Term",
+    cell: (row) => <span className="font-medium">{row.SearchTerm}</span>,
+    sort_value: (row) => row.SearchTerm,
+    search_value: (row) => row.SearchTerm,
+  },
+];
+
+export const social_columns: Data_Table_Column<Social_Item>[] = [
+  date_column((row) => row.Date),
+  {
+    id: "username",
+    header: "Username",
+    cell: (row) => <span className="font-medium">@{row.UserName}</span>,
+    sort_value: (row) => row.UserName,
+    search_value: (row) => row.UserName,
+  },
+];
+
+function date_column<Row>(get_date: (row: Row) => string): Data_Table_Column<Row> {
+  return {
+    id: "date",
+    header: "Date",
+    cell: (row) => {
+      const date = new Date(get_date(row));
+      return (
+        <span className="whitespace-nowrap">
+          {date.toLocaleDateString()} {date.toLocaleTimeString()}
+        </span>
+      );
+    },
+    sort_value: (row) => date_sort_value(get_date(row)),
+    search_value: get_date,
+  };
 }
 
-export const favorite_videos_columns: ColumnDef<any>[] = [
-  {
-    accessorKey: "Date",
-    header: "Date",
-    cell: ({ row }) => {
-      const date = new Date(row.getValue("Date"));
-      return (
-        <span className="whitespace-nowrap">
-          {date.toLocaleDateString()} {date.toLocaleTimeString()}
-        </span>
-      );
-    },
-  },
-  {
-    accessorKey: "Link",
+function video_link_column<Row>(get_link: (row: Row) => string, label: string): Data_Table_Column<Row> {
+  return {
+    id: "link",
     header: "Video",
-    cell: ({ row }) => {
-      const link = row.getValue("Link") as string;
-      return (
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
-        >
-          View Video <ExternalLink className="h-3 w-3" />
-        </a>
-      );
-    },
-  },
-];
-
-// Likes
-export const likes_columns: ColumnDef<any>[] = [
-  {
-    accessorKey: "date", // Note: Schema might use 'date' or 'Date' depending on the specific list
-    header: "Date",
-    cell: ({ row }) => {
-      const date = new Date(row.getValue("date"));
-      return (
-        <span className="whitespace-nowrap">
-          {date.toLocaleDateString()} {date.toLocaleTimeString()}
-        </span>
-      );
-    },
-  },
-  {
-    accessorKey: "link",
-    header: "Video",
-    cell: ({ row }) => {
-      const link = row.getValue("link") as string;
-      return (
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
-        >
-          View Video <ExternalLink className="h-3 w-3" />
-        </a>
-      );
-    },
-  },
-];
-
-// Shares
-export const shares_columns: ColumnDef<any>[] = [
-  {
-    accessorKey: "Date",
-    header: "Date",
-    cell: ({ row }) => {
-      const date = new Date(row.getValue("Date"));
-      return (
-        <span className="whitespace-nowrap">
-          {date.toLocaleDateString()} {date.toLocaleTimeString()}
-        </span>
-      );
-    },
-  },
-  {
-    accessorKey: "SharedContent",
-    header: "Type",
-    cell: ({ row }) => {
-      const content = row.getValue("SharedContent") as string;
-      return content === "video" ? "Video" : content;
-    },
-  },
-  {
-    accessorKey: "Method",
-    header: "Method",
-  },
-  {
-    accessorKey: "Link",
-    header: "Link",
-    cell: ({ row }) => {
-      const link = row.getValue("Link") as string;
-      return (
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
-        >
-          Open <ExternalLink className="h-3 w-3" />
-        </a>
-      );
-    },
-  },
-];
-
-// Searches
-export const searches_columns: ColumnDef<any>[] = [
-  {
-    accessorKey: "Date",
-    header: "Date",
-    cell: ({ row }) => {
-      const date = new Date(row.getValue("Date"));
-      return (
-        <span className="whitespace-nowrap">
-          {date.toLocaleDateString()} {date.toLocaleTimeString()}
-        </span>
-      );
-    },
-  },
-  {
-    accessorKey: "SearchTerm",
-    header: "Search Term",
-    cell: ({ row }) => <span className="font-medium">{row.getValue("SearchTerm")}</span>,
-  },
-];
-
-// Followers / Following
-export const social_columns: ColumnDef<any>[] = [
-  {
-    accessorKey: "Date",
-    header: "Date",
-    cell: ({ row }) => {
-      const date = new Date(row.getValue("Date"));
-      return (
-        <span className="whitespace-nowrap">
-          {date.toLocaleDateString()} {date.toLocaleTimeString()}
-        </span>
-      );
-    },
-  },
-  {
-    accessorKey: "UserName",
-    header: "Username",
-    cell: ({ row }) => <span className="font-medium">@{row.getValue("UserName")}</span>,
-  },
-];
+    cell: (row) => (
+      <a
+        href={get_link(row)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
+      >
+        {label} <ExternalLink className="h-3 w-3" />
+      </a>
+    ),
+    search_value: get_link,
+  };
+}

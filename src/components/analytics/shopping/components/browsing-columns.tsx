@@ -1,71 +1,33 @@
-import { TooltipProvider } from "@radix-ui/react-tooltip";
-import { ColumnDef } from "@tanstack/react-table";
-import { z } from "zod";
-import Date_Display from "@/components/custom/Date_Display";
-import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
-import { Product_Browsing_History_Item_Schema } from "@/types/TikTok_Data_Schema";
+import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
+import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
+import { Product_Browsing_History_Item } from "@/types/TikTok_Data_Schema";
 
-type Product_Browsing_History_Item = z.infer<typeof Product_Browsing_History_Item_Schema>;
-
-export const browsing_history_columns: ColumnDef<Product_Browsing_History_Item>[] = [
+export const browsing_history_columns: Data_Table_Column<Product_Browsing_History_Item>[] = [
   {
-    accessorKey: "browsing_date",
+    id: "date",
     header: "Date & Time",
-    cell: ({ getValue }) => {
-      const date_string = getValue() as string;
-      const formatted_date = new Date(date_string).toLocaleString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        timeZoneName: "short",
-      });
-      return (
-        <TooltipProvider>
-          <Tooltip delayDuration={200}>
-            <Tooltip_Trigger asChild>
-              <div className="max-w-max cursor-help">
-                <Date_Display
-                  date={date_string}
-                  format="relative"
-                  className="text-xs text-gray-500 underline decoration-dashed dark:text-gray-400"
-                />
-              </div>
-            </Tooltip_Trigger>
-            <Tooltip_Content>
-              <p>{formatted_date}</p>
-            </Tooltip_Content>
-          </Tooltip>
-        </TooltipProvider>
-      );
-    },
+    cell: (row) => <Date_Cell date={row.browsing_date} />,
+    sort_value: (row) => date_sort_value(row.browsing_date),
   },
   {
-    accessorKey: "product_name",
+    id: "product",
     header: "Product",
-    cell: ({ getValue }) => {
-      const product = getValue() as string;
-      return (
-        <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-          {product || <span className="text-gray-400 italic">Unknown Product</span>}
-        </span>
-      );
-    },
+    cell: (row) => (
+      <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+        {row.product_name || <span className="text-gray-400 italic">Unknown Product</span>}
+      </span>
+    ),
   },
   {
-    accessorKey: "shop_name",
+    id: "shop",
     header: "Shop",
-    cell: ({ getValue }) => {
-      const shop = getValue() as string;
-      return shop ? (
+    cell: (row) =>
+      row.shop_name ? (
         <span className="rounded bg-purple-100 px-2 py-1 text-xs font-medium text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
-          {shop}
+          {row.shop_name}
         </span>
       ) : (
         <span className="text-xs text-gray-400 italic">N/A</span>
-      );
-    },
+      ),
   },
 ];

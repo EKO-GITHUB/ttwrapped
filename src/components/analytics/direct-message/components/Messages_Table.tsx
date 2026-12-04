@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  flexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Filter, MessageCircle } from "lucide-react";
+import { Filter, MessageCircle } from "lucide-react";
 import { useMemo, useState } from "react";
+import Data_Table from "@/components/analytics/shared/Data_Table";
 import { Flat_Message, messages_table_columns } from "./Messages_Table_Columns";
 
 export default function Messages_Table({ messages }: { messages: Flat_Message[] }) {
@@ -23,27 +17,6 @@ export default function Messages_Table({ messages }: { messages: Flat_Message[] 
     if (selected_conversation === "all") return messages;
     return messages.filter((m) => m.conversation_with === selected_conversation);
   }, [messages, selected_conversation]);
-
-  const columns = useMemo(() => messages_table_columns, []);
-
-  const table = useReactTable({
-    data: filtered_messages,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    initialState: {
-      pagination: {
-        pageSize: 10,
-      },
-      sorting: [
-        {
-          id: "date",
-          desc: true,
-        },
-      ],
-    },
-  });
 
   return (
     <div className="grid grid-cols-1 gap-4">
@@ -77,90 +50,13 @@ export default function Messages_Table({ messages }: { messages: Flat_Message[] 
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
-        <div className="overflow-x-auto">
-          <table className="w-full max-w-full min-w-max">
-            <thead className="bg-gray-50 dark:bg-gray-800/50">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <th
-                      key={header.id}
-                      className="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase dark:text-gray-300"
-                    >
-                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
-              {table.getRowModel().rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <td
-                      key={cell.id}
-                      className="px-4 py-3"
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex items-center justify-between border-t border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-800/50">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-700 dark:text-gray-300">
-              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
-            </span>
-            <span className="text-sm text-gray-500 dark:text-gray-400">
-              ({filtered_messages.length}
-              {selected_conversation !== "all" && ` of ${messages.length}`} total)
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
-              className="rounded p-1 transition-colors hover:bg-gray-200 disabled:opacity-50 disabled:hover:bg-transparent dark:hover:bg-gray-700"
-              aria-label="First page"
-            >
-              <ChevronsLeft className="h-5 w-5" />
-            </button>
-            <button
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-              className="rounded p-1 transition-colors hover:bg-gray-200 disabled:opacity-50 disabled:hover:bg-transparent dark:hover:bg-gray-700"
-              aria-label="Previous page"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-              className="rounded p-1 transition-colors hover:bg-gray-200 disabled:opacity-50 disabled:hover:bg-transparent dark:hover:bg-gray-700"
-              aria-label="Next page"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-            <button
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
-              className="rounded p-1 transition-colors hover:bg-gray-200 disabled:opacity-50 disabled:hover:bg-transparent dark:hover:bg-gray-700"
-              aria-label="Last page"
-            >
-              <ChevronsRight className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-      </div>
+      <Data_Table
+        columns={messages_table_columns}
+        rows={filtered_messages}
+        caption="Messages"
+        initial_sort={{ id: "date", direction: "desc" }}
+        summary={`(${filtered_messages.length}${selected_conversation !== "all" ? ` of ${messages.length}` : ""} total)`}
+      />
     </div>
   );
 }

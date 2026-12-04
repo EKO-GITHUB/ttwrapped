@@ -1,8 +1,8 @@
 "use client";
 
-import { flexRender, getCoreRowModel, getPaginationRowModel, useReactTable } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, History } from "lucide-react";
+import { History } from "lucide-react";
 import { useMemo, useState } from "react";
+import Data_Table from "@/components/analytics/shared/Data_Table";
 import { Login_History_Item } from "@/types/TikTok_Data_Schema";
 import Filter_Bar from "./Filter_Bar";
 import { login_history_table_columns } from "./table-columns";
@@ -33,20 +33,6 @@ export default function Login_Table({ login_history }: { login_history: Login_Hi
     set_selected_network("all");
   };
 
-  const columns = useMemo(() => login_history_table_columns, []);
-
-  const table = useReactTable({
-    data: filtered_logins,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
-      pagination: {
-        pageSize: 10,
-      },
-    },
-  });
-
   return (
     <div className="w-full min-w-0 space-y-4">
       <div className="flex items-center justify-between">
@@ -70,87 +56,13 @@ export default function Login_Table({ login_history }: { login_history: Login_Hi
         has_active_filters={has_active_filters}
       />
 
-      <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
-        <div className="max-w-full overflow-x-auto">
-          <table className="w-full min-w-max">
-            <thead className="bg-gray-50 dark:bg-gray-800/50">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <th
-                      key={header.id}
-                      className="px-4 py-3 text-left text-xs font-semibold tracking-wider text-gray-700 uppercase dark:text-gray-300"
-                    >
-                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
-              {table.getRowModel().rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <td
-                      key={cell.id}
-                      className="px-4 py-3"
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex items-center justify-between border-t border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-800/50">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-700 dark:text-gray-300">
-              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
-            </span>
-            <span className="text-sm text-gray-500 dark:text-gray-400">({filtered_logins.length} total)</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
-              className="rounded p-1 transition-colors hover:bg-gray-200 disabled:opacity-50 disabled:hover:bg-transparent dark:hover:bg-gray-700"
-              aria-label="First page"
-            >
-              <ChevronsLeft className="h-5 w-5" />
-            </button>
-            <button
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-              className="rounded p-1 transition-colors hover:bg-gray-200 disabled:opacity-50 disabled:hover:bg-transparent dark:hover:bg-gray-700"
-              aria-label="Previous page"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-              className="rounded p-1 transition-colors hover:bg-gray-200 disabled:opacity-50 disabled:hover:bg-transparent dark:hover:bg-gray-700"
-              aria-label="Next page"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-            <button
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
-              className="rounded p-1 transition-colors hover:bg-gray-200 disabled:opacity-50 disabled:hover:bg-transparent dark:hover:bg-gray-700"
-              aria-label="Last page"
-            >
-              <ChevronsRight className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-      </div>
+      <Data_Table
+        columns={login_history_table_columns}
+        rows={filtered_logins}
+        caption="Login events"
+        initial_sort={{ id: "date", direction: "desc" }}
+        summary={`(${filtered_logins.length} total)`}
+      />
     </div>
   );
 }
@@ -192,5 +104,5 @@ function apply_filters(login_history: Login_History_Item[], selected_device: str
     filtered = filtered.filter((login) => login.NetworkType === selected_network);
   }
 
-  return filtered.sort((a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime());
+  return filtered;
 }
