@@ -2,6 +2,7 @@
 
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect } from "react";
+import { useReduced_Motion } from "@/hooks/useReduced_Motion";
 import { useData_store } from "@/stores/useData_store";
 
 export function Animated_Number({
@@ -16,13 +17,18 @@ export function Animated_Number({
   format?: (value: number) => string;
 }) {
   const is_exporting = useData_store((state) => state.is_exporting);
-  const motion_value = useMotionValue(is_exporting ? value : 0);
+  const reduced_motion = useReduced_Motion();
+  const show_final_value = is_exporting || reduced_motion;
+  const motion_value = useMotionValue(show_final_value ? value : 0);
   const rounded = useTransform(motion_value, (latest) => {
     return format ? format(Math.round(latest)) : Math.round(latest).toLocaleString();
   });
 
   useEffect(() => {
-    if (is_exporting) return;
+    if (show_final_value) {
+      motion_value.set(value);
+      return;
+    }
 
     const controls = animate(motion_value, value, {
       duration,
@@ -30,7 +36,7 @@ export function Animated_Number({
     });
 
     return () => controls.stop();
-  }, [motion_value, value, duration, is_exporting]);
+  }, [motion_value, value, duration, show_final_value]);
 
   return <motion.span className={className}>{rounded}</motion.span>;
 }

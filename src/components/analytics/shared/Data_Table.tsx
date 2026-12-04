@@ -11,7 +11,7 @@ import {
   ChevronsRight,
   type LucideIcon,
 } from "lucide-react";
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type Sort_Direction = "asc" | "desc";
@@ -58,6 +58,7 @@ export default function Data_Table<Row>({
   /** Rows that open into a full-width details row, toggled by a leading button column. */
   row_details?: Data_Table_Row_Details<Row>;
 }) {
+  const id_prefix = useId();
   const [sort, set_sort] = useState<Data_Table_Sort | null>(initial_sort ?? null);
   const [page_index, set_page_index] = useState(0);
   const [expanded_rows, set_expanded_rows] = useState<ReadonlySet<Row>>(new Set());
@@ -139,7 +140,7 @@ export default function Data_Table<Row>({
             {page_rows.map(({ row, index }) => {
               const can_expand = row_details?.has_details(row) ?? false;
               const is_expanded = can_expand && expanded_rows.has(row);
-              const details_id = `row-details-${index}`;
+              const details_id = `${id_prefix}-details-${index}`;
               return (
                 <Fragment key={index}>
                   <tr className="transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50">

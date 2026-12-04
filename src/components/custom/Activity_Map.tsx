@@ -97,7 +97,7 @@ export default function Activity_Map<T>({
       <Tooltip_Provider delayDuration={50}>
         <div className="w-full overflow-x-auto pb-2">
           <table className="mx-auto border-separate border-spacing-[4px]">
-            <caption className="sr-only">{title}</caption>
+            <caption className="sr-only">{title} by day</caption>
             <thead>
               <tr>
                 <td className="h-[14px] w-[32px]" />
