@@ -166,42 +166,61 @@ describe("process_report against a fake GitHub", () => {
     assert.equal(issue_at(0).state, "closed");
   });
 
-  test("a closed issue reopens once per newer build whose fix did not hold", async () => {
+  test("rows a build made after a completed close still reports go into a new issue; the closed one stays closed", async () => {
     await run([DATE_ITEM]);
     close_issue(1, "completed", clock.now_ms);
     clock.now_ms += HOUR;
 
     const newer_build = create_test_config({ build: "def5678", build_time_ms: clock.now_ms - MINUTE });
-    const reopened = await run([DATE_ITEM], newer_build);
-    assert.equal(reopened.response && "result" in reopened.response && reopened.response.result, "filed");
-    assert.equal(issue_at(0).state, "open");
-    assert.equal(issue_at(0).state_reason, "reopened");
-    assert.deepEqual(decode_state(issue_at(0).body, ["your-activity"])?.reopened_builds, ["def5678"]);
+    const outcome = await run([DATE_ITEM], newer_build);
+    assert.deepEqual(outcome.response, {
+      result: "filed",
+      unfiled: 0,
+      issues: [{ section: "your-activity", sections: ["your-activity"], url: `https://github.com/${REPO}/issues/2` }],
+    });
+    assert.equal(issue_at(0).state, "closed");
+    assert.equal(issue_at(0).state_reason, "completed");
+    assert.equal(issue_at(1).state, "open", "not closed as a duplicate of the closed issue");
+    assert.equal(decode_state(issue_at(1).body, ["your-activity"])?.rows.length, 1);
 
-    close_issue(1, "completed", newer_build.build_time_ms - MINUTE);
+    close_issue(2, "completed", clock.now_ms);
     clock.now_ms += HOUR;
     const again = await run([DATE_ITEM], newer_build);
     assert.equal(again.response && "result" in again.response && again.response.result, "already_known");
-    assert.equal(issue_at(0).state, "closed");
-
-    const next_build = create_test_config({ build: "0123abc", build_time_ms: clock.now_ms - MINUTE });
-    clock.now_ms += HOUR;
-    await run([DATE_ITEM], next_build);
-    assert.equal(issue_at(0).state, "open");
+    assert.equal(fake.issues.length, 2);
+    assert_never_reopened();
   });
 
-  test("closed as not planned mutes the listed rows; new rows reopen it once", async () => {
+  test("closed as not planned mutes the listed rows; new rows go into a new issue without them", async () => {
     await run([DATE_ITEM]);
     close_issue(1, "not_planned", clock.now_ms - 2 * DAY);
     clock.now_ms += HOUR;
 
     const muted = await run([DATE_ITEM]);
     assert.equal(muted.response && "result" in muted.response && muted.response.result, "already_known");
-    assert.equal(issue_at(0).state, "closed");
+    assert.equal(fake.issues.length, 1);
 
     const with_new = await run([DATE_ITEM, FOLLOWER_ITEM]);
-    assert.equal(with_new.response && "result" in with_new.response && with_new.response.result, "filed");
-    assert.equal(issue_at(0).state, "open");
+    assert.deepEqual(with_new.response, {
+      result: "filed",
+      unfiled: 0,
+      issues: [
+        { section: "your-activity", sections: ["your-activity"], url: `https://github.com/${REPO}/issues/2` },
+        { section: "your-activity", sections: ["your-activity"], url: `https://github.com/${REPO}/issues/1` },
+      ],
+    });
+    assert.equal(issue_at(0).state, "closed");
+    assert.deepEqual(
+      decode_state(issue_at(1).body, ["your-activity"])?.rows.map((row) => row.kind),
+      ["unknown_key"],
+    );
+
+    clock.now_ms += DAY;
+    await run([DATE_ITEM, FOLLOWER_ITEM]);
+    const open_state = decode_state(issue_at(1).body, ["your-activity"]);
+    assert.equal(open_state?.days_seen, 2, "the open issue is updated");
+    assert.equal(open_state?.rows.length, 1, "the muted row stays out of it");
+    assert_never_reopened();
   });
 
   test("the owner's kill-switch issue stops all writes", async () => {
@@ -775,6 +794,11 @@ function issue_at(index: number): Fake_Issue {
   const issue = fake.issues[index];
   assert.ok(issue, `fake GitHub has an issue at index ${index}`);
   return issue;
+}
+
+function assert_never_reopened() {
+  for (const call of fake.writes()) assert.notEqual((call.body as { state?: string } | null)?.state, "open");
+  assert.ok(fake.issues.every((issue) => issue.state_reason !== "reopened"));
 }
 
 function close_issue(number: number, reason: "completed" | "not_planned", closed_at_ms: number) {

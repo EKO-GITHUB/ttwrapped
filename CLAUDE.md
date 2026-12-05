@@ -311,12 +311,16 @@ without the user's click and confirmation, and nothing is sent in demo mode.
   body and the strict wire schema (`report_wire_schema.ts`), then re-validates every item against `TikTok_Data_Schema`
   (`schema_walker.ts`). It never reads IP or user-agent headers and logs one line of codes and counts per request.
 - **GitHub** (`src/lib/schema_report/server/`): an issue, labelled `schema-drift`, covers one or more sections (the
-  export layout counts as one), listed in its body marker. A report's lines for sections an issue already covers update
-  that issue; all its other lines go into one new issue, so a report is never split across creates. Writes stay within
-  a fixed per-request budget; lines left over are counted as `unfiled` in the response, and the app says so. Below the
-  lines, the body says which slides they skip (from `slide_sources.ts`) and how to fix them: `pnpm schema:check` on a
-  fresh export, the schema file at the last build, and `newer_layout_locations` when a subsection was found elsewhere.
-  An open issue by the repo owner labelled `schema-drift` and `schema-drift-paused` is a kill switch.
+  export layout counts as one), listed in its body marker. A report's lines for sections an open issue covers update
+  that issue; all its other lines go into one new issue, so a report is never split across creates. The bot never
+  reopens a closed issue. Lines a closed issue lists are left out while it settles them: closed as "not planned"
+  (muted for good), or closed as "completed" after the running build was made (fix not deployed yet). Any other line,
+  including one a completed issue lists once a later build still reports it, goes into an open or new issue. Writes
+  stay within a fixed per-request budget; lines left over are counted as `unfiled` in the response, and the app says
+  so. Below the lines, the body says which slides they skip (from `slide_sources.ts`) and how to fix them:
+  `pnpm schema:check` on a fresh export, the schema file at the last build, and `newer_layout_locations` when a
+  subsection was found elsewhere. An open issue by the repo owner labelled `schema-drift` and `schema-drift-paused` is
+  a kill switch. Every tracked issue, closed ones included, must fit one page of 100, or reporting fails closed.
 - **Modes** (`server/report_config.ts`):
   - `live`: `VERCEL_ENV=production`, `SCHEMA_REPORT_LIVE=1`, complete GitHub config and a commit SHA.
   - `dry_run`: any non-production environment, including `next dev` and a local `next start` (`VERCEL_ENV` unset). No

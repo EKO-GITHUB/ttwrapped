@@ -21,10 +21,10 @@ import {
 } from "./github_client";
 import {
   type Drift_State,
-  add_reopened_build,
-  count_new_rows,
   decode_state,
   get_item_slug,
+  get_known_row_ids,
+  get_row_id,
   has_visible_change,
   issue_title,
   merge_state,
@@ -45,8 +45,11 @@ export type Process_Outcome = {
 
 type Item_Group = { slug: string; items: Report_Item[] };
 
-/** One write target: the issue that covers these groups, or null for one new issue covering all of them. */
+/** One write target: the open issue that covers these groups, or null for one new issue covering all of them. */
 type Issue_Job = { issue: Tracked_Issue | null; groups: Item_Group[] };
+
+/** A closed issue that settles the lines it lists (see `get_settling_issues`). */
+type Settling_Issue = { number: number; row_ids: Set<string> };
 
 /** How a job ended; `item_count` is how many report lines it carried, so lines left unfiled can be counted. */
 type Job_Result =
@@ -68,10 +71,11 @@ const LABEL_PAUSE_MS = 60 * 60 * 1000;
 
 /**
  * Files validated report items as GitHub issues. An issue covers one or more sections (the export layout counts as
- * one), fixed when it is created, with rows in a hidden state block. Sections an issue already covers update that
- * issue; all sections no issue covers yet go into one new issue, so a report is never split across creates. Per
- * request at most 1 create, 3 PATCHes (reopens included) and 1 duplicate close; issues beyond the budget are
- * skipped and their lines counted as unfiled. Never retries a write. Live mode only.
+ * one), fixed when it is created, with rows in a hidden state block. Sections an open issue covers update that
+ * issue; all other sections go into one new issue, so a report is never split across creates. A closed issue is
+ * never reopened: lines it settles are filed nowhere, and its other lines are filed like any other. Per request at
+ * most 1 create, 3 PATCHes and 1 duplicate close; issues beyond the budget are skipped and their lines counted as
+ * unfiled. Never retries a write. Live mode only.
  * Requests on one instance run one at a time, so the limits are checked against the writes made before them.
  */
 export async function process_report(
@@ -125,8 +129,9 @@ async function run_report(ctx: Github_Context, items: Report_Item[]): Promise<Pr
   const listing = await list_tracked_issues(ctx);
   if (listing.kill_switch) throw new Report_Failure("gh_kill_switch");
 
+  const { jobs, settled } = plan_jobs(listing.tracked, group_items(items), ctx.config.build_time_ms);
   const results: Job_Result[] = [];
-  for (const job of plan_jobs(listing.tracked, group_items(items))) {
+  for (const job of jobs) {
     try {
       results.push(await process_job(ctx, job, budget, today));
     } catch (error) {
@@ -137,21 +142,57 @@ async function run_report(ctx: Github_Context, items: Report_Item[]): Promise<Pr
   }
 
   await close_extra_duplicate(ctx, budget);
-  return summarise(ctx, results, items.length);
+  return summarise(ctx, [...results, ...settled], items.length);
 }
 
-/** The new issue first (new drift matters most), then one job per existing issue the report touches. */
-function plan_jobs(tracked: Tracked_Issue[], groups: Item_Group[]): Issue_Job[] {
+/**
+ * The new issue first (new drift matters most), then one job per open issue the report touches. Lines a closed issue
+ * settles are taken out first and answered by that issue: they are written nowhere.
+ */
+function plan_jobs(
+  tracked: Tracked_Issue[],
+  groups: Item_Group[],
+  build_time_ms: number,
+): { jobs: Issue_Job[]; settled: Job_Result[] } {
   const new_job: Issue_Job = { issue: null, groups: [] };
-  const existing_jobs: Issue_Job[] = [];
+  const open_jobs: Issue_Job[] = [];
+  const settled: Job_Result[] = [];
 
   for (const group of groups) {
-    const canonical = find_canonical(tracked, group.slug);
-    const job = canonical ? existing_jobs.find((candidate) => candidate.issue?.number === canonical.number) : new_job;
-    if (job) job.groups.push(group);
-    else existing_jobs.push({ issue: canonical, groups: [group] });
+    const settling = get_settling_issues(tracked, group.slug, build_time_ms);
+    const settled_by = new Set<number>();
+    const items = group.items.filter((item) => {
+      const id = get_row_id(item);
+      const settler = settling.find((issue) => issue.row_ids.has(id));
+      if (settler) settled_by.add(settler.number);
+      return !settler;
+    });
+    if (settled_by.size) {
+      settled.push({ kind: "known", numbers: [...settled_by], item_count: group.items.length - items.length });
+    }
+    if (!items.length) continue;
+
+    const open_issue = find_open_issue(tracked, group.slug);
+    const job = open_issue ? open_jobs.find((candidate) => candidate.issue?.number === open_issue.number) : new_job;
+    if (job) job.groups.push({ slug: group.slug, items });
+    else open_jobs.push({ issue: open_issue, groups: [{ slug: group.slug, items }] });
   }
-  return new_job.groups.length ? [new_job, ...existing_jobs] : existing_jobs;
+  return { jobs: new_job.groups.length ? [new_job, ...open_jobs] : open_jobs, settled };
+}
+
+/**
+ * Closed issues covering the section whose listed lines are not filed again: closed as not planned (those lines are
+ * muted), or closed as completed after this build was made (its fix is not deployed yet). A line a completed issue
+ * lists comes back in a new issue once a build made after the close still reports it.
+ */
+function get_settling_issues(tracked: Tracked_Issue[], slug: string, build_time_ms: number): Settling_Issue[] {
+  return tracked.flatMap((issue) => {
+    if (issue.state !== "closed" || issue.state_reason === "duplicate" || !issue.slugs.includes(slug)) return [];
+    const is_muted = issue.state_reason === "not_planned";
+    const is_fix_pending = issue.closed_at_ms === null || issue.closed_at_ms >= build_time_ms;
+    if (!is_muted && !is_fix_pending) return [];
+    return [{ number: issue.number, row_ids: get_known_row_ids(decode_state(issue.body, issue.slugs)) }];
+  });
 }
 
 async function process_job(ctx: Github_Context, job: Issue_Job, budget: Budget, today: string): Promise<Job_Result> {
@@ -160,11 +201,7 @@ async function process_job(ctx: Github_Context, job: Issue_Job, budget: Budget, 
     const slugs = job.groups.map((group) => group.slug);
     return create_issue_for(ctx, slugs, items, get_cached_listing(ctx).tracked, budget, today);
   }
-
-  const previous = decode_state(job.issue.body, job.issue.slugs);
-  return job.issue.state === "open"
-    ? refresh_open_issue(ctx, job.issue, items, previous, budget, today)
-    : reopen_closed_issue(ctx, job.issue, items, previous, count_new_rows(previous, items), budget, today);
+  return refresh_open_issue(ctx, job.issue, items, decode_state(job.issue.body, job.issue.slugs), budget, today);
 }
 
 /** PATCHes only when the issue would show a new day, build or row, and not within 10 minutes of the last write. */
@@ -185,38 +222,6 @@ async function refresh_open_issue(
 
   budget.patches -= 1;
   const updated = await update_issue(ctx, issue.number, { body: document.body });
-  return { kind: "filed", numbers: [updated.number], item_count: items.length };
-}
-
-/**
- * Closed as not planned: the listed rows are muted, only new rows reopen it. Closed as completed: new rows reopen
- * it, and so does a close that predates this build (the fix did not hold). Either way at most once per build.
- */
-async function reopen_closed_issue(
-  ctx: Github_Context,
-  issue: Tracked_Issue,
-  items: Report_Item[],
-  previous: Drift_State | null,
-  new_rows: number,
-  budget: Budget,
-  today: string,
-): Promise<Job_Result> {
-  const { build, build_time_ms } = ctx.config;
-  const was_reopened_for_build = previous?.reopened_builds.includes(build) ?? false;
-  const fix_did_not_hold =
-    issue.state_reason !== "not_planned" && issue.closed_at_ms !== null && issue.closed_at_ms < build_time_ms;
-  const should_reopen = !was_reopened_for_build && (new_rows > 0 || fix_did_not_hold);
-  if (!should_reopen) return { kind: "known", numbers: [issue.number], item_count: items.length };
-  if (budget.patches === 0) return { kind: "skipped", item_count: items.length };
-
-  budget.patches -= 1;
-  const merged = add_reopened_build(merge_state(previous, issue.slugs, items, today, build), build);
-  const document = render_issue_document(merged);
-  const updated = await update_issue(ctx, issue.number, {
-    state: "open",
-    state_reason: "reopened",
-    body: document.body,
-  });
   return { kind: "filed", numbers: [updated.number], item_count: items.length };
 }
 
@@ -268,8 +273,8 @@ async function get_create_block_s(ctx: Github_Context, tracked: Tracked_Issue[])
 }
 
 /**
- * After a create, another instance may have filed the same sections first. When earlier issues cover every section
- * of ours, ours closes as a duplicate and the report points at them; the next report folds its rows into them.
+ * After a create, another instance may have filed the same sections first. When earlier open issues cover every
+ * section of ours, ours closes as a duplicate and the report points at them; the next report folds its rows into them.
  */
 async function reconcile_create(
   ctx: Github_Context,
@@ -280,7 +285,7 @@ async function reconcile_create(
 ): Promise<Job_Result> {
   const { tracked } = await list_tracked_issues(ctx, true);
   const earlier = tracked.filter((issue) => issue.number < number);
-  const winners = slugs.map((slug) => find_canonical(earlier, slug));
+  const winners = slugs.map((slug) => find_open_issue(earlier, slug));
   if (winners.some((winner) => !winner) || budget.closes === 0) return { kind: "filed", numbers: [number], item_count };
 
   budget.closes -= 1;
@@ -352,8 +357,9 @@ function get_issue_links(ctx: Github_Context, numbers: number[]): Report_Issue_L
   });
 }
 
-function find_canonical(tracked: Tracked_Issue[], slug: string): Tracked_Issue | null {
-  const candidates = tracked.filter((issue) => issue.slugs.includes(slug) && issue.state_reason !== "duplicate");
+/** The oldest open issue covering the section. */
+function find_open_issue(tracked: Tracked_Issue[], slug: string): Tracked_Issue | null {
+  const candidates = tracked.filter((issue) => issue.state === "open" && issue.slugs.includes(slug));
   return candidates.reduce<Tracked_Issue | null>(
     (lowest, issue) => (!lowest || issue.number < lowest.number ? issue : lowest),
     null,

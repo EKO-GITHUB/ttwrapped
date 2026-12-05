@@ -63,7 +63,8 @@ export type Github_Context = {
   trace: { status: number | null; request_id: string | null; stage: string | null; warning: string | null };
 };
 
-export type Issue_Patch = { body?: string; state?: "open" | "closed"; state_reason?: "reopened" | "duplicate" };
+/** Closing is only ever as a duplicate, and a closed issue is never reopened. */
+export type Issue_Patch = { body?: string; state?: "closed"; state_reason?: "duplicate" };
 
 type Api_Request = {
   method: "GET" | "POST" | "PATCH";

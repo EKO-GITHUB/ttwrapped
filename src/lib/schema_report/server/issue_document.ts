@@ -76,7 +76,6 @@ const Drift_State_Schema = z.strictObject({
   last_seen: Day_Schema,
   days_seen: Days_Schema,
   builds: z.array(Build_Schema).max(MAX_BUILDS),
-  reopened_builds: z.array(Build_Schema).max(MAX_BUILDS),
   rows: z.array(Drift_Row_Schema).max(MAX_ROWS),
   hidden: z.array(Row_Id_Schema).max(MAX_HIDDEN_ROWS),
 });
@@ -136,10 +135,9 @@ export function get_row_id(item: Report_Item): string {
   }
 }
 
-/** Rows the issue has neither listed nor hidden (see `hidden` in merge_state). */
-export function count_new_rows(state: Drift_State | null, items: Report_Item[]): number {
-  const known_ids = new Set([...(state?.rows.map((row) => row.id) ?? []), ...(state?.hidden ?? [])]);
-  return new Set(items.map(get_row_id).filter((id) => !known_ids.has(id))).size;
+/** The ids of the rows the issue lists or hides (see `hidden` in merge_state). */
+export function get_known_row_ids(state: Drift_State | null): Set<string> {
+  return new Set([...(state?.rows.map((row) => row.id) ?? []), ...(state?.hidden ?? [])]);
 }
 
 /**
@@ -200,11 +198,6 @@ export function merge_state(
   return state;
 }
 
-export function add_reopened_build(state: Drift_State, build: string): Drift_State {
-  if (state.reopened_builds.includes(build)) return state;
-  return { ...state, reopened_builds: [...state.reopened_builds, build].slice(-MAX_BUILDS) };
-}
-
 /** Renders the body, evicting rows (single-day rows first) until it is under 30,000 characters. */
 export function render_issue_document(state: Drift_State): Issue_Document {
   const current = structuredClone(state);
@@ -241,7 +234,7 @@ export function render_issue_body(state: Drift_State): string {
     ...render_fix_steps(state),
     "",
     "What the server accepts: src/app/api/schema-report/route.ts",
-    `Close as "completed" when fixed (a later build that still fails reopens it once). Close as "not planned" to ignore the rows listed. Don't edit this text; comment instead.`,
+    `Close as "completed" when fixed; if a later build still reports these rows, they are filed again in a new issue. Close as "not planned" to ignore the rows listed. New rows are always filed in a new issue, or in one already open for the section: a closed issue is never reopened. Don't edit this text; comment instead.`,
     `<!-- ttwrapped-drift-state:v2 ${encode_state(state)} -->`,
   ].join("\n");
 }
@@ -265,7 +258,7 @@ export function decode_state(body: string, slugs: string[]): Drift_State | null 
     return null;
   }
 
-  const parsed = Drift_State_Schema.safeParse(upgrade_v1_state(json));
+  const parsed = Drift_State_Schema.safeParse(upgrade_state(json));
   if (!parsed.success || parsed.data.sections.join() !== slugs.join()) return null;
 
   const rows: Drift_Row[] = [];
@@ -279,10 +272,16 @@ export function decode_state(body: string, slugs: string[]): Drift_State | null 
   return { ...parsed.data, rows, hidden };
 }
 
-/** A state from before an issue could cover several sections, in the current shape. */
-function upgrade_v1_state(json: unknown): unknown {
-  if (!is_record(json) || json.v !== 1) return json;
-  const { section, rows, ...rest } = json;
+/**
+ * A state in the current shape. Drops `reopened_builds`, which builds that reopened closed issues kept, and gives a
+ * state from before an issue could cover several sections its section list.
+ */
+function upgrade_state(json: unknown): unknown {
+  if (!is_record(json)) return json;
+  const upgraded = { ...json };
+  delete upgraded.reopened_builds;
+  if (upgraded.v !== 1) return upgraded;
+  const { section, rows, ...rest } = upgraded;
   return {
     ...rest,
     v: 2,
@@ -307,7 +306,6 @@ function create_empty_state(slugs: string[], today: string): Drift_State {
     last_seen: today,
     days_seen: 1,
     builds: [],
-    reopened_builds: [],
     rows: [],
     hidden: [],
   };

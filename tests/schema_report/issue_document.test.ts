@@ -9,10 +9,9 @@ import {
   MAX_HIDDEN_ROWS,
   MAX_NEW_ROWS_PER_WRITE,
   MAX_ROWS,
-  add_reopened_build,
-  count_new_rows,
   decode_state,
   encode_state,
+  get_known_row_ids,
   get_row_id,
   has_visible_change,
   issue_title,
@@ -58,18 +57,23 @@ describe("issue document", () => {
 
   test("state round-trips losslessly through the rendered body", () => {
     const first = merge_state(null, ["your-activity"], SAMPLE_ITEMS, "2026-12-03", "abc1234");
-    const second = add_reopened_build(
-      merge_state(first, ["your-activity"], SAMPLE_ITEMS, "2026-12-05", "def5678"),
-      "def5678",
-    );
+    const second = merge_state(first, ["your-activity"], SAMPLE_ITEMS, "2026-12-05", "def5678");
     const { state, body } = render_issue_document(second);
 
     assert.deepEqual(decode_state(body, ["your-activity"]), state);
     assert.ok(body.endsWith(`<!-- ttwrapped-drift-state:v2 ${encode_state(state)} -->`));
     assert.equal(state.days_seen, 2);
     assert.deepEqual(state.builds, ["abc1234", "def5678"]);
-    assert.deepEqual(state.reopened_builds, ["def5678"]);
     assert.ok(state.rows.every((row) => row.days === 2 && row.first === "2026-12-03" && row.last === "2026-12-05"));
+  });
+
+  test("a state written when closed issues were still reopened decodes without the builds that reopened it", () => {
+    const { state, body } = render_issue_document(
+      merge_state(null, ["your-activity"], SAMPLE_ITEMS, "2026-12-03", "abc1234"),
+    );
+    const legacy = Buffer.from(JSON.stringify({ ...state, reopened_builds: ["abc1234"] })).toString("base64");
+
+    assert.deepEqual(decode_state(body.replace(encode_state(state), legacy), ["your-activity"]), state);
   });
 
   test("the body is the fixed template plus vocabulary-only rows", () => {
@@ -570,4 +574,9 @@ function collect_leaf_paths(node: z.ZodType, path: string[] = []): string[][] {
     default:
       return [];
   }
+}
+
+function count_new_rows(state: Drift_State | null, items: Report_Item[]): number {
+  const known_ids = get_known_row_ids(state);
+  return new Set(items.map(get_row_id).filter((id) => !known_ids.has(id))).size;
 }
