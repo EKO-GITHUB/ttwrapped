@@ -9,6 +9,7 @@ import {
   find_unknown_keys,
   get_expected_types,
   get_json_type_name,
+  is_empty_object,
   is_plain_object,
   name_unknown_keys,
 } from "./schema_drift";
@@ -21,9 +22,10 @@ type Validation_Context = { root: Record<string, unknown>; known_keys: Known_Key
 /**
  * Validates a parsed TikTok export section by section, and within a section subsection by subsection.
  * A subsection is read from its own section or, in TikTok's newer layout, from where that layout keeps it
- * (`newer_layout_locations`). A subsection that does not match the schema is replaced by an empty value of the right
- * shape; a section is only invalid when none of it can be found. Every difference is reported in `schema_issues`,
- * under the schema's section names. Pure: no browser APIs and no store access.
+ * (`newer_layout_locations`). A subsection that does not match the schema, or that the export has empty (`{}`), is
+ * replaced by an empty value of the right shape; a section is only invalid when none of it can be found. Every
+ * difference is recorded in `schema_issues`, under the schema's section names; an empty subsection is recorded as
+ * `empty_subsection`, which is not drift. Pure: no browser APIs and no store access.
  */
 export function validate_sections(parsed_data: unknown): Validated_Sections {
   const collector: Issue_Collector = new Map();
@@ -76,6 +78,15 @@ function validate_section(config: Section_Config, context: Validation_Context): 
 
     if (result.success) {
       section_data[subsection] = result.data;
+    } else if (is_empty_object(value)) {
+      section_data[subsection] = z.parse(schema, build_empty_value(schema));
+      add_issue(collector, {
+        section: config.data_key,
+        kind: "empty_subsection",
+        path: [subsection],
+        expected: get_expected_types(schema),
+        received: "object",
+      });
     } else {
       section_data[subsection] = z.parse(schema, build_empty_value(schema));
       const issues = describe_zod_issues(config.data_key, subsection, schema, value, result.error.issues);
@@ -91,18 +102,26 @@ function validate_section(config: Section_Config, context: Validation_Context): 
   return section_data;
 }
 
-/** The subsection from its own section, else from where the newer layout keeps it; null when the export has neither. */
+/**
+ * The subsection from its own section, else from where the newer layout keeps it; null when the export has neither.
+ * A place where it is `{}` is used only when no other place has it with content, since TikTok writes `{}` for a
+ * subsection it has nothing to export for and keeps some subsections in more than one place.
+ */
 function find_subsection(
   root: Record<string, unknown>,
   section: string,
   subsection: string,
 ): { value: unknown } | null {
   const locations: Partial<Record<string, Partial<Record<string, string[]>>>> = newer_layout_locations;
+  let empty: { value: unknown } | null = null;
   for (const key of [section, ...(locations[section]?.[subsection] ?? [])]) {
     const container = root[key];
-    if (is_plain_object(container) && Object.hasOwn(container, subsection)) return { value: container[subsection] };
+    if (!is_plain_object(container) || !Object.hasOwn(container, subsection)) continue;
+    const value = container[subsection];
+    if (!is_empty_object(value)) return { value };
+    empty ??= { value };
   }
-  return null;
+  return empty;
 }
 
 /**

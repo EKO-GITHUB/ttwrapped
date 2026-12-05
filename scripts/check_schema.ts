@@ -17,6 +17,7 @@ type File_Report = {
   missing_sections: Schema_Issue[];
   fallbacks: Schema_Issue[];
   found_elsewhere: Found_Elsewhere_Issue[];
+  empty_subsections: Schema_Issue[];
   unknown_keys: Schema_Issue[];
   may_be_capped: boolean;
 };
@@ -46,7 +47,7 @@ check_schema()
 /**
  * Checks every export in schema_samples/ against the app's schema with the same validation the app runs.
  * Prints only normalized paths and type names, never values. Exit code 1 when any export has missing sections,
- * fallen-back subsections or cannot be read; unknown keys alone are listed but do not fail the check.
+ * fallen-back subsections or cannot be read; empty subsections and unknown keys are listed but do not fail the check.
  */
 async function check_schema(): Promise<number> {
   const files = await list_schema_samples();
@@ -89,6 +90,7 @@ async function check_file(file: string): Promise<File_Report> {
       missing_sections: [],
       fallbacks: [],
       found_elsewhere: [],
+      empty_subsections: [],
       unknown_keys: [],
       may_be_capped: false,
     };
@@ -98,6 +100,7 @@ async function check_file(file: string): Promise<File_Report> {
   const missing_sections = issues.filter((issue) => issue.kind === "missing_section");
   const fallbacks = issues.filter((issue) => issue.kind === "invalid_subsection");
   const found_elsewhere = issues.flatMap((issue) => (issue.kind === "found_elsewhere" ? [issue] : []));
+  const empty_subsections = issues.filter((issue) => issue.kind === "empty_subsection");
   const unknown_keys = issues.filter((issue) => issue.kind === "unknown_key");
 
   return {
@@ -107,6 +110,7 @@ async function check_file(file: string): Promise<File_Report> {
     missing_sections,
     fallbacks,
     found_elsewhere,
+    empty_subsections,
     unknown_keys,
     may_be_capped: issues.length >= MAX_SCHEMA_ISSUES,
   };
@@ -171,6 +175,13 @@ function print_file_report(report: File_Report) {
       const fit = issue.fits ? "matches the schema" : `doesn't match the schema (${format_types(issue)})`;
       console.log(`    ${format_path([issue.section, ...issue.path])}: ${place}, ${fit}`);
     });
+  }
+
+  if (report.empty_subsections.length > 0) {
+    console.log(
+      `  Empty subsections (${report.empty_subsections.length}), nothing exported for them; read as empty, not drift:`,
+    );
+    report.empty_subsections.forEach((issue) => console.log(`    ${format_path([issue.section, ...issue.path])}`));
   }
 
   if (report.unknown_keys.length > 0) {

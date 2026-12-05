@@ -67,6 +67,27 @@ describe("build_report", () => {
     );
   });
 
+  test("subsections the export has empty are not reported, so the drift next to them is not cut off", () => {
+    const data: Record<string, unknown> = generate_demo_data();
+    for (const section of SECTION_NAMES) {
+      if (section === "Your Activity") continue;
+      const container = get_object_at(data, section);
+      for (const subsection of Object.keys(container)) container[subsection] = {};
+    }
+    get_object_at(data, "Your Activity", "Watch History", "VideoList", 0).Date = 5;
+
+    const report = build_report(validate_sections(data).schema_issues);
+    assert.deepEqual(report.items, [
+      {
+        kind: "invalid_subsection",
+        section: "Your Activity",
+        path: ["Watch History", "VideoList", "[]", "Date"],
+        received: "number",
+      },
+    ]);
+    assert.equal(report.truncated, false);
+  });
+
   test("a subsection found elsewhere is one 'missing, but found' line that names only keys the app knows", () => {
     const data: Record<string, unknown> = generate_demo_data();
     const activity = get_object_at(data, "Your Activity");

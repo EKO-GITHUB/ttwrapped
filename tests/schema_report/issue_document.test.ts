@@ -545,6 +545,9 @@ function collect_object_paths(node: z.ZodType, path: string[] = []): string[][] 
       return collect_object_paths((node as z.ZodArray).element as z.ZodType, [...path, "[]"]);
     case "record":
       return collect_object_paths((node as z.ZodRecord).valueType as z.ZodType, [...path, "*"]);
+    case "optional":
+    case "nullable":
+      return collect_object_paths((node as z.ZodOptional | z.ZodNullable).unwrap() as z.ZodType, path);
     default:
       return [];
   }
@@ -558,6 +561,9 @@ function collect_leaf_paths(node: z.ZodType, path: string[] = []): string[][] {
       );
     case "array":
       return collect_leaf_paths((node as z.ZodArray).element as z.ZodType, [...path, "[]"]);
+    case "optional":
+    case "nullable":
+      return collect_leaf_paths((node as z.ZodOptional | z.ZodNullable).unwrap() as z.ZodType, path);
     case "string":
     case "number":
       return [path];

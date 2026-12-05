@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
 import { newer_layout_locations, newer_layout_owners, section_configs } from "@/stores/constants";
-import { get_affected_areas, is_plain_object } from "@/stores/schema_drift";
+import { did_subsection_fall_back, get_affected_areas, get_empty_areas, is_plain_object } from "@/stores/schema_drift";
+import { STAT_SLIDE_SOURCES, STAT_SLIDE_SUBSECTIONS } from "@/stores/slide_sources";
 import { validate_sections } from "@/stores/validate_sections";
 
 type Export = Record<string, Record<string, unknown>>;
@@ -160,6 +161,65 @@ describe("validate_sections", () => {
     const result = validate_sections(newer);
     assert.deepEqual(result.schema_issues, []);
     assert.equal(result.tiktok_shop?.["Shopping Cart List"].ShoppingCart, null);
+  });
+
+  test("accepts the null favorite effects and the missing location data some newer exports have", () => {
+    const newer = to_newer_layout(create_older_export());
+    newer["Likes and Favorites"]!["Favorite Effects"] = { FavoriteEffectsList: null };
+    delete newer["Your Activity"]!["Most Recent Location Data"];
+
+    const result = validate_sections(newer);
+    assert.deepEqual(result.schema_issues, []);
+    assert.equal(result.your_activity?.["Favorite Effects"].FavoriteEffectsList, null);
+  });
+
+  test("reads a subsection the export has as {} as empty, skipping its slides without reporting drift", () => {
+    const newer = to_newer_layout(create_older_export());
+    newer.Comment!.Comments = {};
+    newer["Your Activity"]!["Watch History"] = {};
+
+    const result = validate_sections(newer);
+    assert.deepEqual(
+      result.schema_issues.map(({ section, kind, path }) => ({ section, kind, path })),
+      [
+        { section: "Comment", kind: "empty_subsection", path: ["Comments"] },
+        { section: "Your Activity", kind: "empty_subsection", path: ["Watch History"] },
+      ],
+    );
+    assert.deepEqual(result.comment?.Comments, { App: 0, CommentsList: [] });
+    assert.deepEqual(result.your_activity?.["Watch History"], { VideoList: [] });
+    assert.deepEqual(get_affected_areas(result.schema_issues), []);
+    assert.equal(did_subsection_fall_back(result.schema_issues, { section: "Comment", subsection: "Comments" }), true);
+    assert.equal(did_subsection_fall_back(result.schema_issues, { section: "Post", subsection: "Posts" }), false);
+    assert.deepEqual(get_empty_areas(result.schema_issues, STAT_SLIDE_SUBSECTIONS), [
+      "Comment › Comments",
+      "Your Activity › Watch History",
+    ]);
+  });
+
+  test("an export with every subsection empty skips every slide and has nothing unreadable", () => {
+    const newer = to_newer_layout(create_older_export());
+    for (const container of Object.values(newer)) {
+      for (const subsection of Object.keys(container)) container[subsection] = {};
+    }
+
+    const { schema_issues } = validate_sections(newer);
+    assert.ok(schema_issues.every((issue) => issue.kind === "empty_subsection"));
+    assert.deepEqual(get_affected_areas(schema_issues), []);
+    assert.ok(
+      STAT_SLIDE_SOURCES.every((slide) => slide.depends_on.some((ref) => did_subsection_fall_back(schema_issues, ref))),
+    );
+    assert.equal(get_empty_areas(schema_issues, STAT_SLIDE_SUBSECTIONS).length, 7);
+  });
+
+  test("a subsection with content in a later place wins over an empty one", () => {
+    const older = create_older_export();
+    const newer = to_newer_layout(older);
+    newer["Your Activity"]!["Off TikTok Activity"] = {};
+
+    const result = validate_sections(newer);
+    assert.deepEqual(result.schema_issues, []);
+    assert.deepEqual(result.ads_and_data?.["Off TikTok Activity"], older["Ads and data"]!["Off TikTok Activity"]);
   });
 
   test("every top-level key of the newer layout is reported under a section", () => {

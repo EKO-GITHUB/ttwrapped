@@ -451,7 +451,8 @@ export const Favorite_Effects_Item_Schema = z.object({
 });
 
 export const Favorite_Effects_Schema = z.object({
-  FavoriteEffectsList: z.array(Favorite_Effects_Item_Schema),
+  /** Newer exports may write null when there are none. */
+  FavoriteEffectsList: z.array(Favorite_Effects_Item_Schema).nullable(),
 });
 
 export const Favorite_Comment_Schema = z.object({
@@ -624,7 +625,8 @@ export const Your_Activity_Schema = z.object({
   Hashtag: Hashtag_Schema,
   "Like List": Like_List_Schema,
   "Login History": Login_History_Schema,
-  "Most Recent Location Data": Most_Recent_Location_Data_Schema,
+  /** Left out of some newer exports. The app doesn't read it. */
+  "Most Recent Location Data": Most_Recent_Location_Data_Schema.optional(),
   Purchases: Purchases_Schema,
   Searches: Searches_Schema,
   "Share History": Share_History_Schema,

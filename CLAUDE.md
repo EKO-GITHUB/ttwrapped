@@ -67,8 +67,8 @@ pnpm schema:generate               # infer one merged Zod schema from all export
 ```
 
 - `schema:check` lists missing sections, fallen-back subsections (expected/received types), subsections found under
-  another top-level key and unknown keys, printing only normalized paths and type names. Exits 1 on missing sections,
-  fallbacks or unreadable files; unknown keys alone exit 0.
+  another top-level key, empty subsections and unknown keys, printing only normalized paths and type names. Exits 1 on
+  missing sections, fallbacks or unreadable files; empty subsections and unknown keys alone exit 0.
 - `schema:generate` writes `schema_samples/generated/TikTok_Data_Schema.generated.ts` (quicktype). It is a reference to
   diff against `src/types/TikTok_Data_Schema.ts` by hand; check it for personal data before copying anything.
 
@@ -204,6 +204,11 @@ The store (`src/stores/useData_store.ts`, types in `src/stores/types.ts`) holds:
 
 Partial validation allowed (some sections can fail while others succeed).
 
+TikTok writes `{}` for a subsection it has nothing to export for. Validation reads such a subsection as empty and
+records it as `empty_subsection`: it skips the slides that read it, but it is not drift, so it never shows the drift
+notice or goes into a format report. When a subsection has more than one place (its
+own section and `newer_layout_locations`), a place with content wins over one where it is `{}`.
+
 TikTok's newer export layout (first seen in December 2026) moves subsections under other top-level keys: "Profile And
 Settings", "Likes and Favorites", "TikTok Live", "Income+ Wallet", and the Ads and data subsections under "Your
 Activity". `newer_layout_locations` in `src/stores/constants.ts` maps where each moved subsection lives; validation reads
@@ -231,8 +236,9 @@ slide reads are in `src/stores/slide_sources.ts`)
 
 **Slides**: Welcome, then the stat slides (videos, watch time, sessions, daily average, download size, likes, comments,
 shares, direct messages, overview/personality). The story ends on Overview; the Complete view then leads to the
-dashboard. A stat slide is skipped when its source subsection fell back during validation; with no stat slide left,
-`Slideshow_Validation_Error` is shown instead.
+dashboard. A stat slide is skipped when its source subsection fell back during validation or is empty in the export;
+with no stat slide left, `Slideshow_Validation_Error` is shown instead, listing the unreadable parts and the empty ones
+the slides read.
 
 **Exported images** (`export_slide_as_image.tsx`): each slide is laid out at 432×768 and drawn by html2canvas-pro at
 `EXPORT_SCALE` 2.5 (1080×1920). html2canvas misreads Tailwind v4's `in oklab` gradients and draws seams where a

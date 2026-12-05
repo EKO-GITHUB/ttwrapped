@@ -32,3 +32,6 @@ export const STAT_SLIDE_SOURCES = [
 ] as const satisfies readonly Stat_Slide_Source[];
 
 export type Stat_Slide_Id = (typeof STAT_SLIDE_SOURCES)[number]["id"];
+
+/** Every subsection a stat slide reads (with repeats). */
+export const STAT_SLIDE_SUBSECTIONS = STAT_SLIDE_SOURCES.flatMap<Subsection_Ref>((slide) => slide.depends_on);

@@ -19,6 +19,9 @@ export type Schema_Issue_Kind = Schema_Issue["kind"];
  * `found_elsewhere` adds to a missing subsection (`path` is `[subsection]`) that it was found under another top-level
  * key: `found_in` is that key, named like an unknown key, or null when the subsection is a top-level key itself.
  * `received` is the type found there and `fits` whether it still matches the subsection's schema.
+ *
+ * `empty_subsection` (`path` is `[subsection]`) is not drift: TikTok writes `{}` for a subsection it has nothing to
+ * export for. It is read as empty and skips the slides that read it, but is never shown as unreadable or reported.
  */
 export type Schema_Issue = {
   section: string;
@@ -26,7 +29,7 @@ export type Schema_Issue = {
   expected: Json_Type_Name[];
   received: Json_Type_Name;
 } & (
-  | { kind: "missing_section" | "invalid_subsection" | "unknown_key" }
+  | { kind: "missing_section" | "invalid_subsection" | "empty_subsection" | "unknown_key" }
   | { kind: "found_elsewhere"; found_in: string | null; fits: boolean }
 );
 
@@ -44,13 +47,14 @@ export function add_issue(collector: Issue_Collector, issue: Schema_Issue) {
   if (!collector.has(key)) collector.set(key, issue);
 }
 
-/** Caps the list while keeping at least one issue per unreadable section/subsection. */
+/** Caps the list while keeping every empty subsection and at least one issue per unreadable section/subsection. */
 export function finalize_issues(collector: Issue_Collector): Schema_Issue[] {
   const issues = [...collector.values()];
   if (issues.length <= MAX_SCHEMA_ISSUES) return issues;
 
   const seen_areas = new Set<string>();
-  const is_first_of_area = issues.map((issue) => {
+  const is_always_kept = issues.map((issue) => {
+    if (issue.kind === "empty_subsection") return true;
     if (!is_unreadable_issue(issue)) return false;
     const area = get_area_label(issue);
     if (seen_areas.has(area)) return false;
@@ -58,10 +62,10 @@ export function finalize_issues(collector: Issue_Collector): Schema_Issue[] {
     return true;
   });
 
-  let remaining = MAX_SCHEMA_ISSUES - seen_areas.size;
+  let remaining = MAX_SCHEMA_ISSUES - is_always_kept.filter(Boolean).length;
   const kept: Schema_Issue[] = [];
   issues.forEach((issue, index) => {
-    if (is_first_of_area[index]) {
+    if (is_always_kept[index]) {
       kept.push(issue);
     } else if (remaining > 0) {
       kept.push(issue);
@@ -142,18 +146,36 @@ export function is_plain_object(value: unknown): value is Record<string, unknown
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** True when the subsection was replaced by an empty fallback, or its whole section is missing. */
+export function is_empty_object(value: unknown): boolean {
+  return is_plain_object(value) && Object.keys(value).length === 0;
+}
+
+/** True when the subsection was replaced by an empty fallback (unreadable or empty), or its whole section is missing. */
 export function did_subsection_fall_back(issues: Schema_Issue[], ref: Subsection_Ref): boolean {
   return issues.some(
     (issue) =>
       issue.section === ref.section &&
-      (issue.kind === "missing_section" || (issue.kind === "invalid_subsection" && issue.path[0] === ref.subsection)),
+      (issue.kind === "missing_section" ||
+        ((issue.kind === "invalid_subsection" || issue.kind === "empty_subsection") &&
+          issue.path[0] === ref.subsection)),
   );
 }
 
 /** Human-readable names of the parts that could not be read, e.g. "Your Activity › Favorite Sounds". */
 export function get_affected_areas(issues: Schema_Issue[]): string[] {
   const areas = issues.filter(is_unreadable_issue).map(get_area_label);
+  return [...new Set(areas)];
+}
+
+/** Human-readable names of the given subsections that the export has empty, e.g. "Comment › Comments". */
+export function get_empty_areas(issues: Schema_Issue[], refs: readonly Subsection_Ref[]): string[] {
+  const areas = issues
+    .filter(
+      (issue) =>
+        issue.kind === "empty_subsection" &&
+        refs.some((ref) => ref.section === issue.section && ref.subsection === issue.path[0]),
+    )
+    .map(get_area_label);
   return [...new Set(areas)];
 }
 

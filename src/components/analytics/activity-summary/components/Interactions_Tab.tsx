@@ -14,7 +14,7 @@ export default function Interactions_Tab({ activity }: { activity: Your_Activity
   const share_history = activity["Share History"].ShareHistoryList;
   const favorite_videos = activity["Favorite Videos"].FavoriteVideoList;
   const search_history = activity.Searches.SearchList;
-  const favorite_effects = activity["Favorite Effects"].FavoriteEffectsList;
+  const favorite_effects = activity["Favorite Effects"].FavoriteEffectsList ?? [];
   const favorite_collections = activity["Favorite Collection"]?.FavoriteCollectionList ?? [];
 
   return (
