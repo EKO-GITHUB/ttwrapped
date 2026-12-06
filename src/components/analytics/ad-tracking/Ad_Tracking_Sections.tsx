@@ -33,7 +33,7 @@ export default function Ad_Tracking_Sections() {
     );
 
   const has_data =
-    ads_and_data["Ad Interests"].AdInterestCategories ||
+    ads_and_data["Ad Interests"]?.AdInterestCategories ||
     ads_and_data["Off TikTok Activity"].OffTikTokActivityDataList?.length > 0;
 
   if (!has_data) return <No_Data />;

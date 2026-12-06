@@ -14,6 +14,7 @@ export default function Dashboard_Summary() {
   if (!your_activity && !comment) return null;
 
   const watch_history = your_activity?.["Watch History"].VideoList ?? [];
+  const activity_summary = your_activity?.["Activity Summary"]?.ActivitySummaryMap;
   const watch_period = format_period_of(watch_history.map((item) => item.Date));
 
   return (
@@ -27,13 +28,15 @@ export default function Dashboard_Summary() {
       <Stat_Grid>
         {your_activity && (
           <>
-            <Stat_Tile
-              size="lg"
-              icon={Play}
-              label="Videos watched to the end"
-              value={your_activity["Activity Summary"].ActivitySummaryMap.videosWatchedToTheEndSinceAccountRegistration}
-              detail="Since you joined TikTok"
-            />
+            {activity_summary && (
+              <Stat_Tile
+                size="lg"
+                icon={Play}
+                label="Videos watched to the end"
+                value={activity_summary.videosWatchedToTheEndSinceAccountRegistration}
+                detail="Since you joined TikTok"
+              />
+            )}
             <Stat_Tile
               size="lg"
               icon={History}

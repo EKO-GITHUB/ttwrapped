@@ -3,8 +3,8 @@ import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Empty_State from "@/components/custom/Empty_State";
 import { AdInterests } from "@/types/TikTok_Data_Schema";
 
-export default function Ad_Interests_Section({ ad_interests }: { ad_interests: AdInterests }) {
-  if (!ad_interests || !ad_interests.AdInterestCategories) return <No_Ad_Interests_Section />;
+export default function Ad_Interests_Section({ ad_interests }: { ad_interests: AdInterests | undefined }) {
+  if (!ad_interests?.AdInterestCategories) return <No_Ad_Interests_Section />;
 
   return (
     <Subsection
@@ -24,7 +24,7 @@ function No_Ad_Interests_Section() {
       variant="no_items"
       icon={Target}
       title="No ad interest categories"
-      description="Your export's Ad Interests field is empty, so there are no ad categories to show."
+      description="Your export's Ad Interests field is empty or missing, so there are no ad categories to show."
     />
   );
 }

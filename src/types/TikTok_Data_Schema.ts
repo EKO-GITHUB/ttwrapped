@@ -30,7 +30,8 @@ export const Off_TikTok_Activity_Schema = z.object({
 export type Off_TikTok_Activity = z.infer<typeof Off_TikTok_Activity_Schema>;
 
 export const Ads_And_Data_Schema = z.object({
-  "Ad Interests": AdInterests_Schema,
+  /** Left out of some newer exports. */
+  "Ad Interests": AdInterests_Schema.optional(),
   "Instant Form Ads Responses": InstantFormAdsResponses_Schema,
   "Off TikTok Activity": Off_TikTok_Activity_Schema,
 });
@@ -48,7 +49,8 @@ export type Block_List_Item = z.infer<typeof Block_List_Item_Schema>;
 
 export const Block_List_Schema = z.object({
   App: z.number(),
-  BlockList: z.array(Block_List_Item_Schema),
+  /** Newer exports may write null when there are none. */
+  BlockList: z.array(Block_List_Item_Schema).nullable(),
 });
 
 export const Content_Preferences_Schema = z.object({
@@ -85,6 +87,14 @@ export const Settings_Map_Schema = z.object({
   "Who Can Send Me Message": z.string(),
   "Who Can Stitch with your videos": z.string(),
   "Who Can View Videos I Liked": z.string(),
+  /**
+   * Newer exports add the fields below; the app doesn't read them. They also add "Who can see your following list:",
+   * which stays an unknown key: its colon doesn't fit SCHEMA_KEY_PATTERN, and schema keys are published verbatim.
+   */
+  "Autofill contact information": z.string().optional(),
+  "Autofill payment information": z.string().optional(),
+  FamilyPairing: z.array(z.unknown()).nullable().optional(),
+  ScreenTime: z.array(z.unknown()).nullable().optional(),
 });
 
 export const Settings_Schema = z.object({
@@ -110,6 +120,11 @@ export const Comment_Item_Schema = z.object({
   photo: z.string(),
   /** Left out of newer exports. */
   url: z.string().optional(),
+  /** Newer exports add the fields below; the app doesn't read them. */
+  video: z.string().optional(),
+  sticker: z.string().optional(),
+  originalPostUrl: z.string().optional(),
+  "original post link": z.string().optional(),
 });
 export type Comment_Item = z.infer<typeof Comment_Item_Schema>;
 
@@ -193,11 +208,14 @@ export const Post_Item_Schema = z.object({
   AddYoursText: z.string(),
   AlternateText: z.string(),
   CoverImage: z.string(),
+  /** Added by newer exports; the app doesn't read it. */
+  NumberOfCollections: z.string().optional(),
 });
 export type Post_Item = z.infer<typeof Post_Item_Schema>;
 
 export const Posts_Schema = z.object({
-  VideoList: z.array(Post_Item_Schema),
+  /** Newer exports may write null when there are none. */
+  VideoList: z.array(Post_Item_Schema).nullable(),
 });
 
 export const Recently_Deleted_Posts_Schema = z.object({
@@ -257,6 +275,9 @@ export const Profile_Map_Schema = z.object({
   telephoneNumber: z.string(),
   userName: z.string(),
   youtubeLink: z.string(),
+  /** Newer exports add the fields below; the app doesn't read them. */
+  accountRegion: z.string().optional(),
+  fundraiser: z.string().optional(),
 });
 
 export const Profile_Info_Schema = z.object({
@@ -304,7 +325,8 @@ export const Product_Browsing_History_Item_Schema = z.object({
 export type Product_Browsing_History_Item = z.infer<typeof Product_Browsing_History_Item_Schema>;
 
 export const Product_Browsing_History_Schema = z.object({
-  ProductBrowsingHistories: z.array(Product_Browsing_History_Item_Schema),
+  /** Newer exports may write null when there are none. */
+  ProductBrowsingHistories: z.array(Product_Browsing_History_Item_Schema).nullable(),
 });
 
 export const Product_Reviews_Schema = z.object({
@@ -513,7 +535,8 @@ export const Hashtag_List_Schema = z.object({
 });
 
 export const Hashtag_Schema = z.object({
-  HashtagList: z.array(Hashtag_List_Schema),
+  /** Newer exports may write null when there are none. */
+  HashtagList: z.array(Hashtag_List_Schema).nullable(),
 });
 
 export const Like_List_Item_Schema = z.object({
@@ -609,7 +632,8 @@ export const Watch_History_Schema = z.object({
 });
 
 export const Your_Activity_Schema = z.object({
-  "Activity Summary": Activity_Summary_Schema,
+  /** Left out of some newer exports. */
+  "Activity Summary": Activity_Summary_Schema.optional(),
   Collection: z.record(z.string(), z.unknown()),
   Donation: Donation_Schema,
   "Favorite Collection": Favorite_Collection_Schema,

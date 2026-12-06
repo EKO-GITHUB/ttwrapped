@@ -19,4 +19,9 @@ describe("get_export_period", () => {
   test("is empty when nothing is loaded", () => {
     assert.equal(get_export_period({ your_activity: null, comment: null, post: null }), "");
   });
+
+  test("reads a post list newer exports write as null as no posts", () => {
+    const post = { Posts: { VideoList: null }, "Recently Deleted Posts": { PostList: [] } };
+    assert.equal(get_export_period({ your_activity: null, comment: null, post }), "");
+  });
 });

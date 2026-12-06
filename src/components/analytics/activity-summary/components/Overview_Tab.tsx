@@ -5,7 +5,7 @@ import { format_period_of } from "@/lib/format";
 import { Your_Activity } from "@/types/TikTok_Data_Schema";
 
 export default function Overview_Tab({ activity }: { activity: Your_Activity }) {
-  const summary = activity["Activity Summary"].ActivitySummaryMap;
+  const summary = activity["Activity Summary"]?.ActivitySummaryMap;
   const watch_history = activity["Watch History"].VideoList;
   const like_list = activity["Like List"].ItemFavoriteList;
   const share_history = activity["Share History"].ShareHistoryList;
@@ -13,36 +13,38 @@ export default function Overview_Tab({ activity }: { activity: Your_Activity }) 
 
   return (
     <Section_Body className="motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in">
-      <Subsection
-        icon={UserRound}
-        title="Since you joined TikTok"
-      >
-        <Stat_Grid className="sm:grid-cols-3">
-          <Stat_Tile
-            size="lg"
-            icon={Play}
-            label="Videos watched to the end"
-            value={summary.videosWatchedToTheEndSinceAccountRegistration}
-          />
-          <Stat_Tile
-            size="lg"
-            icon={Share2}
-            label="Videos shared"
-            value={summary.videosSharedSinceAccountRegistration}
-          />
-          <Stat_Tile
-            size="lg"
-            icon={MessageCircle}
-            label="Videos commented on"
-            value={summary.videosCommentedOnSinceAccountRegistration}
-          />
-        </Stat_Grid>
-        <p className="max-w-prose text-xs text-muted-foreground">
-          These are TikTok&apos;s running totals for your account. A video counts as watched only when you watch it to
-          the end. The numbers under &ldquo;In your export&rdquo; count the entries listed in your export, so they
-          usually differ.
-        </p>
-      </Subsection>
+      {summary && (
+        <Subsection
+          icon={UserRound}
+          title="Since you joined TikTok"
+        >
+          <Stat_Grid className="sm:grid-cols-3">
+            <Stat_Tile
+              size="lg"
+              icon={Play}
+              label="Videos watched to the end"
+              value={summary.videosWatchedToTheEndSinceAccountRegistration}
+            />
+            <Stat_Tile
+              size="lg"
+              icon={Share2}
+              label="Videos shared"
+              value={summary.videosSharedSinceAccountRegistration}
+            />
+            <Stat_Tile
+              size="lg"
+              icon={MessageCircle}
+              label="Videos commented on"
+              value={summary.videosCommentedOnSinceAccountRegistration}
+            />
+          </Stat_Grid>
+          <p className="max-w-prose text-xs text-muted-foreground">
+            These are TikTok&apos;s running totals for your account. A video counts as watched only when you watch it to
+            the end. The numbers under &ldquo;In your export&rdquo; count the entries listed in your export, so they
+            usually differ.
+          </p>
+        </Subsection>
+      )}
 
       <Subsection
         icon={FileArchive}

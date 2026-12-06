@@ -173,6 +173,54 @@ describe("validate_sections", () => {
     assert.equal(result.your_activity?.["Favorite Effects"].FavoriteEffectsList, null);
   });
 
+  test("accepts the lists newer exports write as null and the subsections some leave out", () => {
+    const newer = to_newer_layout(create_older_export());
+    const profile_and_settings = newer["Profile And Settings"]!;
+    profile_and_settings["Block List"] = {
+      ...get_object(newer, "Profile And Settings", "Block List"),
+      BlockList: null,
+    };
+    newer.Post!.Posts = { VideoList: null };
+    newer["TikTok Shop"]!["Product Browsing History"] = { ProductBrowsingHistories: null };
+    newer["Your Activity"]!.Hashtag = { HashtagList: null };
+    delete newer["Your Activity"]!["Ad Interests"];
+    delete newer["Your Activity"]!["Activity Summary"];
+
+    const result = validate_sections(newer);
+    assert.deepEqual(result.schema_issues, []);
+    assert.equal(result.app_settings?.["Block List"].BlockList, null);
+    assert.equal(result.post?.Posts.VideoList, null);
+    assert.equal(result.tiktok_shop?.["Product Browsing History"].ProductBrowsingHistories, null);
+    assert.equal(result.your_activity?.Hashtag.HashtagList, null);
+    assert.equal(result.ads_and_data?.["Ad Interests"], undefined);
+    assert.equal(result.your_activity?.["Activity Summary"], undefined);
+  });
+
+  test("knows the fields newer exports add, except one whose name can't be a schema key", () => {
+    const newer = to_newer_layout(create_older_export());
+    Object.assign(get_object(newer, "Profile And Settings", "Settings", "SettingsMap"), {
+      "Autofill contact information": "",
+      "Autofill payment information": "",
+      FamilyPairing: [{}],
+      ScreenTime: null,
+      "Who can see your following list:": "",
+    });
+    Object.assign(get_object(newer, "Profile And Settings", "Profile Info", "ProfileMap"), {
+      accountRegion: "",
+      fundraiser: "",
+    });
+    for (const comment of get_list(newer, "Comment", "Comments", "CommentsList")) {
+      Object.assign(comment, { video: "", sticker: "", originalPostUrl: "", "original post link": "" });
+    }
+    for (const post of get_list(newer, "Post", "Posts", "VideoList")) Object.assign(post, { NumberOfCollections: "" });
+
+    const { schema_issues } = validate_sections(newer);
+    assert.deepEqual(
+      schema_issues.map(({ section, kind, path }) => ({ section, kind, path })),
+      [{ section: "App Settings", kind: "unknown_key", path: ["Settings", "SettingsMap", "*"] }],
+    );
+  });
+
   test("reads a subsection the export has as {} as empty, skipping its slides without reporting drift", () => {
     const newer = to_newer_layout(create_older_export());
     newer.Comment!.Comments = {};
@@ -256,7 +304,17 @@ function to_newer_layout(older: Export): Export {
 }
 
 function get_list(data: Export, ...path: string[]): Record<string, unknown>[] {
-  const value = path.reduce<unknown>((current, key) => (is_plain_object(current) ? current[key] : undefined), data);
+  const value = get_value(data, path);
   assert.ok(Array.isArray(value), path.join(" > "));
   return value.filter(is_plain_object);
+}
+
+function get_object(data: Export, ...path: string[]): Record<string, unknown> {
+  const value = get_value(data, path);
+  assert.ok(is_plain_object(value), path.join(" > "));
+  return value;
+}
+
+function get_value(data: Export, path: string[]): unknown {
+  return path.reduce<unknown>((current, key) => (is_plain_object(current) ? current[key] : undefined), data);
 }

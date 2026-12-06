@@ -19,7 +19,7 @@ export default function Block_List() {
     return <Empty_Block_List />;
   }
 
-  const blocked_users = app_settings["Block List"].BlockList;
+  const blocked_users = app_settings["Block List"].BlockList ?? [];
 
   if (blocked_users.length === 0) return <No_Blocked_Users />;
 
