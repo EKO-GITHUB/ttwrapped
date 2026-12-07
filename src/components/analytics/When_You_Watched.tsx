@@ -25,6 +25,7 @@ import {
   format_short_month,
   format_weekday,
   get_date_format,
+  list_weekdays,
 } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 
@@ -148,8 +149,7 @@ function Hour_Chart({ patterns }: { patterns: Watch_Patterns }) {
 }
 
 function Weekday_Chart({ patterns }: { patterns: Watch_Patterns }) {
-  const [sunday, ...other_days] = patterns.weekdays;
-  const rows = sunday ? [...other_days, sunday] : other_days;
+  const rows = list_weekdays().flatMap((weekday) => patterns.weekdays[weekday] ?? []);
   const names = rows.map((row) => format_weekday(row.weekday, "short"));
   const is_staggered = has_long_name(names);
 

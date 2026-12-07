@@ -219,6 +219,12 @@ export function format_weekday(weekday: number, style: "long" | "short" = "long"
   return get_date_format({ weekday: style, timeZone: "UTC" }).format(Date.UTC(2023, 0, 1 + weekday));
 }
 
+/** The weekdays in the order of the calendar, 0 is Sunday. Not every browser knows on which day the week starts. */
+export function list_weekdays(): number[] {
+  const first_weekday = new Intl.Locale(get_locale()).getWeekInfo?.().firstDay ?? 7;
+  return Array.from({ length: 7 }, (_, index) => (first_weekday + index) % 7);
+}
+
 /** "December 2026". */
 export function format_month(value: Date_Input): string {
   const date = to_date(value);

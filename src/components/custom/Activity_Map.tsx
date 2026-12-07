@@ -5,9 +5,9 @@ import { X } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 import { Tooltip_Content, Tooltip_Provider, Tooltip_Trigger } from "@/components/ui/tooltip";
 import { useScroll_Edges } from "@/hooks/useScroll_Edges";
-import { get_locale, is_rtl, t } from "@/i18n/texts";
+import { is_rtl, t } from "@/i18n/texts";
 import { is_plausible_time } from "@/lib/export_date";
-import { format_count, format_date, format_short_month, format_weekday, to_date } from "@/lib/format";
+import { format_count, format_date, format_short_month, format_weekday, list_weekdays, to_date } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Day_Data = {
@@ -314,12 +314,6 @@ function build_calendar<T>(data: T[], date_field: keyof T): Calendar | null {
     busiest,
     last_key,
   };
-}
-
-/** Not every browser knows on which day the week starts. */
-function list_weekdays() {
-  const first_weekday = new Intl.Locale(get_locale()).getWeekInfo?.().firstDay ?? 7;
-  return Array.from({ length: 7 }, (_, index) => (first_weekday + index) % 7);
 }
 
 function count_by_day<T>(data: T[], date_field: keyof T) {
