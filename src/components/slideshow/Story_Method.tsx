@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { describe_gaps } from "@/lib/describe_gaps";
 import { Slide_Id } from "@/stores/slide_sources";
 import { format_ratio } from "@/stores/story/number_text";
+import { SCROLL_TITLES } from "@/stores/story/scroll_title";
 import { format_day } from "@/stores/story/story_text";
 import { Story_Stats } from "@/stores/story/story_types";
 import { USAGE_STUDY } from "@/stores/story/usage_study";
@@ -73,11 +74,12 @@ export function Story_Method({ stats, slide_ids }: { stats: Story_Stats; slide_i
           TikTok&apos;s file lists the videos in your feed by number, without who made them or what they were about.
           Looking them up would mean telling someone what came up in your feed, so TTWrapped doesn&apos;t.
         </Method>
-        {has_slide("name") && (
-          <Method title="Scroll name">
-            Every habit has fixed limits: a heart for 1 in 10 videos is three bars for “warm”, 4 in 10 is five. So the
-            bars say how far you go, not whether others go further. Your strongest habits give the name one syllable
-            each. How much you watch and when don&apos;t count.
+        {has_slide("title") && (
+          <Method title="Scroll title">
+            Every habit has fixed limits: a heart for 1 in 10 videos is three bars for “Generous with hearts”, 4 in 10
+            is five. So the bars say how far you go, not whether others go further. Every two habits have their own
+            title, {Object.keys(SCROLL_TITLES).length} in all, and your two strongest decide which one is yours. How
+            much you watch and when don&apos;t count.
           </Method>
         )}
         <Method title="Scroll animal">It belongs to what stands out most in your file.</Method>

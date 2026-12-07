@@ -1,3 +1,5 @@
+import type { Title_Id } from "@/stores/story/scroll_title";
+
 export type Video_Link = { time: number; link: string };
 
 /** Days are story days (5 AM to 5 AM, local time), counted from 1970-01-01. */
@@ -131,8 +133,8 @@ export type Slide_Copy = {
   read_aloud: string;
 };
 
-/** `words` are the habits in it, strongest first. */
-export type Scroll_Name_Copy = { name: string; words: string };
+/** `habits` are the two it stands for, strongest first. */
+export type Scroll_Title_Copy = { id: Title_Id; title: string; habits: [string, string] };
 
 export type Character_Copy = { name: string; fact: string; line: string };
 

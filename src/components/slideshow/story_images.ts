@@ -9,7 +9,7 @@ import {
   get_image_footer,
 } from "@/stores/story/card_facts";
 import { Character_Id, get_character_copy, is_fact_a_total } from "@/stores/story/characters";
-import { get_scroll_name } from "@/stores/story/scroll_name";
+import { get_scroll_title } from "@/stores/story/scroll_title";
 import { get_slide_copy } from "@/stores/story/slide_copy";
 import { Story_Stats } from "@/stores/story/story_types";
 
@@ -41,7 +41,7 @@ export async function render_story_image(target: Image_Target, context: Image_Co
   }
   return render_card_image({
     stats,
-    scroll_name: get_scroll_name(stats),
+    scroll_title: get_scroll_title(stats),
     character: get_character_copy(character, stats, "me"),
     show_fact: does_card_show_fact(target.kind, context),
     facts: get_shown_facts(target.kind, context),
@@ -57,7 +57,7 @@ export function describe_story_image(target: Image_Target, context: Image_Contex
     return `${get_image_copy(target.id, context).read_aloud} ${get_image_footer(stats, context.is_demo_mode)}.`;
   }
   return get_card_description(
-    get_scroll_name(stats),
+    get_scroll_title(stats),
     get_character_copy(character, stats, "me"),
     get_shown_facts(target.kind, context),
     does_card_show_fact(target.kind, context),

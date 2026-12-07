@@ -173,9 +173,9 @@ describe("what the slides say", () => {
       "On a day with TikTok 61 videos came up in my feed on average. A quarter of 347 people in a 2022 study had fewer, half had more.",
     ],
     [
-      "name",
-      "Your scroll name VoSeCa A syllable for each of your strongest habits.",
-      "My scroll name VoSeCa A syllable for each of my strongest habits.",
+      "title",
+      "Your scroll title Straight Talker The title for many comments and few hearts.",
+      "My scroll title Straight Talker The title for many comments and few hearts.",
     ],
     [
       "character",

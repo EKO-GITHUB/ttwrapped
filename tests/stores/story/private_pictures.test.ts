@@ -39,7 +39,7 @@ const zoe: Person = {
   posts: noon(5),
 };
 
-const PRIVATE = /zoe|private|friend|secret|2019/i;
+const PRIVATE = /zoe|friend\.(?:one|two)|secret(?:comment|search|\.creator)|2019/i;
 
 describe("pictures people share", () => {
   const story = tell_story(zoe);

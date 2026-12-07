@@ -235,7 +235,7 @@ The pieces, in the order data goes through them:
 To add a slide, add it to `slide_sources.ts`; TypeScript then asks for the other three.
 
 **Slides**: cover, feed, video age, time (with a guess first), hours, days, busiest day, likes, comeback, comments, searches,
-chats, you and others (`usage_study.ts`), scroll name, animal (`character` in the code).
+chats, you and others (`usage_study.ts`), scroll title, animal (`character` in the code).
 
 **Numbers**
 
@@ -259,9 +259,9 @@ chats, you and others (`usage_study.ts`), scroll name, animal (`character` in th
 offers up to two others. The first is never about the time of day or the days opened, so nobody's nights end up on a card
 unless they choose that.
 
-**Scroll name** (`scroll_name.ts`): the same scores as bars from 1 to 5, and a syllable for each of the three strongest, like
-"WaZiVo". When and how much somebody watches never counts. The syllables are the same in every language and were checked in
-every order against rude words, so check all orders again when you change one.
+**Scroll title** (`scroll_title.ts`): the same scores as bars from 1 to 5, and a title for the two strongest habits, like
+"Secret Admirer" for lots of hearts and few comments. Every two habits that can go together have one, 73 in all, so a new
+habit needs a title with each of the others (a test checks this). When and how much somebody watches never counts.
 
 **Pictures** (`pictures/draw_*.ts`): plain canvas functions. `t` goes from 0 to 1 once; after that nothing is drawn until
 something changes. The same function draws the slide, the tile in the finish view and the 1080×1920 picture to share

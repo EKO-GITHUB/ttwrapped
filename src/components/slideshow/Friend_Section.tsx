@@ -7,6 +7,7 @@ import { copy_text } from "@/components/slideshow/share_image";
 import { SITE_URL } from "@/lib/page_metadata";
 import { CHARACTERS, Character_Id } from "@/stores/story/characters";
 import { Friend_Numbers, create_friend_link, get_friend_numbers, list_numbers } from "@/stores/story/friend_numbers";
+import { SCROLL_TITLES } from "@/stores/story/scroll_title";
 import { Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
 
@@ -47,7 +48,9 @@ export function Friend_Section({ stats, character }: { stats: Story_Stats; chara
 
 function Comparison({ own, friend }: { own: Friend_Numbers; friend: Friend_Numbers }) {
   const rows = [
-    ...(own.name && friend.name ? [{ label: "Scroll name", mine: own.name, theirs: friend.name }] : []),
+    ...(own.title && friend.title
+      ? [{ label: "Scroll title", mine: SCROLL_TITLES[own.title], theirs: SCROLL_TITLES[friend.title] }]
+      : []),
     { label: "Scroll animal", mine: CHARACTERS[own.character].name, theirs: CHARACTERS[friend.character].name },
     ...list_numbers(own, friend),
   ];
@@ -133,7 +136,7 @@ function Send_Link({
         aria-labelledby={list_id}
         className="grid list-disc gap-1 pl-5 font-medium"
       >
-        {numbers.name && <li>Scroll name: {numbers.name}</li>}
+        {numbers.title && <li>Scroll title: {SCROLL_TITLES[numbers.title]}</li>}
         <li>Scroll animal: {CHARACTERS[character].name}</li>
         {list_numbers(numbers).map(({ label, mine }) => (
           <li key={label}>

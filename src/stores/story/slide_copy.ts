@@ -15,7 +15,7 @@ import {
   round_minutes,
   round_ratio,
 } from "@/stores/story/number_text";
-import { get_habits, get_scroll_name } from "@/stores/story/scroll_name";
+import { get_habits, get_scroll_title } from "@/stores/story/scroll_title";
 import {
   DAY_PART_NAMES,
   format_clock,
@@ -524,16 +524,19 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
     };
   },
 
-  name: (stats, { voice }) => {
-    const { name, words } = get_scroll_name(stats) ?? { name: "", words: "" };
-    const owner = voice === "me" ? "My" : "Your";
+  title: (stats, { voice }) => {
+    const { title, habits } = get_scroll_title(stats) ?? { title: "", habits: [] };
+    const kicker = `${voice === "me" ? "My" : "Your"} scroll title`;
     return {
-      kicker: `${owner} scroll name`,
-      headline: name,
-      sentences: [`A syllable for each of ${possessive(voice)} strongest habits.`],
-      note: voice === "you" ? "Three bars stand out. Five are as strong as it gets." : undefined,
+      kicker,
+      headline: title,
+      sentences: [`The title for ${habits.join(" and ")}.`],
+      note:
+        voice === "you"
+          ? "The two in color make the title. Three bars stand out, five are as strong as it gets."
+          : undefined,
       labels: get_habits(stats).map(({ phrase }) => phrase),
-      read_aloud: `${owner} scroll name is ${name}. It stands for ${words}.`,
+      read_aloud: `${kicker}: ${title}, for ${habits.join(" and ")}.`,
     };
   },
 
