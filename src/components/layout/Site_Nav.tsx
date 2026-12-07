@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { ChevronDown, Globe } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -34,16 +34,22 @@ export default function Site_Nav() {
         </Link>
         {is_demo_mode && <Badge variant="outline">{t("page.nav_demo")}</Badge>}
         {has_language_links && (
-          <a
-            href="#languages"
-            className="ms-auto inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground/80 hover:text-foreground"
+          <button
+            type="button"
+            popoverTarget="languages"
+            aria-describedby="languages-heading"
+            className="ms-auto inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-foreground/80 hover:text-foreground"
           >
             <Globe
               aria-hidden
               className="size-4"
             />
             {LANGUAGES[language].name}
-          </a>
+            <ChevronDown
+              aria-hidden
+              className="size-4"
+            />
+          </button>
         )}
       </div>
     </nav>

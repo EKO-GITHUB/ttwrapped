@@ -55,9 +55,7 @@ export default async function Footer({ language }: { language: Language }) {
           </p>
         </div>
       </div>
-      <div className={cn(page_container, "pb-8")}>
-        <Language_Links />
-      </div>
+      <Language_Links />
     </footer>
   );
 }

@@ -111,5 +111,5 @@
   "footer_author": "Describes the photo of the author, which links to his page on GitHub. Murad Tochiev is his name.",
   "footer_terms": "Link at the bottom of every page.",
   "footer_usage": "Link at the bottom of every page.",
-  "languages": "Headline above the list of languages at the bottom of every page."
+  "languages": "Headline of the list of languages, which a button at the top of every page opens."
 }
