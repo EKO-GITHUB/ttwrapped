@@ -5,6 +5,8 @@
   "terms_description": "TTWrappedin käyttöehdot. TTWrapped on ilmainen avoimen lähdekoodin työkalu, joka analysoi TikTok-datasi selaimessasi.",
   "usage_title": "Käyttöohjeet – TTWrapped",
   "usage_description": "Näin käytät TTWrappedia: tuetut tiedostomuodot, tulosten jakaminen, datan ymmärtäminen ja vianetsintä.",
+  "impressum_title": "Palveluntarjoajan tiedot – TTWrapped",
+  "impressum_description": "Kuka TTWrappedia ylläpitää ja miten meihin saa yhteyden.",
   "preview_image": "TTWrapped – TikTok-analytiikkaa",
   "tiktok_profile": "Profiili",
   "tiktok_settings": "Asetukset ja yksityisyys",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochievin profiili",
   "footer_terms": "Käyttöehdot",
   "footer_usage": "Käyttöohjeet",
+  "footer_impressum": "Palveluntarjoajan tiedot",
   "footer_rights": "© {year} TTWrapped. Kaikki oikeudet pidätetään.",
   "languages": "Kielet",
   "languages_note": "Eväste muistaa valintasi enintään vuoden."

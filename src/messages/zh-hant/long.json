@@ -87,6 +87,9 @@
   "usage_questions_title": "有問題嗎？",
   "usage_questions_text": "如果你對這份指南或 TTWrapped 的用法有疑問，歡迎到我們的 <issues_link>GitHub 儲存庫</issues_link>開 issue，我們很樂意幫忙！請不要在 issue 裡放上你檔案的任何部分。",
 
+  "impressum_law": "依德國《數位服務法》（Digitale-Dienste-Gesetz，DDG）第 5 條提供的資訊",
+  "impressum_email": "電子郵件：<email_link>{email}</email_link>",
+
   "privacy_title": "你的隱私最優先",
   "privacy_description": "你的 TikTok 檔案會留在你的裝置上。",
   "privacy_summary_in_browser": "所有分析都完全在你的瀏覽器中進行。",

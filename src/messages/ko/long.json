@@ -83,6 +83,9 @@
   "usage_privacy_text": "TikTok 데이터는 전적으로 브라우저 안에서만 분석하고, 데이터 파일은 절대 업로드되지 않아요. 다만 서비스를 개선하기 위해 Vercel Web Analytics로 익명 이용 통계(페이지 조회수, 방문자 수, 지역)를 수집해요. 페이지의 언어는 주소의 일부라서 페이지 조회 기록에 포함돼요. 이 분석 서비스는 개인정보를 보호하도록 설계되었고, 쿠키를 사용하지 않아요. 형식 보고서를 보내기로 선택하면 TikTok의 섹션 이름과 필드 이름, 데이터 유형, 개수만 전송되고, 데이터 파일의 값은 절대 전송되지 않아요. 보고서는 GitHub에 공개 이슈로 게시돼요. 각 습관이 어느 정도인지 공유하기로 선택하면 대략적인 구간만 전송되고, 저희는 각 구간에 몇 명이 있는지만 세어요. 자세한 내용은 <privacy_link>홈페이지의 개인정보 보호 항목</privacy_link>을 확인해 주세요.",
   "usage_questions_title": "궁금한 점이 있나요?",
   "usage_questions_text": "이 가이드나 TTWrapped 이용 방법에 관해 궁금한 점이 있으면 <issues_link>GitHub 저장소</issues_link>에 편하게 이슈를 남겨 주세요. 기꺼이 도와드릴게요! 이슈에 데이터 파일의 내용은 넣지 말아 주세요.",
+
+  "impressum_law": "독일 디지털 서비스법(Digitale-Dienste-Gesetz, DDG) 제5조에 따른 정보",
+  "impressum_email": "이메일: <email_link>{email}</email_link>",
   "privacy_title": "개인정보 보호가 먼저예요",
   "privacy_description": "TikTok 데이터 파일은 내 기기 밖으로 나가지 않아요.",
   "privacy_summary_in_browser": "모든 분석은 전적으로 브라우저 안에서 이루어져요.",

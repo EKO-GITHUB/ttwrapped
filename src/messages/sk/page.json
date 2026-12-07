@@ -5,6 +5,8 @@
   "terms_description": "Podmienky používania TTWrapped, bezplatného open source nástroja, ktorý analyzuje tvoj export údajov z TikToku priamo v prehliadači.",
   "usage_title": "Pokyny na používanie - TTWrapped",
   "usage_description": "Ako používať TTWrapped: podporované formáty exportu, zdieľanie výsledkov, ako čítať svoje údaje a riešenie problémov.",
+  "impressum_title": "Informácie o prevádzkovateľovi - TTWrapped",
+  "impressum_description": "Kto prevádzkuje TTWrapped a ako nás kontaktovať.",
   "preview_image": "TTWrapped - štatistiky z TikToku",
   "tiktok_profile": "Profil",
   "tiktok_settings": "Nastavenia a súkromie",
@@ -149,6 +151,7 @@
   "footer_author": "Profil: Murad Tochiev",
   "footer_terms": "Podmienky používania",
   "footer_usage": "Pokyny na používanie",
+  "footer_impressum": "Informácie o prevádzkovateľovi",
   "footer_rights": "© {year} TTWrapped. Všetky práva vyhradené.",
   "languages": "Jazyky",
   "languages_note": "Tvoju voľbu si najviac rok pamätá súbor cookie."

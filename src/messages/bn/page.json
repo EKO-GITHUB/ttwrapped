@@ -5,6 +5,8 @@
   "terms_description": "TTWrapped ব্যবহারের শর্তাবলি। এটি একটি ফ্রি, ওপেন সোর্স টুল, যা আপনার TikTok ডেটা এক্সপোর্ট আপনার ব্রাউজারেই বিশ্লেষণ করে।",
   "usage_title": "ব্যবহার নির্দেশিকা - TTWrapped",
   "usage_description": "TTWrapped যেভাবে ব্যবহার করবেন: কোন কোন এক্সপোর্ট ফরম্যাট চলে, ফলাফল শেয়ার করা, নিজের ডেটা বোঝা এবং সমস্যার সমাধান।",
+  "impressum_title": "ওয়েবসাইট পরিচালকের তথ্য - TTWrapped",
+  "impressum_description": "কে TTWrapped চালান এবং কীভাবে আমাদের সঙ্গে যোগাযোগ করবেন।",
   "preview_image": "TTWrapped - TikTok অ্যানালিটিক্স",
   "tiktok_profile": "Profile",
   "tiktok_settings": "Settings and privacy",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochiev-এর প্রোফাইল",
   "footer_terms": "পরিষেবার শর্তাবলি",
   "footer_usage": "ব্যবহার নির্দেশিকা",
+  "footer_impressum": "ওয়েবসাইট পরিচালকের তথ্য",
   "footer_rights": "© {year} TTWrapped। সর্বস্বত্ব সংরক্ষিত।",
   "languages": "ভাষা",
   "languages_note": "একটি কুকি আপনার পছন্দ সর্বোচ্চ এক বছর মনে রাখে।"

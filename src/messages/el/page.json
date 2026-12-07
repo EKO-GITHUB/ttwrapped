@@ -5,6 +5,8 @@
   "terms_description": "Οι όροι χρήσης του TTWrapped, του δωρεάν εργαλείου ανοιχτού κώδικα που αναλύει τα δεδομένα σου από το TikTok στον browser σου.",
   "usage_title": "Οδηγίες χρήσης - TTWrapped",
   "usage_description": "Πώς χρησιμοποιείς το TTWrapped: ποια αρχεία διαβάζει, πώς μοιράζεσαι τα αποτελέσματά σου, τι σημαίνουν τα δεδομένα σου και τι κάνεις αν κάτι δεν δουλεύει.",
+  "impressum_title": "Νομικές πληροφορίες - TTWrapped",
+  "impressum_description": "Ποιος βρίσκεται πίσω από το TTWrapped και πώς να επικοινωνήσεις μαζί μας.",
   "preview_image": "TTWrapped - Στατιστικά για το TikTok",
   "tiktok_profile": "Προφίλ",
   "tiktok_settings": "Ρυθμίσεις και απόρρητο",
@@ -149,6 +151,7 @@
   "footer_author": "Προφίλ: Murad Tochiev",
   "footer_terms": "Όροι χρήσης",
   "footer_usage": "Οδηγίες χρήσης",
+  "footer_impressum": "Νομικές πληροφορίες",
   "footer_rights": "© {year} TTWrapped. Με την επιφύλαξη παντός δικαιώματος.",
   "languages": "Γλώσσες",
   "languages_note": "Ένα cookie θυμάται την επιλογή σου για έως και έναν χρόνο."

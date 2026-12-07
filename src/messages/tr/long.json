@@ -83,6 +83,9 @@
   "usage_privacy_text": "TikTok verilerin tamamen tarayıcında analiz edilir ve dosyan asla bir sunucuya yüklenmez. Bununla birlikte, hizmeti geliştirmeye yardımcı olması için Vercel Web Analytics ile anonim kullanım istatistikleri (sayfa görüntülemeleri, ziyaretçi sayıları, coğrafi bölgeler) topluyoruz. Bir sayfanın dili adresinin parçasıdır, bu yüzden sayfa görüntülemeleri dili de içerir. Bu analiz hizmeti gizliliğe saygılı olacak şekilde tasarlanmıştır ve çerez kullanmaz. Bir format raporu göndermeyi seçersen yalnızca TikTok'un bölüm ve alan adları, veri türleri ve adetler gönderilir, dosyandaki değerler asla gönderilmez ve rapor GitHub'da herkese açık bir issue olarak yayınlanır. Her alışkanlığının ne kadar güçlü olduğunu paylaşmayı seçersen yalnızca yaklaşık aralıklar gönderilir ve biz yalnızca her birinde kaç kişi olduğunu sayarız. Gizlilikle ilgili tüm ayrıntılar için <privacy_link>ana sayfadaki Gizlilik bölümüne</privacy_link> bakabilirsin.",
   "usage_questions_title": "Soruların mı var?",
   "usage_questions_text": "Bu rehber veya TTWrapped'in kullanımı hakkında soruların varsa <issues_link>GitHub depomuzda</issues_link> bir issue açabilirsin. Yardımcı olmaktan mutluluk duyarız! Lütfen bir issue'ya dosyanın hiçbir bölümünü ekleme.",
+
+  "impressum_law": "Almanya'nın Dijital Hizmetler Yasası'nın (Digitale-Dienste-Gesetz, DDG) 5. maddesi uyarınca verilen bilgiler",
+  "impressum_email": "E-posta: <email_link>{email}</email_link>",
   "privacy_title": "Önce senin gizliliğin",
   "privacy_description": "TikTok veri dosyan cihazında kalır.",
   "privacy_summary_in_browser": "Tüm analiz işlemleri tamamen tarayıcında yapılır.",

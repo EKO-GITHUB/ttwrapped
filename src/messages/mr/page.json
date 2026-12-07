@@ -5,6 +5,8 @@
   "terms_description": "तुमच्या TikTok डेटा एक्सपोर्टचं ब्राउझरमध्येच विश्लेषण करणाऱ्या TTWrapped या मोफत, ओपन सोर्स टूलच्या वापराच्या अटी.",
   "usage_title": "वापराच्या सूचना - TTWrapped",
   "usage_description": "TTWrapped कसं वापरायचं: चालणारे एक्सपोर्ट फॉरमॅट, तुमचे रिझल्ट्स शेअर करणं, तुमचा डेटा समजून घेणं आणि अडचणी सोडवणं.",
+  "impressum_title": "वेबसाइट संचालकांची माहिती - TTWrapped",
+  "impressum_description": "TTWrapped कोण चालवतं आणि आमच्याशी संपर्क कसा साधायचा.",
   "preview_image": "TTWrapped - TikTok ॲनालिटिक्स",
   "tiktok_profile": "Profile",
   "tiktok_settings": "Settings and privacy",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochiev यांचं प्रोफाइल",
   "footer_terms": "सेवा अटी",
   "footer_usage": "वापराच्या सूचना",
+  "footer_impressum": "वेबसाइट संचालकांची माहिती",
   "footer_rights": "© {year} TTWrapped. सर्व हक्क राखीव.",
   "languages": "भाषा",
   "languages_note": "एक कुकी तुमची निवड जास्तीत जास्त एक वर्ष लक्षात ठेवते."

@@ -5,6 +5,8 @@
   "terms_description": "Warunki korzystania z TTWrapped, bezpłatnego narzędzia open source, które analizuje twój eksport danych z TikToka w przeglądarce.",
   "usage_title": "Wskazówki - TTWrapped",
   "usage_description": "Jak korzystać z TTWrapped: obsługiwane formaty eksportu, udostępnianie wyników, co oznaczają dane i rozwiązywanie problemów.",
+  "impressum_title": "Nota prawna - TTWrapped",
+  "impressum_description": "Kto prowadzi TTWrapped i jak się z nami skontaktować.",
   "preview_image": "TTWrapped - statystyki z TikToka",
   "tiktok_profile": "Profil",
   "tiktok_settings": "Ustawienia i prywatność",
@@ -149,6 +151,7 @@
   "footer_author": "Profil: Murad Tochiev",
   "footer_terms": "Regulamin",
   "footer_usage": "Wskazówki",
+  "footer_impressum": "Nota prawna",
   "footer_rights": "© {year} TTWrapped. Wszelkie prawa zastrzeżone.",
   "languages": "Języki",
   "languages_note": "Plik cookie pamięta twój wybór najwyżej przez rok."

@@ -1,7 +1,7 @@
 {
   "translation_note": "Only in translations, at the top of the terms, the usage guidelines and the privacy card. <english_link> leads to the same text in English. It has legal weight: keep both halves.",
 
-  "back_home": "Link at the top of the terms and the usage guidelines, after an arrow. Leads to the first page of the site.",
+  "back_home": "Link at the top of the terms, the usage guidelines and the legal notice, after an arrow. Leads to the first page of the site.",
   "on_this_page": "Title above the list of links to the sections of the page.",
 
   "terms_title": "Title of the page. This page is a legal text: translate it closely, with the words terms of service usually use in your language. Keep every restriction (\"only\", \"never\", \"unless\"). The same goes for the privacy texts below.",
@@ -43,6 +43,9 @@
   "usage_troubleshooting_format": "\"Report to developer\" is the label of a button: use exactly the words of open_report in reports.json. The notice is the box the button is in.",
   "usage_troubleshooting_other": "\"Issues\" in the question are problems of any kind; in \"Issues are public\" they are the entries in GitHub's list.",
   "usage_privacy_text": "<privacy_link> leads to the card with the title privacy_title. The address is the web address, such as ttwrapped.com/de.",
+
+  "impressum_law": "Line below the title of the page (footer_impressum in page.json), above the address. Keep the German name of the law in brackets: the EU has one of nearly the same name. Use your language's usual word or sign for a section of a law.",
+  "impressum_email": "{email} is our e-mail address. Put nothing else between the tags around it.",
 
   "privacy_title": "Title of a card on the first page that opens with a tap.",
   "privacy_description": "One line below the title of the card, also seen while it is closed.",

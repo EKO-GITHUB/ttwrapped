@@ -87,6 +87,9 @@
   "usage_questions_title": "Ερωτήσεις;",
   "usage_questions_text": "Αν έχεις ερωτήσεις για αυτές τις οδηγίες ή για το πώς χρησιμοποιείται το TTWrapped, άνοιξε ένα issue στο <issues_link>αποθετήριό μας στο GitHub</issues_link>. Θα χαρούμε να βοηθήσουμε! Μη βάζεις όμως σε ένα issue κανένα κομμάτι του αρχείου σου.",
 
+  "impressum_law": "Στοιχεία που απαιτούνται από το άρθρο 5 του γερμανικού νόμου για τις ψηφιακές υπηρεσίες (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "Email: <email_link>{email}</email_link>",
+
   "privacy_title": "Πρώτα το απόρρητό σου",
   "privacy_description": "Το αρχείο σου από το TikTok μένει στη συσκευή σου.",
   "privacy_summary_in_browser": "Όλη η ανάλυση γίνεται εξ ολοκλήρου στον browser σου.",

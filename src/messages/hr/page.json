@@ -5,6 +5,8 @@
   "terms_description": "Uvjeti korištenja TTWrappeda, besplatnog alata otvorenog koda koji analizira tvoje podatke s TikToka u tvom pregledniku.",
   "usage_title": "Smjernice za korištenje – TTWrapped",
   "usage_description": "Kako koristiti TTWrapped: podržani formati datoteka, dijeljenje rezultata, razumijevanje podataka i rješavanje problema.",
+  "impressum_title": "Impressum – TTWrapped",
+  "impressum_description": "Tko vodi TTWrapped i kako nam se možeš javiti.",
   "preview_image": "TTWrapped – statistika za TikTok",
   "tiktok_profile": "Profil",
   "tiktok_settings": "Postavke i privatnost",
@@ -149,6 +151,7 @@
   "footer_author": "Profil: Murad Tochiev",
   "footer_terms": "Uvjeti korištenja",
   "footer_usage": "Smjernice za korištenje",
+  "footer_impressum": "Impressum",
   "footer_rights": "© {year} TTWrapped. Sva prava pridržana.",
   "languages": "Jezici",
   "languages_note": "Kolačić pamti tvoj odabir najviše godinu dana."

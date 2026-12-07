@@ -3,7 +3,7 @@ import { get_texts } from "@/i18n/get_texts";
 import { LANGUAGES, LANGUAGE_CODES, Language, localize_path } from "@/i18n/languages";
 import { SITE_URL } from "@/lib/site_url";
 
-const PATHS = { home: "/", terms: "/terms", usage: "/usage" } as const;
+const PATHS = { home: "/", terms: "/terms", usage: "/usage", impressum: "/impressum" } as const;
 
 export type Page_Name = keyof typeof PATHS;
 

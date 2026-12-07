@@ -5,6 +5,8 @@
   "terms_description": "Los términos de uso de TTWrapped, la herramienta gratuita y de código abierto que analiza tus datos de TikTok en tu navegador.",
   "usage_title": "Guía de uso - TTWrapped",
   "usage_description": "Cómo usar TTWrapped: formatos de archivo compatibles, cómo compartir tus resultados, cómo entender tus datos y cómo resolver problemas.",
+  "impressum_title": "Aviso legal - TTWrapped",
+  "impressum_description": "Quién está detrás de TTWrapped y cómo contactarnos.",
   "preview_image": "TTWrapped - Análisis de TikTok",
   "tiktok_profile": "Perfil",
   "tiktok_settings": "Ajustes y privacidad",
@@ -149,6 +151,7 @@
   "footer_author": "Perfil de Murad Tochiev",
   "footer_terms": "Términos del servicio",
   "footer_usage": "Guía de uso",
+  "footer_impressum": "Aviso legal",
   "footer_rights": "© {year} TTWrapped. Todos los derechos reservados.",
   "languages": "Idiomas",
   "languages_note": "Una cookie recuerda tu elección durante un año como máximo."

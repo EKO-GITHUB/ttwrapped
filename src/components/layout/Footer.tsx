@@ -34,9 +34,9 @@ export default async function Footer({ language }: { language: Language }) {
             ))}
           </ul>
         </div>
-        <div className="flex flex-col items-start gap-3 md:items-end">
+        <div className="flex flex-col items-start gap-3 md:items-end lg:shrink-0">
           <Author_Link photo_text={t("page.footer_author")} />
-          <div className="flex flex-wrap items-center gap-x-4 text-sm text-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 text-sm text-foreground md:justify-end">
             <Link
               href={localize_path(language, "/terms")}
               className={legal_link_class}
@@ -48,6 +48,12 @@ export default async function Footer({ language }: { language: Language }) {
               className={legal_link_class}
             >
               {t("page.footer_usage")}
+            </Link>
+            <Link
+              href={localize_path(language, "/impressum")}
+              className={legal_link_class}
+            >
+              {t("page.footer_impressum")}
             </Link>
           </div>
           <p className="text-xs text-muted-foreground">

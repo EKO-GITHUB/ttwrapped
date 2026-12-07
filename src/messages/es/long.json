@@ -83,6 +83,9 @@
   "usage_privacy_text": "Tus datos de TikTok se analizan por completo en tu navegador, y tu archivo nunca se sube. Sin embargo, usamos Vercel Web Analytics para recopilar estadísticas de uso anónimas (páginas vistas, número de visitantes, regiones geográficas) que ayudan a mejorar el servicio. El idioma de una página forma parte de su dirección, por lo que las páginas vistas lo incluyen. Este servicio de analítica está diseñado para respetar la privacidad y no usa cookies. Si decides enviar un informe de formato, solo se envían nombres de secciones y campos de TikTok, tipos de datos y cantidades, nunca valores de tu archivo, y el informe se publica como un issue público en GitHub. Si decides compartir hasta dónde llegas con cada hábito, solo se envían rangos aproximados, y solo contamos cuántas personas hay en cada uno. Para ver todos los detalles, consulta la <privacy_link>sección de privacidad en la página de inicio</privacy_link>.",
   "usage_questions_title": "¿Preguntas?",
   "usage_questions_text": "Si tienes preguntas sobre esta guía o sobre cómo usar TTWrapped, abre un issue en nuestro <issues_link>repositorio de GitHub</issues_link>. ¡Con gusto te ayudamos! Por favor, no incluyas ninguna parte de tu archivo en un issue.",
+
+  "impressum_law": "Información exigida por el artículo 5 de la Ley de Servicios Digitales de Alemania (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "Correo electrónico: <email_link>{email}</email_link>",
   "privacy_title": "Tu privacidad es lo primero",
   "privacy_description": "Tu archivo de TikTok se queda en tu dispositivo.",
   "privacy_summary_in_browser": "Todo el análisis se hace por completo en tu navegador.",

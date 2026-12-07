@@ -83,6 +83,9 @@
   "usage_privacy_text": "Ana nazarin bayananku na TikTok gaba ɗaya a cikin burauzarku, kuma ba a taɓa ɗora fayil ɗinku a sabar ba. Sai dai muna amfani da Vercel Web Analytics don tattara ƙididdigar amfani da ba ta ɗauke da sunan kowa (yawan buɗe shafuka, yawan baƙi, yankunan da suke) domin inganta manhajar. Harshen shafi yana cikin adireshinsa, don haka ƙididdigar buɗe shafuka tana ɗauke da shi. An tsara wannan tsarin ƙididdiga don kare sirri, kuma ba ya amfani da cookies. Idan kuka zaɓi tura rahoton tsari, ana tura sunayen sassa da filaye na TikTok, nau'in bayanai da yawansu ne kawai, ba a taɓa tura ainihin bayanan da ke fayil ɗinku ba, kuma ana wallafa rahoton a matsayin issue na bainar jama'a a GitHub. Idan kuka zaɓi tura ƙarfin kowace ɗabi'arku, ana tura matakai na kimani ne kawai, kuma muna ƙirga yawan mutanen da ke kowannensu ne kawai. Don cikakken bayani kan sirri, ku duba <privacy_link>sashen Sirri a shafin farko</privacy_link>.",
   "usage_questions_title": "Tambayoyi?",
   "usage_questions_text": "Idan kuna da tambaya game da wannan jagora ko yadda ake amfani da TTWrapped, ku buɗe issue a <issues_link>GitHub repository ɗinmu</issues_link>. Za mu ji daɗin taimaka muku! Don Allah kada ku saka wani ɓangare na fayil ɗinku a issue.",
+
+  "impressum_law": "Bayanan da sashe na 5 na dokar Jamus kan ayyukan dijital (Digitale-Dienste-Gesetz, DDG) ya buƙata",
+  "impressum_email": "Imel: <email_link>{email}</email_link>",
   "privacy_title": "Sirrinku a gaba da komai",
   "privacy_description": "Fayil ɗinku na TikTok yana zama a na'urarku.",
   "privacy_summary_in_browser": "Dukkan nazarin yana faruwa gaba ɗaya a cikin burauzarku.",

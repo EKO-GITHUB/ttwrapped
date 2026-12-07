@@ -5,6 +5,8 @@
   "terms_description": "మీ TikTok డేటా ఎక్స్‌పోర్ట్‌ను మీ బ్రౌజర్‌లోనే విశ్లేషించే ఉచిత, ఓపెన్ సోర్స్ టూల్ TTWrapped వాడటానికి నిబంధనలు.",
   "usage_title": "వాడకం గైడ్ - TTWrapped",
   "usage_description": "TTWrapped ఎలా వాడాలి: సపోర్ట్ చేసే ఎక్స్‌పోర్ట్ ఫార్మాట్‌లు, రిజల్ట్స్ షేర్ చేయడం, మీ డేటాను అర్థం చేసుకోవడం, సమస్యలకు పరిష్కారాలు.",
+  "impressum_title": "నిర్వాహకుల వివరాలు - TTWrapped",
+  "impressum_description": "TTWrappedను ఎవరు నడుపుతున్నారు, మమ్మల్ని ఎలా సంప్రదించాలి.",
   "preview_image": "TTWrapped - TikTok అనలిటిక్స్",
   "tiktok_profile": "Profile",
   "tiktok_settings": "Settings and privacy",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochiev ప్రొఫైల్",
   "footer_terms": "సేవా నిబంధనలు",
   "footer_usage": "వాడకం గైడ్",
+  "footer_impressum": "నిర్వాహకుల వివరాలు",
   "footer_rights": "© {year} TTWrapped. అన్ని హక్కులూ రిజర్వ్ చేయబడ్డాయి.",
   "languages": "భాషలు",
   "languages_note": "ఒక కుకీ మీ ఎంపికను గరిష్ఠంగా ఒక సంవత్సరం గుర్తుంచుకుంటుంది."

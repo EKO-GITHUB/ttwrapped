@@ -5,6 +5,8 @@
   "terms_description": "Ang mga tuntunin sa paggamit ng TTWrapped, ang libre at open-source na tool na sumusuri sa TikTok data export mo sa browser mo.",
   "usage_title": "Mga Gabay sa Paggamit - TTWrapped",
   "usage_description": "Paano gamitin ang TTWrapped: mga suportadong format ng export, pag-share ng mga resulta, pag-unawa sa data mo at pag-ayos ng mga problema.",
+  "impressum_title": "Legal na Impormasyon - TTWrapped",
+  "impressum_description": "Sino ang nagpapatakbo ng TTWrapped at paano kami makokontak.",
   "preview_image": "TTWrapped - TikTok Analytics",
   "tiktok_profile": "Profile",
   "tiktok_settings": "Mga setting at privacy",
@@ -149,6 +151,7 @@
   "footer_author": "Profile ni Murad Tochiev",
   "footer_terms": "Mga Tuntunin ng Serbisyo",
   "footer_usage": "Mga Gabay sa Paggamit",
+  "footer_impressum": "Legal na Impormasyon",
   "footer_rights": "© {year} TTWrapped. Nakalaan ang lahat ng karapatan.",
   "languages": "Mga wika",
   "languages_note": "Tatandaan ng isang cookie ang pinili mo nang hanggang isang taon."

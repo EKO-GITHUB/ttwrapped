@@ -5,6 +5,8 @@
   "terms_description": "Умови користування TTWrapped – безкоштовним інструментом із відкритим кодом, який аналізує твій експорт даних TikTok просто в браузері.",
   "usage_title": "Правила використання – TTWrapped",
   "usage_description": "Як користуватися TTWrapped: які формати файлів підходять, як ділитися результатами, як розуміти свої дані та що робити, коли щось не працює.",
+  "impressum_title": "Правова інформація – TTWrapped",
+  "impressum_description": "Хто веде TTWrapped і як з нами зв’язатися.",
   "preview_image": "TTWrapped – аналітика TikTok",
   "tiktok_profile": "Профіль",
   "tiktok_settings": "Параметри й конфіденційність",
@@ -149,6 +151,7 @@
   "footer_author": "Профіль Murad Tochiev",
   "footer_terms": "Умови користування",
   "footer_usage": "Правила використання",
+  "footer_impressum": "Правова інформація",
   "footer_rights": "© {year} TTWrapped. Усі права захищено.",
   "languages": "Мови",
   "languages_note": "Файл cookie пам’ятає твій вибір не довше року."

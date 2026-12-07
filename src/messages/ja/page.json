@@ -5,6 +5,8 @@
   "terms_description": "TikTokのデータをブラウザの中で分析する、無料でオープンソースのツール「TTWrapped」の利用規約です。",
   "usage_title": "利用ガイドライン - TTWrapped",
   "usage_description": "TTWrappedの使い方：対応しているファイル形式、結果のシェア、データの見方、困ったときの対処法。",
+  "impressum_title": "運営者情報 - TTWrapped",
+  "impressum_description": "TTWrappedの運営者と連絡先。",
   "preview_image": "TTWrapped - TikTokのデータ分析",
   "tiktok_profile": "プロフィール",
   "tiktok_settings": "設定とプライバシー",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochievのプロフィール",
   "footer_terms": "利用規約",
   "footer_usage": "利用ガイドライン",
+  "footer_impressum": "運営者情報",
   "footer_rights": "© {year} TTWrapped. All rights reserved.",
   "languages": "言語",
   "languages_note": "選んだ言語は、Cookieに最長1年間保存されます。"

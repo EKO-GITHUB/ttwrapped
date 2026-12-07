@@ -5,6 +5,8 @@
   "terms_description": "A TTWrapped használatának feltételei. Ingyenes, nyílt forráskódú eszköz, amely a böngésződben elemzi a TikTok-adatexportodat.",
   "usage_title": "Használati útmutató – TTWrapped",
   "usage_description": "Így használd a TTWrapped oldalt: támogatott exportformátumok, az eredményeid megosztása, az adataid értelmezése és hibaelhárítás.",
+  "impressum_title": "Impresszum – TTWrapped",
+  "impressum_description": "Ki üzemelteti a TTWrapped oldalt, és hogyan érhetsz el minket?",
   "preview_image": "TTWrapped – TikTok-statisztikák",
   "tiktok_profile": "Profil",
   "tiktok_settings": "Beállítások és adatvédelem",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochiev profilja",
   "footer_terms": "Felhasználási feltételek",
   "footer_usage": "Használati útmutató",
+  "footer_impressum": "Impresszum",
   "footer_rights": "© {year} TTWrapped. Minden jog fenntartva.",
   "languages": "Nyelvek",
   "languages_note": "Egy süti legfeljebb egy évig megjegyzi a választásodat."

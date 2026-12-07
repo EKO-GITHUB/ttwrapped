@@ -5,6 +5,8 @@
   "terms_description": "Vilkårene for at bruge TTWrapped, det gratis open source-værktøj, der analyserer din TikTok-dataeksport i din browser.",
   "usage_title": "Retningslinjer for brug - TTWrapped",
   "usage_description": "Sådan bruger du TTWrapped: understøttede filformater, deling af dine resultater, forklaring af dine data og fejlfinding.",
+  "impressum_title": "Juridiske oplysninger - TTWrapped",
+  "impressum_description": "Hvem der står bag TTWrapped, og hvordan du kontakter os.",
   "preview_image": "TTWrapped - TikTok-statistik",
   "tiktok_profile": "Profil",
   "tiktok_settings": "Indstillinger og privatliv",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochievs profil",
   "footer_terms": "Servicevilkår",
   "footer_usage": "Retningslinjer for brug",
+  "footer_impressum": "Juridiske oplysninger",
   "footer_rights": "© {year} TTWrapped. Alle rettigheder forbeholdes.",
   "languages": "Sprog",
   "languages_note": "En cookie husker dit valg i op til et år."

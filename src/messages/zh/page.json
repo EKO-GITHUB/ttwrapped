@@ -5,6 +5,8 @@
   "terms_description": "TTWrapped 的使用条款。TTWrapped 是一款免费的开源工具，在你的浏览器里分析你的 TikTok 数据文件。",
   "usage_title": "使用指南 - TTWrapped",
   "usage_description": "如何使用 TTWrapped：支持的文件格式、分享结果、看懂你的数据和疑难解答。",
+  "impressum_title": "运营者信息 - TTWrapped",
+  "impressum_description": "谁在运营 TTWrapped，以及如何联系我们。",
   "preview_image": "TTWrapped - TikTok 数据分析",
   "tiktok_profile": "主页",
   "tiktok_settings": "设置与隐私",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochiev 的个人主页",
   "footer_terms": "服务条款",
   "footer_usage": "使用指南",
+  "footer_impressum": "运营者信息",
   "footer_rights": "© {year} TTWrapped。保留所有权利。",
   "languages": "语言",
   "languages_note": "Cookie 会记住你的选择，最长一年。"

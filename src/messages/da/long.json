@@ -83,6 +83,9 @@
   "usage_privacy_text": "Dine TikTok-data analyseres udelukkende i din browser, og din eksport uploades aldrig. Vi bruger dog Vercel Web Analytics til at indsamle anonym brugsstatistik (sidevisninger, antal besøgende, geografiske områder), så vi kan forbedre tjenesten. Sproget på en side er en del af dens adresse, så det indgår i sidevisningerne. Statistiktjenesten er designet til at beskytte privatlivet og bruger ikke cookies. Hvis du vælger at sende en formatrapport, sendes kun TikToks navne på sektioner og felter, datatyper og antal, aldrig værdier fra din eksport, og rapporten offentliggøres som et offentligt issue på GitHub. Hvis du vælger at dele, hvor udprægede dine vaner er, sendes kun grove intervaller, og vi tæller kun, hvor mange personer der er i hvert. Alle detaljer om privatliv står i <privacy_link>afsnittet om privatliv på forsiden</privacy_link>.",
   "usage_questions_title": "Spørgsmål?",
   "usage_questions_text": "Hvis du har spørgsmål til retningslinjerne eller til, hvordan du bruger TTWrapped, er du velkommen til at oprette et issue i vores <issues_link>GitHub-repository</issues_link>. Vi hjælper gerne! Tag aldrig dele af din eksport med i et issue.",
+
+  "impressum_law": "Oplysninger, der kræves efter § 5 i den tyske lov om digitale tjenester (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "E-mail: <email_link>{email}</email_link>",
   "privacy_title": "Dit privatliv først",
   "privacy_description": "Din TikTok-eksport bliver på din enhed.",
   "privacy_summary_in_browser": "Hele analysen foregår udelukkende i din browser.",

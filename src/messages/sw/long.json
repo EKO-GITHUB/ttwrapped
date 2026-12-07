@@ -87,6 +87,9 @@
   "usage_questions_title": "Maswali?",
   "usage_questions_text": "Ikiwa una maswali kuhusu mwongozo huu au jinsi ya kutumia TTWrapped, jisikie huru kufungua issue kwenye <issues_link>hazina yetu ya GitHub</issues_link>. Tunafurahi kusaidia! Tafadhali usiweke sehemu yoyote ya faili yako kwenye issue.",
 
+  "impressum_law": "Taarifa zinazohitajika chini ya Kifungu cha 5 cha Sheria ya Huduma za Kidijitali ya Ujerumani (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "Barua pepe: <email_link>{email}</email_link>",
+
   "privacy_title": "Faragha Yako Kwanza",
   "privacy_description": "Faili yako ya TikTok inabaki kwenye kifaa chako.",
   "privacy_summary_in_browser": "Uchambuzi wote hufanyika kikamilifu kwenye kivinjari chako.",

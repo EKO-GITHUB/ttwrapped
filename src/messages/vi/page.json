@@ -5,6 +5,8 @@
   "terms_description": "Điều khoản sử dụng TTWrapped, công cụ miễn phí, mã nguồn mở giúp phân tích file dữ liệu TikTok ngay trong trình duyệt của bạn.",
   "usage_title": "Hướng dẫn sử dụng - TTWrapped",
   "usage_description": "Cách dùng TTWrapped: các định dạng file được hỗ trợ, chia sẻ kết quả, hiểu dữ liệu của bạn và khắc phục sự cố.",
+  "impressum_title": "Thông tin pháp lý - TTWrapped",
+  "impressum_description": "Ai điều hành TTWrapped và cách liên hệ với chúng tôi.",
   "preview_image": "TTWrapped - Thống kê TikTok",
   "tiktok_profile": "Hồ sơ",
   "tiktok_settings": "Cài đặt và quyền riêng tư",
@@ -149,6 +151,7 @@
   "footer_author": "Trang cá nhân của Murad Tochiev",
   "footer_terms": "Điều khoản dịch vụ",
   "footer_usage": "Hướng dẫn sử dụng",
+  "footer_impressum": "Thông tin pháp lý",
   "footer_rights": "© {year} TTWrapped. Bảo lưu mọi quyền.",
   "languages": "Ngôn ngữ",
   "languages_note": "Một cookie ghi nhớ lựa chọn của bạn trong tối đa một năm."

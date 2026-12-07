@@ -5,6 +5,8 @@
   "terms_description": "TikTok 데이터 파일을 브라우저에서 분석하는 무료 오픈 소스 도구, TTWrapped의 이용약관이에요.",
   "usage_title": "이용 가이드 - TTWrapped",
   "usage_description": "TTWrapped 이용 방법: 지원하는 파일 형식, 결과 공유, 데이터 이해하기, 문제 해결.",
+  "impressum_title": "운영자 정보 - TTWrapped",
+  "impressum_description": "TTWrapped 운영자와 연락 방법을 알려 드려요.",
   "preview_image": "TTWrapped - TikTok 분석",
   "tiktok_profile": "프로필",
   "tiktok_settings": "설정 및 개인정보",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochiev 프로필",
   "footer_terms": "이용약관",
   "footer_usage": "이용 가이드",
+  "footer_impressum": "운영자 정보",
   "footer_rights": "© {year} TTWrapped. All rights reserved.",
   "languages": "언어",
   "languages_note": "선택한 언어는 쿠키에 최대 1년 동안 저장돼요."

@@ -5,6 +5,8 @@
   "terms_description": "Условията за ползване на TTWrapped, безплатния инструмент с отворен код, който анализира данните ти от TikTok в браузъра ти.",
   "usage_title": "Указания за ползване - TTWrapped",
   "usage_description": "Как се използва TTWrapped: поддържани формати, споделяне на резултатите, как да разчетеш данните си и какво да правиш при проблем.",
+  "impressum_title": "Правна информация - TTWrapped",
+  "impressum_description": "Кой стои зад TTWrapped и как да се свържеш с нас.",
   "preview_image": "TTWrapped - анализ на TikTok",
   "tiktok_profile": "Профил",
   "tiktok_settings": "Настройки и поверителност",
@@ -149,6 +151,7 @@
   "footer_author": "Профил на Murad Tochiev",
   "footer_terms": "Условия за ползване",
   "footer_usage": "Указания за ползване",
+  "footer_impressum": "Правна информация",
   "footer_rights": "© {year} TTWrapped. Всички права запазени.",
   "languages": "Езици",
   "languages_note": "Бисквитка помни избора ти до една година."

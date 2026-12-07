@@ -83,6 +83,9 @@
   "usage_privacy_text": "Tvoji se podaci s TikToka analiziraju isključivo u tvom pregledniku i tvoj se izvoz nikad ne šalje na poslužitelj. Ipak, koristimo Vercel Web Analytics za prikupljanje anonimnih statističkih podataka o korištenju (prikazi stranica, broj posjetitelja, zemljopisne regije), koji nam pomažu poboljšati uslugu. Jezik stranice dio je njezine adrese, pa ga sadrže i podaci o prikazima stranica. Ta usluga analitike osmišljena je tako da štiti privatnost i ne koristi kolačiće. Ako odlučiš poslati izvješće o formatu, šalju se samo TikTokovi nazivi odjeljaka i polja, vrste podataka i količine, nikad vrijednosti iz tvog izvoza, a izvješće se objavljuje kao javna prijava (issue) na GitHubu. Ako odlučiš podijeliti koliko daleko ideš u svakoj navici, šalju se samo okvirni rasponi i samo brojimo koliko je ljudi u svakom. Sve pojedinosti o privatnosti pronaći ćeš u <privacy_link>odjeljku o privatnosti na početnoj stranici</privacy_link>.",
   "usage_questions_title": "Pitanja?",
   "usage_questions_text": "Ako imaš pitanja o ovim smjernicama ili o tome kako koristiti TTWrapped, slobodno otvori prijavu (issue) u našem <issues_link>repozitoriju na GitHubu</issues_link>. Rado ćemo pomoći! U prijavu nemoj stavljati nijedan dio svog izvoza.",
+
+  "impressum_law": "Podaci prema članku 5. njemačkog Zakona o digitalnim uslugama (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "E-pošta: <email_link>{email}</email_link>",
   "privacy_title": "Tvoja privatnost na prvom mjestu",
   "privacy_description": "Tvoji podaci s TikToka ostaju na tvom uređaju.",
   "privacy_summary_in_browser": "Sva analitika odvija se isključivo u tvom pregledniku.",

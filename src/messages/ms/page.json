@@ -5,6 +5,8 @@
   "terms_description": "Terma penggunaan TTWrapped, alat sumber terbuka percuma yang menganalisis eksport data TikTok anda dalam pelayar anda.",
   "usage_title": "Garis Panduan Penggunaan - TTWrapped",
   "usage_description": "Cara menggunakan TTWrapped: format eksport yang disokong, berkongsi keputusan, memahami data anda dan menyelesaikan masalah.",
+  "impressum_title": "Maklumat Pengendali - TTWrapped",
+  "impressum_description": "Siapa yang mengendalikan TTWrapped dan cara menghubungi kami.",
   "preview_image": "TTWrapped - Analitis TikTok",
   "tiktok_profile": "Profil",
   "tiktok_settings": "Tetapan dan privasi",
@@ -149,6 +151,7 @@
   "footer_author": "Profil Murad Tochiev",
   "footer_terms": "Terma Perkhidmatan",
   "footer_usage": "Garis Panduan Penggunaan",
+  "footer_impressum": "Maklumat Pengendali",
   "footer_rights": "© {year} TTWrapped. Hak cipta terpelihara.",
   "languages": "Bahasa",
   "languages_note": "Kuki mengingati pilihan anda sehingga setahun."

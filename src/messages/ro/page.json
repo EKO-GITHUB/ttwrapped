@@ -5,6 +5,8 @@
   "terms_description": "Condițiile de utilizare pentru TTWrapped, instrumentul gratuit și open source care îți analizează exportul de date TikTok în browser.",
   "usage_title": "Ghid de utilizare - TTWrapped",
   "usage_description": "Cum folosești TTWrapped: formate acceptate, distribuirea rezultatelor, cum îți înțelegi datele și ce faci când ceva nu merge.",
+  "impressum_title": "Informații legale - TTWrapped",
+  "impressum_description": "Cine administrează TTWrapped și cum ne poți contacta.",
   "preview_image": "TTWrapped - Statistici TikTok",
   "tiktok_profile": "Profil",
   "tiktok_settings": "Setări și confidențialitate",
@@ -149,6 +151,7 @@
   "footer_author": "Profilul lui Murad Tochiev",
   "footer_terms": "Termeni și condiții",
   "footer_usage": "Ghid de utilizare",
+  "footer_impressum": "Informații legale",
   "footer_rights": "© {year} TTWrapped. Toate drepturile rezervate.",
   "languages": "Limbi",
   "languages_note": "Un cookie îți ține minte alegerea cel mult un an."

@@ -638,6 +638,7 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 - **Dashboard tables and charts**: `src/components/analytics/shared/Data_Table.tsx` and `Column_Chart.tsx`
 - **Dashboard calculations**: `src/lib/dashboard/`
 - **Page metadata**: `src/lib/page_metadata.ts`
+- **Who runs the site** (Impressum, privacy section, terms): `src/lib/operator.ts`
 - **Format report endpoint**: `src/app/api/schema-report/route.ts` (shared logic in `src/lib/schema_report/`)
 - **Habit counts endpoint**: `src/app/api/habit-counts/route.ts` (shared logic in `src/lib/habit_counts/`)
 

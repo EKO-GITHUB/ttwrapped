@@ -87,6 +87,9 @@
   "usage_questions_title": "Questions?",
   "usage_questions_text": "If you have questions about these guidelines or how to use TTWrapped, feel free to open an issue on our <issues_link>GitHub repository</issues_link>. We are happy to help! Please don't include any part of your export in an issue.",
 
+  "impressum_law": "Information required by Section 5 of the German Digital Services Act (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "Email: <email_link>{email}</email_link>",
+
   "privacy_title": "Your Privacy First",
   "privacy_description": "Your TikTok export stays on your device.",
   "privacy_summary_in_browser": "All analytics processing happens entirely in your browser.",

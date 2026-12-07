@@ -1,13 +1,13 @@
-import Prose_Page, { type Prose_Section, link_to, strong } from "@/components/layout/Prose_Page";
+import Prose_Page, { type Prose_Section, email_link, link_to, strong } from "@/components/layout/Prose_Page";
 import { Translator } from "@/i18n/create_translator";
 import { get_texts } from "@/i18n/get_texts";
 import { LANGUAGES, Language, localize_path } from "@/i18n/languages";
 import { MIN_PEOPLE } from "@/lib/habit_counts/scales";
+import { EMAIL } from "@/lib/operator";
 import { WORD_LIST_URL } from "@/lib/schema_report/report_constants";
 
 const REPOSITORY_URL = "https://github.com/EKO-GITHUB/ttwrapped";
 const ISSUES_URL = "https://github.com/EKO-GITHUB/ttwrapped/issues";
-const EMAIL = "contact@ttwrapped.com";
 const LAST_UPDATED = new Date("2026-12-01T00:00:00Z");
 
 export default async function Terms_Page({ language }: { language: Language }) {
@@ -127,9 +127,4 @@ function get_sections({ t, t_rich, language }: Translator<"page" | "long">): Pro
       ),
     },
   ];
-}
-
-/** Not what is in the tag: in right-to-left languages `{email}` has invisible marks, which would be copied with it. */
-function email_link() {
-  return link_to(`mailto:${EMAIL}`)(EMAIL);
 }

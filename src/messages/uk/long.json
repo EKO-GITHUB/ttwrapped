@@ -87,6 +87,9 @@
   "usage_questions_title": "Є запитання?",
   "usage_questions_text": "Якщо маєш запитання щодо цих правил або користування TTWrapped, сміливо створюй issue в нашому <issues_link>репозиторії на GitHub</issues_link>. Ми радо допоможемо! Будь ласка, не додавай до issue жодних частин свого експорту.",
 
+  "impressum_law": "Відомості згідно з § 5 Закону Німеччини про цифрові послуги (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "Електронна пошта: <email_link>{email}</email_link>",
+
   "privacy_title": "Твоя приватність понад усе",
   "privacy_description": "Твій експорт TikTok залишається на твоєму пристрої.",
   "privacy_summary_in_browser": "Уся обробка даних відбувається повністю у твоєму браузері.",

@@ -5,6 +5,8 @@
   "terms_description": "ข้อกำหนดในการใช้ TTWrapped เครื่องมือโอเพนซอร์สฟรีที่วิเคราะห์ไฟล์ข้อมูล TikTok ของคุณในเบราว์เซอร์",
   "usage_title": "แนวทางการใช้งาน - TTWrapped",
   "usage_description": "วิธีใช้ TTWrapped: รูปแบบไฟล์ที่รองรับ การแชร์ผลลัพธ์ การทำความเข้าใจข้อมูลของคุณ และการแก้ปัญหา",
+  "impressum_title": "ข้อมูลผู้ดูแลเว็บไซต์ - TTWrapped",
+  "impressum_description": "ใครดูแล TTWrapped และติดต่อเราได้อย่างไร",
   "preview_image": "TTWrapped - วิเคราะห์ข้อมูล TikTok",
   "tiktok_profile": "โปรไฟล์",
   "tiktok_settings": "การตั้งค่าและความเป็นส่วนตัว",
@@ -149,6 +151,7 @@
   "footer_author": "โปรไฟล์ของ Murad Tochiev",
   "footer_terms": "ข้อกำหนดในการให้บริการ",
   "footer_usage": "แนวทางการใช้งาน",
+  "footer_impressum": "ข้อมูลผู้ดูแลเว็บไซต์",
   "footer_rights": "© {year} TTWrapped สงวนลิขสิทธิ์",
   "languages": "ภาษา",
   "languages_note": "คุกกี้จะจำภาษาที่คุณเลือกไว้ไม่เกินหนึ่งปี"

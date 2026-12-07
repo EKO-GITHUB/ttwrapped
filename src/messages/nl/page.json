@@ -5,6 +5,8 @@
   "terms_description": "De voorwaarden voor TTWrapped, de gratis opensourcetool die je TikTok-export in je browser analyseert.",
   "usage_title": "Gebruiksrichtlijnen - TTWrapped",
   "usage_description": "Zo gebruik je TTWrapped: welke exportformaten werken, je resultaten delen, je gegevens begrijpen en problemen oplossen.",
+  "impressum_title": "Colofon - TTWrapped",
+  "impressum_description": "Wie er achter TTWrapped zit en hoe je ons bereikt.",
   "preview_image": "TTWrapped - TikTok-statistieken",
   "tiktok_profile": "Profiel",
   "tiktok_settings": "Instellingen en privacy",
@@ -149,6 +151,7 @@
   "footer_author": "Profiel van Murad Tochiev",
   "footer_terms": "Gebruiksvoorwaarden",
   "footer_usage": "Gebruiksrichtlijnen",
+  "footer_impressum": "Colofon",
   "footer_rights": "© {year} TTWrapped. Alle rechten voorbehouden.",
   "languages": "Talen",
   "languages_note": "Een cookie onthoudt je keuze maximaal een jaar."

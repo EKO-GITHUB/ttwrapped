@@ -5,6 +5,8 @@
   "terms_description": "תנאי השימוש ב-TTWrapped, הכלי החינמי בקוד פתוח שמנתח את קובץ הנתונים שלך מ-TikTok בדפדפן שלך.",
   "usage_title": "הנחיות שימוש - TTWrapped",
   "usage_description": "איך משתמשים ב-TTWrapped: סוגי הקבצים שנתמכים, שיתוף התוצאות, הבנת הנתונים ופתרון בעיות.",
+  "impressum_title": "מידע משפטי - TTWrapped",
+  "impressum_description": "מי מפעיל את TTWrapped ואיך ליצור איתנו קשר.",
   "preview_image": "TTWrapped - ניתוח נתונים מ-TikTok",
   "tiktok_profile": "פרופיל",
   "tiktok_settings": "הגדרות ופרטיות",
@@ -149,6 +151,7 @@
   "footer_author": "הפרופיל של Murad Tochiev",
   "footer_terms": "תנאי השימוש",
   "footer_usage": "הנחיות שימוש",
+  "footer_impressum": "מידע משפטי",
   "footer_rights": "© {year} TTWrapped. כל הזכויות שמורות.",
   "languages": "שפות",
   "languages_note": "עוגייה זוכרת את הבחירה שלך עד שנה."

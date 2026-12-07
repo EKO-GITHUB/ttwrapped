@@ -83,6 +83,9 @@
   "usage_privacy_text": "你的 TikTok 数据完全在你的浏览器中分析，你的数据文件绝不会被上传。不过，我们使用 Vercel Web Analytics 收集匿名的使用统计数据（页面浏览量、访客数量、地理区域），以帮助改进服务。页面语言是网址的一部分，所以页面浏览量会包含语言信息。这项统计服务在设计上注重隐私保护，不使用 Cookie。如果你选择发送格式报告，只会发送 TikTok 的分区和字段名称、数据类型和数量，绝不会发送你数据文件中的值，而且报告会作为公开的 issue 发布在 GitHub 上。如果你选择分享自己每个习惯的程度，只会发送大致区间，我们只统计每个区间有多少人。完整的隐私说明请参阅<privacy_link>首页的隐私部分</privacy_link>。",
   "usage_questions_title": "有疑问？",
   "usage_questions_text": "如果你对这份指南或 TTWrapped 的使用方法有疑问，欢迎在我们的 <issues_link>GitHub 仓库</issues_link>中提交 issue。我们很乐意帮忙！请不要在 issue 中包含数据文件的任何部分。",
+
+  "impressum_law": "根据德国《数字服务法》（Digitale-Dienste-Gesetz，DDG）第 5 条提供的信息",
+  "impressum_email": "电子邮箱：<email_link>{email}</email_link>",
   "privacy_title": "你的隐私，放在首位",
   "privacy_description": "你的 TikTok 数据文件不会离开你的设备。",
   "privacy_summary_in_browser": "所有分析都完全在你的浏览器中进行。",

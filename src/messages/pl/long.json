@@ -83,6 +83,9 @@
   "usage_privacy_text": "Twoje dane z TikToka są analizowane w całości w twojej przeglądarce, a eksport nigdy nie jest nigdzie przesyłany. Używamy jednak Vercel Web Analytics do zbierania anonimowych statystyk użytkowania (liczba wyświetleń stron, liczba odwiedzających, regiony geograficzne), które pomagają ulepszać usługę. Język strony jest częścią jej adresu, więc obejmują go także wyświetlenia stron. Ta usługa analityczna została zaprojektowana z myślą o prywatności i nie używa plików cookie. Jeśli zdecydujesz się wysłać raport o formacie, wysyłane są tylko nazwy sekcji i pól TikToka, typy danych i liczebności, nigdy wartości z twojego eksportu, a raport jest publikowany jako publiczne zgłoszenie (issue) na GitHubie. Jeśli zdecydujesz się udostępnić, jak silne są twoje nawyki, wysyłane są tylko przybliżone zakresy, a my liczymy jedynie, ile osób jest w każdym z nich. Wszystkie szczegóły znajdziesz w <privacy_link>części o prywatności na stronie głównej</privacy_link>.",
   "usage_questions_title": "Pytania?",
   "usage_questions_text": "Jeśli masz pytania o te wskazówki lub o korzystanie z TTWrapped, śmiało dodaj zgłoszenie w naszym <issues_link>repozytorium na GitHubie</issues_link>. Chętnie pomożemy! Nie umieszczaj w zgłoszeniu żadnej części swojego eksportu.",
+
+  "impressum_law": "Informacje wymagane przez § 5 niemieckiej ustawy o usługach cyfrowych (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "E-mail: <email_link>{email}</email_link>",
   "privacy_title": "Twoja prywatność na pierwszym miejscu",
   "privacy_description": "Twój eksport z TikToka zostaje na twoim urządzeniu.",
   "privacy_summary_in_browser": "Cała analiza odbywa się w twojej przeglądarce.",

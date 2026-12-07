@@ -3,6 +3,7 @@ import Link from "next/link";
 import React from "react";
 import { get_texts } from "@/i18n/get_texts";
 import { Language, localize_path } from "@/i18n/languages";
+import { EMAIL } from "@/lib/operator";
 import { cn, page_container } from "@/lib/utils";
 
 export type Prose_Section = {
@@ -14,9 +15,9 @@ export type Prose_Section = {
 const prose_link = "underline underline-offset-4 hover:text-foreground";
 
 /**
- * The layout of the long text pages (Terms, Usage): the shared page edge, a 65ch column of 16px text, a header with
- * the title and `lead` (the date or an intro line), an "On this page" list and one linkable section per entry. Each
- * section's id sits on its h2, so `/page#id` lands on the heading below the sticky nav. `path` is the English address.
+ * The layout of the long text pages (Terms, Usage): a `Text_Page` with an "On this page" list and one linkable section per
+ * entry. Each section's id sits on its h2, so `/page#id` lands on the heading below the sticky nav. `path` is the English
+ * address.
  */
 export default async function Prose_Page({
   language,
@@ -30,6 +31,59 @@ export default async function Prose_Page({
   title: string;
   lead: React.ReactNode;
   sections: Prose_Section[];
+}) {
+  const { t } = await get_texts(language);
+
+  return (
+    <Text_Page
+      language={language}
+      title={title}
+      lead={
+        <>
+          {lead}
+          <Translation_Note
+            language={language}
+            english_path={path}
+          />
+        </>
+      }
+    >
+      <Contents
+        title={t("long.on_this_page")}
+        sections={sections}
+      />
+
+      <div className="space-y-10">
+        {sections.map((section) => (
+          <section
+            key={section.id}
+            className="space-y-3"
+          >
+            <h2
+              id={section.id}
+              className="scroll-mt-4 text-2xl font-semibold text-balance"
+            >
+              {section.title}
+            </h2>
+            {section.content}
+          </section>
+        ))}
+      </div>
+    </Text_Page>
+  );
+}
+
+/** The shared page edge, the way back and a 65ch column of 16px text, with the title and `lead` (a line or two) at its top. */
+export async function Text_Page({
+  language,
+  title,
+  lead,
+  children,
+}: {
+  language: Language;
+  title: string;
+  lead: React.ReactNode;
+  children: React.ReactNode;
 }) {
   const { t } = await get_texts(language);
 
@@ -51,33 +105,9 @@ export default async function Prose_Page({
           <header className="mb-10 space-y-2">
             <h1 className="text-4xl font-bold text-balance text-foreground">{title}</h1>
             {lead}
-            <Translation_Note
-              language={language}
-              english_path={path}
-            />
           </header>
 
-          <Contents
-            title={t("long.on_this_page")}
-            sections={sections}
-          />
-
-          <div className="space-y-10">
-            {sections.map((section) => (
-              <section
-                key={section.id}
-                className="space-y-3"
-              >
-                <h2
-                  id={section.id}
-                  className="scroll-mt-4 text-2xl font-semibold text-balance"
-                >
-                  {section.title}
-                </h2>
-                {section.content}
-              </section>
-            ))}
-          </div>
+          {children}
         </article>
       </div>
     </main>
@@ -152,6 +182,11 @@ export function link_to(href: string) {
       </Element>
     );
   };
+}
+
+/** Not what is in the tag: in right-to-left languages `{email}` has invisible marks, which would be copied with it. */
+export function email_link() {
+  return link_to(`mailto:${EMAIL}`)(EMAIL);
 }
 
 export function strong(children: React.ReactNode) {

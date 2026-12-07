@@ -1,15 +1,14 @@
 import { Check, Lock } from "lucide-react";
 import React from "react";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
-import { Translation_Note } from "@/components/layout/Prose_Page";
+import Operator_Address from "@/components/layout/Operator_Address";
+import { Translation_Note, email_link } from "@/components/layout/Prose_Page";
 import { get_texts } from "@/i18n/get_texts";
 import { Language } from "@/i18n/languages";
 import { MIN_PEOPLE } from "@/lib/habit_counts/scales";
+import { EMAIL, OPERATOR } from "@/lib/operator";
 import { WORD_LIST_URL } from "@/lib/schema_report/report_constants";
 import Info_Topic from "./Info_Topic";
-
-const OPERATOR = "Murad Tochiev";
-const EMAIL = "contact@ttwrapped.com";
 
 export default async function Privacy_Section({ language }: { language: Language }) {
   const { t, t_rich } = await get_texts(language);
@@ -94,6 +93,7 @@ export default async function Privacy_Section({ language }: { language: Language
 
         <Info_Topic title={t("long.privacy_operator_title")}>
           <p>{t_rich("long.privacy_operator_text", { name: OPERATOR, email_link, email: EMAIL })}</p>
+          <Operator_Address language={language} />
         </Info_Topic>
 
         <Info_Topic title={t("long.privacy_contact_title")}>
@@ -105,18 +105,6 @@ export default async function Privacy_Section({ language }: { language: Language
         </Info_Topic>
       </div>
     </Data_Section_Card>
-  );
-}
-
-// Not what is in the tag: in right-to-left languages `{email}` has invisible marks, which would be copied.
-function email_link() {
-  return (
-    <a
-      href={`mailto:${EMAIL}`}
-      className="underline"
-    >
-      {EMAIL}
-    </a>
   );
 }
 

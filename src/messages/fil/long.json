@@ -83,6 +83,9 @@
   "usage_privacy_text": "Ganap na sa browser mo sinusuri ang TikTok data mo, at hindi kailanman ina-upload ang export mo. Gayunman, ginagamit namin ang Vercel Web Analytics para mangolekta ng mga anonymous na istatistika ng paggamit (mga page view, bilang ng bisita, mga heograpikong rehiyon) na tumutulong sa pagpapahusay ng serbisyo. Bahagi ng address ng isang page ang wika nito, kaya kasama iyon sa mga page view. Idinisenyo ang serbisyong analytics na ito para igalang ang privacy, at hindi ito gumagamit ng cookies. Kung pipiliin mong magpadala ng report sa format, mga pangalan lang ng seksyon at field ng TikTok, uri ng data at bilang ang ipinapadala, hindi kailanman ang mga value mula sa export mo, at inilalathala ang report bilang pampublikong issue sa GitHub. Kung pipiliin mong i-share kung gaano ka katindi sa bawat habit, mga tinatayang saklaw lang ang ipinapadala, at binibilang lang namin kung ilang tao ang nasa bawat isa. Para sa buong detalye tungkol sa privacy, tingnan ang <privacy_link>seksyon ng Privacy sa homepage</privacy_link>.",
   "usage_questions_title": "May mga tanong?",
   "usage_questions_text": "Kung may mga tanong ka tungkol sa mga gabay na ito o kung paano gamitin ang TTWrapped, malaya kang magbukas ng issue sa aming <issues_link>GitHub repository</issues_link>. Masaya kaming tumulong! Pakiusap, huwag maglagay ng anumang bahagi ng export mo sa isang issue.",
+
+  "impressum_law": "Impormasyong hinihingi ng Seksyon 5 ng batas ng Germany sa mga digital na serbisyo (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "Email: <email_link>{email}</email_link>",
   "privacy_title": "Una ang Privacy Mo",
   "privacy_description": "Nananatili sa device mo ang TikTok export mo.",
   "privacy_summary_in_browser": "Ganap na sa browser mo nangyayari ang lahat ng pagproseso ng analytics.",

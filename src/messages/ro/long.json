@@ -83,6 +83,9 @@
   "usage_privacy_text": "Datele tale TikTok sunt analizate în întregime în browserul tău, iar exportul nu este încărcat niciodată pe un server. Folosim totuși Vercel Web Analytics pentru a colecta statistici anonime de utilizare (afișări de pagină, numărul de vizitatori, regiuni geografice), care ne ajută să îmbunătățim serviciul. Limba unei pagini face parte din adresa ei, așa că este inclusă în afișările de pagină. Acest serviciu de statistici este conceput să respecte confidențialitatea și nu folosește cookie-uri. Dacă alegi să trimiți un raport de format, se trimit doar numele secțiunilor și câmpurilor TikTok, tipuri de date și numărători, niciodată valori din exportul tău, iar raportul este publicat ca issue public pe GitHub. Dacă alegi să trimiți cât de puternic este fiecare obicei al tău, se trimit doar intervale aproximative, iar noi numărăm doar câte persoane sunt în fiecare. Toate detaliile despre confidențialitate sunt în <privacy_link>secțiunea despre confidențialitate de pe pagina principală</privacy_link>.",
   "usage_questions_title": "Întrebări?",
   "usage_questions_text": "Dacă ai întrebări despre acest ghid sau despre cum se folosește TTWrapped, deschide un issue în <issues_link>repository-ul nostru de pe GitHub</issues_link>. Te ajutăm cu plăcere! Te rugăm să nu incluzi nicio parte din exportul tău într-un issue.",
+
+  "impressum_law": "Informații cerute de § 5 din legea germană privind serviciile digitale (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "E-mail: <email_link>{email}</email_link>",
   "privacy_title": "Confidențialitatea ta, pe primul loc",
   "privacy_description": "Exportul tău TikTok rămâne pe dispozitivul tău.",
   "privacy_summary_in_browser": "Toate statisticile sunt calculate în întregime în browserul tău.",

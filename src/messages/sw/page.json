@@ -5,6 +5,8 @@
   "terms_description": "Masharti ya kutumia TTWrapped, zana ya bure ya programu huria inayochambua data yako ya TikTok kwenye kivinjari chako.",
   "usage_title": "Mwongozo wa Matumizi - TTWrapped",
   "usage_description": "Jinsi ya kutumia TTWrapped: miundo ya faili inayokubalika, kushiriki matokeo yako, kuelewa data yako na kutatua matatizo.",
+  "impressum_title": "Taarifa za Kisheria - TTWrapped",
+  "impressum_description": "Nani anaendesha TTWrapped na jinsi ya kuwasiliana nasi.",
   "preview_image": "TTWrapped - Takwimu za TikTok",
   "tiktok_profile": "Profile",
   "tiktok_settings": "Settings and privacy",
@@ -149,6 +151,7 @@
   "footer_author": "Wasifu wa Murad Tochiev",
   "footer_terms": "Masharti ya Huduma",
   "footer_usage": "Mwongozo wa Matumizi",
+  "footer_impressum": "Taarifa za Kisheria",
   "footer_rights": "© {year} TTWrapped. Haki zote zimehifadhiwa.",
   "languages": "Lugha",
   "languages_note": "Kidakuzi hukumbuka chaguo lako kwa hadi mwaka mmoja."

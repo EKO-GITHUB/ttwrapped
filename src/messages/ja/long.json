@@ -83,6 +83,9 @@
   "usage_privacy_text": "TikTokのデータはすべてブラウザ内で分析され、エクスポートデータがアップロードされることはありません。ただし、サービスの改善に役立てるため、Vercel Web Analyticsを使って匿名の利用統計（ページビュー、訪問者数、地域）を集めています。ページの言語はアドレスの一部なので、ページビューに含まれます。この解析サービスはプライバシーに配慮して設計されており、Cookieを使用しません。任意でフォーマットレポートを送信した場合に送られるのは、TikTokのセクション名とフィールド名、データ型、件数だけで、エクスポートデータの値が送られることは決してありません。レポートはGitHubの公開Issueとして掲載されます。任意で使い方の傾向をシェアした場合に送られるのはおおまかな範囲だけで、当方は各範囲に何人いるかを数えるだけです。プライバシーの詳細は、<privacy_link>ホームページのプライバシーの項目</privacy_link>をご覧ください。",
   "usage_questions_title": "ご質問は？",
   "usage_questions_text": "このガイドラインやTTWrappedの使い方について質問があれば、<issues_link>GitHubリポジトリ</issues_link>でお気軽にIssueを作成してください。喜んでお手伝いします！エクスポートデータの内容は、一部であってもIssueに含めないでください。",
+
+  "impressum_law": "ドイツのデジタルサービス法（Digitale-Dienste-Gesetz、DDG）第5条に基づく表示",
+  "impressum_email": "メール：<email_link>{email}</email_link>",
   "privacy_title": "プライバシー第一",
   "privacy_description": "TikTokのエクスポートデータは、お使いの端末から外に出ません。",
   "privacy_summary_in_browser": "分析の処理は、すべてブラウザの中だけで行われます。",

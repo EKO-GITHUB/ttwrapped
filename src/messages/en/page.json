@@ -5,6 +5,8 @@
   "terms_description": "The terms for using TTWrapped, the free, open-source tool that analyzes your TikTok data export in your browser.",
   "usage_title": "Usage Guidelines - TTWrapped",
   "usage_description": "How to use TTWrapped: supported export formats, sharing your results, understanding your data and troubleshooting.",
+  "impressum_title": "Legal Notice - TTWrapped",
+  "impressum_description": "Who runs TTWrapped and how to contact us.",
   "preview_image": "TTWrapped - TikTok Analytics",
   "tiktok_profile": "Profile",
   "tiktok_settings": "Settings and privacy",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochiev profile",
   "footer_terms": "Terms of Service",
   "footer_usage": "Usage Guidelines",
+  "footer_impressum": "Legal Notice",
   "footer_rights": "© {year} TTWrapped. All rights reserved.",
   "languages": "Languages",
   "languages_note": "A cookie remembers your choice for up to a year."

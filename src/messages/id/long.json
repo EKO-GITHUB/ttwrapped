@@ -87,6 +87,9 @@
   "usage_questions_title": "Ada pertanyaan?",
   "usage_questions_text": "Kalau kamu punya pertanyaan tentang panduan ini atau cara memakai TTWrapped, silakan buat issue di <issues_link>repositori GitHub</issues_link> kami. Kami senang membantu! Mohon jangan sertakan bagian apa pun dari ekspor kamu dalam issue.",
 
+  "impressum_law": "Informasi yang diwajibkan oleh Pasal 5 Undang-Undang Layanan Digital Jerman (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "Email: <email_link>{email}</email_link>",
+
   "privacy_title": "Privasi kamu nomor satu",
   "privacy_description": "Ekspor TikTok kamu tetap di perangkat kamu.",
   "privacy_summary_in_browser": "Semua pemrosesan analisis berlangsung sepenuhnya di browser kamu.",

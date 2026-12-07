@@ -5,6 +5,8 @@
   "terms_description": "TTWrapped इस्तेमाल करने की शर्तें। यह मुफ़्त, ओपन सोर्स टूल आपके ब्राउज़र में ही आपकी TikTok डेटा फ़ाइल का विश्लेषण करता है।",
   "usage_title": "इस्तेमाल की गाइडलाइन - TTWrapped",
   "usage_description": "TTWrapped कैसे इस्तेमाल करें: कौन-से फ़ॉर्मैट चलते हैं, नतीजे कैसे शेयर करें, अपना डेटा कैसे समझें और दिक्कतें कैसे सुलझाएँ।",
+  "impressum_title": "वेबसाइट संचालक की जानकारी - TTWrapped",
+  "impressum_description": "TTWrapped कौन चलाता है और हमसे कैसे संपर्क करें।",
   "preview_image": "TTWrapped - TikTok एनालिटिक्स",
   "tiktok_profile": "प्रोफ़ाइल",
   "tiktok_settings": "सेटिंग्स और गोपनीयता",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochiev की प्रोफ़ाइल",
   "footer_terms": "सेवा की शर्तें",
   "footer_usage": "इस्तेमाल की गाइडलाइन",
+  "footer_impressum": "वेबसाइट संचालक की जानकारी",
   "footer_rights": "© {year} TTWrapped. सभी अधिकार सुरक्षित।",
   "languages": "भाषाएँ",
   "languages_note": "एक कुकी आपकी पसंद ज़्यादा से ज़्यादा एक साल तक याद रखती है।"

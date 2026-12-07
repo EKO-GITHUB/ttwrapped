@@ -5,6 +5,8 @@
   "terms_description": "شروط استخدام TTWrapped، الأداة المجانية مفتوحة المصدر التي تحلل ملف بياناتك من TikTok داخل متصفحك.",
   "usage_title": "إرشادات الاستخدام - TTWrapped",
   "usage_description": "كيفية استخدام TTWrapped: تنسيقات الملفات المدعومة، ومشاركة نتائجك، وفهم بياناتك، وحل المشكلات.",
+  "impressum_title": "الجهة المشغّلة للموقع - TTWrapped",
+  "impressum_description": "من يدير TTWrapped وكيفية التواصل معنا.",
   "preview_image": "TTWrapped - إحصاءات TikTok",
   "tiktok_profile": "الملف الشخصي",
   "tiktok_settings": "الإعدادات والخصوصية",
@@ -149,6 +151,7 @@
   "footer_author": "الملف الشخصي لـ Murad Tochiev",
   "footer_terms": "شروط الخدمة",
   "footer_usage": "إرشادات الاستخدام",
+  "footer_impressum": "الجهة المشغّلة للموقع",
   "footer_rights": "© {year} TTWrapped. جميع الحقوق محفوظة.",
   "languages": "اللغات",
   "languages_note": "يحفظ ملف تعريف ارتباط (cookie) اختيارك لمدة تصل إلى سنة."

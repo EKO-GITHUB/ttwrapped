@@ -5,6 +5,8 @@
   "terms_description": "TikTok veri dosyanı tarayıcında analiz eden ücretsiz ve açık kaynaklı araç TTWrapped'in kullanım koşulları.",
   "usage_title": "Kullanım Rehberi - TTWrapped",
   "usage_description": "TTWrapped nasıl kullanılır: desteklenen dosya formatları, sonuçlarını paylaşma, verilerini anlama ve sorun giderme.",
+  "impressum_title": "Künye - TTWrapped",
+  "impressum_description": "TTWrapped'i kim yönetiyor ve bize nasıl ulaşabilirsin?",
   "preview_image": "TTWrapped - TikTok Analizi",
   "tiktok_profile": "Profil",
   "tiktok_settings": "Ayarlar ve gizlilik",
@@ -149,6 +151,7 @@
   "footer_author": "Murad Tochiev profili",
   "footer_terms": "Kullanım Koşulları",
   "footer_usage": "Kullanım Rehberi",
+  "footer_impressum": "Künye",
   "footer_rights": "© {year} TTWrapped. Tüm hakları saklıdır.",
   "languages": "Diller",
   "languages_note": "Bir çerez, seçimini en fazla bir yıl hatırlar."

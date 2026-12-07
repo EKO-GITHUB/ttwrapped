@@ -5,6 +5,8 @@
   "terms_description": "Vilkårene for å bruke TTWrapped, det gratis verktøyet med åpen kildekode som analyserer TikTok-dataene dine i nettleseren.",
   "usage_title": "Retningslinjer for bruk - TTWrapped",
   "usage_description": "Slik bruker du TTWrapped: filformater som støttes, deling av resultatene, forklaring av dataene dine og feilsøking.",
+  "impressum_title": "Juridisk informasjon - TTWrapped",
+  "impressum_description": "Hvem som driver TTWrapped, og hvordan du kontakter oss.",
   "preview_image": "TTWrapped - TikTok-analyse",
   "tiktok_profile": "Profil",
   "tiktok_settings": "Innstillinger og personvern",
@@ -149,6 +151,7 @@
   "footer_author": "Profilen til Murad Tochiev",
   "footer_terms": "Tjenestevilkår",
   "footer_usage": "Retningslinjer for bruk",
+  "footer_impressum": "Juridisk informasjon",
   "footer_rights": "© {year} TTWrapped. Alle rettigheter forbeholdt.",
   "languages": "Språk",
   "languages_note": "En informasjonskapsel husker valget ditt i opptil ett år."

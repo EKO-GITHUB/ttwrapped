@@ -5,6 +5,8 @@
   "terms_description": "Shown in search results.",
   "usage_title": "Title of the browser tab and in search results.",
   "usage_description": "Shown in search results.",
+  "impressum_title": "Title of the browser tab and in search results. The name of the page is the one in footer_impressum.",
+  "impressum_description": "Shown in search results.",
   "preview_image": "Describes the picture that is shown when somebody shares a link to the site.",
   "tiktok_profile": "The tab in the TikTok app. Use the word the TikTok app shows in this language; if you aren't sure, the English one. The same goes for all keys that start with \"tiktok_\". They are put into the instructions and error messages.",
   "tiktok_settings": "The menu entry in the TikTok app, as TikTok calls it in this language; if you aren't sure, in English.",
@@ -111,6 +113,7 @@
   "footer_author": "Describes the photo of the author, which links to his page on GitHub. Murad Tochiev is his name.",
   "footer_terms": "Link at the bottom of every page.",
   "footer_usage": "Link at the bottom of every page.",
+  "footer_impressum": "Link at the bottom of every page and the title of the page it leads to, which German law demands: only the name, address and e-mail address of whoever runs the site. Use what such a page is called on websites in your language. If there is nothing like it, say that it is about who runs the site, not that it is a warning or a disclaimer.",
   "languages": "Headline of the list of languages, which a button at the top of every page opens. Also the title of the paragraph about languages among the privacy texts.",
   "languages_note": "Above the list of languages. It must say \"cookie\" and how long it stays."
 }

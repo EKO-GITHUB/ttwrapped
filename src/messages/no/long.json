@@ -83,6 +83,9 @@
   "usage_privacy_text": "TikTok-dataene dine analyseres utelukkende i nettleseren din, og filen lastes aldri opp. Vi bruker imidlertid Vercel Web Analytics til å samle inn anonym bruksstatistikk (sidevisninger, antall besøkende, geografiske områder) for å gjøre tjenesten bedre. Språket på en side er en del av adressen, så det er med i sidevisningene. Denne statistikktjenesten er utformet for å ta hensyn til personvernet og bruker ikke informasjonskapsler. Hvis du velger å sende en formatrapport, sendes bare TikToks navn på seksjoner og felt, datatyper og antall, aldri verdier fra filen din, og rapporten publiseres som en offentlig issue på GitHub. Hvis du velger å dele hvor sterk hver av vanene dine er, sendes bare grove intervaller, og vi teller bare hvor mange personer som er i hvert av dem. Alle detaljer om personvern finner du i <privacy_link>delen om personvern på forsiden</privacy_link>.",
   "usage_questions_title": "Spørsmål?",
   "usage_questions_text": "Hvis du har spørsmål om disse retningslinjene eller om hvordan du bruker TTWrapped, kan du gjerne opprette en issue i <issues_link>GitHub-repositoriet</issues_link> vårt. Vi hjelper deg gjerne! Ikke ta med noen del av filen din i en issue.",
+
+  "impressum_law": "Opplysninger som kreves etter § 5 i den tyske loven om digitale tjenester (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "E-post: <email_link>{email}</email_link>",
   "privacy_title": "Personvernet ditt først",
   "privacy_description": "TikTok-filen din blir på enheten din.",
   "privacy_summary_in_browser": "All analyse skjer utelukkende i nettleseren din.",

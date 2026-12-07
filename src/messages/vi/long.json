@@ -83,6 +83,9 @@
   "usage_privacy_text": "Dữ liệu TikTok của bạn được phân tích hoàn toàn trong trình duyệt, và file của bạn không bao giờ được tải lên. Tuy nhiên, chúng tôi dùng Vercel Web Analytics để thu thập số liệu sử dụng ẩn danh (lượt xem trang, số khách truy cập, khu vực địa lý) nhằm cải thiện dịch vụ. Ngôn ngữ của trang là một phần của địa chỉ trang, nên lượt xem trang có bao gồm ngôn ngữ. Dịch vụ phân tích này được thiết kế để tôn trọng quyền riêng tư và không dùng cookie. Nếu bạn chọn gửi báo cáo định dạng, chỉ có tên mục và tên trường của TikTok, kiểu dữ liệu và số lượng được gửi, không bao giờ có giá trị từ file của bạn, và báo cáo được đăng dưới dạng một issue công khai trên GitHub. Nếu bạn chọn chia sẻ mức của mình ở từng thói quen, chỉ có các khoảng áng chừng được gửi, và chúng tôi chỉ đếm số người ở mỗi khoảng. Để biết đầy đủ chi tiết, hãy xem <privacy_link>phần Quyền riêng tư trên trang chủ</privacy_link>.",
   "usage_questions_title": "Có câu hỏi?",
   "usage_questions_text": "Nếu bạn có câu hỏi về hướng dẫn này hoặc cách dùng TTWrapped, cứ thoải mái mở một issue trên <issues_link>kho mã GitHub</issues_link> của chúng tôi. Chúng tôi rất sẵn lòng giúp bạn! Vui lòng đừng đưa bất kỳ phần nào trong file dữ liệu của bạn vào issue.",
+
+  "impressum_law": "Thông tin bắt buộc theo Điều 5 Đạo luật Dịch vụ Kỹ thuật số của Đức (Digitale-Dienste-Gesetz, DDG)",
+  "impressum_email": "Email: <email_link>{email}</email_link>",
   "privacy_title": "Quyền riêng tư của bạn là trên hết",
   "privacy_description": "File dữ liệu TikTok của bạn ở yên trên thiết bị của bạn.",
   "privacy_summary_in_browser": "Mọi xử lý thống kê đều diễn ra hoàn toàn trong trình duyệt của bạn.",

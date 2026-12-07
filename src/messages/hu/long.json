@@ -83,6 +83,9 @@
   "usage_privacy_text": "A TikTok-adataid elemzése teljes egészében a böngésződben történik, és az exportodat soha nem töltjük fel. A Vercel Web Analytics segítségével viszont névtelen használati statisztikákat gyűjtünk (oldalmegtekintések, látogatók száma, földrajzi régiók), hogy javíthassuk a szolgáltatást. Az oldal nyelve a címének része, ezért az oldalmegtekintések ezt is tartalmazzák. Ez az elemző szolgáltatás adatvédelmi szempontból kíméletes, és nem használ sütiket. Ha úgy döntesz, hogy formátumjelentést küldesz, csak a TikTok szakasz- és mezőneveit, adattípusokat és darabszámokat küldünk el, az exportodban szereplő értékeket soha, és a jelentés nyilvános issue-ként jelenik meg a GitHubon. Ha úgy döntesz, hogy megosztod, mennyire jellemzőek rád az egyes szokások, csak hozzávetőleges sávokat küldünk el, és csak azt számoljuk, hány ember van az egyes sávokban. Az adatvédelem minden részletét a <privacy_link>főoldal adatvédelmi részében</privacy_link> találod.",
   "usage_questions_title": "Kérdésed van?",
   "usage_questions_text": "Ha kérdésed van az útmutatóval vagy a TTWrapped használatával kapcsolatban, nyiss egy issue-t a <issues_link>GitHub-tárolónkban</issues_link>. Szívesen segítünk! Kérjük, az issue-ba ne tegyél bele semmit az exportodból.",
+
+  "impressum_law": "A digitális szolgáltatásokról szóló német törvény (Digitale-Dienste-Gesetz, DDG) 5. §-a szerinti adatok",
+  "impressum_email": "E-mail: <email_link>{email}</email_link>",
   "privacy_title": "Első az adataid védelme",
   "privacy_description": "A TikTok-exportod az eszközödön marad.",
   "privacy_summary_in_browser": "Az adataid teljes feldolgozása a böngésződben történik.",

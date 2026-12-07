@@ -83,6 +83,9 @@
   "usage_privacy_text": "TikTok-datasi analysoidaan kokonaan selaimessasi, eikä tiedostoasi koskaan ladata palvelimelle. Keräämme kuitenkin Vercel Web Analytics -palvelulla nimettömiä käyttötilastoja (sivujen katselukerrat, kävijämäärät, maantieteelliset alueet) palvelun parantamiseksi. Sivun kieli on osa sen osoitetta, joten se näkyy myös katselukerroista. Tämä analytiikkapalvelu on suunniteltu yksityisyyttä kunnioittavaksi eikä käytä evästeitä. Jos päätät lähettää rakenneraportin, lähetetään vain TikTokin osioiden ja kenttien nimiä, tietotyyppejä ja määriä, ei koskaan tiedostosi arvoja, ja raportti julkaistaan julkisena issuena GitHubissa. Jos päätät jakaa, kuinka vahvoja tapasi ovat, lähetetään vain karkeita lukuvälejä, ja laskemme vain, kuinka monta ihmistä kuhunkin kuuluu. Kaikki yksityiskohdat yksityisyydestä ovat <privacy_link>etusivun yksityisyysosiossa</privacy_link>.",
   "usage_questions_title": "Kysyttävää?",
   "usage_questions_text": "Jos sinulla on kysyttävää näistä ohjeista tai TTWrappedin käytöstä, voit avata issuen <issues_link>GitHub-repositoriossamme</issues_link>. Autamme mielellämme! Älä kuitenkaan laita issueen mitään osaa tiedostostasi.",
+
+  "impressum_law": "Saksan digitaalisia palveluja koskevan lain (Digitale-Dienste-Gesetz, DDG) 5 §:ssä vaaditut tiedot",
+  "impressum_email": "Sähköposti: <email_link>{email}</email_link>",
   "privacy_title": "Yksityisyytesi on etusijalla",
   "privacy_description": "TikTok-tiedostosi pysyy laitteellasi.",
   "privacy_summary_in_browser": "Kaikki analysointi tapahtuu kokonaan selaimessasi.",
