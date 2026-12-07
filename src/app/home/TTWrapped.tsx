@@ -15,9 +15,11 @@ import Header from "./Header";
 import Instructions_Section from "./sections/Instructions_Section";
 import Open_Source_Section from "./sections/Open_Source_Section";
 import Privacy_Section from "./sections/Privacy_Section";
-import Tech_Stack_Section from "./sections/Tech_Stack_Section";
 
 const view_container = cn(page_container, "grid grid-cols-1 gap-4 py-8");
+
+/** As wide as a card needs to be for 65ch of text: that plus its padding and borders, so the text fills the card. */
+const info_column = "mx-auto grid w-full max-w-[calc(65ch+3.125rem)] gap-4";
 
 const PRIVACY_CARD = "privacy";
 
@@ -119,7 +121,7 @@ export default function TTWrapped() {
         <Demo_Button />
       </section>
 
-      <div className="grid gap-4">
+      <div className={info_column}>
         <Instructions_Section />
 
         <Accordion
@@ -130,7 +132,6 @@ export default function TTWrapped() {
           className="space-y-4"
         >
           <Privacy_Section />
-          <Tech_Stack_Section />
           <Open_Source_Section />
         </Accordion>
 

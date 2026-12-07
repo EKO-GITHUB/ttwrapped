@@ -2,7 +2,7 @@ import { Check, Lock } from "lucide-react";
 import React from "react";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { WORD_LIST_URL } from "@/lib/schema_report/report_constants";
-import Info_Row from "./Info_Row";
+import Info_Topic from "./Info_Topic";
 
 export default function Privacy_Section() {
   return (
@@ -14,7 +14,7 @@ export default function Privacy_Section() {
       description="Your TikTok export stays on your device."
     >
       <div className="space-y-6">
-        <Info_Row title="In short">
+        <Info_Topic>
           <ul className="grid gap-2 text-foreground">
             <Summary_Item>All analytics processing happens entirely in your browser.</Summary_Item>
             <Summary_Item>
@@ -33,26 +33,26 @@ export default function Privacy_Section() {
             only information about your export that can leave your browser is an optional format report that you review
             and choose to send (see &quot;Optional format reports&quot; below).
           </p>
-        </Info_Row>
+        </Info_Topic>
 
-        <Info_Row title="No accounts, no sign-in">
+        <Info_Topic title="No accounts, no sign-in">
           <p>
             TTWrapped has no user accounts and no sign-in. You simply upload the data export you downloaded from TikTok,
             and it is read directly in your browser. We never store your TikTok data on a server, and there is no
             profile of you for us to keep. Format reports you choose to send contain no values from your export and
             aren&apos;t linked to you.
           </p>
-        </Info_Row>
+        </Info_Topic>
 
-        <Info_Row title="Your TikTok data is never shared">
+        <Info_Topic title="Your TikTok data is never shared">
           <p>
             We do not collect, sell, or share the contents of your TikTok export (your watch history, likes, comments,
             messages or any other values) with third parties. No values from your export reach our host Vercel. The
             personal information in your data export stays private and is analyzed only on your device.
           </p>
-        </Info_Row>
+        </Info_Topic>
 
-        <Info_Row title="Optional format reports">
+        <Info_Topic title="Optional format reports">
           <p>
             TikTok sometimes changes the layout of its export. If part of yours can&apos;t be read or is new to
             TTWrapped, you can choose to send us a format report so we can update it. Nothing is sent unless you click
@@ -82,26 +82,26 @@ export default function Privacy_Section() {
             browser type, which its request logs keep only briefly. Our code does not record them, and they are never
             sent to GitHub.
           </p>
-        </Info_Row>
+        </Info_Topic>
 
-        <Info_Row title="Open source and transparent">
+        <Info_Topic title="Open source and transparent">
           <p>
             Our entire codebase is publicly available for anyone to inspect. You can verify exactly how your data is
             processed, check what leaves your browser and when, and see what an optional format report can contain and
             how our server checks it. Trust through transparency.
           </p>
-        </Info_Row>
+        </Info_Topic>
 
-        <Info_Row title="Analytics disclaimer">
+        <Info_Topic title="Analytics disclaimer">
           <p>
             We use Vercel Web Analytics to collect anonymous usage statistics such as page views, visitor count, and
             geographic regions. This helps us understand how the service is being used. Vercel Analytics does not use
             cookies, does not collect personal information, and is designed to be privacy-friendly. No analytics data is
             ever connected to your TikTok data.
           </p>
-        </Info_Row>
+        </Info_Topic>
 
-        <Info_Row title="Questions or GDPR requests?">
+        <Info_Topic title="Questions or GDPR requests?">
           <p>
             For any privacy questions or GDPR-related inquiries (data access, deletion, or portability requests), please
             contact us at{" "}
@@ -113,13 +113,13 @@ export default function Privacy_Section() {
             </a>
             . Format reports can&apos;t be linked to you, so we can&apos;t find or delete a particular report.
           </p>
-        </Info_Row>
+        </Info_Topic>
 
-        <Info_Row>
+        <Info_Topic>
           <p className="text-sm italic">
             Your data is yours. We believe privacy should be the default, not a premium feature.
           </p>
-        </Info_Row>
+        </Info_Topic>
       </div>
     </Data_Section_Card>
   );

@@ -131,7 +131,7 @@ src/
 │   │   ├── TTWrapped.tsx            # Upload / slideshow / dashboard switch
 │   │   ├── Header.tsx
 │   │   ├── error/Error_Display.tsx  # Upload error display
-│   │   └── sections/                # Home page info sections (privacy, instructions, tech stack, ...)
+│   │   └── sections/                # Home page info sections (privacy, instructions, open source, ...)
 │   ├── terms/page.tsx               # Terms of service
 │   └── usage/page.tsx               # Usage guide
 ├── components/
@@ -477,7 +477,7 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
   `next/image` without `unoptimized`: the optimizer would fetch and cache it. The privacy copy promises this
 - Never call `@vercel/analytics` `track()` with anything derived from the export or a format report: the privacy copy
   promises analytics is never connected to TikTok data
-- Privacy claims live in `Privacy_Section.tsx`, `Seo_Info_Section.tsx`, `Tech_Stack_Section.tsx`, `terms/page.tsx`,
+- Privacy claims live in `Privacy_Section.tsx`, `Seo_Info_Section.tsx`, `terms/page.tsx`,
   `usage/page.tsx` and `README.md`; keep them in sync when data flows change
 - ZIP files extracted in-browser using JSZip
 

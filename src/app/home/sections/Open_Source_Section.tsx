@@ -2,7 +2,7 @@ import { Bug, ExternalLink, GitFork, Star } from "lucide-react";
 import { GitHub_Icon } from "@/components/custom/Brand_Icons";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { Button } from "@/components/ui/button";
-import Info_Row from "./Info_Row";
+import Info_Topic from "./Info_Topic";
 
 export default function Open_Source_Section() {
   return (
@@ -12,14 +12,14 @@ export default function Open_Source_Section() {
       title="Open Source"
     >
       <div className="space-y-6">
-        <Info_Row title="Source Code">
+        <Info_Topic>
           <p>
             TTWrapped is fully open source. The entire codebase is available for you to explore, learn from, or
             contribute to.
           </p>
-        </Info_Row>
+        </Info_Topic>
 
-        <Info_Row title="Get Involved">
+        <Info_Topic title="Get Involved">
           <ul className="space-y-1">
             <li className="flex items-start">
               <Star
@@ -61,7 +61,7 @@ export default function Open_Source_Section() {
               <ExternalLink />
             </a>
           </Button>
-        </Info_Row>
+        </Info_Topic>
       </div>
     </Data_Section_Card>
   );
