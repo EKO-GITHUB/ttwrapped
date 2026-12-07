@@ -52,7 +52,7 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
   return (
     <div
       className="-mb-16 grow px-4 py-8 text-[#232158] sm:py-12"
-      style={{ backgroundColor: PALETTE.orange }}
+      style={{ backgroundColor: PALETTE.sky }}
     >
       <div className="mx-auto grid max-w-[60rem] gap-10">
         <section
@@ -197,7 +197,7 @@ function Share_Card({
       >
         <span
           className="block aspect-[9/16] overflow-hidden rounded-2xl border-3 border-[#232158] transition-transform group-hover:-rotate-1 motion-reduce:transition-none motion-reduce:group-hover:rotate-0"
-          style={{ backgroundColor: PALETTE.orange }}
+          style={{ backgroundColor: PALETTE.pink }}
         >
           {image && (
             <img

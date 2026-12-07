@@ -1,23 +1,22 @@
-/** Flat grounds and fills in the style of the character art. Red means "the busiest". */
+/** Pink, aqua and white come from the logo. No orange, and no beige. */
 export const PALETTE = {
   ink: "#232158",
   paper: "#FFFFFF",
-  yellow: "#FFC93C",
-  orange: "#FF8A2B",
-  coral: "#FF6B5E",
-  red: "#F0384B",
-  pink: "#FFB3C1",
-  peach: "#FFE0BD",
-  cream: "#FFF3DF",
-  purple: "#6B4FD8",
-  lilac: "#CDBDFF",
+  yellow: "#FFE03A",
+  lime: "#B8EC5A",
+  pink: "#FF74B4",
+  blush: "#FFC4DD",
+  red: "#F5274E",
+  blue: "#3A5BE8",
+  lilac: "#CFC4FF",
   sky: "#A9E6F5",
-  aqua: "#4FCBDB",
-  teal: "#35C9AE",
+  aqua: "#45CFE0",
+  teal: "#2FCBA6",
+  mint: "#DDF7E6",
+  frost: "#EDF1FF",
   window_off: "#6F78E0",
-  tile: "#E04A67",
-  rose: "#F27FB0",
+  tile: "#E0407F",
 } as const;
 
 /** From few to many videos a day. */
-export const AMOUNT_RAMP = [PALETTE.paper, "#FFE3B8", "#FFA64D", "#F2689A", "#A45BDD", PALETTE.purple] as const;
+export const AMOUNT_RAMP = [PALETTE.paper, "#C6F0F5", "#7FDBE8", "#4FB4EA", "#4886EC", PALETTE.blue] as const;

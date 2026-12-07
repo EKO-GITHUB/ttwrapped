@@ -173,13 +173,13 @@ function useView(load: () => Promise<{ default: ComponentType }>, is_shown: bool
 function Story_Placeholder() {
   return (
     <div className="h-[100dvh]">
-      <div className="fixed inset-0 z-[60] bg-[#FFC93C] story-frame:bg-[#232158]" />
+      <div className="fixed inset-0 z-[60] bg-[#FFE03A] story-frame:bg-[#232158]" />
     </div>
   );
 }
 
 function Finish_Placeholder() {
-  return <div className="-mb-16 min-h-dvh grow bg-[#FF8A2B]" />;
+  return <div className="-mb-16 min-h-dvh grow bg-[#A9E6F5]" />;
 }
 
 /** Reads the period here and not in TTWrapped, because it goes through every date of the export. */

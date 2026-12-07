@@ -4,7 +4,7 @@ import { DRAW_LANDMARK } from "./landmarks";
 import { PALETTE } from "./palette";
 import { Draw_Picture } from "./picture_types";
 
-const BLOCK_COLORS = [PALETTE.paper, PALETTE.yellow, PALETTE.coral, PALETTE.purple, PALETTE.orange];
+const BLOCK_COLORS = [PALETTE.paper, PALETTE.yellow, PALETTE.pink, PALETTE.blue, PALETTE.lime];
 const START_ZOOM = 60;
 
 /** All videos stacked as phone screens, next to a landmark at the same scale. The camera pulls back once. */

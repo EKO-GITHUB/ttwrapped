@@ -74,7 +74,7 @@ function draw_pile(ctx: CanvasRenderingContext2D, { bubbles, columns, x, ground,
     const column = is_own ? columns - 1 - (index % columns) : index % columns;
     const top = ground - (row + 1) * cell * ROW_HEIGHT - (1 - landed) * drop;
     trace_bubble(ctx, x + (column + 0.07) * cell, top, cell * 0.86, cell * 0.5, is_own);
-    paint(ctx, is_own ? PALETTE.purple : PALETTE.paper, cell * 0.055);
+    paint(ctx, is_own ? PALETTE.blue : PALETTE.paper, cell * 0.055);
   }
 }
 

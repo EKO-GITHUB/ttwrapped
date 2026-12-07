@@ -23,7 +23,7 @@ export function Slideshow_Validation_Error({ stats, affected_areas, empty_areas 
   return (
     <div
       className="-mb-16 flex grow flex-col items-center justify-center px-4 py-12 text-[#232158]"
-      style={{ backgroundColor: PALETTE.peach }}
+      style={{ backgroundColor: PALETTE.sky }}
     >
       <div className="grid w-full max-w-lg justify-items-start gap-5">
         <h1

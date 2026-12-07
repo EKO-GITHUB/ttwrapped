@@ -709,7 +709,7 @@ function keep_focus(event: MouseEvent) {
 
 function get_colors(controls: "ink" | "paper", ground: string): Control_Colors {
   if (controls === "ink") return { disc: PALETTE.ink, icon: PALETTE.paper };
-  return { disc: PALETTE.paper, icon: ground === PALETTE.purple ? PALETTE.purple : PALETTE.ink };
+  return { disc: PALETTE.paper, icon: ground === PALETTE.blue ? PALETTE.blue : PALETTE.ink };
 }
 
 function get_slide_link(id: Slide_Id, { watch, likes }: Story_Stats) {

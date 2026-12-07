@@ -3,7 +3,7 @@ import { FULL_TURN, clamp, ease_out, get_outline_width } from "./draw_helpers";
 import { PALETTE } from "./palette";
 import { Box, Draw_Picture } from "./picture_types";
 
-const PIECE_COLORS = [PALETTE.paper, PALETTE.yellow, PALETTE.aqua, PALETTE.coral];
+const PIECE_COLORS = [PALETTE.paper, PALETTE.yellow, PALETTE.aqua, PALETTE.pink];
 const SECOND = 1000;
 const TIME_PER_TURN = 20 * 60 * SECOND;
 const STEPS = 1600;

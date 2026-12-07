@@ -57,7 +57,7 @@ export const SLIDE_REGISTRY: Record<Slide_Id, Slide_Definition> = {
   },
   age: {
     ...IN_INK,
-    ground: PALETTE.peach,
+    ground: PALETTE.mint,
     footer: "paper",
     layout: "top",
     max_headline: 108,
@@ -74,7 +74,7 @@ export const SLIDE_REGISTRY: Record<Slide_Id, Slide_Definition> = {
   },
   time: {
     ...IN_INK,
-    ground: PALETTE.coral,
+    ground: PALETTE.lime,
     layout: "bottom",
     max_headline: 108,
     box_padding: 24,
@@ -90,7 +90,7 @@ export const SLIDE_REGISTRY: Record<Slide_Id, Slide_Definition> = {
   },
   likes: {
     ...IN_INK,
-    ground: PALETTE.pink,
+    ground: PALETTE.blush,
     layout: "top",
     max_headline: 116,
     box_padding: 20,
@@ -114,7 +114,7 @@ export const SLIDE_REGISTRY: Record<Slide_Id, Slide_Definition> = {
   },
   days: {
     ...IN_INK,
-    ground: PALETTE.cream,
+    ground: PALETTE.frost,
     layout: "top",
     max_headline: 104,
     box_padding: 24,
@@ -130,7 +130,7 @@ export const SLIDE_REGISTRY: Record<Slide_Id, Slide_Definition> = {
   },
   day: {
     ...IN_PAPER,
-    ground: PALETTE.purple,
+    ground: PALETTE.blue,
     layout: "top",
     max_headline: 104,
     box_padding: 12,
@@ -146,7 +146,7 @@ export const SLIDE_REGISTRY: Record<Slide_Id, Slide_Definition> = {
   },
   character: {
     ...IN_INK,
-    ground: PALETTE.orange,
+    ground: PALETTE.pink,
     layout: "bottom",
     max_headline: 92,
     box_padding: 4,

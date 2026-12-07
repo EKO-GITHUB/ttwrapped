@@ -15,7 +15,7 @@ export const DRAW_LANDMARK: Record<Landmark_Id, Draw_Landmark> = {
 
 function draw_door(ctx: CanvasRenderingContext2D, height: number, outline: number) {
   trace_round_rect(ctx, -0.24 * height, -height, 0.48 * height, height, 0.02 * height);
-  paint(ctx, PALETTE.orange, outline);
+  paint(ctx, PALETTE.pink, outline);
   for (const top of [0.9, 0.46]) {
     trace_round_rect(ctx, -0.15 * height, -top * height, 0.3 * height, 0.34 * height, 0.02 * height);
     paint(ctx, PALETTE.yellow, outline * 0.8);
@@ -56,7 +56,7 @@ function draw_giraffe(ctx: CanvasRenderingContext2D, height: number, outline: nu
     [0.24, 0.76],
   ] as const) {
     trace_circle(ctx, x * height, -y * height, 0.03 * height);
-    paint(ctx, PALETTE.orange);
+    paint(ctx, PALETTE.pink);
   }
 }
 
@@ -73,7 +73,7 @@ function draw_statue_of_liberty(ctx: CanvasRenderingContext2D, height: number, o
       [0.17, 0.12],
       [0.2, 0],
     ],
-    PALETTE.orange,
+    PALETTE.pink,
   );
   draw_part(
     [
@@ -126,7 +126,7 @@ function draw_eiffel_tower(ctx: CanvasRenderingContext2D, height: number, outlin
   ctx.lineTo(0.12 * height, 0);
   ctx.arc(0, 0, 0.11 * height, 0, Math.PI, true);
   ctx.closePath();
-  paint(ctx, PALETTE.orange, outline);
+  paint(ctx, PALETTE.pink, outline);
 
   for (const [bottom, half_width] of [
     [0.19, 0.15],
@@ -159,7 +159,7 @@ function draw_mount_everest(ctx: CanvasRenderingContext2D, height: number, outli
     ],
     height,
   );
-  paint(ctx, PALETTE.purple, outline);
+  paint(ctx, PALETTE.blue, outline);
   trace_shape(
     ctx,
     [

@@ -14,8 +14,8 @@ import {
 import { PALETTE } from "./palette";
 import { Draw_Picture } from "./picture_types";
 
-const LAYER_COLORS = [PALETTE.teal, PALETTE.yellow, PALETTE.orange, PALETTE.rose, PALETTE.purple];
-const PURPLE_LAYER = 4;
+const LAYER_COLORS = [PALETTE.yellow, PALETTE.lime, PALETTE.teal, PALETTE.aqua, PALETTE.blue];
+const DARK_LAYER = 4;
 
 /** How far below the layers the fossil's centre is; the text about it stands to its right. */
 const FOSSIL_DEPTH = 52;
@@ -38,7 +38,7 @@ export const draw_age: Draw_Picture = (ctx, { frame, box, stats, labels, t, vari
     // Two different waves would cross in a thin layer, so it gets the same one above and below.
     const next_wave = thickness > amplitude * 2.5 ? wave + 1 : wave;
     trace_ground(ctx, frame, top + get_drop(layer), wave, amplitude);
-    paint(ctx, LAYER_COLORS[layer] ?? PALETTE.purple, outline);
+    paint(ctx, LAYER_COLORS[layer] ?? PALETTE.blue, outline);
 
     if (variant !== "tile" && thickness >= label_size * 2.3 && t > 0.9) {
       const x = get_text_edge(variant, unit);
@@ -46,7 +46,7 @@ export const draw_age: Draw_Picture = (ctx, { frame, box, stats, labels, t, vari
       const wave_shift = (get_wave(middle_x, frame, wave) + get_wave(middle_x, frame, next_wave)) / 2;
       draw_label(ctx, labels[layer] ?? "", x, top + thickness / 2 + wave_shift * amplitude, {
         size: label_size,
-        color: layer === PURPLE_LAYER ? PALETTE.paper : PALETTE.ink,
+        color: layer === DARK_LAYER ? PALETTE.paper : PALETTE.ink,
       });
     }
     top += thickness;
@@ -67,7 +67,7 @@ function draw_fossil(ctx: CanvasRenderingContext2D, left: number, y: number, hei
   ctx.translate(left + height * 0.36, y);
   ctx.rotate(-0.16);
   trace_round_rect(ctx, -height * 0.3, -height / 2, height * 0.6, height, height * 0.1);
-  paint(ctx, PALETTE.peach, outline * 0.4, PALETTE.paper);
+  paint(ctx, PALETTE.mint, outline * 0.4, PALETTE.paper);
   trace_shape(
     ctx,
     [

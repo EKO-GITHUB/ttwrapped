@@ -75,7 +75,7 @@ function draw_tiles(ctx: CanvasRenderingContext2D, box: Box, count: number, hear
     trace_round_rect(ctx, -width / 2, -height / 2, width, height, width * 0.14);
     paint(ctx, PALETTE.ink, outline * 0.8);
     trace_heart(ctx, 0, 0, Math.min(width, height) * 0.66);
-    paint(ctx, PALETTE.pink);
+    paint(ctx, PALETTE.blush);
     ctx.restore();
   }
 }

@@ -11,7 +11,7 @@ const SMALLEST_RADIUS = 20;
 const GAP = 5;
 const TAIL_LENGTH = 1.14;
 
-const COMMENT_COLORS = [PALETTE.paper, PALETTE.yellow, PALETTE.pink, PALETTE.aqua];
+const COMMENT_COLORS = [PALETTE.paper, PALETTE.yellow, PALETTE.blush, PALETTE.aqua];
 const SHORTEST_COMMENT = 0.17;
 /** Characters. The longest comment fills the width unless it is shorter than this. */
 const MIN_LONGEST = 30;

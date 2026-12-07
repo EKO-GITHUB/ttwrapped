@@ -16,7 +16,7 @@ const DAYS_IN_ROW = 31;
 const MAX_ROW_HEIGHT = 2.6;
 const MIN_BAR = 0.14;
 /** From few to many videos. */
-const COLORS = [PALETTE.yellow, PALETTE.orange, PALETTE.rose, PALETTE.purple];
+const COLORS = ["#6ED6E4", "#38B2DE", "#3D86E8", PALETTE.blue];
 
 /** A calendar with a row for each month and a bar for each day, higher and darker with more videos. */
 export const draw_days: Draw_Picture = (ctx, { box, stats, labels, t, variant, unit }) => {

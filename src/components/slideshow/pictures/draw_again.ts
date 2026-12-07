@@ -5,7 +5,7 @@ import { Draw_Picture } from "./picture_types";
 const CARD_SHAPE = 1.6;
 const MAX_SPREAD = 1.5;
 const SPREAD_PER_CARD = 0.26;
-const CARD_COLORS = [PALETTE.coral, PALETTE.teal, PALETTE.paper, PALETTE.purple, PALETTE.rose, PALETTE.aqua];
+const CARD_COLORS = [PALETTE.lime, PALETTE.teal, PALETTE.paper, PALETTE.blue, PALETTE.pink, PALETTE.aqua];
 
 /** The same video again and again: a hand of cards, one for each day it came up, with the latest in front. */
 export const draw_again: Draw_Picture = (ctx, { box, stats, t }) => {

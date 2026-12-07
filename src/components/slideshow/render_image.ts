@@ -175,7 +175,7 @@ export function draw_slide_image(ctx: CanvasRenderingContext2D, { id, copy, stat
   draw_footer(ctx, footer, PALETTE[definition.footer], FOOTER_BASELINE);
 }
 
-const CARD_FACT_COLORS = [PALETTE.yellow, PALETTE.sky, PALETTE.pink, PALETTE.lilac];
+const CARD_FACT_COLORS = [PALETTE.yellow, PALETTE.sky, PALETTE.blush, PALETTE.lilac];
 /** Most emoji are yellow. */
 const EMOJI_FACT_COLOR = PALETTE.lilac;
 const CARD_FOOTER_BASELINE = 1606;
@@ -184,7 +184,7 @@ const CARD_FACT_GAP = 20;
 const CARD_EDGE = 60;
 const CARD_TEXT_SIZE = 48;
 /** Layers below the footer, where Instagram cuts the picture or covers it with buttons. */
-const CARD_GROUND_COLORS = [PALETTE.purple, PALETTE.coral, PALETTE.yellow, PALETTE.teal];
+const CARD_GROUND_COLORS = [PALETTE.blue, PALETTE.aqua, PALETTE.yellow, PALETTE.teal];
 const CARD_GROUND_TOP = 1672;
 /** The face may start here; only rays may reach further up. */
 const FACE_TOP = 292;
@@ -203,7 +203,7 @@ export function draw_card_image(
   const name_size = fit_headline(ctx, character.name, COLUMN_WIDTH, 176);
   const name_baseline = floor - 44 - text_height;
 
-  ctx.fillStyle = PALETTE.orange;
+  ctx.fillStyle = PALETTE.pink;
   ctx.fillRect(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
   ctx.fillStyle = PALETTE.ink;
   ctx.fillRect(0, floor, IMAGE_WIDTH, IMAGE_HEIGHT - floor);
