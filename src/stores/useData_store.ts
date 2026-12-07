@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { forget_file_request } from "@/lib/file_request";
+import { is_shared, share_habits } from "@/lib/habit_counts/share_habits";
 import { can_retry_report, is_report_answered, send_report } from "@/lib/schema_report/send_report";
 import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { build_state } from "./build_state";
@@ -104,6 +105,16 @@ export const useData_store = create<UseData_store>((set, get) => ({
     // A new upload, the demo or a reset replaced the issues while sending: this outcome belongs to the old upload.
     if (get().schema_issues !== schema_issues) return;
     set({ schema_report_status: is_report_answered(outcome) ? "sent" : "failed", schema_report_result: outcome });
+  },
+
+  share_habits: async (share) => {
+    const { story_stats, habit_share_outcome, is_demo_mode } = get();
+    if (is_demo_mode || habit_share_outcome === "sending" || is_shared(habit_share_outcome)) return;
+
+    set({ habit_share_outcome: "sending" });
+    const outcome = await share_habits(share);
+    // As above: another file may be open by now.
+    if (get().story_stats === story_stats) set({ habit_share_outcome: outcome });
   },
 }));
 

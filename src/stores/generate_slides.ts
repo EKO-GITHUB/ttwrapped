@@ -1,6 +1,6 @@
 import { Schema_Issue, did_subsection_fall_back } from "@/stores/schema_drift";
 import { STAT_SLIDE_SOURCES, Slide_Id, Stat_Slide_Id, is_slide_lost } from "@/stores/slide_sources";
-import { MIN_SHARE_DATED } from "@/stores/story/characters";
+import { MIN_SHARE_DATED } from "@/stores/story/habit_values";
 import { round_minutes } from "@/stores/story/number_text";
 import { get_scroll_title } from "@/stores/story/scroll_title";
 import { get_comment_facts, has_favorite_emoji } from "@/stores/story/slide_copy";

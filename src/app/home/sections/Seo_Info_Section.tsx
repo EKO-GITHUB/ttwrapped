@@ -37,7 +37,9 @@ export function Seo_Info_Section() {
             servers or stored, and all analysis happens locally using JavaScript, with no accounts required and a
             privacy-friendly design. If part of your export cannot be read or is new to TTWrapped, you can choose to
             send an anonymous format report containing only field names, data types and counts, which is published as a
-            public GitHub issue. Open source code available for transparency and verification.
+            public GitHub issue. You can also choose to share rough ranges of how far you go with each habit, which are
+            only counted, so people can see how they compare. Open source code available for transparency and
+            verification.
           </p>
         </Info_Topic>
 

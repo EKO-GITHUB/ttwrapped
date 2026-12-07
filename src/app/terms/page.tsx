@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Prose_Page, { type Prose_Section, prose_link } from "@/components/layout/Prose_Page";
+import { MIN_PEOPLE } from "@/lib/habit_counts/scales";
 import { page_metadata } from "@/lib/page_metadata";
 import { WORD_LIST_URL } from "@/lib/schema_report/report_constants";
 
@@ -37,8 +38,8 @@ const SECTIONS: Prose_Section[] = [
         >
           Section 4
         </a>{" "}
-        describes how images referenced in your export are loaded and the anonymous format reports you can choose to
-        send.
+        describes how images referenced in your export are loaded and what you can choose to send: anonymous format
+        reports and habit ranges.
       </p>
     ),
   },
@@ -64,8 +65,8 @@ const SECTIONS: Prose_Section[] = [
       <>
         <p>
           Your privacy is fundamental to our service. All analysis of your data export occurs locally in your browser,
-          and your export is never uploaded. Apart from the images and format reports described below, we do not
-          collect, store, or transmit any information from your data exports.
+          and your export is never uploaded. Apart from the images, format reports and habit ranges described below, we
+          do not collect, store, or transmit any information from your data exports.
         </p>
         <p>
           <strong>Images:</strong> Images referenced in your export, such as your profile photo and post covers, are
@@ -106,6 +107,14 @@ const SECTIONS: Prose_Section[] = [
           . Reports are anonymous, so we cannot identify or delete a particular person&apos;s report.
         </p>
         <p>
+          <strong>Habit ranges:</strong> At the end of the story, you may choose to share how far you go with each
+          habit, such as hearts, comments or searches. Nothing is sent unless you review every line and confirm. Each
+          line is a rough range, never an exact number, and contains no username, dates, videos or text. We only count
+          how many people are in each range and don&apos;t save one person&apos;s ranges together. Once at least{" "}
+          {MIN_PEOPLE} people are counted on every line, the totals are published with our source code. We cannot
+          identify or remove a particular person&apos;s ranges.
+        </p>
+        <p>
           <strong>Web Analytics:</strong> We use Vercel Web Analytics to collect anonymous usage statistics including
           page views, visitor counts, and geographic regions. This analytics service does not use cookies, does not
           collect personally identifiable information, and is designed to be privacy-friendly. The analytics data
@@ -127,7 +136,8 @@ const SECTIONS: Prose_Section[] = [
           >
             contact@ttwrapped.com
           </a>
-          . Anonymous format reports can&apos;t be linked to you, so we can&apos;t locate or delete a particular report.
+          . Anonymous format reports and habit ranges can&apos;t be linked to you, so we can&apos;t locate or delete a
+          particular person&apos;s.
         </p>
       </>
     ),

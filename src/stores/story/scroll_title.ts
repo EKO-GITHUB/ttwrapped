@@ -117,12 +117,12 @@ export type Title_Id = keyof typeof SCROLL_TITLES;
 export function get_habits(stats: Story_Stats): Habit[] {
   if (!stats.watch) return [];
   const taken = new Set<string>();
-  return HABIT_IDS.map((id) => ({ id, ...CHARACTERS[id], score: get_score(CHARACTERS[id], stats) }))
+  return HABIT_IDS.map((id) => ({ id, ...CHARACTERS[id], score: get_score(id, stats) }))
     .filter(({ axis, score }) => score >= 0 || (SCALES.includes(axis) && score > -Infinity))
     .sort((a, b) => b.score - a.score)
     .filter(({ axis }) => !taken.has(axis) && taken.add(axis))
     .slice(0, MAX_HABITS)
-    .map(({ id, habit, score }) => ({ id, ...habit, rating: to_rating(score) }));
+    .map(({ id, habit, score }) => ({ id, word: habit.word, phrase: habit.phrase, rating: to_rating(score) }));
 }
 
 /** The title for the two strongest habits, or null when the file shows only one. */

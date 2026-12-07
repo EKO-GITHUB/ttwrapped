@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { describe_gaps } from "@/lib/describe_gaps";
 import { Slide_Id } from "@/stores/slide_sources";
+import { describe_comparison } from "@/stores/story/compare_habits";
 import { format_ratio } from "@/stores/story/number_text";
 import { SCROLL_TITLES } from "@/stores/story/scroll_title";
 import { format_day } from "@/stores/story/story_text";
@@ -76,10 +77,8 @@ export function Story_Method({ stats, slide_ids }: { stats: Story_Stats; slide_i
         </Method>
         {has_slide("title") && (
           <Method title="Scroll title">
-            Every habit has fixed limits: a heart for 1 in 10 videos is three bars for “Generous with hearts”, 4 in 10
-            is five. So the bars say how far you go, not whether others go further. Every two habits have their own
-            title, {Object.keys(SCROLL_TITLES).length} in all, and your two strongest decide which one is yours. How
-            much you watch and when don&apos;t count.
+            {describe_comparison()} Every two habits have their own title, {Object.keys(SCROLL_TITLES).length} in all,
+            and your two strongest decide which one is yours. How much you watch and when don&apos;t count.
           </Method>
         )}
         <Method title="Scroll animal">It belongs to what stands out most in your file.</Method>

@@ -1,4 +1,13 @@
 import { format_count, pluralize } from "@/lib/format";
+import { Habit_Scale, get_compared_score } from "@/stores/story/compare_habits";
+import {
+  MIN_VIDEOS,
+  get_age_share,
+  get_pace,
+  get_per_video,
+  get_searches_per_day,
+  get_sent_per_video,
+} from "@/stores/story/habit_values";
 import { format_ratio, get_tenths, round_ratio } from "@/stores/story/number_text";
 import { format_part_span, format_share, format_start, possessive, subject } from "@/stores/story/story_text";
 import { Character_Copy, Story_Stats, Voice } from "@/stores/story/story_types";
@@ -12,21 +21,17 @@ export type Habit_Words = { word: string; phrase: string };
 type Character = {
   name: string;
   /** What counts for the scroll title. Animals about when somebody is on TikTok have none. */
-  habit?: Habit_Words;
+  habit?: Habit_Words & Habit_Scale;
   axis: Axis;
   /** The trait, or null when the file says too little about it. */
   get_value: (stats: Story_Stats) => number | null;
-  /** Where a trait starts to stand out, and where it couldn't be much stronger. */
+  /** Where a trait starts to stand out, and where it couldn't be much stronger, unless it is compared with other people. */
   at: number;
   full: number;
   fact: (stats: Story_Stats, voice: Voice) => string;
   line: Record<Voice, string>;
 };
 
-const MIN_VIDEOS = 200;
-const MIN_DATED_VIDEOS = 100;
-/** As on the slide about video age. */
-export const MIN_SHARE_DATED = 0.8;
 const MIN_FREE_SPIRIT_DAYS = 30;
 const SHORT_VISIT_VIDEOS = 300;
 const SHORT_VISIT_DAYS = 14;
@@ -35,7 +40,7 @@ const MAX_CHARACTERS = 3;
 export const CHARACTERS = {
   koala: {
     name: "Koala",
-    habit: { word: "lots of hearts", phrase: "Generous with hearts" },
+    habit: { word: "lots of hearts", phrase: "Generous with hearts", scale: "likes", end: "more" },
     axis: "likes",
     get_value: (stats) => get_per_video(stats, stats.likes?.count, 20),
     at: 0.1,
@@ -48,7 +53,7 @@ export const CHARACTERS = {
   },
   cat: {
     name: "Cat",
-    habit: { word: "few hearts", phrase: "Picky with hearts" },
+    habit: { word: "few hearts", phrase: "Picky with hearts", scale: "likes", end: "less" },
     axis: "likes",
     get_value: (stats) => invert(get_per_video(stats, stats.likes?.count, 5)),
     at: 33,
@@ -58,7 +63,7 @@ export const CHARACTERS = {
   },
   cheetah: {
     name: "Cheetah",
-    habit: { word: "fast swipes", phrase: "Fast swiper" },
+    habit: { word: "fast swipes", phrase: "Fast swiper", scale: "pace", end: "less" },
     axis: "pace",
     get_value: (stats) => {
       const seconds = get_pace(stats);
@@ -74,7 +79,7 @@ export const CHARACTERS = {
   },
   elephant: {
     name: "Elephant",
-    habit: { word: "slow swipes", phrase: "Patient swiper" },
+    habit: { word: "slow swipes", phrase: "Patient swiper", scale: "pace", end: "more" },
     axis: "pace",
     get_value: get_pace,
     at: 15,
@@ -116,7 +121,7 @@ export const CHARACTERS = {
   },
   parrot: {
     name: "Parrot",
-    habit: { word: "many comments", phrase: "Chatty in the comments" },
+    habit: { word: "many comments", phrase: "Chatty in the comments", scale: "comments", end: "more" },
     axis: "comments",
     get_value: (stats) => get_per_video(stats, stats.comments?.count, 10),
     at: 0.004,
@@ -129,7 +134,7 @@ export const CHARACTERS = {
   },
   rabbit: {
     name: "Rabbit",
-    habit: { word: "few comments", phrase: "Quiet in the comments" },
+    habit: { word: "few comments", phrase: "Quiet in the comments", scale: "comments", end: "less" },
     axis: "comments",
     get_value: (stats) => invert(get_per_video(stats, stats.comments?.count, 3)),
     at: 500,
@@ -139,12 +144,9 @@ export const CHARACTERS = {
   },
   pigeon: {
     name: "Carrier Pigeon",
-    habit: { word: "videos sent to friends", phrase: "Sends videos to friends" },
+    habit: { word: "videos sent to friends", phrase: "Sends videos to friends", scale: "sent", end: "more" },
     axis: "sending",
-    get_value: ({ watch, shares }) =>
-      watch && watch.count >= MIN_VIDEOS && shares && shares.count >= 10 && shares.count <= shares.videos
-        ? shares.count / shares.videos
-        : null,
+    get_value: (stats) => get_sent_per_video(stats, 10),
     at: 0.015,
     full: 0.12,
     fact: ({ shares }, voice) =>
@@ -156,7 +158,7 @@ export const CHARACTERS = {
   },
   octopus: {
     name: "Octopus",
-    habit: { word: "videos from friends", phrase: "Gets videos from friends" },
+    habit: { word: "videos from friends", phrase: "Gets videos from friends", scale: "received", end: "more" },
     axis: "sending",
     get_value: ({ chats, period }) =>
       chats && chats.videos_received >= 20 ? chats.videos_received / (period.days / 7) : null,
@@ -168,7 +170,7 @@ export const CHARACTERS = {
   },
   squirrel: {
     name: "Squirrel",
-    habit: { word: "saved videos", phrase: "Saves videos for later" },
+    habit: { word: "saved videos", phrase: "Saves videos for later", scale: "saves", end: "more" },
     axis: "saves",
     get_value: (stats) => get_per_video(stats, stats.saves, 10),
     at: 0.008,
@@ -178,7 +180,7 @@ export const CHARACTERS = {
   },
   penguin: {
     name: "Penguin",
-    habit: { word: "new videos", phrase: "Gets the newest videos" },
+    habit: { word: "new videos", phrase: "Gets the newest videos", scale: "new_videos", end: "more" },
     axis: "age",
     get_value: (stats) => get_age_share(stats, 0),
     at: 0.25,
@@ -189,7 +191,7 @@ export const CHARACTERS = {
   },
   dinosaur: {
     name: "Dinosaur",
-    habit: { word: "old videos", phrase: "Gets the old classics" },
+    habit: { word: "old videos", phrase: "Gets the old classics", scale: "old_videos", end: "more" },
     axis: "age",
     get_value: (stats) => get_age_share(stats, 4),
     at: 0.06,
@@ -200,12 +202,9 @@ export const CHARACTERS = {
   },
   raccoon: {
     name: "Raccoon",
-    habit: { word: "many searches", phrase: "Searches a lot" },
+    habit: { word: "many searches", phrase: "Searches a lot", scale: "searches", end: "more" },
     axis: "searches",
-    get_value: ({ watch, searches }) =>
-      watch && watch.count >= MIN_VIDEOS && searches && searches.count >= 20
-        ? searches.count / watch.days_opened
-        : null,
+    get_value: (stats) => get_searches_per_day(stats, 20),
     at: 1.5,
     full: 20,
     fact: ({ searches }, voice) => `${subject(voice)} searched ${format_count(searches?.count ?? 0)} times.`,
@@ -213,7 +212,7 @@ export const CHARACTERS = {
   },
   bee: {
     name: "Bee",
-    habit: { word: "posting", phrase: "Posts videos" },
+    habit: { word: "posting", phrase: "Posts videos", scale: "posts", end: "more" },
     axis: "posts",
     get_value: ({ posts }) => (posts !== null && posts >= 3 ? posts : null),
     at: 4,
@@ -293,7 +292,7 @@ export function get_character_copy(id: Character_Id, stats: Story_Stats, voice: 
 
 function find_traits(stats: Story_Stats): Character_Id[] {
   const traits = (Object.keys(CHARACTERS) as Character_Id[])
-    .map((id) => ({ id, score: get_score(CHARACTERS[id], stats) }))
+    .map((id) => ({ id, score: get_score(id, stats) }))
     .filter((trait) => trait.score >= 0)
     .sort((a, b) => b.score - a.score);
 
@@ -324,10 +323,12 @@ function find_counts(stats: Story_Stats): Character_Id[] {
 }
 
 /** 0 where the trait starts to stand out, 1 where it is full; below 0 the file doesn't show it. */
-export function get_score(character: Character, stats: Story_Stats) {
+export function get_score(id: Character_Id, stats: Story_Stats) {
+  const character: Character = CHARACTERS[id];
   const value = character.get_value(stats);
   if (value === null || !(value > 0)) return -Infinity;
-  return Math.log(value / character.at) / Math.log(character.full / character.at);
+  const compared = character.habit ? get_compared_score(character.habit, stats) : null;
+  return compared ?? Math.log(value / character.at) / Math.log(character.full / character.at);
 }
 
 function get_neutral({ watch }: Story_Stats): Character_Id {
@@ -340,30 +341,14 @@ function is_about_when(id: Character_Id) {
   return axis === "clock" || axis === "days";
 }
 
-/** More likes than videos means that the two lists don't belong together. */
-function get_per_video({ watch }: Story_Stats, count: number | null | undefined, minimum: number) {
-  if (!watch || watch.count < MIN_VIDEOS || count == null || count < minimum || count > watch.different) return null;
-  return count / watch.different;
-}
-
 function invert(value: number | null) {
   return value === null ? null : 1 / value;
-}
-
-function get_pace({ watch }: Story_Stats) {
-  return watch && watch.count >= MIN_VIDEOS ? watch.seconds_per_video : null;
 }
 
 /** Only when the same part also wins on the hours slide, so the two can't disagree. */
 function get_part_share({ watch }: Story_Stats, part: 0 | 3) {
   if (!watch || watch.count < MIN_VIDEOS || watch.winner !== part) return null;
   return watch.day_parts[part] / watch.count;
-}
-
-function get_age_share({ watch }: Story_Stats, layer: 0 | 4) {
-  if (!watch || watch.count < MIN_VIDEOS || watch.age.dated < MIN_DATED_VIDEOS) return null;
-  if (watch.age.share_dated < MIN_SHARE_DATED) return null;
-  return watch.age.layers[layer]! / watch.age.dated;
 }
 
 function describe_part({ watch }: Story_Stats, part: 0 | 3) {

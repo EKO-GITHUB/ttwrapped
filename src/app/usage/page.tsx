@@ -190,8 +190,9 @@ const SECTIONS: Prose_Section[] = [
         Web Analytics to collect anonymous usage statistics (page views, visitor counts, geographic regions) to help
         improve the service. This analytics service is designed to be privacy-friendly and does not use cookies. If you
         choose to send a format report, only TikTok section and field names, data types and counts are sent, never
-        values from your export, and the report is published as a public issue on GitHub. For full privacy details, see
-        the{" "}
+        values from your export, and the report is published as a public issue on GitHub. If you choose to share how far
+        you go with each habit, only rough ranges are sent, and we only count how many people are in each. For full
+        privacy details, see the{" "}
         <Link
           href="/#privacy"
           className={prose_link}

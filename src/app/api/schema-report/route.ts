@@ -12,6 +12,7 @@ import {
 } from "@/lib/schema_report/schema_walker";
 import { build_dry_run, process_report } from "@/lib/schema_report/server/process_report";
 import { type Report_Mode, get_report_config } from "@/lib/schema_report/server/report_config";
+import { read_json_request } from "@/lib/server/json_request";
 
 /**
  * Opt-in schema drift reports. Accepts only a strict, value-free JSON report (see report_wire_schema.ts), re-checks
@@ -52,28 +53,14 @@ async function handle_report(request: Request, log: Report_Log): Promise<Respons
 
   if (config.mode === "off") return reject(log, 503, "unavailable", "mode_off");
   if (!is_walker_supported) return reject(log, 503, "unavailable", "schema_walker_unsupported");
-  if (!is_json_content_type(request.headers.get("content-type"))) {
-    return reject(log, 415, "unsupported_media_type", "bad_content_type");
-  }
-  if (!is_allowed_origin(request.headers, config.allowed_origins)) return reject(log, 403, "forbidden", "bad_origin");
 
-  const declared_length = request.headers.get("content-length");
-  if (declared_length !== null && !/^\d{1,12}$/.test(declared_length.trim())) {
-    return reject(log, 400, "bad_request", "bad_length");
-  }
-  if (declared_length !== null && Number(declared_length) > MAX_REPORT_BYTES) {
-    return reject(log, 413, "too_large", "too_large");
-  }
+  const body = await read_json_request(request, {
+    max_bytes: MAX_REPORT_BYTES,
+    allowed_origins: config.allowed_origins,
+  });
+  if ("error" in body) return reject(log, body.status, body.error, body.code);
 
-  const body = await read_limited_body(request, MAX_REPORT_BYTES);
-  if (body === "too_large") return reject(log, 413, "too_large", "too_large");
-  if (body === "unreadable") return reject(log, 400, "bad_request", "unreadable_body");
-  if (!body.every((byte) => byte < 0x80)) return reject(log, 400, "bad_request", "non_ascii");
-
-  const json = parse_json(body);
-  if (json === undefined) return reject(log, 400, "bad_request", "bad_json");
-
-  const parsed = Report_Request_Schema.safeParse(json);
+  const parsed = Report_Request_Schema.safeParse(body.json);
   if (!parsed.success) return reject(log, 422, "invalid_report", "bad_schema");
   if (!is_valid_envelope(parsed.data.items)) return reject(log, 422, "invalid_report", "bad_envelope");
 
@@ -128,73 +115,6 @@ function json_response(status: number, body: Report_Response, retry_after_s: num
   const headers = new Headers({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   if (retry_after_s !== null) headers.set("Retry-After", String(retry_after_s));
   return Response.json(body, { status, headers });
-}
-
-/** Exactly application/json; a charset parameter, if present, must be utf-8. Blocks text/plain form CSRF. */
-function is_json_content_type(value: string | null): boolean {
-  if (!value) return false;
-  const [media_type = "", ...parameters] = value.split(";");
-  if (media_type.trim().toLowerCase() !== "application/json") return false;
-  return parameters.every((parameter) => {
-    const [name = "", ...rest] = parameter.split("=");
-    if (name.trim().toLowerCase() !== "charset") return true;
-    return (
-      rest
-        .join("=")
-        .trim()
-        .replace(/^"(.*)"$/, "$1")
-        .toLowerCase() === "utf-8"
-    );
-  });
-}
-
-function is_allowed_origin(headers: Headers, allowed_origins: ReadonlySet<string>): boolean {
-  const origin = headers.get("origin");
-  if (!origin || !allowed_origins.has(origin)) return false;
-  const fetch_site = headers.get("sec-fetch-site");
-  return fetch_site === null || fetch_site === "same-origin";
-}
-
-/** Reads the body while counting bytes, so a chunked body without Content-Length is capped too. */
-async function read_limited_body(
-  request: Request,
-  max_bytes: number,
-): Promise<Uint8Array | "too_large" | "unreadable"> {
-  if (!request.body) return new Uint8Array(0);
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > max_bytes) {
-        await reader.cancel().catch(() => undefined);
-        return "too_large";
-      }
-      chunks.push(value);
-    }
-  } catch {
-    return "unreadable";
-  }
-
-  const body = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return body;
-}
-
-function parse_json(body: Uint8Array): unknown {
-  try {
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
-  } catch {
-    return undefined;
-  }
 }
 
 /** One line per request with fixed codes and counts only: never the body, headers, IP, tokens or Zod errors. */

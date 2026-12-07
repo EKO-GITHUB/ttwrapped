@@ -58,6 +58,34 @@ describe("handle_file_load", () => {
     await useData_store.getState().send_schema_report(report);
     assert.equal(send.mock.callCount(), 1);
   });
+
+  test("shares habits once for each file, and never from the demo", async (context) => {
+    const answers = ["busy", "counted", "counted"];
+    const send = context.mock.method(globalThis, "fetch", () =>
+      Promise.resolve(Response.json({ result: answers.shift() })),
+    );
+    const share = () => useData_store.getState().share_habits({ v: 1, steps: { likes: 3 } });
+    const get_outcome = () => useData_store.getState().habit_share_outcome;
+
+    await load("user_data_tiktok.json", JSON_EXPORT);
+    await share();
+    assert.equal(get_outcome(), "unavailable");
+    await Promise.all([share(), share()]);
+    assert.equal(get_outcome(), "counted");
+    await share();
+    assert.equal(send.mock.callCount(), 2);
+
+    await load("user_data_tiktok.json", JSON_EXPORT);
+    assert.equal(get_outcome(), null);
+    const sharing = share();
+    await load("user_data_tiktok.json", JSON_EXPORT);
+    await sharing;
+    assert.equal(get_outcome(), null);
+
+    await useData_store.getState().load_demo_data();
+    await share();
+    assert.equal(send.mock.callCount(), 3);
+  });
 });
 
 async function load(name: string, text: string) {

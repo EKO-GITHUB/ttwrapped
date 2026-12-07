@@ -1,6 +1,7 @@
 import { Check, Lock } from "lucide-react";
 import React from "react";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { MIN_PEOPLE } from "@/lib/habit_counts/scales";
 import { WORD_LIST_URL } from "@/lib/schema_report/report_constants";
 import Info_Topic from "./Info_Topic";
 
@@ -25,8 +26,9 @@ export default function Privacy_Section() {
               open your file. It works without one.
             </Summary_Item>
             <Summary_Item>
-              Optional format reports: nothing is sent unless you click &quot;Report to developer&quot;, review the
-              exact report and click &quot;Send report&quot;.
+              Two things are yours to send or not: a format report when TTWrapped can&apos;t read part of your file, and
+              rough ranges of how far you go with each habit. You see exactly what would be sent first, and nothing is
+              sent unless you confirm.
             </Summary_Item>
           </ul>
 
@@ -39,27 +41,29 @@ export default function Privacy_Section() {
             switch it on for a card. If you send a friend a link to compare, the scroll title and the few numbers listed
             there are in the link itself, after the “#”, which browsers don&apos;t send to any server. Apart from these
             images, any links you choose to open, and any pictures and links of your results you choose to share, the
-            only information about your export that can leave your browser is an optional format report that you review
-            and choose to send (see &quot;Optional format reports&quot; below).
+            only information about your export that can leave your browser is what you review and choose to send: a
+            format report or your habit ranges (see &quot;Optional format reports&quot; and &quot;Optional habit
+            ranges&quot; below).
           </p>
         </Info_Topic>
 
         <Info_Topic title="No accounts, no sign-in">
           <p>
             TTWrapped has no user accounts and no sign-in. You simply upload the data export you downloaded from TikTok,
-            and it is read directly in your browser. We never store your TikTok data on a server, and there is no
-            profile of you for us to keep. When you go to TikTok&apos;s download page from here or set a reminder, your
-            browser keeps the date for two weeks, so this page can ask whether your file is ready. The date never leaves
-            your browser, and opening your file deletes it. Format reports you choose to send contain no values from
-            your export and aren&apos;t linked to you.
+            and it is read directly in your browser. We never store your export on a server, and there is no profile of
+            you for us to keep. When you go to TikTok&apos;s download page from here or set a reminder, your browser
+            keeps the date for two weeks, so this page can ask whether your file is ready. The date never leaves your
+            browser, and opening your file deletes it. Format reports you choose to send contain no values from your
+            export, habit ranges are only counted, and neither is linked to you.
           </p>
         </Info_Topic>
 
         <Info_Topic title="Your TikTok data is never shared">
           <p>
-            We do not collect, sell, or share the contents of your TikTok export (your watch history, likes, comments,
-            messages or any other values) with third parties. No values from your export reach our host Vercel. The
-            personal information in your data export stays private and is analyzed only on your device.
+            We do not collect, sell, or share the contents of your TikTok export, such as your watch history, likes,
+            comments or messages. They never reach us or our host Vercel. If you choose to share your habit ranges, we
+            receive those ranges, such as &quot;a heart for 1 in 8 to 12 videos&quot;, and nothing else from your
+            export. The personal information in it stays private and is analyzed only on your device.
           </p>
         </Info_Topic>
 
@@ -95,11 +99,27 @@ export default function Privacy_Section() {
           </p>
         </Info_Topic>
 
+        <Info_Topic title="Optional habit ranges">
+          <p>
+            At the end of the story, TTWrapped may ask whether you want to share how far you go with each habit, so that
+            people can see how they compare. Nothing is sent unless you open the list, see every line of it and click
+            &quot;Share&quot;. A line is a range, not your number: how many videos you give a heart, comment on, save or
+            send to friends, how long a typical video stays on, how many videos friends send you, how often you search
+            and post, and how many videos in your feed are new or old. Your username, dates, exact numbers, videos,
+            search terms and everything you wrote stay in your browser. We add one to the count of people in each range
+            and don&apos;t save your lines together, so the counts don&apos;t show who shared or which ranges belong to
+            the same person. They are kept in a file at our host Vercel. Once at least {MIN_PEOPLE} people are counted
+            on every line, we publish the totals with our open source code, and comparing you with them happens in your
+            browser. Sharing, like loading any page, means that Vercel receives your IP address and browser type, which
+            its request logs keep only briefly. Our code does not record them.
+          </p>
+        </Info_Topic>
+
         <Info_Topic title="Open source and transparent">
           <p>
             Our entire codebase is publicly available for anyone to inspect. You can verify exactly how your data is
-            processed, check what leaves your browser and when, and see what an optional format report can contain and
-            how our server checks it. Trust through transparency.
+            processed, check what leaves your browser and when, and see what an optional format report or shared range
+            can contain and how our server handles it. Trust through transparency.
           </p>
         </Info_Topic>
 
@@ -122,7 +142,8 @@ export default function Privacy_Section() {
             >
               contact@ttwrapped.com
             </a>
-            . Format reports can&apos;t be linked to you, so we can&apos;t find or delete a particular report.
+            . Format reports and habit ranges can&apos;t be linked to you, so we can&apos;t find or delete a particular
+            person&apos;s.
           </p>
         </Info_Topic>
 

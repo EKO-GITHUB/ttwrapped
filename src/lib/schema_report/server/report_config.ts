@@ -97,7 +97,8 @@ function parse_build(commit_sha: string | undefined): string {
   return commit_sha && /^[0-9a-f]{7,40}$/i.test(commit_sha) ? commit_sha.slice(0, 7).toLowerCase() : DEV_BUILD;
 }
 
-function get_allowed_origins(env: Env, is_production: boolean): ReadonlySet<string> {
+/** Also for the other route that accepts something from the site, `/api/habit-counts`. */
+export function get_allowed_origins(env: Env, is_production: boolean): ReadonlySet<string> {
   const configured = env.SCHEMA_REPORT_ALLOWED_ORIGINS?.trim();
   const origins = configured
     ? configured

@@ -35,6 +35,7 @@ export const initial_state: App_State = {
   watch_gaps: [],
   schema_report_status: "idle",
   schema_report_result: null,
+  habit_share_outcome: null,
   error: null,
   view_state: "upload",
   is_loading: false,

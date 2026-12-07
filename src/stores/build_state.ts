@@ -25,6 +25,7 @@ export function build_state(section_state: Validated_Sections, watch_gaps: Watch
     upload_phase: null,
     schema_report_status: "idle",
     schema_report_result: null,
+    habit_share_outcome: null,
     ...section_state,
   } satisfies Partial<App_State>;
 }

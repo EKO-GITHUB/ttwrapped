@@ -2,6 +2,7 @@ import { does_clock_have_12_hours, format_count, pluralize } from "@/lib/format"
 import { Slide_Id } from "@/stores/slide_sources";
 import { DAY, get_story_day } from "@/stores/story/calculate_story_stats";
 import { CHARACTERS, Character_Id, get_character_copy } from "@/stores/story/characters";
+import { describe_bars } from "@/stores/story/compare_habits";
 import {
   format_age,
   format_minutes,
@@ -531,10 +532,7 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
       kicker,
       headline: title,
       sentences: [`The title for ${habits.join(" and ")}.`],
-      note:
-        voice === "you"
-          ? "The two in color make the title. Three bars stand out, five are as strong as it gets."
-          : undefined,
+      note: voice === "you" ? `The two in color make the title. ${describe_bars()}` : undefined,
       labels: get_habits(stats).map(({ phrase }) => phrase),
       read_aloud: `${kicker}: ${title}, for ${habits.join(" and ")}.`,
     };

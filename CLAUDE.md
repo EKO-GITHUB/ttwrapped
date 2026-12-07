@@ -6,8 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 TTWrapped is a Next.js 16 application that allows users to upload and analyze their TikTok data export (JSON, TXT or ZIP
 files). The app provides a "Spotify Wrapped"-style story with pictures drawn from the user's own numbers, followed by a
-comprehensive analytics dashboard. All parsing and analysis of the export happens client-side for privacy. The only
-server route the app adds is the opt-in `/api/schema-report` for format reports (see Data Privacy).
+comprehensive analytics dashboard. All parsing and analysis of the export happens client-side for privacy. The app
+adds two server routes, both opt-in: `/api/schema-report` for format reports and `/api/habit-counts` for how far people go
+with each habit (see Data Privacy).
 
 ## Development Commands
 
@@ -21,6 +22,7 @@ pnpm build        # production build
 pnpm start        # serve the production build
 pnpm lint         # ESLint
 pnpm typecheck    # tsc --noEmit
+pnpm habits:update # copy the habit counts of production into the app
 pnpm test         # unit tests
 pnpm exec prettier --write .
 ```
@@ -104,6 +106,7 @@ pnpm test
 - **State Management**: Zustand 5.1.0
 - **Schema Validation**: Zod 4.6.7 (runtime validation)
 - **ZIP Processing**: JSZip 3.10.2
+- **Storage**: one private file in Vercel Blob (`@vercel/blob` 2.9, only on the server; see Comparing Habits)
 - **Tables**: the app's own `Data_Table` (no table library; see Tables)
 
 ### UI Components
@@ -262,6 +265,7 @@ unless they choose that.
 **Scroll title** (`scroll_title.ts`): the same scores as bars from 1 to 5, and a title for the two strongest habits, like
 "Secret Admirer" for lots of hearts and few comments. Every two habits that can go together have one, 73 in all, so a new
 habit needs a title with each of the others (a test checks this). When and how much somebody watches never counts.
+The limits are fixed until there are counts to compare with (see Comparing Habits).
 
 **Pictures** (`pictures/draw_*.ts`): plain canvas functions. `t` goes from 0 to 1 once; after that nothing is drawn until
 something changes. The same function draws the slide, the tile in the finish view and the 1080×1920 picture to share
@@ -423,6 +427,36 @@ Environment variables (values belong in Vercel or an untracked `.env.local`, nev
 - `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA`, `VERCEL_URL`, `VERCEL_BRANCH_URL`: Vercel system variables (mode, build ID
   shown in issues, preview origins)
 
+### Comparing Habits (`/api/habit-counts`)
+
+Opt-in "Do others go further?" in the finish view. It collects what is needed to say how far somebody goes compared with
+others, without collecting anybody's numbers.
+
+- **Scales** (`src/lib/habit_counts/scales.ts`): ten, with fixed steps. People share the step they are on, never the number.
+  Changing a step makes every count so far useless and needs a new `SCALE_VERSION`. Send nothing else: a username, a date,
+  an ID or the scroll title would let somebody's steps be put together again
+- **Client**: `get_habit_steps` (`habit_values.ts`) needs a watch history of four weeks. `Share_Habits.tsx` shows every line
+  and the exact JSON before "Share". Once per file, never in the demo
+- **Server** (`src/lib/habit_counts/server/`): `add_to_counts` adds one to each step in a single JSON file in Vercel Blob,
+  which is only overwritten if nobody else did since it was read. One file for all time, because the file of a day with one
+  person would be that person's steps. At most `MAX_PEOPLE_PER_DAY`, which keeps within Vercel's free plan. Logs have fixed
+  codes only
+- **Totals**: `pnpm habits:update` copies production's counts into `src/stores/story/habit_totals.json`, but only once every
+  scale has `MIN_PEOPLE`: the repository is public. It reads the credentials from `.env.local` (`vercel env pull .env.local
+--environment=production`). Never write that file by hand
+- **Comparison** (`compare_habits.ts`): with totals, three bars mean that at most a quarter of the people go further, five
+  at most 5%, for titles and animals alike. Without totals, the limits in `characters.ts` count. It all happens in the
+  browser. Texts must say that these are people who use TTWrapped and chose to share
+- **Modes** (`counts_config.ts`): `live` on Vercel with a store and the switch on (previews count in a file of their own),
+  `dry_run` anywhere else outside production (checks, saves nothing), `off` (503) in production without them
+
+Environment variables:
+
+- `NEXT_PUBLIC_HABIT_COUNTS_ENABLED`: `1` shows the question and lets the server count (always shown under `next dev`)
+- `BLOB_STORE_ID`: set by Vercel when a private Blob store is connected to the project; `BLOB_READ_WRITE_TOKEN` (secret)
+  works too
+- `SCHEMA_REPORT_ALLOWED_ORIGINS` (above) counts for this route too
+
 ## Key Configuration
 
 ### Next.js Configuration
@@ -503,12 +537,13 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 ### Data Privacy
 
 - All export parsing and analysis happens client-side (browser); the export is never uploaded
-- The only server route is the opt-in `/api/schema-report`: field names (new ones only in known export terms), data
-  types and counts only, sent after explicit confirmation and published as public GitHub issues
+- Two server routes, each used only after somebody saw exactly what is sent and confirmed. `/api/schema-report`: field names
+  (new ones only in known export terms), data types and counts, published as public GitHub issues. `/api/habit-counts`: a
+  range for each habit, of which only the number of people in it is saved
 - Images from the export (profile photo, AI self, connected-platform photos, slideshow photos, post covers) load as
   plain `<img>` straight from TikTok's CDN, so their URLs never reach Vercel. Never put an export URL through
   `next/image` without `unoptimized`: the optimizer would fetch and cache it. The privacy copy promises this
-- Never call `@vercel/analytics` `track()` with anything derived from the export or a format report: the privacy copy
+- Never call `@vercel/analytics` `track()` with anything derived from the export, a format report or habits: the privacy copy
   promises analytics is never connected to TikTok data
 - Privacy claims live in `Privacy_Section.tsx`, `Seo_Info_Section.tsx`, `terms/page.tsx`,
   `usage/page.tsx` and `README.md`; keep them in sync when data flows change
@@ -529,6 +564,7 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 - **Dashboard calculations**: `src/lib/dashboard/`
 - **Page metadata**: `src/lib/page_metadata.ts`
 - **Format report endpoint**: `src/app/api/schema-report/route.ts` (shared logic in `src/lib/schema_report/`)
+- **Habit counts endpoint**: `src/app/api/habit-counts/route.ts` (shared logic in `src/lib/habit_counts/`)
 
 ### Assets
 

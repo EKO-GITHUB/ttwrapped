@@ -1,3 +1,5 @@
+import type { Habit_Share } from "@/lib/habit_counts/scales";
+import type { Share_Outcome } from "@/lib/habit_counts/share_habits";
 import type { Report_Request } from "@/lib/schema_report/report_wire_schema";
 import type { Report_Outcome } from "@/lib/schema_report/send_report";
 import type { Load_Error } from "@/stores/load_error";
@@ -94,6 +96,7 @@ export type App_State = {
   watch_gaps: Watch_Gap[];
   schema_report_status: Schema_Report_Status;
   schema_report_result: Report_Outcome | null;
+  habit_share_outcome: Share_Outcome | "sending" | null;
   error: Load_Error | null;
   view_state: View_State;
   is_loading: boolean;
@@ -126,6 +129,7 @@ export type App_Actions = {
   set_shows_name: (shows_name: boolean) => void;
   set_card_facts: (kind: Card_Kind, facts: Card_Fact_Id[]) => void;
   send_schema_report: (report: Report_Request) => Promise<void>;
+  share_habits: (share: Habit_Share) => Promise<void>;
 };
 
 export type UseData_store = App_State & App_Actions;

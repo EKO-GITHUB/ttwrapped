@@ -7,6 +7,7 @@ import { Character_Dialog } from "@/components/slideshow/Character_Dialog";
 import { Friend_Section } from "@/components/slideshow/Friend_Section";
 import { Image_Dialog, SHARE_MESSAGES } from "@/components/slideshow/Image_Dialog";
 import { Picture_Grid } from "@/components/slideshow/Picture_Grid";
+import { Share_Habits } from "@/components/slideshow/Share_Habits";
 import { Story_Button } from "@/components/slideshow/Story_Button";
 import { Story_Method } from "@/components/slideshow/Story_Method";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
@@ -118,6 +119,8 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
           stats={stats}
           character={character}
         />
+
+        <Share_Habits stats={stats} />
 
         <Schema_Drift_Notice asks_about_new_content />
 
