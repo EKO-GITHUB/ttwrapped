@@ -1,6 +1,7 @@
 import { Check, Lock } from "lucide-react";
 import React from "react";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { WORD_LIST_URL } from "@/lib/schema_report/report_constants";
 
 export default function Privacy_Section() {
   return (
@@ -54,15 +55,24 @@ export default function Privacy_Section() {
           turned up if TikTok moved it (naming only places TTWrapped knows) and whether it still has the expected
           format, and technical details about the report and TTWrapped itself (such as its schema version); our server
           adds the app version and the date. For fields or sections that are new to TTWrapped, it also says how many
-          there are and which fields and data types are inside them. New names use only words from a fixed list of
-          general terms that is part of our open source code; any other word is replaced with &quot;?&quot; before the
-          report is sent. So if TikTok used something personal, such as a username, as a field name, only words on that
-          list could appear. A report never contains your messages, usernames, comments, dates, links, numbers, file
-          name or any other content of your export, although it can show that your export contains a kind of data (for
-          example, direct messages). Reports are published as public issues on our GitHub repository, where anyone can
-          read them, and they stay there; public archives of GitHub activity may also copy them. Sending a report, like
-          loading any page, means our host Vercel receives your IP address and browser type, which its request logs keep
-          only briefly. Our code does not record them, and they are never sent to GitHub.
+          there are and which fields and data types are inside them. New names use only words from a{" "}
+          <a
+            href={WORD_LIST_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            fixed list of general terms
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>{" "}
+          in our open source code and from the names of fields TTWrapped already knows; any other word is replaced with
+          &quot;?&quot; before the report is sent. So if TikTok used something personal, such as a username, as a field
+          name, only those words could appear. A report never contains your messages, usernames, comments, dates, links,
+          numbers, file name or any other content of your export, although it can show that your export contains a kind
+          of data (for example, direct messages). Reports are published as public issues on our GitHub repository, where
+          anyone can read them, and they stay there; public archives of GitHub activity may also copy them. Sending a
+          report, like loading any page, means our host Vercel receives your IP address and browser type, which its
+          request logs keep only briefly. Our code does not record them, and they are never sent to GitHub.
         </p>
 
         <p>

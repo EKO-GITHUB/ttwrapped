@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Prose_Page, { type Prose_Section, prose_link } from "@/components/layout/Prose_Page";
 import { page_metadata } from "@/lib/page_metadata";
+import { WORD_LIST_URL } from "@/lib/schema_report/report_constants";
 
 export const metadata = page_metadata({
   title: "Terms of Service - TTWrapped",
@@ -78,8 +79,15 @@ const SECTIONS: Prose_Section[] = [
           types, whether TTWrapped could still show a part that changed, how many new fields or sections were found,
           where a part TTWrapped knows turned up if TikTok moved it (naming only places TTWrapped knows) and whether it
           still has the expected format, and technical details about the report and TTWrapped itself, never values from
-          your export. New names use only words from a fixed list of general terms, and any other word is replaced with
-          &quot;?&quot;. It is published publicly and permanently as an issue in our{" "}
+          your export. New names use only words from a{" "}
+          <a
+            href={WORD_LIST_URL}
+            className={prose_link}
+          >
+            fixed list of general terms
+          </a>{" "}
+          and from the names of fields TTWrapped already knows, and any other word is replaced with &quot;?&quot;. It is
+          published publicly and permanently as an issue in our{" "}
           <a
             href={ISSUES_URL}
             className={prose_link}

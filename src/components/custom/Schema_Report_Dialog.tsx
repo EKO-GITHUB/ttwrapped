@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { render_loss, render_row, render_shape_lines } from "@/lib/schema_report/render_rows";
-import { section_from_slug } from "@/lib/schema_report/report_constants";
+import { WORD_LIST_URL, section_from_slug } from "@/lib/schema_report/report_constants";
 import { type Report_Issue_Link, type Report_Request, get_envelope_key } from "@/lib/schema_report/report_wire_schema";
 import { type Report_Outcome, can_retry_report, get_outcome_message } from "@/lib/schema_report/send_report";
 import { cn } from "@/lib/utils";
@@ -86,9 +86,19 @@ export default function Schema_Report_Dialog({
             field names, data types such as text or number, whether TTWrapped could still show the part, and technical
             details such as TTWrapped&apos;s schema version. For fields or sections that are new to TTWrapped, we send
             their names, how many there are and the names and data types of the fields inside them. New names use only
-            words from a fixed list of general terms; any other word is sent as &quot;?&quot;. If a part TTWrapped knows
-            turns up somewhere else, we send where (naming only places TTWrapped knows) and whether it still has the
-            expected format.
+            words from a{" "}
+            <a
+              href={WORD_LIST_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              fixed list of general terms
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>{" "}
+            and from the names of fields TTWrapped already knows; any other word is sent as &quot;?&quot;. If a part
+            TTWrapped knows turns up somewhere else, we send where (naming only places TTWrapped knows) and whether it
+            still has the expected format.
           </p>
           <p>
             <strong className="text-foreground">Never sent:</strong> your messages, usernames, comments, dates, links,

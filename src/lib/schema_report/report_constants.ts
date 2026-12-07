@@ -27,6 +27,9 @@ export const JSON_TYPES = [
   "undefined",
 ] as const satisfies readonly Json_Type_Name[];
 
+/** The words new fields may be named with (`EXPORT_TERMS`), linked from every text that mentions the list. */
+export const WORD_LIST_URL = "https://github.com/EKO-GITHUB/ttwrapped/blob/main/src/stores/field_names.ts";
+
 export const REPORT_VERSION = 1;
 /** Bump whenever the client-side mapping in build_report changes, so old tabs' items about new content become stale. */
 export const REPORT_LOGIC_VERSION = 3;
