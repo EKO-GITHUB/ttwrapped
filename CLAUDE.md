@@ -433,9 +433,10 @@ Opt-in "Do others go further?" in the finish view. It collects what is needed to
 others, without collecting anybody's numbers.
 
 - **Scales** (`src/lib/habit_counts/scales.ts`): ten, with fixed steps. People share the step they are on, never the
-  number. The edges of a scale never change (a test checks this); one with other edges gets another name and starts at
-  0, and the rest counts on. Send nothing else: a username, a date, an ID or the scroll title would let somebody's steps
-  be put together again
+  number. "None" is a step of its own (`ANY`), because the people without any would blur the comparison of those who do
+  something rarely. The edges of a scale never change (a test checks this); one with other edges gets another name and
+  starts at 0, and the rest counts on. Send nothing else: a username, a date, an ID or the scroll title would let
+  somebody's steps be put together again
 - **When TikTok changes its file**: a wrong count can't be taken back, so `get_habit_steps` (`habit_steps.ts`) is
   stricter than the story. It leaves a habit out when its list was only read in part, has a date in a form that isn't
   known, stops long before or starts long after the watch history, or (videos from friends) when chats should have

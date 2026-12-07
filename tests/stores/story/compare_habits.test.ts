@@ -51,6 +51,16 @@ describe("comparing habits with other people", () => {
     assert.ok(Number.isFinite(score(0, "less")) && Number.isFinite(score(300, "more")));
   });
 
+  test("people without any go further than somebody who does it rarely", () => {
+    const counts = count_crowd().comments;
+    counts[get_step("comments", 0)] = 60;
+    counts[get_step("comments", 1 / 70_000)] = 10;
+    counts[get_step("comments", 1 / 300)] = 30;
+    assert.equal(get_share_below("comments", 0, counts), 0);
+    const share = get_share_below("comments", 1 / 70_000, counts);
+    assert.ok(share > 0.6 && share < 0.7);
+  });
+
   test("without totals or a number to compare, the fixed limits stay", () => {
     assert.equal(get_compared_score({ scale: "likes", end: "more" }, tell(60), null), null);
     const { stats } = tell_story({ views });

@@ -109,10 +109,10 @@ const SECTIONS: Prose_Section[] = [
         <p>
           <strong>Habit ranges:</strong> At the end of the story, you may choose to share how far you go with each
           habit, such as hearts, comments or searches. Nothing is sent unless you review every line and confirm. Each
-          line is a rough range, never an exact number, and contains no username, dates, videos or text. We only count
-          how many people are in each range, by month, and don&apos;t save one person&apos;s ranges together. Once at
-          least {MIN_PEOPLE} people are counted on every line, the totals are published with our source code. We cannot
-          identify or remove a particular person&apos;s ranges.
+          line is a rough range or &quot;none&quot; instead of an exact number, and contains no username, dates, videos
+          or text. We only count how many people are in each range, by month, and don&apos;t save one person&apos;s
+          ranges together. Once at least {MIN_PEOPLE} people are counted on every line, the totals are published with
+          our source code. We cannot identify or remove a particular person&apos;s ranges.
         </p>
         <p>
           <strong>Web Analytics:</strong> We use Vercel Web Analytics to collect anonymous usage statistics including
