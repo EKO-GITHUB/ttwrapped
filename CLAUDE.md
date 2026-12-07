@@ -607,6 +607,8 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
   promises analytics is never connected to TikTok data
 - Privacy claims live in `long.json` (`privacy_*`, `terms_*`, `usage_*`, `about_*`), `page.json`, the dialogs' texts in
   `reports.json` and `cards.json` (`share_habits_*`), and `README.md`. When data flows change, change them in every language
+- `privacy_visits_*` says what Vercel does with visitors' data. Check it when the Vercel plan changes: request logs are kept
+  for a day at most on the Hobby and Pro plans, but for 30 days with Observability Plus
 - Pictures to share are made in the browser and contain no search terms, other people's names or text the person wrote,
   apart from the emoji they use most. Their own username is on a card only when they switch it on
 - Addresses from the export go through `Export_Image` and `get_web_address`, which only let http(s) ones through

@@ -8,6 +8,7 @@ import { MIN_PEOPLE } from "@/lib/habit_counts/scales";
 import { WORD_LIST_URL } from "@/lib/schema_report/report_constants";
 import Info_Topic from "./Info_Topic";
 
+const OPERATOR = "Murad Tochiev";
 const EMAIL = "contact@ttwrapped.com";
 
 export default async function Privacy_Section({ language }: { language: Language }) {
@@ -81,21 +82,18 @@ export default async function Privacy_Section({ language }: { language: Language
           <p>{t("long.privacy_analytics_text")}</p>
         </Info_Topic>
 
+        <Info_Topic title={t("long.privacy_visits_title")}>
+          <p>{t("long.privacy_visits_text")}</p>
+          <p>{t("long.privacy_visits_basis")}</p>
+          <p>{t("long.privacy_visits_transfer")}</p>
+        </Info_Topic>
+
+        <Info_Topic title={t("long.privacy_operator_title")}>
+          <p>{t_rich("long.privacy_operator_text", { name: OPERATOR, email_link, email: EMAIL })}</p>
+        </Info_Topic>
+
         <Info_Topic title={t("long.privacy_contact_title")}>
-          <p>
-            {t_rich("long.privacy_contact_text", {
-              // Not what is in the tag: in right-to-left languages `{email}` has invisible marks, which would be copied.
-              email_link: () => (
-                <a
-                  href={`mailto:${EMAIL}`}
-                  className="underline"
-                >
-                  {EMAIL}
-                </a>
-              ),
-              email: EMAIL,
-            })}
-          </p>
+          <p>{t_rich("long.privacy_contact_text", { email_link, email: EMAIL })}</p>
         </Info_Topic>
 
         <Info_Topic>
@@ -103,6 +101,18 @@ export default async function Privacy_Section({ language }: { language: Language
         </Info_Topic>
       </div>
     </Data_Section_Card>
+  );
+}
+
+// Not what is in the tag: in right-to-left languages `{email}` has invisible marks, which would be copied.
+function email_link() {
+  return (
+    <a
+      href={`mailto:${EMAIL}`}
+      className="underline"
+    >
+      {EMAIL}
+    </a>
   );
 }
 
