@@ -30,6 +30,7 @@
   "friend_link_item": "{label}: {value}",
   "friend_link_how_much": "Say how much I watch",
   "friend_link_share": "Share the link",
+  "friend_share_text": "Here are a few numbers about my TikTok. How about yours?",
   "friend_link_copy": "Copy the link",
   "friend_link_share_failed": "That didn't work. Copy the link instead.",
   "friend_link_copy_failed": "This browser doesn't allow copying.",

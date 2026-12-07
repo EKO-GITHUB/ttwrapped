@@ -4,21 +4,20 @@ import { Check, Copy, Share } from "lucide-react";
 import { useId, useState } from "react";
 import { Story_Button } from "@/components/slideshow/Story_Button";
 import { copy_text } from "@/components/slideshow/share_image";
+import { Image_Context } from "@/components/slideshow/story_images";
 import { localize_path } from "@/i18n/languages";
 import { get_language, t } from "@/i18n/texts";
 import { SITE_URL } from "@/lib/site_url";
-import { Character_Id, get_character_name } from "@/stores/story/characters";
+import { get_character_name } from "@/stores/story/characters";
 import { Friend_Numbers, create_friend_hash, get_friend_numbers, list_numbers } from "@/stores/story/friend_numbers";
 import { get_title_text } from "@/stores/story/scroll_title";
-import { Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
 
 /** The numbers of a friend who sent a link, beside the person's own, and a link to send back. */
-export function Friend_Section({ stats, character }: { stats: Story_Stats; character: Character_Id }) {
+export function Friend_Section({ context }: { context: Image_Context }) {
   const friend = useData_store((state) => state.friend);
-  const is_demo_mode = useData_store((state) => state.is_demo_mode);
-  const own = get_friend_numbers(stats, character, true);
-  if (is_demo_mode && !friend) return null;
+  // The demo's person isn't "you", and nobody has a friend to compare them with.
+  if (context.is_demo_mode) return null;
 
   return (
     <section
@@ -33,17 +32,14 @@ export function Friend_Section({ stats, character }: { stats: Story_Stats; chara
       </h2>
       {friend && (
         <Comparison
-          own={own}
+          own={get_friend_numbers(context, true)}
           friend={friend}
         />
       )}
-      {!is_demo_mode && (
-        <Send_Link
-          stats={stats}
-          character={character}
-          is_answer={friend !== null}
-        />
-      )}
+      <Send_Link
+        context={context}
+        is_answer={friend !== null}
+      />
     </section>
   );
 }
@@ -118,32 +114,24 @@ const LINK_MESSAGES: Record<Link_Status, string> = {
   copy_failed: t("cards.friend_link_copy_failed"),
 };
 
-function Send_Link({
-  stats,
-  character,
-  is_answer,
-}: {
-  stats: Story_Stats;
-  character: Character_Id;
-  is_answer: boolean;
-}) {
+function Send_Link({ context, is_answer }: { context: Image_Context; is_answer: boolean }) {
   const [has_how_much, set_has_how_much] = useState(true);
   const [status, set_status] = useState<Link_Status>("idle");
   const list_id = useId();
-  const numbers = get_friend_numbers(stats, character, has_how_much);
+  const numbers = get_friend_numbers(context, has_how_much);
   const link = `${SITE_URL}${localize_path(get_language(), "/")}${create_friend_hash(numbers)}`;
   const can_share = typeof navigator.share === "function";
   const items = [
     ...(numbers.title
       ? [{ id: "title", label: t("cards.friend_scroll_title"), mine: get_title_text(numbers.title) }]
       : []),
-    { id: "character", label: t("cards.friend_scroll_animal"), mine: get_character_name(character) },
+    { id: "character", label: t("cards.friend_scroll_animal"), mine: get_character_name(numbers.character) },
     ...list_numbers(numbers),
   ];
 
   const handle_share = async () => {
     try {
-      await navigator.share({ url: link });
+      await navigator.share({ text: t("cards.friend_share_text"), url: link });
       set_status("idle");
     } catch (error) {
       const is_cancelled = error instanceof DOMException && error.name === "AbortError";
@@ -167,7 +155,7 @@ function Send_Link({
           <li key={id}>{t("cards.friend_link_item", { label, value: mine })}</li>
         ))}
       </ul>
-      {stats.watch && (
+      {context.stats.watch && (
         <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium">
           <input
             type="checkbox"

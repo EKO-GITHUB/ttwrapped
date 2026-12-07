@@ -27,6 +27,7 @@
   "friend_link_item": "{label}: {value}",
   "friend_link_how_much": "আমি কতটা দেখি, সেটাও থাকুক",
   "friend_link_share": "লিংক শেয়ার করুন",
+  "friend_share_text": "আমার TikTok নিয়ে কয়েকটি সংখ্যা। আপনার কী অবস্থা?",
   "friend_link_copy": "লিংক কপি করুন",
   "friend_link_share_failed": "কাজ হলো না। এর বদলে “লিংক কপি করুন” বেছে নিন।",
   "friend_link_copy_failed": "এই ব্রাউজার কপি করতে দেয় না।",

@@ -27,6 +27,7 @@
   "friend_link_item": "{label}：{value}",
   "friend_link_how_much": "告诉朋友我刷了多少",
   "friend_link_share": "分享链接",
+  "friend_share_text": "这是我的 TikTok 的几个数字。你的呢？",
   "friend_link_copy": "复制链接",
   "friend_link_share_failed": "没有成功。请改用“复制链接”。",
   "friend_link_copy_failed": "这个浏览器不允许复制。",

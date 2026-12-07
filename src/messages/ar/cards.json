@@ -27,6 +27,7 @@
   "friend_link_item": "{label}: {value}",
   "friend_link_how_much": "إضافة مقدار مشاهدتي",
   "friend_link_share": "مشاركة الرابط",
+  "friend_share_text": "هذه بعض الأرقام عن TikTok الخاص بي. وماذا عنك؟",
   "friend_link_copy": "نسخ الرابط",
   "friend_link_share_failed": "لم ينجح ذلك. يمكنك استخدام «نسخ الرابط» بدلًا منه.",
   "friend_link_copy_failed": "هذا المتصفح لا يسمح بالنسخ.",

@@ -1,8 +1,15 @@
 import { z } from "zod";
 import { t } from "@/i18n/texts";
 import { format_count, format_minutes } from "@/lib/format";
+import { Slide_Id } from "@/stores/slide_sources";
 import { CHARACTERS, Character_Id } from "@/stores/story/characters";
-import { format_age, format_ratio, round_minutes } from "@/stores/story/number_text";
+import {
+  format_age,
+  format_ratio,
+  round_age_to_hours,
+  round_minutes,
+  round_to_shown_ratio,
+} from "@/stores/story/number_text";
 import { TITLE_IDS, find_scroll_title } from "@/stores/story/scroll_title";
 import { Story_Stats } from "@/stores/story/story_types";
 
@@ -47,16 +54,21 @@ const ROWS: { id: Number_Key; format: (value: number) => string }[] = [
   { id: "seconds", format: (seconds) => t("story.friend_seconds_value", { seconds }) },
 ];
 
-export function get_friend_numbers(stats: Story_Stats, character: Character_Id, has_how_much: boolean): Friend_Numbers {
-  const { watch, likes, period } = stats;
+/** Nothing the story left out as too uncertain, and nothing more exact than the page says it. */
+export function get_friend_numbers(
+  { stats, character, slide_ids }: { stats: Story_Stats; character: Character_Id; slide_ids: Slide_Id[] },
+  has_how_much: boolean,
+): Friend_Numbers {
+  const { likes, period } = stats;
+  const watch = slide_ids.includes("feed") ? stats.watch : null;
   const numbers: Friend_Numbers = {
     character,
     title: find_scroll_title(stats)?.id,
     videos: watch ? Math.round(watch.count / watch.days_opened) : undefined,
-    minutes: watch ? round_minutes(watch.minutes_per_day) : undefined,
+    minutes: watch && slide_ids.includes("time") ? round_minutes(watch.minutes_per_day) : undefined,
     days: watch ? Math.round((100 * watch.days_opened) / period.days) : undefined,
-    hearts: likes?.ratio ? Math.round(likes.ratio * 10) / 10 : undefined,
-    age: watch && watch.age.dated > 0 ? Math.round(watch.age.median / HOUR) : undefined,
+    hearts: likes?.ratio && slide_ids.includes("likes") ? round_to_shown_ratio(likes.ratio) : undefined,
+    age: watch && slide_ids.includes("age") ? round_age_to_hours(watch.age.median) : undefined,
     seconds: watch?.seconds_per_video ? Math.max(1, Math.ceil(watch.seconds_per_video)) : undefined,
   };
   if (!has_how_much) for (const key of HOW_MUCH) delete numbers[key];

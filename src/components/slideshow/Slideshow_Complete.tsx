@@ -116,10 +116,7 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
           </div>
         </section>
 
-        <Friend_Section
-          stats={stats}
-          character={character}
-        />
+        <Friend_Section context={context} />
 
         <Share_Habits />
 

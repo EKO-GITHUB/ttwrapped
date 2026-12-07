@@ -27,6 +27,7 @@
   "friend_link_item": "{label}：{value}",
   "friend_link_how_much": "どのくらい使っているかも伝える",
   "friend_link_share": "リンクをシェア",
+  "friend_share_text": "私のTikTokの数字をいくつか送ります。あなたはどう？",
   "friend_link_copy": "リンクをコピー",
   "friend_link_share_failed": "うまくいきませんでした。「リンクをコピー」を使ってください。",
   "friend_link_copy_failed": "このブラウザではコピーできません。",

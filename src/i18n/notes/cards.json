@@ -27,6 +27,7 @@
   "friend_link_item": "A line in the list of what the link says, for example \"Scroll animal: Koala\" or \"Days with TikTok: 98 of every 100\". Change only the colon and the space, if your language writes them differently",
   "friend_link_how_much": "Checkbox, in the visitor's own words: whether the link also says how many videos, how much time and how many days",
   "friend_link_share": "Button. Opens the phone's own menu to send the link",
+  "friend_share_text": "Sent together with the link, from the visitor to their friend, so it is in the visitor's own words. \"Yours\" are the friend's numbers",
   "friend_link_copy": "Button",
   "friend_link_share_failed": "Refers to the button \"Copy the link\": use its words",
   "friend_link_copy_failed": "When the browser refuses to copy the link",

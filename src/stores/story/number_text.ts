@@ -36,6 +36,12 @@ export function get_ratio_values(ratio: number) {
   return tenths === null ? { kind: "one_in", count: round_ratio(ratio) } : { kind: "tenths", count: tenths };
 }
 
+/** No more exact than `format_ratio` says it. */
+export function round_to_shown_ratio(ratio: number) {
+  const tenths = get_tenths(ratio);
+  return tenths === null ? round_ratio(ratio) : Math.round(1000 / tenths) / 100;
+}
+
 /** The ratio alone, as a value beside a label. */
 export function format_ratio(ratio: number) {
   return t("story.ratio", get_ratio_values(ratio));
@@ -51,15 +57,28 @@ export function round_hours(hours: number) {
   return Math.round(hours / step) * step;
 }
 
+const AGE_UNITS = [
+  { id: "years", size: 365.25 * DAY, from: 730 * DAY },
+  { id: "months", size: 30.4375 * DAY, from: 84 * DAY },
+  { id: "weeks", size: 7 * DAY, from: 30.5 * DAY },
+  { id: "days", size: DAY, from: 47.5 * HOUR },
+  { id: "hours", size: HOUR, from: HOUR },
+] as const;
+
 /** "minutes old", "6 days old", "3 years old". */
 export function format_age(age: number) {
-  const days = age / DAY;
-  if (age < HOUR) return t("story.video_age_minutes");
-  if (age < 47.5 * HOUR) return t("story.video_age_hours", { count: Math.round(age / HOUR) });
-  if (days < 30.5) return t("story.video_age_days", { count: Math.round(days) });
-  if (days < 84) return t("story.video_age_weeks", { count: Math.round(days / 7) });
-  if (days < 730) return t("story.video_age_months", { count: Math.round(days / 30.4375) });
-  return t("story.video_age_years", { count: Math.round(days / 365.25) });
+  const unit = AGE_UNITS.find(({ from }) => age >= from);
+  return unit ? t(`story.video_age_${unit.id}`, { count: Math.round(age / unit.size) }) : t("story.video_age_minutes");
+}
+
+/** In whole hours, no more exact than `format_age` says it. */
+export function round_age_to_hours(age: number) {
+  const index = AGE_UNITS.findIndex(({ from }) => age >= from);
+  const unit = AGE_UNITS[index];
+  if (!unit) return 0;
+  const rounded = Math.round(age / unit.size) * unit.size;
+  const longest = (AGE_UNITS[index - 1]?.from ?? Infinity) - HOUR;
+  return Math.round(Math.min(Math.max(rounded, unit.from), longest) / HOUR);
 }
 
 export type Landmark_Id = "door" | "giraffe" | "statue_of_liberty" | "eiffel_tower" | "mount_everest";

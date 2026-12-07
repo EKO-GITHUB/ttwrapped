@@ -27,6 +27,7 @@
   "friend_link_item": "{label}: {value}",
   "friend_link_how_much": "Указать, сколько я смотрю",
   "friend_link_share": "Отправить ссылку",
+  "friend_share_text": "Вот несколько цифр о моём TikTok. А что у тебя?",
   "friend_link_copy": "Скопировать ссылку",
   "friend_link_share_failed": "Не получилось. Нажми «Скопировать ссылку».",
   "friend_link_copy_failed": "Этот браузер не разрешает копировать.",

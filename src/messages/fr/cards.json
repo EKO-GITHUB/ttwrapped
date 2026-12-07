@@ -27,6 +27,7 @@
   "friend_link_item": "{label} : {value}",
   "friend_link_how_much": "Dire combien je regarde TikTok",
   "friend_link_share": "Partager le lien",
+  "friend_share_text": "Voici quelques chiffres sur mon TikTok. Et les tiens ?",
   "friend_link_copy": "Copier le lien",
   "friend_link_share_failed": "Ça n'a pas marché. Essaie plutôt « Copier le lien ».",
   "friend_link_copy_failed": "Ce navigateur ne permet pas de copier.",

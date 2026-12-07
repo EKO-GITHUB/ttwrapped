@@ -172,6 +172,8 @@ function list_strings({ stats, slides, characters, uncover, all_strings }: Retur
     ...[kicker, question, skip, format_option(75)],
     ...[get_card_name("with_totals"), get_card_name("without_totals"), ...CARD_FACT_IDS.map(get_card_fact_label)],
     ...[get_image_footer(stats, true), get_image_footer(stats, false, "some.one")],
-    ...list_numbers(get_friend_numbers(stats, characters[0]!, true)).flatMap(({ label, mine }) => [label, mine]),
+    ...list_numbers(get_friend_numbers({ stats, character: characters[0]!, slide_ids: slides }, true)).flatMap(
+      ({ label, mine }) => [label, mine],
+    ),
   ].map(tidy);
 }
