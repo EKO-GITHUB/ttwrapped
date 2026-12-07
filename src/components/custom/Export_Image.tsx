@@ -27,6 +27,7 @@ export default function Export_Image({
       src={address}
       alt={alt}
       loading="lazy"
+      referrerPolicy="no-referrer"
       onError={() => set_failed_address(address)}
       className={className}
     />
