@@ -1,7 +1,11 @@
 import { z } from "zod";
 
+// A list or map (z.array, z.record) needs no .nullable(): TikTok writes null for any that has nothing in it, and
+// validation reads that as empty (read_null_as_empty in src/stores/schema_drift.ts).
+
 // Fields that were empty (null) in every export seen so far. The app never reads them and their populated
-// shape is unknown, so accept null or any list/collection instead of guessing item schemas.
+// shape is unknown, so accept null or any list/collection instead of guessing item schemas. Once one has contents,
+// pnpm schema:check and format reports list their structure: replace this with it.
 const Unseen_Collection_Schema = z.union([z.array(z.unknown()), z.record(z.string(), z.unknown())]).nullable();
 
 // ============================================================================
@@ -49,8 +53,7 @@ export type Block_List_Item = z.infer<typeof Block_List_Item_Schema>;
 
 export const Block_List_Schema = z.object({
   App: z.number(),
-  /** Newer exports may write null when there are none. */
-  BlockList: z.array(Block_List_Item_Schema).nullable(),
+  BlockList: z.array(Block_List_Item_Schema),
 });
 
 export const Content_Preferences_Schema = z.object({
@@ -64,6 +67,19 @@ export const Push_Notification_Schema = z.object({
   "New Comments on My Video": z.string(),
   "New Fans": z.string(),
   "New Likes on My Video": z.string(),
+});
+
+export const Family_Pairing_Item_Schema = z.object({
+  FPAccountType: z.string(),
+  LinkedAccountUsername: z.string(),
+});
+
+export const Screen_Time_Item_Schema = z.object({
+  DailyScreenTimeLimit: z.string(),
+  DailyScreenTimeToggleStatus: z.string(),
+  SleepHoursDuration: z.string(),
+  SleepHoursToggleStatus: z.string(),
+  WeeklyScreenTimeUpdatesToggleStatus: z.string(),
 });
 
 export const Settings_Map_Schema = z.object({
@@ -87,14 +103,12 @@ export const Settings_Map_Schema = z.object({
   "Who Can Send Me Message": z.string(),
   "Who Can Stitch with your videos": z.string(),
   "Who Can View Videos I Liked": z.string(),
-  /**
-   * Newer exports add the fields below; the app doesn't read them. They also add "Who can see your following list:",
-   * which stays an unknown key: its colon doesn't fit SCHEMA_KEY_PATTERN, and schema keys are published verbatim.
-   */
+  /** Newer exports add the fields below; the app doesn't read them. */
   "Autofill contact information": z.string().optional(),
   "Autofill payment information": z.string().optional(),
-  FamilyPairing: z.array(z.unknown()).nullable().optional(),
-  ScreenTime: z.array(z.unknown()).nullable().optional(),
+  FamilyPairing: z.array(Family_Pairing_Item_Schema).optional(),
+  ScreenTime: z.array(Screen_Time_Item_Schema).optional(),
+  "Who can see your following list:": z.string().optional(),
 });
 
 export const Settings_Schema = z.object({
@@ -155,8 +169,38 @@ export const Direct_Messages_Schema = z.object({
   ChatHistory: Chat_History_Schema,
 });
 
+export const AI_Reply_Setting_Schema = z.object({
+  AiReplySetting: Unseen_Collection_Schema,
+});
+
+export const Group_Chat_Schema = z.object({
+  GroupChat: Chat_History_Schema,
+});
+
+/** Chats with Tako, TikTok's AI assistant. A message holds either Tako's side or the user's. */
+export const Tako_Message_Schema = z.object({
+  Date: z.string(),
+  Content: z.object({
+    Tako: z.object({ Message: z.string(), "Post link": z.array(z.string()).optional() }).optional(),
+    You: z.object({ Message: z.string() }).optional(),
+  }),
+});
+
+export const Tako_Chat_Schema = z.object({
+  "Chat Title": z.string(),
+  Messages: z.array(Tako_Message_Schema),
+});
+
+export const Tako_Chat_History_Schema = z.object({
+  TakoChatHistoryList: z.array(Tako_Chat_Schema),
+});
+
 export const Direct_Message_Schema = z.object({
   "Direct Messages": Direct_Messages_Schema,
+  /** Newer exports add the subsections below; the app doesn't read them. */
+  AiReplySetting: AI_Reply_Setting_Schema.optional(),
+  "Group Chat": Group_Chat_Schema.optional(),
+  "Tako Chat History": Tako_Chat_History_Schema.optional(),
 });
 export type Direct_Message = z.infer<typeof Direct_Message_Schema>;
 
@@ -168,8 +212,14 @@ export const Transaction_History_Schema = z.object({
   TransactionsList: Unseen_Collection_Schema,
 });
 
+export const Coin_Purchase_History_Schema = z.object({
+  CoinPurchaseHistoryList: Unseen_Collection_Schema,
+});
+
 export const Income_Plus_Wallet_Transactions_Schema = z.object({
   "Transaction History": Transaction_History_Schema,
+  /** Added by newer exports; the app doesn't read it. */
+  "Coin Purchase History": Coin_Purchase_History_Schema.optional(),
 });
 export type Income_Plus_Wallet_Transactions = z.infer<typeof Income_Plus_Wallet_Transactions_Schema>;
 
@@ -214,8 +264,7 @@ export const Post_Item_Schema = z.object({
 export type Post_Item = z.infer<typeof Post_Item_Schema>;
 
 export const Posts_Schema = z.object({
-  /** Newer exports may write null when there are none. */
-  VideoList: z.array(Post_Item_Schema).nullable(),
+  VideoList: z.array(Post_Item_Schema),
 });
 
 export const Recently_Deleted_Posts_Schema = z.object({
@@ -225,6 +274,8 @@ export const Recently_Deleted_Posts_Schema = z.object({
 export const Post_Schema = z.object({
   Posts: Posts_Schema,
   "Recently Deleted Posts": Recently_Deleted_Posts_Schema,
+  /** Added by newer exports; the app doesn't read it. Seen only empty. */
+  Story: z.record(z.string(), z.unknown()).optional(),
 });
 export type Post = z.infer<typeof Post_Schema>;
 
@@ -285,11 +336,22 @@ export const Profile_Info_Schema = z.object({
   ProfileMap: Profile_Map_Schema,
 });
 
+export const Profile_View_Item_Schema = z.object({
+  Date: z.string(),
+  Username: z.string(),
+});
+
+export const Profile_Views_Schema = z.object({
+  ProfileViewList: z.array(Profile_View_Item_Schema),
+});
+
 export const Profile_Schema = z.object({
   "AI-Moji": AI_Moji_Schema,
   AISelfImage: z.record(z.string(), z.unknown()),
   Autofill: Autofill_Schema,
   "Profile Info": Profile_Info_Schema,
+  /** Added by newer exports; the app doesn't read it. */
+  ProfileViews: Profile_Views_Schema.optional(),
 });
 export type Profile = z.infer<typeof Profile_Schema>;
 
@@ -313,8 +375,21 @@ export const Order_Dispute_History_Schema = z.object({
   OrderDisputeHistories: Unseen_Collection_Schema,
 });
 
+export const Order_Schema = z.object({
+  order_date: z.string(),
+  order_number: z.string(),
+  total_price: z.string(),
+  customer_note: z.string(),
+  order_status: z.string(),
+  Products: z.array(z.object({ product_name: z.string(), variation_name: z.string(), quantity: z.number() })),
+  Receiver: z.object({ Name: z.string(), Phone: z.string(), Address: z.string() }),
+  logistics_provider: z.string(),
+  logistics_tracking_number: z.string(),
+});
+
 export const Order_History_Schema = z.object({
-  OrderHistories: Unseen_Collection_Schema,
+  /** Keyed by order number. */
+  OrderHistories: z.record(z.string(), Order_Schema),
 });
 
 export const Product_Browsing_History_Item_Schema = z.object({
@@ -325,8 +400,7 @@ export const Product_Browsing_History_Item_Schema = z.object({
 export type Product_Browsing_History_Item = z.infer<typeof Product_Browsing_History_Item_Schema>;
 
 export const Product_Browsing_History_Schema = z.object({
-  /** Newer exports may write null when there are none. */
-  ProductBrowsingHistories: z.array(Product_Browsing_History_Item_Schema).nullable(),
+  ProductBrowsingHistories: z.array(Product_Browsing_History_Item_Schema),
 });
 
 export const Product_Reviews_Schema = z.object({
@@ -337,8 +411,15 @@ export const Returns_And_Refunds_History_Schema = z.object({
   ReturnAndRefundHistories: Unseen_Collection_Schema,
 });
 
+export const Saved_Address_Item_Schema = z.object({
+  receiver_name: z.string(),
+  masked_phone_number: z.string(),
+  /** Spelled like this in the export. */
+  adress_info: z.string(),
+});
+
 export const Saved_Address_Information_Schema = z.object({
-  SavedAddress: Unseen_Collection_Schema,
+  SavedAddress: z.array(Saved_Address_Item_Schema),
 });
 
 export const Shopping_Cart_Item_Schema = z.object({
@@ -350,12 +431,24 @@ export const Shopping_Cart_Item_Schema = z.object({
 export type Shopping_Cart_Item = z.infer<typeof Shopping_Cart_Item_Schema>;
 
 export const Shopping_Cart_List_Schema = z.object({
-  /** Newer exports write null for an empty cart. */
-  ShoppingCart: z.array(Shopping_Cart_Item_Schema).nullable(),
+  ShoppingCart: z.array(Shopping_Cart_Item_Schema),
+});
+
+export const Voucher_Item_Schema = z.object({
+  ReceivedDate: z.string(),
+  VoucherId: z.string(),
+  CostType: z.number(),
+  VoucherName: z.string(),
+  VoucherText: z.string(),
+  Status: z.string(),
 });
 
 export const Vouchers_Schema = z.object({
-  Vouchers: Unseen_Collection_Schema,
+  Vouchers: z.array(Voucher_Item_Schema),
+});
+
+export const TikTok_Favorite_Item_Schema = z.object({
+  TikTokFavoriteItemResult: z.object({ TikTokFavoriteItemList: Unseen_Collection_Schema }),
 });
 
 export const TikTok_Shop_Schema = z.object({
@@ -370,6 +463,8 @@ export const TikTok_Shop_Schema = z.object({
   "Saved Address Information": Saved_Address_Information_Schema,
   "Shopping Cart List": Shopping_Cart_List_Schema,
   Vouchers: Vouchers_Schema,
+  /** Added by newer exports; the app doesn't read it. */
+  TikTokFavoriteItem: TikTok_Favorite_Item_Schema.optional(),
 });
 export type TikTok_Shop = z.infer<typeof TikTok_Shop_Schema>;
 
@@ -473,8 +568,7 @@ export const Favorite_Effects_Item_Schema = z.object({
 });
 
 export const Favorite_Effects_Schema = z.object({
-  /** Newer exports may write null when there are none. */
-  FavoriteEffectsList: z.array(Favorite_Effects_Item_Schema).nullable(),
+  FavoriteEffectsList: z.array(Favorite_Effects_Item_Schema),
 });
 
 export const Favorite_Comment_Schema = z.object({
@@ -535,8 +629,7 @@ export const Hashtag_List_Schema = z.object({
 });
 
 export const Hashtag_Schema = z.object({
-  /** Newer exports may write null when there are none. */
-  HashtagList: z.array(Hashtag_List_Schema).nullable(),
+  HashtagList: z.array(Hashtag_List_Schema),
 });
 
 export const Like_List_Item_Schema = z.object({
@@ -631,6 +724,42 @@ export const Watch_History_Schema = z.object({
   VideoList: z.array(Watch_History_Item_Schema),
 });
 
+export const Ads_Visit_Item_Schema = z.object({
+  CreateTime: z.string(),
+  AdTitle: z.string(),
+  AdLink: z.string(),
+});
+
+export const Ads_Visit_History_Schema = z.object({
+  AdsVisitHistoryList: z.array(Ads_Visit_Item_Schema),
+});
+
+export const Repost_Item_Schema = z.object({
+  Date: z.string(),
+  Link: z.string(),
+});
+
+export const Reposts_Schema = z.object({
+  RepostList: z.array(Repost_Item_Schema),
+});
+
+export const Sticker_Item_Schema = z.object({
+  Link: z.string(),
+  CreationTime: z.string(),
+});
+
+export const Stickers_Schema = z.object({
+  StickerList: z.array(Sticker_Item_Schema),
+});
+
+export const Favorite_Movies_And_TV_Schema = z.object({
+  FavoriteMoviesAndTVList: z.array(z.unknown()),
+});
+
+export const Favorite_Playlists_Schema = z.object({
+  FavoritePlaylistList: z.array(z.unknown()),
+});
+
 export const Your_Activity_Schema = z.object({
   /** Left out of some newer exports. */
   "Activity Summary": Activity_Summary_Schema.optional(),
@@ -656,6 +785,14 @@ export const Your_Activity_Schema = z.object({
   "Share History": Share_History_Schema,
   Status: Status_Schema,
   "Watch History": Watch_History_Schema,
+  /** Newer exports add the subsections below; the app doesn't read them. The two with drama were seen only empty. */
+  "Ads Visit History": Ads_Visit_History_Schema.optional(),
+  "Favorite Drama": z.record(z.string(), z.unknown()).optional(),
+  "Favorite Movies and TV": Favorite_Movies_And_TV_Schema.optional(),
+  "Favorite Playlists": Favorite_Playlists_Schema.optional(),
+  "Mini Drama Watch History": z.record(z.string(), z.unknown()).optional(),
+  Reposts: Reposts_Schema.optional(),
+  Stickers: Stickers_Schema.optional(),
 });
 export type Your_Activity = z.infer<typeof Your_Activity_Schema>;
 

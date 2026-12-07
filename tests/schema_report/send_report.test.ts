@@ -14,7 +14,8 @@ import {
   read_report_response,
   send_report,
 } from "@/lib/schema_report/send_report";
-import { type Schema_Issue, is_plain_object } from "@/stores/schema_drift";
+import { is_plain_object } from "@/stores/json_types";
+import type { Schema_Issue } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
 import { validate_sections } from "@/stores/validate_sections";
 
@@ -224,10 +225,11 @@ describe("client to route round trip (dry run)", () => {
       assert.ok(outcome.kind === "dry_run" && outcome.would.length === 1);
       const [would] = outcome.would;
       assert.ok(would);
-      assert.equal(would.title, "Schema drift: Your Activity, export layout");
-      assert.ok(would.body.includes("Top level: 1 unrecognised section"));
+      assert.equal(would.title, "Schema drift: Your Activity (new fields in 1 other section)");
+      assert.ok(would.body.includes("Top level > New Top Level Section: new section, {}"));
       assert.ok(would.body.includes("Your Activity > Fundraiser: expected object, got missing"));
-      assert.ok(!would.body.includes("NewFollowerField"));
+      assert.ok(would.body.includes("Your Activity > Follower > NewFollower?: new field, string"));
+      assert.ok(!would.body.includes("Zorble"));
     } finally {
       console.info = original_info;
       for (const [key, value] of Object.entries(saved_env)) {
@@ -383,7 +385,7 @@ function create_drifted_export() {
   const activity = get_object_at(data, "Your Activity");
   delete activity.Fundraiser;
   get_object_at(activity, "Watch History", "VideoList", 0).Date = 1733000000;
-  get_object_at(activity, "Follower").NewFollowerField = "x";
+  get_object_at(activity, "Follower").NewFollowerZorble = "x";
   data["New Top Level Section"] = {};
   return data;
 }

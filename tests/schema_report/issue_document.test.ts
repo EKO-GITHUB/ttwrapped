@@ -20,6 +20,8 @@ import {
   render_issue_body,
   render_issue_document,
 } from "@/lib/schema_report/server/issue_document";
+import type { Field_Shape } from "@/stores/field_shape";
+import type { Section_Name } from "@/stores/schema_drift";
 import { STAT_SLIDE_SOURCES } from "@/stores/slide_sources";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 
@@ -45,14 +47,21 @@ const ROW_LINE = /^[A-Za-z0-9 _\-[\]*>:|,().+]+$/;
 
 describe("issue document", () => {
   test("titles are constants", () => {
-    assert.equal(issue_title(["your-activity"]), "Schema drift: Your Activity");
-    assert.equal(issue_title(["tiktok-live"]), "Schema drift: Tiktok Live");
-    assert.equal(issue_title(["export-layout"]), "Schema drift: export layout");
-    assert.equal(issue_title(["profile", "export-layout"]), "Schema drift: Profile, export layout");
+    const missing = (section: Section_Name): Report_Item => ({ kind: "missing_section", section, received: "null" });
+    const added = (section: Section_Name): Report_Item => ({ kind: "unknown_key", section, path: [], count: 1 });
+    const new_section: Report_Item = { kind: "unknown_section", count: 1 };
+
+    assert.equal(issue_title([missing("Your Activity")]), "Schema drift: Your Activity");
+    assert.equal(issue_title([{ kind: "unrecognised_export", sections_found: "0" }]), "Schema drift: export layout");
     assert.equal(
-      issue_title(["ads-and-data", "app-settings", "comment", "post", "profile"]),
+      issue_title((["Profile", "Post", "Ads and data", "App Settings", "Comment"] as const).map(missing)),
       "Schema drift: Ads and data, App Settings, Comment and 2 more",
     );
+    assert.equal(
+      issue_title([missing("Comment"), added("Comment"), added("Ads and data"), new_section]),
+      "Schema drift: Comment (new fields in 2 other sections)",
+    );
+    assert.equal(issue_title([added("Tiktok Live"), new_section]), "New in the export: Tiktok Live, export layout");
   });
 
   test("state round-trips losslessly through the rendered body", () => {
@@ -88,10 +97,11 @@ describe("issue document", () => {
     assert.equal(lines[3], "- First seen: 2026-12-03 · Last seen: 2026-12-03 · Seen on 1 day");
     assert.equal(lines[4], "- Builds: abc1234");
 
-    const fence_start = lines.indexOf("```text");
-    const fence_end = lines.indexOf("```", fence_start + 1);
-    const rows = lines.slice(fence_start + 1, fence_end);
+    const rows = get_row_lines(body);
     assert.equal(rows.length, 3);
+    assert.ok(body.indexOf("**Couldn't be read**") < body.indexOf("Watch History > VideoList"));
+    assert.ok(body.indexOf("Watch History > VideoList") < body.indexOf("**New in the export**"));
+    assert.ok(body.indexOf("**New in the export**") < body.indexOf("Your Activity > Follower"));
     for (const row of rows) assert.match(row, ROW_LINE);
     assert.ok(rows.some((row) => row.startsWith("Your Activity > Follower: 2 unrecognised fields ")));
     assert.ok(rows.some((row) => row.includes("Watch History > VideoList > [] > Date: expected string, got number")));
@@ -101,7 +111,6 @@ describe("issue document", () => {
     assert.match(last_line, /^<!-- ttwrapped-drift-state:v2 [A-Za-z0-9+/]+={0,2} -->$/);
     const non_ascii = [...body].filter((char) => char.charCodeAt(0) > 0x7e);
     assert.deepEqual([...new Set(non_ascii)], ["·"]);
-    assert.ok(!body.slice(body.indexOf("```text") + 7, body.lastIndexOf("```")).includes("`"));
   });
 
   test("row ids ignore the unknown-key count and keep the highest count seen", () => {
@@ -355,13 +364,12 @@ describe("issue document", () => {
     assert.deepEqual(decode_state(body, state.sections), state);
     assert.equal(decode_state(body, ["profile"]), null);
 
-    const fence_start = body.indexOf("```text\n") + 8;
-    const rows = body.slice(fence_start, body.indexOf("\n```", fence_start)).split("\n");
+    const rows = get_row_lines(body);
     assert.equal(rows.length, items.length);
     assert.deepEqual(
       rows.map((row) => row.split(/[ :]/)[0]),
-      ["Comment", "Profile", "Your", "Your", "Your", "Top"],
-      "rows are grouped by section in issue order",
+      ["Comment", "Your", "Your", "Profile", "Your", "Top"],
+      "what couldn't be read comes first, each part grouped by section in issue order",
     );
   });
 
@@ -408,8 +416,7 @@ describe("issue document", () => {
 
     assert.equal(state.rows.length, 2);
     assert.deepEqual(decode_state(body, ["your-activity"]), state);
-    const fence_start = body.indexOf("```text\n") + 8;
-    const rows = body.slice(fence_start, body.indexOf("\n```", fence_start)).split("\n");
+    const rows = get_row_lines(body);
     for (const row of rows) assert.match(row, ROW_LINE);
     assert.ok(
       rows.some((row) =>
@@ -423,6 +430,55 @@ describe("issue document", () => {
         ),
       ),
     );
+  });
+
+  test("new content is listed with its contents, which later reports complete", () => {
+    const reposts = (items?: Field_Shape): Report_Item => ({
+      kind: "unknown_key",
+      section: "Your Activity",
+      path: [],
+      under: "Likes and Favorites",
+      count: 1,
+      name: "Reward History",
+      shape: { types: ["object"], fields: { RewardList: items ? { types: ["array"], items } : { types: ["null"] } } },
+    });
+    const story: Report_Item = {
+      kind: "undescribed",
+      section: "Your Activity",
+      path: ["Collection"],
+      shape: { types: ["object"], fields: { CollectionList: { types: ["array"], items: { types: ["string"] } } } },
+    };
+    const other: Report_Item = { kind: "unknown_key", section: "Your Activity", path: [], count: 2, name: "? Cards" };
+    const merge = (previous: Drift_State | null, items: Report_Item[]) =>
+      render_issue_document(merge_state(previous, ["your-activity"], items, "2026-12-03", "abc1234"));
+
+    const first = merge(null, [reposts(), story, other]);
+    assert.equal(first.state.rows.length, 3, "new fields with different names are rows of their own");
+    assert.deepEqual(decode_state(first.body, ["your-activity"]), first.state);
+    assert.ok(first.body.includes("Your Activity > Reward History (under Likes and Favorites): new field "));
+    assert.ok(first.body.includes("\n    { RewardList: null }\n"));
+    assert.ok(first.body.includes("Your Activity > Collection: contents not in the schema yet "));
+    assert.ok(first.body.includes("\n    { CollectionList: string[] }\n"));
+    assert.ok(first.body.includes("Your Activity > ? Cards: 2 new fields "));
+    for (const step of ["- New fields:", "- Contents not in the schema yet:"]) assert.ok(first.body.includes(step));
+    assert.ok(!first.body.includes("- Got missing:"));
+
+    const item_shape: Field_Shape = { types: ["object"], fields: { Date: { types: ["string"] } } };
+    const second = merge(first.state, [reposts(item_shape)]);
+    assert.equal(second.state.rows.length, 3);
+    assert.ok(second.body.includes("\n    { RewardList: { Date: string }[] | null }\n"));
+    assert.equal(has_visible_change(first.state, second.state), true);
+    assert.equal(has_visible_change(second.state, merge(second.state, [reposts()]).state), false);
+  });
+
+  test("a mismatch in every item becomes one in some items once a report says so", () => {
+    const missing = (share: "every" | "some"): Report_Item => ({ ...DATE_AS_ARRAY, received: "undefined", share });
+    const first = merge_state(null, ["your-activity"], [missing("every")], "2026-12-03", "abc1234");
+    const second = merge_state(first, ["your-activity"], [missing("some")], "2026-12-03", "abc1234");
+    assert.ok(render_issue_body(first).includes("Date: expected string, got missing in every item"));
+    assert.ok(render_issue_body(first).includes("- Got missing:"));
+    assert.ok(render_issue_body(second).includes("Date: expected string, got missing in some items"));
+    assert.equal(second.rows.length, 1);
   });
 
   test("the body says which slides the rows skip, and how to reproduce and fix them", () => {
@@ -513,6 +569,12 @@ describe("issue document", () => {
     assert.ok(body.includes(`(+${state.hidden.length} more rows not shown)`));
   });
 });
+
+/** The first line of every row in the body's code blocks, without the indented contents. */
+function get_row_lines(body: string): string[] {
+  const blocks = [...body.matchAll(/```text\n([^`]*)\n```/g)].map((match) => match[1] ?? "");
+  return blocks.flatMap((block) => block.split("\n")).filter((line) => !line.startsWith(" "));
+}
 
 function all_unknown_key_items(): Report_Item[] {
   const section_schema = TikTok_Data_Schema.shape["Your Activity"] as z.ZodType;

@@ -57,7 +57,7 @@ export default function Tech_Stack_Section() {
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground marker:text-muted-foreground">
             <li>
               <strong className="text-foreground/80">100% client-side analysis</strong> - your TikTok export is never
-              uploaded (optional format reports contain only known field names, data types and counts)
+              uploaded (optional format reports contain only field names, data types and counts)
             </li>
           </ul>
         </div>

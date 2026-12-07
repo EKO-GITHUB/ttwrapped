@@ -1,3 +1,4 @@
+import { format_shape_lines } from "@/lib/schema_report/render_rows";
 import { MAX_SCHEMA_ISSUES, Schema_Issue } from "@/stores/schema_drift";
 import { validate_sections } from "@/stores/validate_sections";
 import {
@@ -8,7 +9,7 @@ import {
   read_schema_sample,
 } from "./read_schema_samples";
 
-type File_Status = "ok" | "unknown_keys_only" | "drift" | "unreadable";
+type File_Status = "ok" | "new_content_only" | "drift" | "unreadable";
 
 type File_Report = {
   file: string;
@@ -18,17 +19,22 @@ type File_Report = {
   fallbacks: Schema_Issue[];
   found_elsewhere: Found_Elsewhere_Issue[];
   empty_subsections: Schema_Issue[];
-  unknown_keys: Schema_Issue[];
+  unknown_keys: Unknown_Key_Issue[];
+  undescribed: Undescribed_Issue[];
   may_be_capped: boolean;
 };
 
 type Found_Elsewhere_Issue = Extract<Schema_Issue, { kind: "found_elsewhere" }>;
 
+type Unknown_Key_Issue = Extract<Schema_Issue, { kind: "unknown_key" }>;
+
+type Undescribed_Issue = Extract<Schema_Issue, { kind: "undescribed" }>;
+
 type Check_Summary = { files: number } & Record<File_Status, number>;
 
 const STATUS_LABELS: Record<File_Status, string> = {
   ok: "OK",
-  unknown_keys_only: "UNKNOWN KEYS",
+  new_content_only: "NEW CONTENT",
   drift: "SCHEMA DRIFT",
   unreadable: "UNREADABLE",
 };
@@ -47,7 +53,8 @@ check_schema()
 /**
  * Checks every export in schema_samples/ against the app's schema with the same validation the app runs.
  * Prints only normalized paths and type names, never values. Exit code 1 when any export has missing sections,
- * fallen-back subsections or cannot be read; empty subsections and unknown keys are listed but do not fail the check.
+ * fallen-back subsections or cannot be read; empty subsections, unknown keys and contents the schema doesn't describe
+ * are listed but do not fail the check.
  */
 async function check_schema(): Promise<number> {
   const files = await list_schema_samples();
@@ -92,6 +99,7 @@ async function check_file(file: string): Promise<File_Report> {
       found_elsewhere: [],
       empty_subsections: [],
       unknown_keys: [],
+      undescribed: [],
       may_be_capped: false,
     };
   }
@@ -101,24 +109,26 @@ async function check_file(file: string): Promise<File_Report> {
   const fallbacks = issues.filter((issue) => issue.kind === "invalid_subsection");
   const found_elsewhere = issues.flatMap((issue) => (issue.kind === "found_elsewhere" ? [issue] : []));
   const empty_subsections = issues.filter((issue) => issue.kind === "empty_subsection");
-  const unknown_keys = issues.filter((issue) => issue.kind === "unknown_key");
+  const unknown_keys = issues.flatMap((issue) => (issue.kind === "unknown_key" ? [issue] : []));
+  const undescribed = issues.flatMap((issue) => (issue.kind === "undescribed" ? [issue] : []));
 
   return {
     file,
-    status: get_status(missing_sections.length + fallbacks.length, unknown_keys.length),
+    status: get_status(missing_sections.length + fallbacks.length, unknown_keys.length + undescribed.length),
     error: null,
     missing_sections,
     fallbacks,
     found_elsewhere,
     empty_subsections,
     unknown_keys,
+    undescribed,
     may_be_capped: issues.length >= MAX_SCHEMA_ISSUES,
   };
 }
 
-function get_status(drift_count: number, unknown_key_count: number): File_Status {
+function get_status(drift_count: number, new_content_count: number): File_Status {
   if (drift_count > 0) return "drift";
-  if (unknown_key_count > 0) return "unknown_keys_only";
+  if (new_content_count > 0) return "new_content_only";
   return "ok";
 }
 
@@ -127,7 +137,7 @@ function has_failed(reports: File_Report[]): boolean {
 }
 
 function summarize(reports: File_Report[]): Check_Summary {
-  const summary: Check_Summary = { files: reports.length, ok: 0, unknown_keys_only: 0, drift: 0, unreadable: 0 };
+  const summary: Check_Summary = { files: reports.length, ok: 0, new_content_only: 0, drift: 0, unreadable: 0 };
   reports.forEach((report) => summary[report.status]++);
   return summary;
 }
@@ -159,9 +169,14 @@ function print_file_report(report: File_Report) {
     console.log(`  Fallen-back subsections (${areas.size}), replaced by empty data in the app:`);
     areas.forEach((issues, area) => {
       console.log(`    ${area}`);
-      issues.forEach((issue) =>
-        console.log(`      ${format_path(issue.path.slice(1)) || "(whole subsection)"}: ${format_types(issue)}`),
-      );
+      issues.forEach((issue) => {
+        const share =
+          "share" in issue && issue.share ? ` in ${issue.share} item${issue.share === "some" ? "s" : ""}` : "";
+        console.log(
+          `      ${format_path(issue.path.slice(1)) || "(whole subsection)"}: ${format_types(issue)}${share}`,
+        );
+        print_shape(issue, "        ");
+      });
     });
   }
 
@@ -174,6 +189,7 @@ function print_file_report(report: File_Report) {
       const place = issue.found_in === null ? "at the top level" : `under ${issue.found_in}`;
       const fit = issue.fits ? "matches the schema" : `doesn't match the schema (${format_types(issue)})`;
       console.log(`    ${format_path([issue.section, ...issue.path])}: ${place}, ${fit}`);
+      print_shape(issue, "      ");
     });
   }
 
@@ -187,8 +203,18 @@ function print_file_report(report: File_Report) {
   if (report.unknown_keys.length > 0) {
     console.log(`  Unknown keys (${report.unknown_keys.length}), ignored by the app:`);
     report.unknown_keys.forEach((issue) => {
-      const suffix = issue.path.length === 0 ? " (new top-level section)" : "";
+      const suffix =
+        issue.path.length === 0 ? " (new top-level section)" : issue.under ? ` (under ${issue.under})` : "";
       console.log(`    ${format_path([issue.section, ...issue.path])}: ${issue.received}${suffix}`);
+      print_shape(issue, "      ");
+    });
+  }
+
+  if (report.undescribed.length > 0) {
+    console.log(`  Contents not in the schema yet (${report.undescribed.length}), accepted without being checked:`);
+    report.undescribed.forEach((issue) => {
+      console.log(`    ${format_path([issue.section, ...issue.path])}`);
+      print_shape(issue, "      ");
     });
   }
 
@@ -202,17 +228,22 @@ function print_file_report(report: File_Report) {
 function print_summary(reports: File_Report[]) {
   const summary = summarize(reports);
   console.log(
-    `Summary: ${summary.files} file(s) checked: ${summary.ok} OK, ${summary.unknown_keys_only} with unknown keys only, ` +
+    `Summary: ${summary.files} file(s) checked: ${summary.ok} OK, ${summary.new_content_only} with new content only, ` +
       `${summary.drift} with schema drift, ${summary.unreadable} unreadable.`,
   );
 
   if (has_failed(reports)) {
     console.log("FAILED: missing sections, fallen-back subsections or unreadable files (see above).");
-  } else if (summary.unknown_keys_only > 0) {
-    console.log("PASSED: unknown keys only. The app ignores them; add them to the schema if they are useful.");
+  } else if (summary.new_content_only > 0) {
+    console.log("PASSED: new content only. The app ignores it; add it to the schema with the contents listed.");
   } else {
     console.log("PASSED: every export matches the schema.");
   }
+}
+
+function print_shape(issue: Schema_Issue, indent: string) {
+  if (!("shape" in issue) || !issue.shape) return;
+  format_shape_lines(issue.shape).forEach((line) => console.log(`${indent}${line}`));
 }
 
 function group_by_subsection(issues: Schema_Issue[]): Map<string, Schema_Issue[]> {

@@ -59,6 +59,7 @@ export const newer_layout_locations: Newer_Layout_Locations = {
     Settings: ["Profile And Settings"],
   },
   "Income Plus Wallet Transactions": {
+    "Coin Purchase History": ["Income+ Wallet"],
     "Transaction History": ["Income+ Wallet"],
   },
   Profile: {
@@ -66,6 +67,7 @@ export const newer_layout_locations: Newer_Layout_Locations = {
     AISelfImage: ["Profile And Settings"],
     Autofill: ["Profile And Settings"],
     "Profile Info": ["Profile And Settings"],
+    ProfileViews: ["Profile And Settings"],
   },
   "Tiktok Live": {
     "Go Live History": ["TikTok Live"],
@@ -78,9 +80,12 @@ export const newer_layout_locations: Newer_Layout_Locations = {
     Collection: ["Likes and Favorites"],
     "Favorite Collection": ["Likes and Favorites"],
     "Favorite Comment": ["Likes and Favorites"],
+    "Favorite Drama": ["Likes and Favorites"],
     "Favorite Effects": ["Likes and Favorites"],
     "Favorite Hashtags": ["Likes and Favorites"],
     "Favorite Location": ["Likes and Favorites"],
+    "Favorite Movies and TV": ["Likes and Favorites"],
+    "Favorite Playlists": ["Likes and Favorites"],
     "Favorite Sounds": ["Likes and Favorites"],
     "Favorite Videos": ["Likes and Favorites"],
     Follower: ["Profile And Settings"],

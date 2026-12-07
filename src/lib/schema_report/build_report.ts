@@ -1,3 +1,4 @@
+import { limit_shape, merge_shapes } from "@/stores/field_shape";
 import type { Schema_Issue, Section_Name } from "@/stores/schema_drift";
 import {
   FOUND_IN_VALUES,
@@ -13,37 +14,31 @@ import {
   type Report_Item,
   Report_Item_Schema,
   type Report_Request,
+  type Unknown_Count,
   get_envelope_key,
+  is_new_content,
   is_valid_envelope,
 } from "./report_wire_schema";
 import { type Root_Schema, check_report_item, schema_fingerprint } from "./schema_walker";
 
-type Unknown_Count = 1 | 2 | 3 | 4;
-
 /** The request body plus how many accepted items the 50-item and byte caps left out (for "+N more not included"). */
 export type Built_Report = { report: Report_Request; omitted_count: number };
-
-/**
- * The store's stand-in for unknown key names it does not keep: every name once an object has more than 20 unknown
- * keys, and names that do not look like field names (often record-style keys such as ids). How many keys it hides
- * is not known, so a group containing it reports the top bucket ("4 or more") rather than counting it as one.
- */
-const HIDDEN_NAME = "*";
 
 const KIND_ORDER: Report_Item["kind"][] = [
   "missing_section",
   "invalid_subsection",
   "found_elsewhere",
   "unknown_key",
+  "undescribed",
   "unknown_section",
   "unrecognised_export",
 ];
 
 /**
  * Converts the store's schema issues into the exact request body the server accepts. Pure.
- * Unknown key names are dropped: only a count bucket per parent path is kept, and unknown top-level keys become a
- * single `unknown_section` count. Items the server would reject or treat as stale are left out, so the preview
- * equals what is sent. `items` may be empty, in which case there is nothing to report.
+ * New fields go by the name the store masked (`mask_field_name`), never by their key. Items the server would reject or
+ * treat as stale are left out, so the preview equals what is sent. `items` may be empty, in which case there is nothing
+ * to report.
  */
 export function build_report(issues: Schema_Issue[], root?: Root_Schema): Report_Request {
   return build_report_details(issues, root).report;
@@ -52,7 +47,7 @@ export function build_report(issues: Schema_Issue[], root?: Root_Schema): Report
 /** build_report, plus the number of accepted items left out by the caps. The consent dialog shows that number. */
 export function build_report_details(issues: Schema_Issue[], root?: Root_Schema): Built_Report {
   const schema_fp = schema_fingerprint(root);
-  const mapped = [...map_direct_issues(issues), ...map_unknown_keys(issues)];
+  const mapped = [...map_direct_issues(issues), ...map_new_content(issues)];
   const accepted = dedupe_items(mapped).filter(
     (item) => Report_Item_Schema.safeParse(item).success && check_report_item(item, schema_fp, root) === "valid",
   );
@@ -77,7 +72,9 @@ function map_direct_issues(issues: Schema_Issue[]): Report_Item[] {
         : FOUND_IN_VALUES.includes(issue.found_in)
           ? issue.found_in
           : "unrecognised_section";
-    items.push({ kind: "found_elsewhere", section: issue.section, path: [subsection], found_in, fits: issue.fits });
+    const shape = issue.shape && { shape: issue.shape };
+    const { section, fits } = issue;
+    items.push({ kind: "found_elsewhere", section, path: [subsection], found_in, fits, ...shape });
     moved.add(JSON.stringify([issue.section, subsection]));
   }
 
@@ -92,40 +89,64 @@ function map_direct_issues(issues: Schema_Issue[]): Report_Item[] {
         items.push({ kind: "missing_section", section: issue.section, received: issue.received });
       }
     } else if (issue.kind === "invalid_subsection" && issue.path.length <= MAX_PATH_SEGMENTS) {
-      items.push({ kind: "invalid_subsection", section: issue.section, path: issue.path, received: issue.received });
+      const { section, path, received, share, shape } = issue;
+      items.push({
+        kind: "invalid_subsection",
+        section,
+        path,
+        received,
+        ...(share && { share }),
+        ...(shape && { shape }),
+      });
     }
   }
   return items;
 }
 
-function map_unknown_keys(issues: Schema_Issue[]): Report_Item[] {
-  const groups = new Map<string, { section: Section_Name | null; path: string[]; names: Set<string> }>();
+/** Keys that go by the same name in the same place are one item, with their shapes merged. */
+function map_new_content(issues: Schema_Issue[]): Report_Item[] {
+  const items = new Map<string, Report_Item>();
 
   for (const issue of issues) {
+    if (issue.kind === "undescribed" && is_section_name(issue.section)) {
+      const { kind, section, path, shape } = issue;
+      items.set(JSON.stringify([kind, section, path]), { kind, section, path, shape });
+    }
     if (issue.kind !== "unknown_key") continue;
 
-    const is_top_level = !is_section_name(issue.section);
-    if (is_top_level && issue.path.length) continue;
-
-    const section = is_top_level ? null : (issue.section as Section_Name);
-    const parent_path = is_top_level ? [] : issue.path.slice(0, -1);
-    const name = is_top_level ? issue.section : issue.path[issue.path.length - 1];
-    if (name === undefined || (!is_top_level && parent_path.length > MAX_PATH_SEGMENTS)) continue;
-
-    const group_key = JSON.stringify([section, parent_path]);
-    const group = groups.get(group_key) ?? { section, path: parent_path, names: new Set<string>() };
-    group.names.add(name);
-    groups.set(group_key, group);
+    const item = to_unknown_item(issue);
+    if (!item) continue;
+    const key = get_envelope_key(item);
+    const existing = items.get(key);
+    if (existing && "count" in existing && existing.shape) {
+      existing.count = to_count_bucket(existing.count + issue.count);
+      existing.shape = limit_shape(merge_shapes(existing.shape, issue.shape));
+    } else {
+      items.set(key, item);
+    }
   }
+  return [...items.values()];
+}
 
-  return [...groups.values()].map((group): Report_Item => {
-    const count = (
-      group.names.has(HIDDEN_NAME) ? MAX_UNKNOWN_COUNT : Math.min(group.names.size, MAX_UNKNOWN_COUNT)
-    ) as Unknown_Count;
-    return group.section === null
-      ? { kind: "unknown_section", count }
-      : { kind: "unknown_key", section: group.section, path: group.path, count };
-  });
+function to_unknown_item(issue: Extract<Schema_Issue, { kind: "unknown_key" }>) {
+  const { section, path, name, shape, under } = issue;
+  const count = to_count_bucket(issue.count);
+  if (!is_section_name(section)) {
+    return path.length ? null : { kind: "unknown_section" as const, count, name, shape };
+  }
+  return {
+    kind: "unknown_key" as const,
+    section,
+    path: path.slice(0, -1),
+    ...(under && { under }),
+    count,
+    name,
+    shape,
+  };
+}
+
+function to_count_bucket(count: number): Unknown_Count {
+  return Math.min(count, MAX_UNKNOWN_COUNT) as Unknown_Count;
 }
 
 function collapse_unrecognised_export(items: Report_Item[]): Report_Item[] {
@@ -156,15 +177,21 @@ function sort_items(items: Report_Item[]): Report_Item[] {
 }
 
 function cap_report(report: Report_Request): Report_Request {
-  let items = report.items.slice(0, MAX_REPORT_ITEMS);
-  let truncated = items.length < report.items.length;
-
-  while (items.length && get_byte_length({ ...report, truncated: true, items }) > MAX_REPORT_BYTES) {
-    items = items.slice(0, -1);
-    truncated = true;
+  let items = report.items;
+  while (
+    items.length > MAX_REPORT_ITEMS ||
+    (items.length && get_byte_length({ ...report, truncated: true, items }) > MAX_REPORT_BYTES)
+  ) {
+    items = drop_least_important(items);
   }
   if (!is_valid_envelope(items)) return { ...report, truncated: false, items: [] };
-  return { ...report, truncated, items };
+  return { ...report, truncated: items.length < report.items.length, items };
+}
+
+/** New content goes before anything the app could not read. */
+function drop_least_important(items: Report_Item[]): Report_Item[] {
+  const last_new = items.findLastIndex(is_new_content);
+  return items.toSpliced(last_new === -1 ? items.length - 1 : last_new, 1);
 }
 
 function is_section_name(value: string): value is Section_Name {

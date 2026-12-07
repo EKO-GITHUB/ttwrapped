@@ -125,8 +125,8 @@ const SECTIONS: Prose_Section[] = [
           </li>
           <li>
             <strong>Some sections couldn&apos;t be read?</strong> Use the &quot;Report to developer&quot; button in the
-            notice. You&apos;ll see exactly what is sent first, and it contains only known field names, data types and
-            counts, never values from your export
+            notice. You&apos;ll see exactly what is sent first, and it contains only field names, data types and counts,
+            never values from your export
           </li>
           <li>
             <strong>Other issues?</strong> Report them on our{" "}
@@ -150,7 +150,7 @@ const SECTIONS: Prose_Section[] = [
         Your TikTok data is analyzed entirely in your browser, and your export is never uploaded. However, we use Vercel
         Web Analytics to collect anonymous usage statistics (page views, visitor counts, geographic regions) to help
         improve the service. This analytics service is designed to be privacy-friendly and does not use cookies. If you
-        choose to send a format report, only known TikTok section and field names, data types and counts are sent, never
+        choose to send a format report, only TikTok section and field names, data types and counts are sent, never
         values from your export, and the report is published as a public issue on GitHub. For full privacy details, see
         the{" "}
         <Link

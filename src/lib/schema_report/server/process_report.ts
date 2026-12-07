@@ -111,7 +111,7 @@ export function build_dry_run(items: Report_Item[], build: string, now_ms: numbe
       section: first_slug,
       sections: slugs,
       action: "create",
-      title: issue_title(slugs),
+      title: issue_title(items),
       body: render_issue_document(merge_state(null, slugs, items, format_day(now_ms), build)).body,
     },
   ];
@@ -242,7 +242,7 @@ async function create_issue_for(
 
   budget.creates -= 1;
   const document = render_issue_document(merge_state(null, slugs, items, today, ctx.config.build));
-  const created = await create_issue(ctx, issue_title(slugs), document.body);
+  const created = await create_issue(ctx, issue_title(items), document.body);
   const filed: Job_Result = { kind: "filed", numbers: [created.number], item_count: items.length };
 
   try {

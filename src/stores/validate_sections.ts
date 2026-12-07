@@ -1,17 +1,19 @@
 import { z } from "zod";
 import { Section_Config, newer_layout_locations, newer_layout_owners, section_configs } from "./constants";
+import { describe_shape } from "./field_shape";
+import { get_json_type_name, is_plain_object } from "./json_types";
 import {
   Issue_Collector,
   add_issue,
   build_empty_value,
+  describe_unknown_keys,
   describe_zod_issues,
   finalize_issues,
-  find_unknown_keys,
+  find_new_content,
   get_expected_types,
-  get_json_type_name,
   is_empty_object,
-  is_plain_object,
   name_unknown_keys,
+  read_null_as_empty,
 } from "./schema_drift";
 import { Validated_Sections } from "./types";
 
@@ -25,7 +27,8 @@ type Validation_Context = { root: Record<string, unknown>; known_keys: Known_Key
  * (`newer_layout_locations`). A subsection that does not match the schema, or that the export has empty (`{}`), is
  * replaced by an empty value of the right shape; a section is only invalid when none of it can be found. Every
  * difference is recorded in `schema_issues`, under the schema's section names; an empty subsection is recorded as
- * `empty_subsection`, which is not drift. Pure: no browser APIs and no store access.
+ * `empty_subsection`, which is not drift, and null where the schema has a list or map is read as an empty one.
+ * Pure: no browser APIs and no store access.
  */
 export function validate_sections(parsed_data: unknown): Validated_Sections {
   const collector: Issue_Collector = new Map();
@@ -73,7 +76,7 @@ function validate_section(config: Section_Config, context: Validation_Context): 
   const section_data: Record<string, unknown> = {};
 
   for (const { subsection, schema, found } of subsections) {
-    const value = found?.value;
+    const value = read_null_as_empty(schema, found?.value);
     const result = z.safeParse(schema, value);
 
     if (result.success) {
@@ -94,9 +97,7 @@ function validate_section(config: Section_Config, context: Validation_Context): 
       if (!found) report_found_elsewhere(context, config.data_key, subsection, schema);
     }
 
-    find_unknown_keys(config.data_key, schema, value).forEach((issue) =>
-      add_issue(collector, { ...issue, path: [subsection, ...issue.path] }),
-    );
+    find_new_content(config.data_key, subsection, schema, value).forEach((issue) => add_issue(collector, issue));
   }
 
   return section_data;
@@ -137,6 +138,7 @@ function report_found_elsewhere(
 ) {
   const found = find_elsewhere(root, known_keys, section, subsection);
   if (!found) return;
+  const fits = z.safeParse(schema, read_null_as_empty(schema, found.value)).success;
 
   add_issue(collector, {
     section,
@@ -145,7 +147,8 @@ function report_found_elsewhere(
     expected: get_expected_types(schema),
     received: get_json_type_name(found.value),
     found_in: found.key === null || known_keys.has(found.key) ? found.key : (name_unknown_keys([found.key])[0] ?? "*"),
-    fits: z.safeParse(schema, found.value).success,
+    fits,
+    ...(!fits && { shape: describe_shape(found.value) }),
   });
 }
 
@@ -166,37 +169,24 @@ function find_elsewhere(
 
 /**
  * Reports unknown top-level keys, and unknown keys directly under every known top-level key: under a top-level key
- * only the newer layout has, they are reported under the section that owns it (`newer_layout_owners`).
+ * only the newer layout has, they are reported under the section that owns it (`newer_layout_owners`), with that key
+ * as `under`.
  */
 function report_unknown_keys(root: Record<string, unknown>, known_keys: Known_Keys, collector: Issue_Collector) {
   const unknown_sections = Object.keys(root).filter((key) => !known_keys.has(key));
-  const names = name_unknown_keys(unknown_sections);
+  for (const { key, ...found } of describe_unknown_keys(root, unknown_sections)) {
+    add_issue(collector, { ...found, section: key, path: [] });
+  }
 
-  unknown_sections.forEach((key, index) =>
-    add_issue(collector, {
-      section: names[index] ?? "*",
-      kind: "unknown_key",
-      path: [],
-      expected: ["undefined"],
-      received: get_json_type_name(root[key]),
-    }),
-  );
-
-  for (const [key, { section, subsections }] of known_keys) {
-    const container = root[key];
+  for (const [top_level_key, { section, subsections }] of known_keys) {
+    const container = root[top_level_key];
     if (!is_plain_object(container)) continue;
 
     const unknown_keys = Object.keys(container).filter((child) => !subsections.has(child));
-    const child_names = name_unknown_keys(unknown_keys);
-    unknown_keys.forEach((child, index) =>
-      add_issue(collector, {
-        section,
-        kind: "unknown_key",
-        path: [child_names[index] ?? "*"],
-        expected: ["undefined"],
-        received: get_json_type_name(container[child]),
-      }),
-    );
+    for (const { key, ...found } of describe_unknown_keys(container, unknown_keys)) {
+      const under = top_level_key === section ? {} : { under: top_level_key };
+      add_issue(collector, { ...found, ...under, section, path: [key] });
+    }
   }
 }
 

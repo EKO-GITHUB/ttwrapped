@@ -62,7 +62,7 @@ export default function Regular_Hashtags_Section() {
 
 export function unique_hashtags(hashtags: Your_Activity["Hashtag"]["HashtagList"]) {
   const by_name = new Map<string, { name: string; link: string }>();
-  for (const hashtag of hashtags ?? []) {
+  for (const hashtag of hashtags) {
     const name = hashtag.HashtagName.trim().replace(/^#/, "");
     if (!name || by_name.has(name)) continue;
     by_name.set(name, { name, link: hashtag.HashtagLink.trim() });

@@ -17,7 +17,7 @@ export function generate_tiktok_shop() {
       OrderDisputeHistories: null,
     },
     "Order History": {
-      OrderHistories: null,
+      OrderHistories: {},
     },
     "Product Browsing History": {
       ProductBrowsingHistories: Array.from({ length: 100 }, () => ({
@@ -33,7 +33,7 @@ export function generate_tiktok_shop() {
       ReturnAndRefundHistories: null,
     },
     "Saved Address Information": {
-      SavedAddress: null,
+      SavedAddress: [],
     },
     "Shopping Cart List": {
       ShoppingCart: Array.from({ length: 10 }, () => ({
@@ -44,7 +44,7 @@ export function generate_tiktok_shop() {
       })),
     },
     Vouchers: {
-      Vouchers: null,
+      Vouchers: [],
     },
   };
 

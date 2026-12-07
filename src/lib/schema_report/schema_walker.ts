@@ -1,6 +1,8 @@
 import { z } from "zod";
-import { newer_layout_locations } from "@/stores/constants";
-import type { Json_Type_Name } from "@/stores/schema_drift";
+import { newer_layout_locations, newer_layout_owners } from "@/stores/constants";
+import { EXPORT_TERMS, mask_field_name } from "@/stores/field_names";
+import { DATA_KEY, type Field_Shape, is_publishable_shape } from "@/stores/field_shape";
+import { JSON_TYPE_ORDER, type Json_Type_Name } from "@/stores/json_types";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 import { MAX_SEGMENT_LENGTH, REPORT_LOGIC_VERSION, SCHEMA_KEY_PATTERN } from "./report_constants";
 import type { Report_Item } from "./report_wire_schema";
@@ -22,9 +24,6 @@ const SUPPORTED_NODE_TYPES = new Set([
   "union",
   "unknown",
 ]);
-
-/** Fixed order for derived "expected" descriptions, e.g. "array | object | null". */
-const EXPECTED_ORDER: Json_Type_Name[] = ["string", "number", "boolean", "array", "object", "null", "undefined"];
 
 const FNV_OFFSET = BigInt("0xcbf29ce484222325");
 const FNV_PRIME = BigInt("0x100000001b3");
@@ -99,13 +98,13 @@ export function node_accepts(node: Schema_Node, type: Json_Type_Name): boolean {
 
 /** Server-derived description of what a node accepts, e.g. "string" or "array | object | null". */
 export function describe_expected(node: Schema_Node): string {
-  return EXPECTED_ORDER.filter((type) => node_accepts(node, type)).join(" | ");
+  return JSON_TYPE_ORDER.filter((type) => node_accepts(node, type)).join(" | ");
 }
 
 /**
  * Re-validates one report item against the schema. "invalid" means the item could not have come from this app's
- * validation (unknown path, path into an `unknown` node, ...). "stale" means the schema already accepts it, i.e.
- * the drift was fixed after the client loaded.
+ * validation (unknown path, path into an `unknown` node, a name with words that aren't known export terms, ...).
+ * "stale" means the app already reads it, i.e. the drift was fixed after the client loaded.
  */
 export function check_report_item(
   item: Report_Item,
@@ -121,40 +120,81 @@ export function check_report_item(
     case "invalid_subsection": {
       const node = resolve_path(item.section, item.path, root);
       if (!node || unwrap_all(node).def.type === "unknown") return "invalid";
-      return node_accepts(node, item.received) ? "stale" : "valid";
+      if (item.share && !item.path.some((segment) => segment === "[]" || segment === DATA_KEY)) return "invalid";
+      if (!is_shape_of(item.shape, item.received)) return "invalid";
+      return node_accepts(node, item.received) || (item.received === "null" && is_list_or_map(node))
+        ? "stale"
+        : "valid";
     }
     case "found_elsewhere": {
       const node = resolve_path(item.section, item.path, root);
       if (!node || item.found_in === item.section || resolve_path(item.found_in, item.path, root)) return "invalid";
+      if (item.shape && (item.fits || !is_publishable_shape(item.shape))) return "invalid";
       if (is_newer_layout_location(item.section, item.path[0], item.found_in)) return "stale";
       return client_fp === schema_fingerprint(root) ? "valid" : "stale";
     }
     case "unknown_key": {
       const node = resolve_path(item.section, item.path, root);
       if (!node || unwrap_all(node).def.type !== "object") return "invalid";
-      return client_fp === schema_fingerprint(root) ? "valid" : "stale";
+      if (client_fp !== schema_fingerprint(root)) return "stale";
+      const is_place_valid = !item.under || (!item.path.length && newer_layout_owners[item.under] === item.section);
+      return is_place_valid && is_publishable_field(item) ? "valid" : "invalid";
+    }
+    case "undescribed": {
+      const node = resolve_path(item.section, item.path, root);
+      if (!node) return "invalid";
+      if (client_fp !== schema_fingerprint(root)) return "stale";
+      return is_undescribed(node) && is_publishable_shape(item.shape) ? "valid" : "invalid";
     }
     case "unknown_section":
-      return client_fp === schema_fingerprint(root) ? "valid" : "stale";
+      if (client_fp !== schema_fingerprint(root)) return "stale";
+      return is_publishable_field(item) ? "valid" : "invalid";
     case "unrecognised_export":
       return "valid";
   }
 }
 
 /**
- * 16 hex characters identifying the schema's structure, where the newer layout keeps each subsection, and
- * REPORT_LOGIC_VERSION. A staleness signal for count-only and found-elsewhere items, not a security control.
- * Synchronous and memoised.
+ * 16 hex characters identifying the schema's structure, where the newer layout keeps each subsection, the words new
+ * fields are named in, and REPORT_LOGIC_VERSION. A staleness signal for items about new or moved content, not a
+ * security control. Synchronous and memoised.
  */
 export function schema_fingerprint(root: Root_Schema = TikTok_Data_Schema): string {
   const cached = fingerprints.get(root);
   if (cached) return cached;
 
-  const lines = [`logic|${REPORT_LOGIC_VERSION}`, `layout|${JSON.stringify(newer_layout_locations)}`];
+  const lines = [
+    `logic|${REPORT_LOGIC_VERSION}`,
+    `layout|${JSON.stringify(newer_layout_locations)}`,
+    `terms|${EXPORT_TERMS.join()}`,
+  ];
   visit_schema(root, [], (node, path) => lines.push(`${path.join("\u001f")}|${node.def.type}`));
   const fingerprint = fnv1a_64(lines.join("\n"));
   fingerprints.set(root, fingerprint);
   return fingerprint;
+}
+
+function is_publishable_field({ name, shape }: { name?: string; shape?: Field_Shape }): boolean {
+  if (name !== undefined && name !== DATA_KEY && mask_field_name(name) !== name) return false;
+  return !shape || is_publishable_shape(shape);
+}
+
+function is_shape_of(shape: Field_Shape | undefined, received: Json_Type_Name): boolean {
+  return !shape || (shape.types.join() === received && is_publishable_shape(shape));
+}
+
+/** Where the app reads null as an empty list or map (`read_null_as_empty`). */
+function is_list_or_map(node: Schema_Node): boolean {
+  const { type } = unwrap_all(node).def;
+  return type === "array" || type === "record";
+}
+
+/** A list or map the schema accepts with any contents. */
+function is_undescribed(node: Schema_Node): boolean {
+  const inner = unwrap_all(node);
+  if (inner.def.type === "union") return get_options(inner).some(is_undescribed);
+  const child = step_container(inner, inner.def.type === "array" ? "[]" : DATA_KEY);
+  return inner.def.type !== "object" && child !== null && unwrap_all(child).def.type === "unknown";
 }
 
 function is_newer_layout_location(section: string, subsection: string, key: string): boolean {

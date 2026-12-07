@@ -29,7 +29,7 @@ describe("schema walker", () => {
   test("every schema key is publishable verbatim", () => {
     const keys = collect_keys(TikTok_Data_Schema);
     assert.ok(keys.length > 200);
-    for (const key of keys) assert.match(key, /^[A-Za-z0-9 _-]{1,96}$/, key);
+    for (const key of keys) assert.match(key, /^[A-Za-z0-9 _-]{1,95}:?$/, key);
   });
 
   test("SECTION_NAMES follows schema key order", () => {
@@ -216,6 +216,70 @@ describe("check_report_item rejects forged paths", () => {
   });
 });
 
+describe("check_report_item on new content", () => {
+  const field: Extract<Report_Item, { kind: "unknown_key" }> = {
+    kind: "unknown_key",
+    section: "Your Activity",
+    path: [],
+    count: 1,
+    name: "Reward History",
+    shape: { types: ["object"], fields: { RewardList: { types: ["array"], items: { types: ["string"] } } } },
+  };
+  const section: Report_Item = { kind: "unknown_section", count: 1, name: "? Rewards", shape: { types: ["object"] } };
+  const contents: Report_Item = {
+    kind: "undescribed",
+    section: "Post",
+    path: ["Story"],
+    shape: { types: ["object"], fields: { StoryList: { types: ["array"] } } },
+  };
+
+  test("accepts names and contents made of known export terms", () => {
+    for (const item of [
+      field,
+      section,
+      contents,
+      { ...field, under: "Likes and Favorites" },
+      { ...field, name: "*" },
+    ]) {
+      assert.ok(Report_Item_Schema.safeParse(item).success, JSON.stringify(item));
+      assert.equal(check_report_item(item, fp), "valid", JSON.stringify(item));
+    }
+  });
+
+  test("rejects free text in a name or anywhere in the contents", () => {
+    const nested = (name: string): Report_Item => ({
+      ...contents,
+      shape: { types: ["array"], items: { types: ["object"], fields: { [name]: { types: ["string"] } } } },
+    });
+    for (const name of ["alice", "Visit evil site", "Reward alice", "reWARDlist zz"]) {
+      assert.equal(check_report_item({ ...field, name }, fp), "invalid", name);
+      assert.equal(check_report_item({ kind: "unknown_section", count: 1, name }, fp), "invalid", name);
+      assert.equal(check_report_item(nested(name), fp), "invalid", name);
+    }
+    for (const name of ["evil.com", "@alice", "a`b", "<b>", "x\ny", "", "Reward1", "a".repeat(97)]) {
+      assert.equal(Report_Item_Schema.safeParse({ ...field, name }).success, false, name);
+      assert.equal(Report_Item_Schema.safeParse(nested(name)).success, false, name);
+    }
+  });
+
+  test("rejects a place, path or share the app could not have reported", () => {
+    const date: Report_Item = { kind: "invalid_subsection", section: "Post", path: ["Posts"], received: "string" };
+    const cases: Report_Item[] = [
+      { ...field, under: "Income+ Wallet" },
+      { ...field, under: "Likes and Favorites", path: ["Follower"] },
+      { ...contents, path: ["Posts"] },
+      { ...contents, path: ["Posts", "VideoList"] },
+      { ...date, share: "every" },
+      { ...date, shape: { types: ["object"] } },
+    ];
+    for (const item of cases) assert.equal(check_report_item(item, fp), "invalid", JSON.stringify(item));
+  });
+
+  test("is stale when the client's fingerprint differs", () => {
+    for (const item of [field, section, contents]) assert.equal(check_report_item(item, "0000000000000000"), "stale");
+  });
+});
+
 describe("check_report_item on a subsection found elsewhere", () => {
   const found = (found_in: string, subsection = "Like List"): Report_Item => ({
     kind: "found_elsewhere",
@@ -271,6 +335,18 @@ describe("stale handling", () => {
     };
     assert.equal(check_report_item(item, fp), "valid");
     assert.equal(check_report_item(item, schema_fingerprint(fixed_schema), fixed_schema), "stale");
+  });
+
+  test("a null list or map is stale, because the app reads it as empty", () => {
+    const at = (section: "Post" | "Direct Message", path: string[]): Report_Item => ({
+      kind: "invalid_subsection",
+      section,
+      path,
+      received: "null",
+    });
+    assert.equal(check_report_item(at("Post", ["Posts", "VideoList"]), fp), "stale");
+    assert.equal(check_report_item(at("Direct Message", ["Direct Messages", "ChatHistory"]), fp), "stale");
+    assert.equal(check_report_item(at("Post", ["Posts"]), fp), "valid");
   });
 
   test("count-only items are stale when the client's fingerprint differs", () => {

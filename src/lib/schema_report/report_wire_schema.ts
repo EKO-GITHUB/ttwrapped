@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { MAX_FIELD_NAME_LENGTH } from "@/stores/field_names";
+import type { Field_Shape } from "@/stores/field_shape";
 import {
   FOUND_IN_VALUES,
   JSON_TYPES,
@@ -6,6 +8,7 @@ import {
   MAX_PATH_SEGMENTS,
   MAX_REPORT_ITEMS,
   MAX_SEGMENT_LENGTH,
+  NEW_FIELD_NAME_PATTERN,
   REPORT_VERSION,
   SECTION_NAMES,
   SEGMENT_PATTERN,
@@ -18,13 +21,29 @@ export const Segment_Schema = z.string().min(1).max(MAX_SEGMENT_LENGTH).regex(SE
 export const Unknown_Count_Schema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 export const Sections_Found_Schema = z.enum(["0", "1-5"]);
 export const Found_In_Schema = z.enum(FOUND_IN_VALUES);
+export const Item_Share_Schema = z.enum(["every", "some"]);
+export const New_Field_Name_Schema = z.string().min(1).max(MAX_FIELD_NAME_LENGTH).regex(NEW_FIELD_NAME_PATTERN);
+
+/** Checks only the form; `check_report_item` checks size and that names are made of known export terms. */
+export const Field_Shape_Schema: z.ZodType<Field_Shape> = z.lazy(() =>
+  z.strictObject({
+    types: z.array(Json_Type_Schema).min(1).max(JSON_TYPES.length),
+    fields: z.record(New_Field_Name_Schema, Field_Shape_Schema).optional(),
+    items: Field_Shape_Schema.optional(),
+    cut: z.literal(true).optional(),
+  }),
+);
+
+/** What is known about a new field or section. Optional because reports from before they were named only count them. */
+export const New_Field_Fields = { name: New_Field_Name_Schema.optional(), shape: Field_Shape_Schema.optional() };
 
 /**
  * One value-free finding. Paths exclude the section and use "[]" for array positions and "*" for record positions.
- * Unknown keys are sent only as a count bucket per parent path (4 means 4 or more); their names are never sent.
- * `unknown_section` counts unknown top-level keys of the export, also without names. `found_elsewhere` says a
- * subsection missing from its place was found under another top-level key (named only when the app knows it) and
- * whether it still matches its schema.
+ * `unknown_key` is a field the schema doesn't have, below the field at `path`, and `unknown_section` a top-level key
+ * the app doesn't know. Both carry the name, where words that aren't known export terms are "?", how many keys of one
+ * object go by that name (4 means 4 or more) and the field names and types inside. `undescribed` is content of a known
+ * field the schema accepts without describing it. `found_elsewhere` says a subsection missing from its place was found
+ * under another top-level key (named only when the app knows it) and whether it still matches its schema.
  */
 export const Report_Item_Schema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -37,6 +56,8 @@ export const Report_Item_Schema = z.discriminatedUnion("kind", [
     section: Section_Name_Schema,
     path: z.array(Segment_Schema).min(1).max(MAX_PATH_SEGMENTS),
     received: Json_Type_Schema,
+    share: Item_Share_Schema.optional(),
+    shape: Field_Shape_Schema.optional(),
   }),
   z.strictObject({
     kind: z.literal("found_elsewhere"),
@@ -44,16 +65,26 @@ export const Report_Item_Schema = z.discriminatedUnion("kind", [
     path: z.tuple([Segment_Schema]),
     found_in: Found_In_Schema,
     fits: z.boolean(),
+    shape: Field_Shape_Schema.optional(),
   }),
   z.strictObject({
     kind: z.literal("unknown_key"),
     section: Section_Name_Schema,
     path: z.array(Segment_Schema).max(MAX_PATH_SEGMENTS),
+    under: Found_In_Schema.optional(),
     count: Unknown_Count_Schema,
+    ...New_Field_Fields,
+  }),
+  z.strictObject({
+    kind: z.literal("undescribed"),
+    section: Section_Name_Schema,
+    path: z.array(Segment_Schema).min(1).max(MAX_PATH_SEGMENTS),
+    shape: Field_Shape_Schema,
   }),
   z.strictObject({
     kind: z.literal("unknown_section"),
     count: Unknown_Count_Schema,
+    ...New_Field_Fields,
   }),
   z.strictObject({
     kind: z.literal("unrecognised_export"),
@@ -69,6 +100,7 @@ export const Report_Request_Schema = z.strictObject({
 });
 
 export type Report_Item = z.infer<typeof Report_Item_Schema>;
+export type Unknown_Count = z.infer<typeof Unknown_Count_Schema>;
 export type Report_Item_Kind = Report_Item["kind"];
 export type Report_Request = z.infer<typeof Report_Request_Schema>;
 
@@ -96,10 +128,15 @@ export type Report_Response =
   | { result: "dry_run"; would: Report_Would_Create[] }
   | { error: Report_Error_Code; retry_after?: number };
 
+/** New content the app ignores, as opposed to a part of the export it could not read. */
+export function is_new_content(item: { kind: Report_Item_Kind }): boolean {
+  return item.kind === "unknown_key" || item.kind === "undescribed" || item.kind === "unknown_section";
+}
+
 /**
  * Envelope rules applied after the Zod parse. Returns false when the report as a whole is malformed:
  * too many missing sections, an `unrecognised_export` that is not alone, duplicate items (a section can be missing
- * only once), or more than one count-only item for the same parent path (or for the top level).
+ * only once), or more than one item for the same new field or section.
  */
 export function is_valid_envelope(items: Report_Item[]): boolean {
   const missing_count = items.filter((item) => item.kind === "missing_section").length;
@@ -123,11 +160,12 @@ export function get_envelope_key(item: Report_Item): string {
     case "invalid_subsection":
       return JSON.stringify([item.kind, item.section, item.path, item.received]);
     case "found_elsewhere":
+    case "undescribed":
       return JSON.stringify([item.kind, item.section, item.path]);
     case "unknown_key":
-      return JSON.stringify([item.kind, item.section, item.path]);
+      return JSON.stringify([item.kind, item.section, item.path, item.under, item.name]);
     case "unknown_section":
-      return JSON.stringify([item.kind]);
+      return JSON.stringify([item.kind, item.name]);
     case "unrecognised_export":
       return JSON.stringify([item.kind, item.sections_found]);
   }

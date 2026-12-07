@@ -12,6 +12,9 @@ describe("finalize_issues", () => {
         path: [`Key${index}`],
         expected: ["undefined"],
         received: "string",
+        name: "?",
+        count: 1,
+        shape: { types: ["string"] },
       });
     }
     add_issue(collector, {

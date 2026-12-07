@@ -36,6 +36,6 @@ export function get_export_period({ your_activity, comment, post }: Export_Perio
     );
   }
   if (comment) date_lists.push(comment.Comments.CommentsList.map((item) => item.date));
-  if (post) date_lists.push((post.Posts.VideoList ?? []).map((item) => item.Date));
+  if (post) date_lists.push(post.Posts.VideoList.map((item) => item.Date));
   return format_period_of(date_lists.flat());
 }

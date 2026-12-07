@@ -67,8 +67,9 @@ pnpm schema:generate               # infer one merged Zod schema from all export
 ```
 
 - `schema:check` lists missing sections, fallen-back subsections (expected/received types), subsections found under
-  another top-level key, empty subsections and unknown keys, printing only normalized paths and type names. Exits 1 on
-  missing sections, fallbacks or unreadable files; empty subsections and unknown keys alone exit 0.
+  another top-level key, empty subsections, unknown keys and contents the schema doesn't describe yet, with the field
+  names and types inside them, never values. Exits 1 on missing sections, fallbacks or unreadable files; the rest
+  alone exits 0.
 - `schema:generate` writes `schema_samples/generated/TikTok_Data_Schema.generated.ts` (quicktype). It is a reference to
   diff against `src/types/TikTok_Data_Schema.ts` by hand; check it for personal data before copying anything.
 
@@ -158,6 +159,9 @@ src/
 │   ├── types.ts                     # Store state and action types
 │   ├── parse_file.ts / validate_sections.ts / build_state.ts
 │   ├── schema_drift.ts              # Schema issues (fallen-back subsections, unknown keys)
+│   ├── field_names.ts               # Words a report may name new fields with (mask_field_name)
+│   ├── field_shape.ts               # Field names and types inside content the schema doesn't describe
+│   ├── json_types.ts                # JSON type names and checks
 │   ├── generate_slides.ts           # Which slides to show
 │   ├── slide_sources.ts             # Subsections each stat slide reads (no components; the report server uses it)
 │   ├── calculate_stats.ts / calculate_watch_stats.ts
@@ -208,6 +212,12 @@ TikTok writes `{}` for a subsection it has nothing to export for. Validation rea
 records it as `empty_subsection`: it skips the slides that read it, but it is not drift, so it never shows the drift
 notice or goes into a format report. When a subsection has more than one place (its
 own section and `newer_layout_locations`), a place with content wins over one where it is `{}`.
+
+TikTok also writes `null` for any list or map with nothing in it. Validation reads `null` as empty wherever the schema
+has a `z.array` or `z.record` (`read_null_as_empty`), so don't make lists nullable one by one. Otherwise model what
+exports contain instead of loosening the schema until a report goes away: `.optional()` only for what some exports leave
+out, and placeholders (`z.unknown()`, `Unseen_Collection_Schema`) only for what has been empty in every export. Once a
+placeholder has contents, validation reports them as `undescribed` with their structure; replace it with that.
 
 TikTok's newer export layout (first seen in December 2026) moves subsections under other top-level keys: "Profile And
 Settings", "Likes and Favorites", "TikTok Live", "Income+ Wallet", and the Ads and data subsections under "Your
@@ -301,9 +311,13 @@ without the user's click and confirmation, and nothing is sent in demo mode.
 
 - **Client**: `Schema_Drift_Notice` renders `Schema_Report_Button`. `build_report_details()`
   (`src/lib/schema_report/build_report.ts`) turns `schema_issues` into a value-free report: known schema paths (`[]`
-  for arrays, `*` for records), JSON type names, and count buckets (1, 2, 3, 4 or more) for unknown keys and unknown
-  top-level sections, never their names. A subsection missing from its place but found under another top-level key
-  (`validate_sections` scans for it) is one "missing, but found under ..." line: the key is named only when it is in
+  for arrays, `*` for records), JSON type names, and whether every list item is affected or only some. Unknown keys,
+  unknown top-level sections and undescribed contents are sent with the field names and types inside them. Their names
+  go through `mask_field_name` (`src/stores/field_names.ts`): only words of schema keys and `EXPORT_TERMS` stay, any
+  other word becomes `?`, and an object that looks keyed by data (usernames, ids) gets `*` instead of names. This keeps
+  personal data out of public issues and stops forged reports from posting free text; to see more of a name, add its
+  words to `EXPORT_TERMS`. New content is dropped first when a report is too long. A subsection missing from its place
+  but found under another top-level key (`validate_sections` scans for it) is one "missing, but found under ..." line: the key is named only when it is in
   `FOUND_IN_VALUES` (a top-level key either layout uses), otherwise "unrecognised_section" or "top_level", plus
   whether it still fits its schema. `Schema_Report_Dialog` previews the exact payload; `send_report.ts` POSTs it
   only on "Send report". One send per upload, and the only retry is a single user-initiated one after a network error.
@@ -317,7 +331,8 @@ without the user's click and confirmation, and nothing is sent in demo mode.
   (muted for good), or closed as "completed" after the running build was made (fix not deployed yet). Any other line,
   including one a completed issue lists once a later build still reports it, goes into an open or new issue. Writes
   stay within a fixed per-request budget; lines left over are counted as `unfiled` in the response, and the app says
-  so. Below the lines, the body says which slides they skip (from `slide_sources.ts`) and how to fix them:
+  so. The body lists what couldn't be read apart from what is new, and later reports complete the contents of a new
+  field's row. Below the lines, the body says which slides they skip (from `slide_sources.ts`) and how to fix them:
   `pnpm schema:check` on a fresh export, the schema file at the last build, and `newer_layout_locations` when a
   subsection was found elsewhere. An open issue by the repo owner labelled `schema-drift` and `schema-drift-paused` is
   a kill switch. Every tracked issue, closed ones included, must fit one page of 100, or reporting fails closed.
@@ -428,8 +443,8 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 ### Data Privacy
 
 - All export parsing and analysis happens client-side (browser); the export is never uploaded
-- The only server route is the opt-in `/api/schema-report`: known field names, data types and counts only, sent after
-  explicit confirmation and published as public GitHub issues
+- The only server route is the opt-in `/api/schema-report`: field names (new ones only in known export terms), data
+  types and counts only, sent after explicit confirmation and published as public GitHub issues
 - Images from the export (profile photo, AI self, connected-platform photos, slideshow photos, post covers) load as
   plain `<img>` straight from TikTok's CDN, so their URLs never reach Vercel. Never put an export URL through
   `next/image` without `unoptimized`: the optimizer would fetch and cache it. The privacy copy promises this

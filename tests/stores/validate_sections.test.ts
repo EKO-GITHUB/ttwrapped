@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
 import { newer_layout_locations, newer_layout_owners, section_configs } from "@/stores/constants";
-import { did_subsection_fall_back, get_affected_areas, get_empty_areas, is_plain_object } from "@/stores/schema_drift";
+import { is_plain_object } from "@/stores/json_types";
+import { did_subsection_fall_back, get_affected_areas, get_empty_areas } from "@/stores/schema_drift";
 import { STAT_SLIDE_SOURCES, STAT_SLIDE_SUBSECTIONS } from "@/stores/slide_sources";
 import { validate_sections } from "@/stores/validate_sections";
 
@@ -73,17 +74,44 @@ describe("validate_sections", () => {
 
   test("reports unknown keys under a newer top-level key under the section that owns it", () => {
     const newer = to_newer_layout(create_older_export());
-    newer["Profile And Settings"]!.ProfileViews = { ProfileViewList: [] };
-    newer["Likes and Favorites"]!["Favorite Drama"] = {};
+    newer["Profile And Settings"]!.ProfileBadges = { BadgeList: [{ Date: "", Zorble: 1 }, { Date: null }] };
+    newer["Likes and Favorites"]!["Favorite Zorbles"] = {};
 
-    const { schema_issues } = validate_sections(newer);
-    assert.deepEqual(
-      schema_issues.map(({ section, kind, path }) => ({ section, kind, path })),
-      [
-        { section: "Your Activity", kind: "unknown_key", path: ["Favorite Drama"] },
-        { section: "Profile", kind: "unknown_key", path: ["ProfileViews"] },
-      ],
-    );
+    assert.deepEqual(validate_sections(newer).schema_issues, [
+      {
+        section: "Your Activity",
+        kind: "unknown_key",
+        path: ["Favorite Zorbles"],
+        under: "Likes and Favorites",
+        name: "Favorite ?",
+        count: 1,
+        expected: ["undefined"],
+        received: "object",
+        shape: { types: ["object"] },
+      },
+      {
+        section: "Profile",
+        kind: "unknown_key",
+        path: ["ProfileBadges"],
+        under: "Profile And Settings",
+        name: "ProfileBadges",
+        count: 1,
+        expected: ["undefined"],
+        received: "object",
+        shape: {
+          types: ["object"],
+          fields: {
+            BadgeList: {
+              types: ["array"],
+              items: {
+                types: ["object"],
+                fields: { "*": { types: ["string", "number", "null"] } },
+              },
+            },
+          },
+        },
+      },
+    ]);
   });
 
   test("a section is missing only when none of its subsections is anywhere", () => {
@@ -154,54 +182,61 @@ describe("validate_sections", () => {
     assert.ok(found.every((issue) => issue.fits));
   });
 
-  test("accepts the null that newer exports write for an empty shopping cart", () => {
+  test("reads null for any list or map as an empty one, since TikTok writes it when there is nothing in it", () => {
     const newer = to_newer_layout(create_older_export());
-    newer["TikTok Shop"]!["Shopping Cart List"] = { ShoppingCart: null };
+    for (const container of Object.values(newer)) {
+      for (const subsection of Object.values(container)) {
+        if (!is_plain_object(subsection)) continue;
+        for (const [key, value] of Object.entries(subsection)) {
+          if (Array.isArray(value) || key === "ChatHistory" || key === "WatchLiveMap") subsection[key] = null;
+        }
+      }
+    }
 
     const result = validate_sections(newer);
     assert.deepEqual(result.schema_issues, []);
-    assert.equal(result.tiktok_shop?.["Shopping Cart List"].ShoppingCart, null);
+    assert.deepEqual(result.ads_and_data?.["Off TikTok Activity"].OffTikTokActivityDataList, []);
+    assert.deepEqual(result.app_settings?.["Block List"].BlockList, []);
+    assert.deepEqual(result.post?.Posts.VideoList, []);
+    assert.deepEqual(result.your_activity?.["Watch History"].VideoList, []);
+    assert.deepEqual(result.direct_message?.["Direct Messages"].ChatHistory, {});
+    assert.deepEqual(result.tiktok_live?.["Watch Live History"].WatchLiveMap, {});
   });
 
-  test("accepts the null favorite effects and the missing location data some newer exports have", () => {
+  test("reads null lists inside list items and maps too, and leaves every other null alone", () => {
     const newer = to_newer_layout(create_older_export());
-    newer["Likes and Favorites"]!["Favorite Effects"] = { FavoriteEffectsList: null };
-    delete newer["Your Activity"]!["Most Recent Location Data"];
-
-    const result = validate_sections(newer);
-    assert.deepEqual(result.schema_issues, []);
-    assert.equal(result.your_activity?.["Favorite Effects"].FavoriteEffectsList, null);
-  });
-
-  test("accepts the lists newer exports write as null and the subsections some leave out", () => {
-    const newer = to_newer_layout(create_older_export());
-    const profile_and_settings = newer["Profile And Settings"]!;
-    profile_and_settings["Block List"] = {
-      ...get_object(newer, "Profile And Settings", "Block List"),
-      BlockList: null,
+    newer["TikTok Live"]!["Watch Live History"] = {
+      WatchLiveMap: { "1": { Comments: null, Questions: null, WatchTime: "", Link: "" } },
     };
-    newer.Post!.Posts = { VideoList: null };
-    newer["TikTok Shop"]!["Product Browsing History"] = { ProductBrowsingHistories: null };
-    newer["Your Activity"]!.Hashtag = { HashtagList: null };
-    delete newer["Your Activity"]!["Ad Interests"];
-    delete newer["Your Activity"]!["Activity Summary"];
+    get_list(newer, "Your Activity", "Searches", "SearchList")[0]!.SearchTerm = null;
+
+    const result = validate_sections(newer);
+    assert.deepEqual(result.tiktok_live?.["Watch Live History"].WatchLiveMap["1"]?.Comments, []);
+    assert.equal(result.tiktok_live?.["Watch Live History"].WatchLiveMap["1"]?.Questions, null);
+    assert.deepEqual(
+      result.schema_issues.map(({ kind, path, received }) => ({ kind, path, received })),
+      [{ kind: "invalid_subsection", path: ["Searches", "SearchList", "[]", "SearchTerm"], received: "null" }],
+    );
+  });
+
+  test("accepts the subsections some newer exports leave out", () => {
+    const newer = to_newer_layout(create_older_export());
+    for (const subsection of ["Ad Interests", "Activity Summary", "Most Recent Location Data"]) {
+      delete newer["Your Activity"]![subsection];
+    }
 
     const result = validate_sections(newer);
     assert.deepEqual(result.schema_issues, []);
-    assert.equal(result.app_settings?.["Block List"].BlockList, null);
-    assert.equal(result.post?.Posts.VideoList, null);
-    assert.equal(result.tiktok_shop?.["Product Browsing History"].ProductBrowsingHistories, null);
-    assert.equal(result.your_activity?.Hashtag.HashtagList, null);
     assert.equal(result.ads_and_data?.["Ad Interests"], undefined);
     assert.equal(result.your_activity?.["Activity Summary"], undefined);
   });
 
-  test("knows the fields newer exports add, except one whose name can't be a schema key", () => {
+  test("knows the fields newer exports add", () => {
     const newer = to_newer_layout(create_older_export());
     Object.assign(get_object(newer, "Profile And Settings", "Settings", "SettingsMap"), {
       "Autofill contact information": "",
       "Autofill payment information": "",
-      FamilyPairing: [{}],
+      FamilyPairing: [{ FPAccountType: "", LinkedAccountUsername: "" }],
       ScreenTime: null,
       "Who can see your following list:": "",
     });
@@ -214,10 +249,97 @@ describe("validate_sections", () => {
     }
     for (const post of get_list(newer, "Post", "Posts", "VideoList")) Object.assign(post, { NumberOfCollections: "" });
 
+    assert.deepEqual(validate_sections(newer).schema_issues, []);
+  });
+
+  test("knows the subsections newer exports add, and where they are", () => {
+    const newer = to_newer_layout(create_older_export());
+    const message = { Date: "", From: "", Content: "" };
+    const tako_messages = [
+      { Date: "", Content: { You: { Message: "" } } },
+      { Date: "", Content: { Tako: { Message: "", "Post link": [""] } } },
+    ];
+    Object.assign(newer["Direct Message"]!, {
+      AiReplySetting: { AiReplySetting: null },
+      "Group Chat": { GroupChat: { "a group": [message] } },
+      "Tako Chat History": { TakoChatHistoryList: [{ "Chat Title": "", Messages: tako_messages }] },
+    });
+    newer["Income+ Wallet"]!["Coin Purchase History"] = { CoinPurchaseHistoryList: null };
+    newer.Post!.Story = {};
+    newer["Profile And Settings"]!.ProfileViews = { ProfileViewList: [{ Date: "", Username: "" }] };
+    newer["TikTok Shop"]!.TikTokFavoriteItem = { TikTokFavoriteItemResult: { TikTokFavoriteItemList: null } };
+    Object.assign(newer["Your Activity"]!, {
+      "Ads Visit History": { AdsVisitHistoryList: [{ CreateTime: "", AdTitle: "", AdLink: "" }] },
+      "Mini Drama Watch History": {},
+      Reposts: { RepostList: [{ Date: "", Link: "" }] },
+      Stickers: { StickerList: [{ Link: "", CreationTime: "" }] },
+    });
+    Object.assign(newer["Likes and Favorites"]!, {
+      "Favorite Drama": {},
+      "Favorite Movies and TV": { FavoriteMoviesAndTVList: [] },
+      "Favorite Playlists": { FavoritePlaylistList: [] },
+    });
+
+    const result = validate_sections(newer);
+    assert.deepEqual(result.schema_issues, []);
+    assert.equal(result.direct_message?.["Group Chat"]?.GroupChat["a group"]?.length, 1);
+    assert.equal(result.profile?.ProfileViews?.ProfileViewList.length, 1);
+    assert.equal(result.your_activity?.Reposts?.RepostList.length, 1);
+  });
+
+  test("describes contents of lists and maps the schema accepts without describing them", () => {
+    const newer = to_newer_layout(create_older_export());
+    newer.Post!.Story = { StoryList: [{ Date: "", Likes: 3 }, { Date: "" }] };
+    newer["TikTok Shop"]!["Product Reviews"] = { ProductReviewHistories: [{ ReviewText: "secret" }] };
+
     const { schema_issues } = validate_sections(newer);
+    assert.deepEqual(get_affected_areas(schema_issues), []);
     assert.deepEqual(
-      schema_issues.map(({ section, kind, path }) => ({ section, kind, path })),
-      [{ section: "App Settings", kind: "unknown_key", path: ["Settings", "SettingsMap", "*"] }],
+      schema_issues.map((issue) => [issue.kind, issue.path, "shape" in issue && issue.shape]),
+      [
+        [
+          "undescribed",
+          ["Story"],
+          {
+            types: ["object"],
+            fields: {
+              StoryList: {
+                types: ["array"],
+                items: {
+                  types: ["object"],
+                  fields: { Date: { types: ["string"] }, Likes: { types: ["number", "undefined"] } },
+                },
+              },
+            },
+          },
+        ],
+        [
+          "undescribed",
+          ["Product Reviews", "ProductReviewHistories"],
+          { types: ["array"], items: { types: ["object"], fields: { ReviewText: { types: ["string"] } } } },
+        ],
+      ],
+    );
+  });
+
+  test("says whether a mismatch is in every item or only some, with every type received", () => {
+    const older = create_older_export();
+    for (const item of get_list(older, "Your Activity", "Like List", "ItemFavoriteList")) delete item.link;
+    const [first, second, third] = get_list(older, "Your Activity", "Searches", "SearchList");
+    first!.SearchTerm = null;
+    second!.SearchTerm = null;
+    third!.SearchTerm = { Text: "secret" };
+
+    assert.deepEqual(
+      validate_sections(older).schema_issues.map((issue) => {
+        assert.ok(issue.kind === "invalid_subsection");
+        return [issue.path.at(-1), issue.received, issue.share, issue.shape];
+      }),
+      [
+        ["link", "undefined", "every", undefined],
+        ["SearchTerm", "null", "some", undefined],
+        ["SearchTerm", "object", "some", { types: ["object"], fields: { Text: { types: ["string"] } } }],
+      ],
     );
   });
 

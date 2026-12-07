@@ -1,8 +1,9 @@
 import "server-only";
 import { z } from "zod";
+import { limit_shape, merge_shapes } from "@/stores/field_shape";
 import type { Section_Name, Subsection_Ref } from "@/stores/schema_drift";
 import { STAT_SLIDE_SOURCES } from "@/stores/slide_sources";
-import { render_row } from "../render_rows";
+import { render_row, render_shape_lines } from "../render_rows";
 import {
   EXPORT_LAYOUT_SLUG,
   ISSUE_SLUGS,
@@ -12,13 +13,18 @@ import {
   section_slug,
 } from "../report_constants";
 import {
+  Field_Shape_Schema,
   Found_In_Schema,
+  Item_Share_Schema,
   Json_Type_Schema,
   Missing_Section_Received_Schema,
+  New_Field_Fields,
   type Report_Item,
   Sections_Found_Schema,
   Segment_Schema,
+  type Unknown_Count,
   Unknown_Count_Schema,
+  is_new_content,
 } from "../report_wire_schema";
 import { describe_expected, fnv1a_64, resolve_path } from "../schema_walker";
 import { PRODUCTION_REPO } from "./report_config";
@@ -26,11 +32,13 @@ import { PRODUCTION_REPO } from "./report_config";
 export const MAX_ROWS = 100;
 /** As many as one report can hold, so a single report is always filed whole. */
 export const MAX_NEW_ROWS_PER_WRITE = MAX_REPORT_ITEMS;
-export const MAX_BODY_CHARS = 30000;
+/** Room for a report of the maximum size with its state; GitHub allows 65,536. */
+export const MAX_BODY_CHARS = 60000;
 export const MAX_HIDDEN_ROWS = 100;
 const MAX_BUILDS = 10;
 const ROW_TEXT_PAD_LIMIT = 100;
 const SCHEMA_FILE = "src/types/TikTok_Data_Schema.ts";
+const TERMS_FILE = "src/stores/field_names.ts";
 
 const MARKER_PATTERN = /^<!-- ttwrapped:schema-drift:v2 sections=([a-z0-9,-]{1,1000}) -->/;
 /** Issues filed before an issue could cover several sections. */
@@ -56,6 +64,8 @@ const Drift_Row_Schema = z.discriminatedUnion("kind", [
     path: Path_Schema.min(1),
     received: Json_Type_Schema,
     expected: z.string().max(100).regex(EXPECTED_PATTERN),
+    share: Item_Share_Schema.optional(),
+    shape: Field_Shape_Schema.optional(),
   }),
   z.strictObject({
     ...Row_Base,
@@ -63,9 +73,23 @@ const Drift_Row_Schema = z.discriminatedUnion("kind", [
     path: z.tuple([Segment_Schema]),
     found_in: Found_In_Schema,
     fits: z.boolean(),
+    shape: Field_Shape_Schema.optional(),
   }),
-  z.strictObject({ ...Row_Base, kind: z.literal("unknown_key"), path: Path_Schema, count_max: Unknown_Count_Schema }),
-  z.strictObject({ ...Row_Base, kind: z.literal("unknown_section"), count_max: Unknown_Count_Schema }),
+  z.strictObject({
+    ...Row_Base,
+    kind: z.literal("unknown_key"),
+    path: Path_Schema,
+    under: Found_In_Schema.optional(),
+    count_max: Unknown_Count_Schema,
+    ...New_Field_Fields,
+  }),
+  z.strictObject({ ...Row_Base, kind: z.literal("undescribed"), path: Path_Schema.min(1), shape: Field_Shape_Schema }),
+  z.strictObject({
+    ...Row_Base,
+    kind: z.literal("unknown_section"),
+    count_max: Unknown_Count_Schema,
+    ...New_Field_Fields,
+  }),
   z.strictObject({ ...Row_Base, kind: z.literal("unrecognised_export"), sections_found: Sections_Found_Schema }),
 ]);
 
@@ -100,11 +124,20 @@ export function parse_issue_slugs(body: string): string[] | null {
   return slugs && is_slug_list(slugs) ? slugs : null;
 }
 
-/** Issue titles are built from constants only: up to three section names, then how many more. */
-export function issue_title(slugs: string[]): string {
-  const names = slugs.map((slug) => section_from_slug(slug) ?? "export layout");
-  const shown = names.slice(0, 3).join(", ");
-  return names.length > 3 ? `Schema drift: ${shown} and ${names.length - 3} more` : `Schema drift: ${shown}`;
+/**
+ * Issue titles are built from constants only: up to three names of sections with something the app could not read, then
+ * how many more, and how many others only have new content. With new content alone, its sections are named.
+ */
+export function issue_title(items: Report_Item[]): string {
+  const slugs = sort_slugs(items.map(get_item_slug));
+  const unreadable = sort_slugs(items.filter((item) => !is_new_content(item)).map(get_item_slug));
+  const names = (unreadable.length ? unreadable : slugs).map((slug) => section_from_slug(slug) ?? "export layout");
+  const more = names.length > 3 ? ` and ${names.length - 3} more` : "";
+  const title = `${unreadable.length ? "Schema drift" : "New in the export"}: ${names.slice(0, 3).join(", ")}${more}`;
+
+  const new_only_count = slugs.length - names.length;
+  if (!new_only_count) return title;
+  return `${title} (new fields in ${new_only_count} other ${new_only_count === 1 ? "section" : "sections"})`;
 }
 
 /** The issue slug an item is filed under: its section's, or the export layout's for top-level findings. */
@@ -127,9 +160,11 @@ export function get_row_id(item: Report_Item): string {
     case "found_elsewhere":
       return hash_row_identity(item.kind, item.section, item.path, `${item.found_in}|${item.fits}`);
     case "unknown_key":
+      return hash_row_identity(item.kind, item.section, item.path, item.name ? `${item.under ?? ""}|${item.name}` : "");
+    case "undescribed":
       return hash_row_identity(item.kind, item.section, item.path, "");
     case "unknown_section":
-      return hash_row_identity(item.kind, EXPORT_LAYOUT_SLUG, [], "");
+      return hash_row_identity(item.kind, EXPORT_LAYOUT_SLUG, [], item.name ?? "");
     case "unrecognised_export":
       return hash_row_identity(item.kind, EXPORT_LAYOUT_SLUG, [], item.sections_found);
   }
@@ -141,16 +176,16 @@ export function get_known_row_ids(state: Drift_State | null): Set<string> {
 }
 
 /**
- * Whether `next` (merged and rendered from `previous`) shows something new: a new day, a new build or a row that
- * was not listed. Rows that only end up hidden, for lack of room or by the body limit, are not news.
+ * Whether `next` (merged and rendered from `previous`) shows something new: a new day, a new build, a row that was not
+ * listed or more of a row's contents. Rows that only end up hidden, for lack of room or by the body limit, are not news.
  */
 export function has_visible_change(previous: Drift_State | null, next: Drift_State): boolean {
   if (!previous) return true;
-  const listed_ids = new Set(previous.rows.map((row) => row.id));
+  const listed = new Map(previous.rows.map((row) => [row.id, get_row_text(row)]));
   return (
     next.last_seen !== previous.last_seen ||
     next.builds.join() !== previous.builds.join() ||
-    next.rows.some((row) => !listed_ids.has(row.id))
+    next.rows.some((row) => listed.get(row.id) !== get_row_text(row))
   );
 }
 
@@ -198,7 +233,7 @@ export function merge_state(
   return state;
 }
 
-/** Renders the body, evicting rows (single-day rows first) until it is under 30,000 characters. */
+/** Renders the body, evicting rows (single-day rows first) until it is under `MAX_BODY_CHARS`. */
 export function render_issue_document(state: Drift_State): Issue_Document {
   const current = structuredClone(state);
   let body = render_issue_body(current);
@@ -211,23 +246,23 @@ export function render_issue_document(state: Drift_State): Issue_Document {
 
 export function render_issue_body(state: Drift_State): string {
   const subject = format_subject(state.sections);
-  const rows = state.rows.map((row) => ({ row, text: render_state_row(row) }));
-  const width = Math.min(Math.max(0, ...rows.map(({ text }) => text.length)), ROW_TEXT_PAD_LIMIT);
-  const row_lines = rows.map(
-    ({ row, text }) => `${text.padEnd(width)}   [first ${row.first}, last ${row.last}, ${format_days(row.days)}]`,
-  );
+  const unreadable = state.rows.filter((row) => !is_new_content(row));
+  const new_content = state.rows.filter(is_new_content);
 
   return [
     issue_marker(state.sections),
-    `**Automated, unverified report.** Visitors' browsers found parts of their TikTok export that don't match TTWrapped's schema for ${subject}. Reports are anonymous and can be forged; reproduce with a fresh export before changing the schema. No values from any export are included; new field names are never published, only counts.`,
+    `**Automated, unverified report.** Visitors' browsers found parts of their TikTok export that don't match TTWrapped's schema for ${subject}. Reports are anonymous and can be forged; reproduce with a fresh export before changing the schema. No values from any export are included.`,
     "",
     `- First seen: ${state.first_seen} · Last seen: ${state.last_seen} · Seen on ${format_days(state.days_seen)}`,
     `- Builds: ${state.builds.join(", ")}`,
-    "",
-    "```text",
-    ...row_lines,
-    "```",
-    ...(state.hidden.length ? [format_not_shown(state.hidden.length)] : []),
+    ...render_row_block("**Couldn't be read** (the app reads these subsections and sections as empty)", unreadable),
+    ...render_row_block("**New in the export** (ignored until the schema has it)", new_content),
+    ...(new_content.length
+      ? [
+          `\`?\` stands for words that aren't known export terms (listed in \`${TERMS_FILE}\`), \`*\` for keys that look like data, such as usernames or ids.`,
+        ]
+      : []),
+    ...(state.hidden.length ? ["", format_not_shown(state.hidden.length)] : []),
     "",
     ...render_impact(state.rows),
     "",
@@ -314,21 +349,17 @@ function create_empty_state(slugs: string[], today: string): Drift_State {
 function create_row(item: Report_Item, today: string): Drift_Row {
   const base = { id: get_row_id(item), section: get_item_slug(item), first: today, last: today, days: 1 };
   switch (item.kind) {
-    case "missing_section":
-      return { ...base, kind: item.kind, received: item.received };
     case "invalid_subsection": {
       const node = resolve_path(item.section, item.path);
-      const expected = node ? describe_expected(node) : "undefined";
-      return { ...base, kind: item.kind, path: item.path, received: item.received, expected };
+      return { ...item, ...base, expected: node ? describe_expected(node) : "undefined" };
     }
-    case "found_elsewhere":
-      return { ...base, kind: item.kind, path: item.path, found_in: item.found_in, fits: item.fits };
     case "unknown_key":
-      return { ...base, kind: item.kind, path: item.path, count_max: item.count };
-    case "unknown_section":
-      return { ...base, kind: item.kind, count_max: item.count };
-    case "unrecognised_export":
-      return { ...base, kind: item.kind, sections_found: item.sections_found };
+    case "unknown_section": {
+      const { count, ...rest } = item;
+      return { ...rest, ...base, count_max: count };
+    }
+    default:
+      return { ...item, ...base };
   }
 }
 
@@ -338,11 +369,13 @@ function touch_row(row: Drift_Row, incoming: Drift_Row, today: string) {
     row.days += 1;
   }
   if ("count_max" in row && "count_max" in incoming) {
-    row.count_max = Math.max(row.count_max, incoming.count_max) as Drift_Row_Count;
+    row.count_max = Math.max(row.count_max, incoming.count_max) as Unknown_Count;
   }
+  if ("shape" in row && "shape" in incoming && row.shape && incoming.shape) {
+    row.shape = limit_shape(merge_shapes(row.shape, incoming.shape));
+  }
+  if ("share" in row && "share" in incoming && row.share !== incoming.share) row.share = "some";
 }
-
-type Drift_Row_Count = Extract<Drift_Row, { kind: "unknown_key" }>["count_max"];
 
 function evict_row(state: Drift_State, single_day_only: boolean): boolean {
   let oldest_index = -1;
@@ -364,25 +397,53 @@ function hide_row(state: Drift_State, id: string) {
   if (state.hidden.length < MAX_HIDDEN_ROWS && !state.hidden.includes(id)) state.hidden = [...state.hidden, id];
 }
 
+function render_row_block(heading: string, rows: Drift_Row[]): string[] {
+  if (!rows.length) return [];
+  const texts = rows.map(render_state_row);
+  const width = Math.min(Math.max(...texts.map((text) => text.length)), ROW_TEXT_PAD_LIMIT);
+  const lines = rows.flatMap((row, index) => [
+    `${texts[index]!.padEnd(width)}   [first ${row.first}, last ${row.last}, ${format_days(row.days)}]`,
+    ...render_row_contents(row),
+  ]);
+  return ["", heading, "```text", ...lines, "```"];
+}
+
 function render_state_row(row: Drift_Row): string {
   const item = to_report_item(row);
   if (!item) return "(unreadable row)";
   return render_row(item, row.kind === "invalid_subsection" ? row.expected : undefined);
 }
 
+function render_row_contents(row: Drift_Row): string[] {
+  const item = to_report_item(row);
+  return item ? render_shape_lines(item) : [];
+}
+
+function get_row_text(row: Drift_Row): string {
+  return [render_state_row(row), ...render_row_contents(row)].join("\n");
+}
+
 function to_report_item(row: Drift_Row): Report_Item | null {
   const section: Section_Name | null = section_from_slug(row.section);
   switch (row.kind) {
     case "missing_section":
-      return section ? { kind: row.kind, section, received: row.received } : null;
-    case "invalid_subsection":
-      return section ? { kind: row.kind, section, path: row.path, received: row.received } : null;
-    case "found_elsewhere":
-      return section ? { kind: row.kind, section, path: row.path, found_in: row.found_in, fits: row.fits } : null;
-    case "unknown_key":
-      return section ? { kind: row.kind, section, path: row.path, count: row.count_max } : null;
+      return section && { kind: row.kind, section, received: row.received };
+    case "invalid_subsection": {
+      const { kind, path, received, share, shape } = row;
+      return section && { kind, section, path, received, share, shape };
+    }
+    case "found_elsewhere": {
+      const { kind, path, found_in, fits, shape } = row;
+      return section && { kind, section, path, found_in, fits, shape };
+    }
+    case "unknown_key": {
+      const { kind, path, under, count_max, name, shape } = row;
+      return section && { kind, section, path, under, count: count_max, name, shape };
+    }
+    case "undescribed":
+      return section && { kind: row.kind, section, path: row.path, shape: row.shape };
     case "unknown_section":
-      return section ? null : { kind: row.kind, count: row.count_max };
+      return section ? null : { kind: row.kind, count: row.count_max, name: row.name, shape: row.shape };
     case "unrecognised_export":
       return section ? null : { kind: row.kind, sections_found: row.sections_found };
   }
@@ -399,7 +460,15 @@ function compare_rows(a: Drift_Row, b: Drift_Row): number {
     if (other === undefined) break;
     if (segment !== other) return segment < other ? -1 : 1;
   }
-  return a_path.length - b_path.length || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0);
+  return a_path.length - b_path.length || compare_text(a.kind, b.kind) || compare_text(get_name(a), get_name(b));
+}
+
+function get_name(row: Drift_Row): string {
+  return "name" in row ? (row.name ?? "") : "";
+}
+
+function compare_text(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /** "**Ads and data**", "**Profile** and **the export layout**", "**Comment**, **Post** and **Profile**". */
@@ -408,7 +477,7 @@ function format_subject(slugs: string[]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
 }
 
-/** What visitors miss: the slides the listed rows skip, and how the app treats the rest. */
+/** What visitors miss: the slides the listed rows skip. */
 function render_impact(rows: Drift_Row[]): string[] {
   const skipped = STAT_SLIDE_SOURCES.filter((slide) =>
     slide.depends_on.some((ref) => rows.some((row) => does_row_skip(row, ref))),
@@ -416,7 +485,6 @@ function render_impact(rows: Drift_Row[]): string[] {
   return [
     "**Impact**",
     `- Slides skipped: ${skipped.length ? skipped.map((slide) => slide.label).join(", ") : "none"}`,
-    "- A subsection with a missing or mistyped line above is read as empty, as is a missing section; unrecognised fields and sections are ignored.",
   ];
 }
 
@@ -432,11 +500,28 @@ function render_fix_steps(state: Drift_State): string[] {
   const build = state.builds.at(-1);
   const schema =
     build && build !== "dev" ? `https://github.com/${PRODUCTION_REPO}/blob/${build}/${SCHEMA_FILE}` : SCHEMA_FILE;
+  const { rows } = state;
+  const has_missing_field = rows.some((row) => row.kind === "invalid_subsection" && row.received === "undefined");
+  const has_new_field = rows.some((row) => row.kind === "unknown_key" && row.name);
+
   return [
     "**To fix**",
-    "- Reproduce: put a fresh TikTok export in `schema_samples/` and run `pnpm schema:check`.",
+    "- Reproduce: put a fresh TikTok export in `schema_samples/` and run `pnpm schema:check`, which prints the same lines.",
     `- Schema as of the last build: ${schema}`,
-    ...(state.rows.some((row) => row.kind === "found_elsewhere")
+    ...(has_missing_field
+      ? [
+          "- Got missing: look for a new field next to it first. Missing in every item usually means TikTok renamed or moved it, so read the new field; make it `.optional()` only if nothing replaced it.",
+        ]
+      : []),
+    ...(has_new_field
+      ? [
+          "- New fields: add them to the schema with the contents listed, as `.optional()` because older exports don't have them. One listed as (under ...) also needs that place in `newer_layout_locations` in `src/stores/constants.ts`.",
+        ]
+      : []),
+    ...(rows.some((row) => row.kind === "undescribed")
+      ? ["- Contents not in the schema yet: replace the placeholder schema with the contents listed."]
+      : []),
+    ...(rows.some((row) => row.kind === "found_elsewhere")
       ? [
           "- Found elsewhere: if TikTok moved it, add the place to `newer_layout_locations` in `src/stores/constants.ts`; if its format differs, update the schema too.",
         ]

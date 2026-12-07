@@ -413,7 +413,10 @@ describe("process_report against a fake GitHub", () => {
       issues: [{ section: "ads-and-data", sections: slugs, url: `https://github.com/${REPO}/issues/1` }],
     });
     assert.equal(fake.issues.length, 1);
-    assert.equal(issue_at(0).title, "Schema drift: Ads and data, App Settings, Comment and 3 more");
+    assert.equal(
+      issue_at(0).title,
+      "Schema drift: Ads and data, App Settings, Comment and 2 more (new fields in 1 other section)",
+    );
     assert.equal(decode_state(issue_at(0).body, slugs)?.rows.length, items.length);
   });
 
