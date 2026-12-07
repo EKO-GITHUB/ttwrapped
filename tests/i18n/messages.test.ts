@@ -89,6 +89,13 @@ describe("languages", () => {
     assert.equal(localize_path("de", "/#privacy"), "/de#privacy");
   });
 
+  test("have their own pictures on the home page", () => {
+    const pictures = ["card.webp", "feed.webp", "hours.webp", "likes.webp", "video_age.webp"];
+    for (const language of LANGUAGE_CODES) {
+      assert.deepEqual(readdirSync(`public/story_preview/${language}`).sort(), pictures, language);
+    }
+  });
+
   test("are found in the order of the visitor's settings", () => {
     assert.equal(find_language(["nl-NL", "de-AT", "en"]), "de");
     assert.equal(find_language(["tl"]), "fil");

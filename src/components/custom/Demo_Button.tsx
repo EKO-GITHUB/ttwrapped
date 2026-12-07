@@ -17,7 +17,7 @@ const PICTURES = [
 ];
 
 export default function Demo_Button() {
-  const { t } = useTexts();
+  const { t, language } = useTexts();
   const is_loading = useData_store((state) => state.is_loading);
   const load_demo_data = useData_store((state) => state.load_demo_data);
 
@@ -36,7 +36,7 @@ export default function Demo_Button() {
         {PICTURES.map(({ name, is_extra }) => (
           <Image
             key={name}
-            src={`/story_preview/${name}.webp`}
+            src={`/story_preview/${language}/${name}.webp`}
             alt=""
             width={480}
             height={693}
