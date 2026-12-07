@@ -17,8 +17,8 @@ export function Story_Method({ stats, slide_ids }: { stats: Story_Stats; slide_i
   const covered = period.source === "watch" ? "watch history covers" : "likes, saves, comments and messages cover";
 
   return (
-    <details className="rounded-2xl border-3 border-[#232158] bg-white">
-      <summary className="flex min-h-12 cursor-pointer items-center rounded-2xl px-5 font-bold outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#232158] focus-visible:outline-solid">
+    <details className="rounded-2xl border-3 border-black bg-white">
+      <summary className="flex min-h-12 cursor-pointer items-center rounded-2xl px-5 font-bold outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-black focus-visible:outline-solid">
         How these numbers are made
       </summary>
       <div className="grid max-w-[65ch] gap-3 px-5 pb-5">

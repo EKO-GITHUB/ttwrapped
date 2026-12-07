@@ -58,9 +58,9 @@ const KEY_HINT = " Press Space to pause, and the arrow keys to move.";
 
 /** Two rings, so the focus is visible on every ground. */
 const focus_ring =
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-white focus-visible:shadow-[0_0_0_7px_#232158]";
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-white focus-visible:shadow-[0_0_0_7px_#000]";
 const zone_focus_ring =
-  "outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-solid focus-visible:outline-white focus-visible:shadow-[inset_0_0_0_7px_#232158]";
+  "outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-solid focus-visible:outline-white focus-visible:shadow-[inset_0_0_0_7px_#000]";
 
 /**
  * Text of the story grows with the browser's text size, but only by a third: a slide is one screen. `--spacing` is the

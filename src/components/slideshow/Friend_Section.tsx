@@ -20,7 +20,7 @@ export function Friend_Section({ stats, character }: { stats: Story_Stats; chara
   return (
     <section
       aria-labelledby="friend-heading"
-      className="grid gap-4 rounded-2xl border-3 border-[#232158] bg-white p-5"
+      className="grid gap-4 rounded-2xl border-3 border-black bg-white p-5"
     >
       <h2
         id="friend-heading"
@@ -74,7 +74,7 @@ function Comparison({ own, friend }: { own: Friend_Numbers; friend: Friend_Numbe
         {rows.map(({ label, mine, theirs }) => (
           <tr
             key={label}
-            className="border-t-2 border-[#232158]/15 align-top"
+            className="border-t-2 border-black/15 align-top"
           >
             <th
               scope="row"
@@ -145,7 +145,7 @@ function Send_Link({
             type="checkbox"
             checked={has_how_much}
             onChange={(event) => set_has_how_much(event.target.checked)}
-            className="size-5 shrink-0 accent-[#232158]"
+            className="size-5 shrink-0 accent-black"
           />
           Say how much I watch
         </label>

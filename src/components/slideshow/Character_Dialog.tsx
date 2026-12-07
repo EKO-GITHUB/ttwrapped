@@ -47,7 +47,7 @@ export function Character_Dialog({ is_open, characters, character, stats, on_clo
                   type="button"
                   aria-pressed={id === character}
                   onClick={() => handle_pick(id)}
-                  className="flex w-full cursor-pointer items-center gap-4 rounded-xl border-2 border-border p-3 text-left outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-[#232158] aria-pressed:bg-[#FFE0BD]"
+                  className="flex w-full cursor-pointer items-center gap-4 rounded-xl border-2 border-border p-3 text-left outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-black aria-pressed:bg-[#FFE0BD]"
                 >
                   <img
                     src={get_art_url(CHARACTERS[id].art)}

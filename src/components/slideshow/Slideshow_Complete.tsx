@@ -20,7 +20,6 @@ import {
 } from "@/components/slideshow/story_images";
 import { useCharacter_Art } from "@/components/slideshow/useCharacter_Art";
 import { useImage_Context, useStory_Image } from "@/components/slideshow/useStory_Image";
-import { londrina } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { CARD_NAMES, Card_Kind } from "@/stores/story/card_facts";
 import { Story_Stats } from "@/stores/story/story_types";
@@ -51,7 +50,7 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
 
   return (
     <div
-      className="-mb-16 grow px-4 py-8 text-[#232158] sm:py-12"
+      className="-mb-16 grow px-4 py-8 text-black sm:py-12"
       style={{ backgroundColor: PALETTE.sky }}
     >
       <div className="mx-auto grid max-w-[60rem] gap-10">
@@ -64,8 +63,7 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
               ref={heading_ref}
               id="cards-heading"
               tabIndex={-1}
-              className="text-5xl leading-none font-black outline-none sm:text-6xl"
-              style={{ fontFamily: londrina.style.fontFamily }}
+              className="text-5xl leading-none font-black font-stretch-condensed outline-none sm:text-6xl"
             >
               {get_heading(is_demo_mode, was_story_closed, card_kinds.length)}
             </h1>
@@ -193,10 +191,10 @@ function Share_Card({
       <button
         type="button"
         onClick={on_open}
-        className="group grid cursor-pointer gap-2 rounded-2xl outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#232158] focus-visible:outline-solid"
+        className="group grid cursor-pointer gap-2 rounded-2xl outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-black focus-visible:outline-solid"
       >
         <span
-          className="block aspect-[9/16] overflow-hidden rounded-2xl border-3 border-[#232158] transition-transform group-hover:-rotate-1 motion-reduce:transition-none motion-reduce:group-hover:rotate-0"
+          className="block aspect-[9/16] overflow-hidden rounded-2xl border-3 border-black transition-transform group-hover:-rotate-1 motion-reduce:transition-none motion-reduce:group-hover:rotate-0"
           style={{ backgroundColor: PALETTE.pink }}
         >
           {image && (

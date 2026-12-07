@@ -1,6 +1,5 @@
 import { Story_Button } from "@/components/slideshow/Story_Button";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
-import { londrina } from "@/lib/fonts";
 import { pluralize } from "@/lib/format";
 import { Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
@@ -22,14 +21,11 @@ export function Slideshow_Validation_Error({ stats, affected_areas, empty_areas 
 
   return (
     <div
-      className="-mb-16 flex grow flex-col items-center justify-center px-4 py-12 text-[#232158]"
+      className="-mb-16 flex grow flex-col items-center justify-center px-4 py-12 text-black"
       style={{ backgroundColor: PALETTE.sky }}
     >
       <div className="grid w-full max-w-lg justify-items-start gap-5">
-        <h1
-          className="text-4xl leading-none font-black text-balance sm:text-5xl"
-          style={{ fontFamily: londrina.style.fontFamily }}
-        >
+        <h1 className="text-4xl leading-none font-black text-balance font-stretch-condensed sm:text-5xl">
           {is_too_small ? "There isn't enough in this file for a story" : "This file can't be turned into a story"}
         </h1>
 
@@ -90,7 +86,7 @@ function Area_List({ title, areas }: { title: string; areas: string[] }) {
         {areas.map((area) => (
           <li
             key={area}
-            className="rounded-full border-2 border-[#232158] bg-white px-3 py-1 font-semibold"
+            className="rounded-full border-2 border-black bg-white px-3 py-1 font-semibold"
           >
             {area}
           </li>

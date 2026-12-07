@@ -173,7 +173,7 @@ function useView(load: () => Promise<{ default: ComponentType }>, is_shown: bool
 function Story_Placeholder() {
   return (
     <div className="h-[100dvh]">
-      <div className="fixed inset-0 z-[60] bg-[#FFE03A] story-frame:bg-[#232158]" />
+      <div className="fixed inset-0 z-[60] bg-[#FFE03A] story-frame:bg-black" />
     </div>
   );
 }

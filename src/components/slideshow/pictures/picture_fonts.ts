@@ -1,4 +1,4 @@
-import { londrina, tiktok_sans } from "@/lib/fonts";
+import { tiktok_sans } from "@/lib/fonts";
 
 const TEXT_WEIGHTS = [500, 600, 800];
 
@@ -7,7 +7,7 @@ export function get_text_font(size: number, weight: number) {
 }
 
 export function get_headline_font(size: number) {
-  return `900 ${size}px ${londrina.style.fontFamily}`;
+  return `900 condensed ${size}px ${tiktok_sans.style.fontFamily}`;
 }
 
 /** A canvas doesn't wait for fonts or draw again when they arrive. */

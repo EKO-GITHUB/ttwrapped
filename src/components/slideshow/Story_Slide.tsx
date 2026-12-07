@@ -7,7 +7,6 @@ import { PALETTE } from "@/components/slideshow/pictures/palette";
 import { Slide_Definition } from "@/components/slideshow/slide_registry";
 import { Story_Layout, fit_headline, useStory_Layout } from "@/components/slideshow/useStory_Layout";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
-import { londrina } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { Slide_Id } from "@/stores/slide_sources";
 import { keep_numbers_together } from "@/stores/story/story_text";
@@ -360,9 +359,8 @@ function Headline({
     <h2
       ref={ref}
       key={font_state}
-      className={cn("w-max pb-[0.06em] leading-[1.06] font-black whitespace-nowrap", className)}
+      className={cn("w-max pb-[0.06em] leading-[1.06] font-black whitespace-nowrap font-stretch-condensed", className)}
       style={{
-        fontFamily: londrina.style.fontFamily,
         fontSize: `min(${fitted}px, ${max_size / 16} * var(--rem) * var(--unit))`,
       }}
     >

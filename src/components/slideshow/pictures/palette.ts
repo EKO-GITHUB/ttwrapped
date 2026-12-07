@@ -1,6 +1,6 @@
 /** Pink, aqua and white come from the logo. No orange, and no beige. */
 export const PALETTE = {
-  ink: "#232158",
+  ink: "#000000",
   paper: "#FFFFFF",
   yellow: "#FFE03A",
   lime: "#B8EC5A",
@@ -14,7 +14,7 @@ export const PALETTE = {
   teal: "#2FCBA6",
   mint: "#DDF7E6",
   frost: "#EDF1FF",
-  window_off: "#6F78E0",
+  window_off: "#5A6BF2",
   tile: "#E0407F",
 } as const;
 

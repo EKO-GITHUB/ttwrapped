@@ -103,7 +103,7 @@ function Card_Switch({
         aria-hidden="true"
         className={cn(
           "grid size-6 shrink-0 place-items-center rounded-md border-2",
-          is_on ? "border-[#232158] bg-[#232158] text-white" : "border-input",
+          is_on ? "border-black bg-black text-white" : "border-input",
         )}
       >
         {is_on && <Check className="size-4" />}
