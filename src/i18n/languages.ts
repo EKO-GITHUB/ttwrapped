@@ -1,28 +1,28 @@
 /**
- * The languages of the site, by number of speakers. The key is the address ("/de"; English has none) and what search
- * engines are told. All of them write digits as 0 to 9, which the headline font has.
+ * The languages of the site, in the order people look for theirs: by alphabet, then by script. The key is the address ("/de";
+ * English has none) and what search engines are told. All of them write digits as 0 to 9, which the headline font has.
  */
 export const LANGUAGES = {
   en: { name: "English", locale: "en-US", direction: "ltr" },
-  zh: { name: "简体中文", locale: "zh-Hans", direction: "ltr" },
-  hi: { name: "हिन्दी", locale: "hi-u-nu-latn", direction: "ltr" },
-  es: { name: "Español", locale: "es-419", direction: "ltr" },
-  ar: { name: "العربية", locale: "ar-u-nu-latn", direction: "rtl" },
-  fr: { name: "Français", locale: "fr", direction: "ltr" },
-  bn: { name: "বাংলা", locale: "bn-u-nu-latn", direction: "ltr" },
-  pt: { name: "Português", locale: "pt-BR", direction: "ltr" },
   id: { name: "Bahasa Indonesia", locale: "id", direction: "ltr" },
-  ur: { name: "اردو", locale: "ur-u-nu-latn", direction: "rtl" },
-  ru: { name: "Русский", locale: "ru", direction: "ltr" },
   de: { name: "Deutsch", locale: "de", direction: "ltr" },
-  ja: { name: "日本語", locale: "ja", direction: "ltr" },
-  mr: { name: "मराठी", locale: "mr-u-nu-latn", direction: "ltr" },
-  vi: { name: "Tiếng Việt", locale: "vi", direction: "ltr" },
-  te: { name: "తెలుగు", locale: "te-u-nu-latn", direction: "ltr" },
-  sw: { name: "Kiswahili", locale: "sw", direction: "ltr" },
-  ha: { name: "Hausa", locale: "ha", direction: "ltr" },
-  tr: { name: "Türkçe", locale: "tr", direction: "ltr" },
+  es: { name: "Español", locale: "es-419", direction: "ltr" },
   fil: { name: "Filipino", locale: "fil", direction: "ltr" },
+  fr: { name: "Français", locale: "fr", direction: "ltr" },
+  ha: { name: "Hausa", locale: "ha", direction: "ltr" },
+  sw: { name: "Kiswahili", locale: "sw", direction: "ltr" },
+  pt: { name: "Português", locale: "pt-BR", direction: "ltr" },
+  vi: { name: "Tiếng Việt", locale: "vi", direction: "ltr" },
+  tr: { name: "Türkçe", locale: "tr", direction: "ltr" },
+  ru: { name: "Русский", locale: "ru", direction: "ltr" },
+  ar: { name: "العربية", locale: "ar-u-nu-latn", direction: "rtl" },
+  ur: { name: "اردو", locale: "ur-u-nu-latn", direction: "rtl" },
+  hi: { name: "हिन्दी", locale: "hi-u-nu-latn", direction: "ltr" },
+  mr: { name: "मराठी", locale: "mr-u-nu-latn", direction: "ltr" },
+  bn: { name: "বাংলা", locale: "bn-u-nu-latn", direction: "ltr" },
+  te: { name: "తెలుగు", locale: "te-u-nu-latn", direction: "ltr" },
+  ja: { name: "日本語", locale: "ja", direction: "ltr" },
+  zh: { name: "简体中文", locale: "zh-Hans", direction: "ltr" },
 } as const satisfies Record<string, { name: string; locale: string; direction: "ltr" | "rtl" }>;
 
 /**
