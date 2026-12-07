@@ -37,7 +37,7 @@ export default function Data_Section_Card({
     <AccordionItem
       value={value}
       id={id}
-      className={cn("overflow-hidden rounded-xl border border-border bg-card", id && "scroll-mt-4")}
+      className={cn("overflow-hidden rounded-xl border border-border bg-card last:border-b", id && "scroll-mt-4")}
     >
       <AccordionTrigger
         heading_level={2}
