@@ -57,14 +57,23 @@ export function Story_Slide({
 }: Story_Slide_Props) {
   const text_ref = useRef<HTMLDivElement>(null);
   const slot_ref = useRef<HTMLDivElement>(null);
+  const note_ref = useRef<HTMLParagraphElement>(null);
   const prefers_reduced_motion = useReduced_Motion();
   const [is_still_from_start] = useState(starts_still);
   const [was_paused, set_was_paused] = useState(starts_still);
-  const { layout, has_room_for_picture } = useStory_Layout(frame_ref, text_ref, slot_ref, definition.box_padding);
+  const { layout, has_room_for_picture } = useStory_Layout(
+    frame_ref,
+    text_ref,
+    slot_ref,
+    definition.box_padding,
+    note_ref,
+  );
 
   if (is_paused && !was_paused) set_was_paused(true);
 
   const is_age = id === "age";
+  // The one about time says that it is an estimate.
+  const has_note_made_way = id !== "time" && layout !== null && !layout.has_room_for_note;
   const is_sideways = layout?.is_sideways ?? false;
   const is_overlay = definition.layout === "overlay" && !is_sideways;
   const is_text_on_picture = has_room_for_picture && !is_sideways;
@@ -182,15 +191,18 @@ export function Story_Slide({
             {headline_block}
           </div>
         )}
-        <div>
+        <div className="relative">
           {below_block}
           {copy.note && (
             <p
-              className={cn("pt-1.5 text-pretty", get_fade(shows_all_text, "delay-[1800ms]"))}
-              style={{
-                fontSize: NOTE_SIZE,
-                visibility: has_room_for_picture || id === "time" ? undefined : "hidden",
-              }}
+              ref={note_ref}
+              data-made-way={has_note_made_way}
+              className={cn(
+                "pt-1.5 text-pretty",
+                has_note_made_way && "invisible absolute inset-x-0 bottom-0",
+                get_fade(shows_all_text, "delay-[1800ms]"),
+              )}
+              style={{ fontSize: NOTE_SIZE }}
             >
               <Slide_Words text={copy.note} />
             </p>

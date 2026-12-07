@@ -325,8 +325,9 @@ something changes. The same function draws the slide, the tile in the finish vie
   through an `aria-live` region. Dialogs without a trigger need `useReturn_Focus`
 - On screens at least 768 px wide and 640 px tall (the `story-frame` variant) the story is a centered 9:16 frame. A phone
   on its side has the text on the left and the picture on the right (`is_sideways`)
-- Sizes inside the frame use `--rem`, which follows the browser's text size up to 21 px. The picture gives way when the
-  text needs the room, then the text scrolls (`has_to_scroll`). Try new texts at 360×640 and with a large text size
+- Sizes inside the frame use `--rem`, which follows the browser's text size up to 21 px. When the text needs the room, the
+  picture's note gives way first, then the picture, then the text scrolls (`has_to_scroll`). Try new texts at 360×640 and
+  with a large text size
 
 **Comparing with a friend** (`friend_numbers.ts`, `Friend_Section.tsx`): a link holds a few rounded numbers after the "#",
 which browsers never send to a server. `TTWrapped.tsx` reads them and takes them out of the address, and `Site_Analytics`

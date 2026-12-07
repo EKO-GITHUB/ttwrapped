@@ -14,15 +14,19 @@ import {
 import { PALETTE } from "./palette";
 import { get_text_font } from "./picture_fonts";
 
+/** From one field to the next, in sizes of the labels: closer together, the labels would run over the edges. */
+const MIN_PITCH = 2.1;
+
 /** Search fields with the terms blacked out. A bar shows on how many days, not how long the term is. */
 export const draw_searches = follow_reading_direction((ctx, { box, stats, labels, t, variant, terms, unit }) => {
-  const searches = stats.searches?.top ?? [];
+  const label_size = get_label_size(unit);
+  const most_that_fit = variant === "tile" ? Infinity : Math.max(1, Math.floor(box.h / (label_size * MIN_PITCH)));
+  const searches = (stats.searches?.top ?? []).slice(0, most_that_fit);
   const most = searches[0]?.days ?? 1;
   const outline = get_outline_width(box.w);
   const pitch = Math.min(box.h / searches.length, box.w * 0.22);
   const height = pitch * 0.72;
   const first_top = box.y + (box.h - pitch * searches.length) / 2 + (pitch - height) / 2;
-  const label_size = get_label_size(unit);
   const label_room = variant === "tile" ? 0 : measure_labels(ctx, labels, label_size) + label_size;
 
   for (const [index, { days }] of searches.entries()) {

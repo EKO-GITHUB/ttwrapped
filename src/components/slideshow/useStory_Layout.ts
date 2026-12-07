@@ -13,11 +13,15 @@ export type Story_Layout = {
   is_sideways: boolean;
   /** The text needs more than the frame, for example because the browser's text size is large. */
   has_to_scroll: boolean;
+  /** The line that explains the picture. It makes way first, so a small screen still has the picture. */
+  has_room_for_note: boolean;
 };
 
 const FONT_WAIT = 1000;
 /** A picture lower than this would only be a smudge between the lines. */
-const MIN_PICTURE_HEIGHT = 120;
+const MIN_PICTURE_HEIGHT = 64;
+/** Below this, the picture gets the room of its note too. */
+const MIN_HEIGHT_WITH_NOTE = 120;
 /** Progress bar and buttons, then the edge below. */
 const SIDEWAYS_MARGIN = { top: 72, bottom: 16 };
 
@@ -27,6 +31,7 @@ export function useStory_Layout(
   text_ref: RefObject<HTMLElement | null>,
   slot_ref: RefObject<HTMLElement | null>,
   box_padding: number,
+  note_ref?: RefObject<HTMLElement | null>,
 ) {
   const [layout, set_layout] = useState<Story_Layout | null>(null);
   const is_sideways = layout?.is_sideways;
@@ -45,6 +50,10 @@ export function useStory_Layout(
       const is_sideways = frame.width > frame.height * 1.25;
       const w = is_sideways ? frame.width / 2 : frame.width;
       const { top, bottom } = SIDEWAYS_MARGIN;
+      const overflow = text_element.scrollHeight - text_element.clientHeight;
+      const note = note_ref?.current;
+      // A note that made way is still there to be measured, but takes no room.
+      const free_beside_note = slot.height - overflow - (note?.dataset.madeWay === "true" ? note.offsetHeight : 0);
       const next: Story_Layout = {
         frame: { w, h: frame.height },
         box: is_sideways
@@ -52,7 +61,8 @@ export function useStory_Layout(
           : { x, y: slot.top - frame.top + text_element.scrollTop, w: w - x * 2, h: slot.height },
         unit,
         is_sideways,
-        has_to_scroll: text_element.scrollHeight > text_element.clientHeight + 1,
+        has_to_scroll: overflow > 1,
+        has_room_for_note: is_sideways || free_beside_note >= MIN_HEIGHT_WITH_NOTE,
       };
       set_layout((previous) => (previous && is_same_layout(previous, next) ? previous : next));
     };
@@ -62,7 +72,7 @@ export function useStory_Layout(
     for (const element of [frame_element, slot_element, ...text_element.children]) observer.observe(element);
     return () => observer.disconnect();
     // Turning the phone moves the text around, so the slot is another element then.
-  }, [frame_ref, text_ref, slot_ref, box_padding, is_sideways]);
+  }, [frame_ref, text_ref, slot_ref, box_padding, note_ref, is_sideways]);
 
   const has_room_for_picture =
     layout !== null && layout.box.h >= MIN_PICTURE_HEIGHT && (layout.is_sideways || !layout.has_to_scroll);
@@ -113,6 +123,7 @@ function is_same_layout(a: Story_Layout, b: Story_Layout) {
     a.box.x === b.box.x &&
     a.box.y === b.box.y &&
     a.box.h === b.box.h &&
-    a.has_to_scroll === b.has_to_scroll
+    a.has_to_scroll === b.has_to_scroll &&
+    a.has_room_for_note === b.has_room_for_note
   );
 }
