@@ -130,6 +130,7 @@ const SECTIONS: Section[] = [
 function Sections() {
   const { open_sections, set_open_sections } = useDashboard_View();
   const absent = useData_store(useShallow((state) => SECTIONS.filter(({ reads }) => is_absent(reads, state))));
+  const has_unknown_files = useData_store((state) => state.has_unknown_files);
 
   return (
     <>
@@ -141,7 +142,8 @@ function Sections() {
       >
         {SECTIONS.map((section) => !absent.includes(section) && <section.Section key={section.name} />)}
       </Accordion>
-      {absent.length > 0 && (
+      {/* Files nobody could tell apart may well have these; the notice at the top says so. */}
+      {absent.length > 0 && !has_unknown_files && (
         <p className="text-sm text-muted-foreground">
           {t("watching.nothing_on", { sections: format_list(absent.map(({ name }) => t(name))) })}
         </p>
