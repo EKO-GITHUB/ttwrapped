@@ -132,7 +132,9 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
   const is_paused = pause_state !== "running";
   const is_stopped =
     is_paused || is_pressed || is_tab_hidden || is_waiting || open_dialog !== null || font_state === "waiting";
-  const duration = get_duration(copy, is_revealed ? private_texts : []) + (is_choice ? CHOICE_TIME : 0);
+  // The bars' names are as much to read as the title itself. Other pictures can be understood without theirs.
+  const more_texts = id === "title" ? copy.labels : is_revealed ? private_texts : [];
+  const duration = get_duration(copy, more_texts) + (is_choice ? CHOICE_TIME : 0);
   const definition = SLIDE_REGISTRY[id];
   const colors = get_colors(definition.controls, definition.ground);
 
@@ -724,8 +726,8 @@ function read_question_aloud() {
   return t("player.question", { kicker, question });
 }
 
-function get_duration(copy: Slide_Copy, private_texts: string[]) {
-  const reading_time = (count_words(copy, private_texts) / WORDS_PER_SECOND) * 1000 + TAKE_IN_TIME;
+function get_duration(copy: Slide_Copy, more_texts?: string[]) {
+  const reading_time = (count_words(copy, more_texts) / WORDS_PER_SECOND) * 1000 + TAKE_IN_TIME;
   return PICTURE_TIME + Math.max(MIN_READING_TIME, reading_time);
 }
 
