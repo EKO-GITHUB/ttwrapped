@@ -32,6 +32,7 @@ export const initial_state: App_State = {
   your_activity_is_valid: false,
   schema_issues: [],
   export_format: "json",
+  has_unknown_files: false,
   watch_gaps: [],
   schema_report_status: "idle",
   schema_report_result: null,

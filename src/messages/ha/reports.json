@@ -6,6 +6,8 @@
   "notice_reason_json": "Wataƙila saboda TikTok ya sauya tsarin fayil ɗinsa ne. Ana nuna sauran komai kamar yadda aka saba.",
   "notice_reason_txt": "Fayilolin TXT na TikTok sun fi fayil ɗinsa na JSON wuyar karantawa. Don ganin waɗannan ɓangarori ma, ku sake neman bayananku a JSON. Ana nuna sauran komai kamar yadda aka saba.",
   "notice_reason_mixed": "Ko dai TikTok ya sauya tsarin fayil ɗinsa, ko kuma sun fito ne daga fayil na TXT, wanda ya fi na JSON wuyar karantawa. Ana nuna sauran komai kamar yadda aka saba.",
+  "notice_translated_title": "TTWrapped ya iya karanta wasu fayilolinku ne kawai",
+  "notice_translated_text": "TikTok yana fassara fayilolinsa na TXT. TTWrapped yana gane tarihin kallo da hirarraki a kowane harshe, amma ba ya iya bambance sauran fayilolin. Shi ya sa babu likes, comments, bincike da sauran komai. Don ganinsu ma, ku sake neman bayananku a JSON.",
   "notice_unreadable_list": "Ba sa cikin Wrapped ɗinku; a dashboard kuma babu su, ko babu komai a cikinsu, ko sifili ne:",
   "notice_in_part_list": "An karanta wani ɓangare kawai, don haka wasu abubuwa ko bayanai ba sa nan:",
   "open_report": "Sanar da mai shirya app",

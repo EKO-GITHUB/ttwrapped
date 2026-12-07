@@ -18,6 +18,9 @@ describe("get_txt_subsection", () => {
       "Watch History_2.txt",
       "Watch History copy.txt",
       "Watch History - Copy (2).txt",
+      "Watch History (no UTC).txt",
+      "Watch History - 2026.txt",
+      "Watch History 2.txt",
       "Browsing History.txt",
       "Kijkgeschiedenis.txt",
     ]) {

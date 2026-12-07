@@ -38,7 +38,7 @@
   "usage_title": "使用指南",
   "usage_intro": "欢迎使用 TTWrapped！这份指南会帮助你充分了解自己的 TikTok 数据，同时负责任地使用我们的服务。",
   "usage_formats_title": "支持的文件格式",
-  "usage_formats_choose_json": "<strong>请求数据时，如果可以，请选择 JSON。</strong>TikTok 会把 TXT 文件翻译成你账号的语言，而 TTWrapped 只能读取英语和荷兰语的 TXT 文件。JSON 适用于所有语言。",
+  "usage_formats_choose_json": "<strong>请求数据时，如果可以，请选择 JSON。</strong>TikTok 会把 TXT 文件翻译成你账号的语言，而 TTWrapped 只能完整读取英语和荷兰语的 TXT 文件，其他语言的只能读到观看历史和聊天。JSON 适用于所有语言。",
   "usage_formats_lead": "TTWrapped 支持：",
   "usage_formats_zip": "<strong>ZIP 文件（{extension}）</strong>：你从 TikTok 下载的压缩包，其中的数据为 JSON 或 TXT 格式。不需要解压",
   "usage_formats_json": "<strong>JSON 文件（{extension}）</strong>：该压缩包里包含你全部数据的文件",

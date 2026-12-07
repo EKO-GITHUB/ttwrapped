@@ -41,7 +41,7 @@
   "usage_title": "Panduan Penggunaan",
   "usage_intro": "Selamat datang di TTWrapped! Panduan ini membantu kamu mendapatkan hasil maksimal dari analisis data TikTok kamu sambil memakai layanan kami secara bertanggung jawab.",
   "usage_formats_title": "Format file yang didukung",
-  "usage_formats_choose_json": "<strong>Kalau bisa, pilih JSON saat meminta data kamu.</strong> TikTok menerjemahkan file TXT-nya ke bahasa akun kamu, dan TTWrapped hanya bisa membaca yang berbahasa Inggris dan Belanda. JSON bisa dipakai dalam semua bahasa.",
+  "usage_formats_choose_json": "<strong>Kalau bisa, pilih JSON saat meminta data kamu.</strong> TikTok menerjemahkan file TXT-nya ke bahasa akun kamu, dan TTWrapped hanya bisa membaca semuanya dalam bahasa Inggris dan Belanda. Dalam bahasa lain, yang ditemukan adalah riwayat tontonan dan chat kamu. JSON bisa dipakai dalam semua bahasa.",
   "usage_formats_lead": "TTWrapped menerima:",
   "usage_formats_zip": "<strong>File ZIP ({extension})</strong> - Arsip yang kamu unduh dari TikTok, berisi data kamu dalam format JSON atau TXT. Tidak perlu diekstrak",
   "usage_formats_json": "<strong>File JSON ({extension})</strong> - File berisi semua data kamu dari dalam arsip itu",

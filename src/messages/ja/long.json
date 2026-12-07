@@ -38,7 +38,7 @@
   "usage_title": "利用ガイドライン",
   "usage_intro": "TTWrappedへようこそ！このガイドラインでは、TikTokのデータ分析を存分に楽しみながら、責任をもってサービスを利用するためのポイントを紹介します。",
   "usage_formats_title": "対応しているファイル形式",
-  "usage_formats_choose_json": "<strong>データをリクエストするときは、できるだけJSONを選んでください。</strong>TikTokのTXTファイルはアカウントの言語に翻訳されますが、TTWrappedが読み込めるのは英語とオランダ語だけです。JSONならどの言語でも使えます。",
+  "usage_formats_choose_json": "<strong>データをリクエストするときは、できるだけJSONを選んでください。</strong>TikTokのTXTファイルはアカウントの言語に翻訳されますが、TTWrappedがすべて読み込めるのは英語とオランダ語だけです。ほかの言語では、視聴履歴とチャットを読み込みます。JSONならどの言語でも使えます。",
   "usage_formats_lead": "TTWrappedで使えるファイル：",
   "usage_formats_zip": "<strong>ZIPファイル（{extension}）</strong> - TikTokからダウンロードするアーカイブで、データはJSON形式またはTXT形式で入っています。解凍する必要はありません",
   "usage_formats_json": "<strong>JSONファイル（{extension}）</strong> - そのアーカイブの中にある、すべてのデータが入ったファイル",

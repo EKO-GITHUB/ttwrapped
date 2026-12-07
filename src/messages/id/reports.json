@@ -6,6 +6,8 @@
   "notice_reason_json": "Kemungkinan karena TikTok mengubah format ekspornya. Yang lainnya tetap ditampilkan seperti biasa.",
   "notice_reason_txt": "File TXT dari TikTok lebih sulit dibaca daripada file JSON-nya. Supaya bagian ini juga terlihat, minta lagi data kamu dalam format JSON. Yang lainnya tetap ditampilkan seperti biasa.",
   "notice_reason_mixed": "Mungkin TikTok mengubah format ekspornya, atau bagian ini berasal dari file TXT, yang lebih sulit dibaca daripada file JSON. Yang lainnya tetap ditampilkan seperti biasa.",
+  "notice_translated_title": "TTWrapped hanya bisa membaca sebagian file kamu",
+  "notice_translated_text": "TikTok menerjemahkan file TXT-nya. TTWrapped mengenali riwayat tontonan dan chat dalam bahasa apa pun, tapi tidak bisa membedakan file lainnya. Karena itu suka, komentar, pencarian, dan yang lainnya tidak ada. Supaya semuanya juga terlihat, minta lagi data kamu dalam format JSON.",
   "notice_unreadable_list": "Tidak masuk ke Wrapped kamu, dan hilang, kosong, atau nol di dasbor:",
   "notice_in_part_list": "Terbaca sebagian, jadi ada entri atau detail yang hilang:",
   "open_report": "Laporkan ke pengembang",

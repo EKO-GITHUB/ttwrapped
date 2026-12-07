@@ -20,8 +20,8 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/;
 const UTC_DATE_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC$/;
 const CHAT_TITLE_START = /^>>>(?=.*:\s*$)/m;
 const CHAT_MESSAGE_PATTERN = /^\[?(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})(?: UTC)?\]? ([^:]+): ?(.*)$/;
-/** What a browser or a file manager adds to the name of a second copy, and a number at the end of a part's name. */
-const COPY_SUFFIX_PATTERN = /(?:\s*\(\d+\)|_\d+|\s+-?\s*copy)+$/i;
+/** What browsers, file managers and people add to the name of a copy, and a number at the end of a part's name. */
+const COPY_SUFFIX_PATTERN = /(?:\s*[([].*|_\d+|\s+-?\s*copy.*|\s+-\s.*|[\s-]+\d+)$/i;
 
 const subsections = get_subsections();
 
@@ -56,8 +56,10 @@ export function parse_txt_export(files: Txt_File[]): Record<string, Record<strin
 /** The subsection a file of a TXT export holds, or null when its name isn't one TTWrapped knows. */
 export function get_txt_subsection(path: string): string | null {
   const file_name = path.split(/[\\/]/).at(-1) ?? "";
-  const name = file_name.replace(/\.txt$/i, "").replace(COPY_SUFFIX_PATTERN, "");
-  return find_known_name(name, subsections) ?? null;
+  const name = file_name.replace(/\.txt$/i, "");
+  return (
+    find_known_name(name, subsections) ?? find_known_name(name.replace(COPY_SUFFIX_PATTERN, ""), subsections) ?? null
+  );
 }
 
 /**

@@ -5,9 +5,14 @@ import { file_errors } from "./load_error";
 import { Schema_Issue, Subsection_Ref, did_subsection_fall_back } from "./schema_drift";
 import type { Export_Format, Loaded_Format, Validated_Sections, Watch_Gap } from "./types";
 
-export type Read_Export = { sections: Validated_Sections; format: Export_Format };
+export type Read_Export = { sections: Validated_Sections; format: Export_Format; has_unknown_files?: boolean };
 
-export type Joined_Export = { sections: Validated_Sections; format: Loaded_Format; watch_gaps: Watch_Gap[] };
+export type Joined_Export = {
+  sections: Validated_Sections;
+  format: Loaded_Format;
+  watch_gaps: Watch_Gap[];
+  has_unknown_files: boolean;
+};
 
 type Get_Key<Item> = (item: Item) => string;
 
@@ -32,7 +37,8 @@ export function join_exports(exports: readonly Read_Export[]): Joined_Export {
   const [newest, ...older] = exports.toSorted((a, b) => get_last_time(b.sections) - get_last_time(a.sections));
   if (!newest) throw file_errors.other_json();
 
-  let joined: Joined_Export = { ...newest, watch_gaps: [] };
+  const has_unknown_files = exports.some((read) => read.has_unknown_files);
+  let joined: Joined_Export = { ...newest, watch_gaps: [], has_unknown_files };
   for (const { sections, format } of older) {
     const is_same_account = have_same_username(joined.sections, sections) || do_overlap(joined.sections, sections);
     if (!is_same_account) throw file_errors.two_accounts();
@@ -40,6 +46,7 @@ export function join_exports(exports: readonly Read_Export[]): Joined_Export {
       format: format === joined.format ? format : "mixed",
       watch_gaps: [...joined.watch_gaps, ...find_gap(joined.sections, sections)],
       sections: join_two(joined.sections, sections),
+      has_unknown_files,
     };
   }
   return joined;

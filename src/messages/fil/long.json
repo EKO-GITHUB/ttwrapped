@@ -38,7 +38,7 @@
   "usage_title": "Mga Gabay sa Paggamit",
   "usage_intro": "Welcome sa TTWrapped! Tutulungan ka ng mga gabay na ito na masulit ang pagsusuri sa TikTok data mo habang ginagamit nang responsable ang aming serbisyo.",
   "usage_formats_title": "Mga Suportadong Format ng File",
-  "usage_formats_choose_json": "<strong>Hangga’t maaari, piliin ang JSON kapag hinihiling mo ang data mo.</strong> Isinasalin ng TikTok ang mga TXT file nito sa wika ng account mo, at ang mga nasa English at Dutch lang ang nababasa ng TTWrapped. Gumagana ang JSON sa lahat ng wika.",
+  "usage_formats_choose_json": "<strong>Hangga’t maaari, piliin ang JSON kapag hinihiling mo ang data mo.</strong> Isinasalin ng TikTok ang mga TXT file nito sa wika ng account mo, at sa English at Dutch lang nababasa ng TTWrapped ang lahat ng iyon. Sa ibang wika, nahahanap nito ang watch history at mga chat mo. Gumagana ang JSON sa lahat ng wika.",
   "usage_formats_lead": "Tumatanggap ang TTWrapped ng:",
   "usage_formats_zip": "<strong>Mga ZIP file ({extension})</strong> - Ang archive na dina-download mo sa TikTok, na may data mo sa JSON o TXT format. Hindi na ito kailangang i-unzip",
   "usage_formats_json": "<strong>Mga JSON file ({extension})</strong> - Ang file na may lahat ng data mo mula sa loob ng archive na iyon",

@@ -38,7 +38,7 @@
   "usage_title": "Hướng dẫn sử dụng",
   "usage_intro": "Chào mừng bạn đến với TTWrapped! Hướng dẫn này giúp bạn khai thác tối đa phân tích dữ liệu TikTok của mình và sử dụng dịch vụ một cách có trách nhiệm.",
   "usage_formats_title": "Các định dạng file được hỗ trợ",
-  "usage_formats_choose_json": "<strong>Nếu được, hãy chọn JSON khi yêu cầu dữ liệu.</strong> TikTok dịch các file TXT sang ngôn ngữ của tài khoản, còn TTWrapped chỉ đọc được bản tiếng Anh và tiếng Hà Lan. JSON dùng được với mọi ngôn ngữ.",
+  "usage_formats_choose_json": "<strong>Nếu được, hãy chọn JSON khi yêu cầu dữ liệu.</strong> TikTok dịch các file TXT sang ngôn ngữ của tài khoản, còn TTWrapped chỉ đọc được tất cả khi đó là tiếng Anh hoặc tiếng Hà Lan. Với ngôn ngữ khác, TTWrapped tìm được lịch sử xem và các đoạn chat. JSON dùng được với mọi ngôn ngữ.",
   "usage_formats_lead": "TTWrapped nhận:",
   "usage_formats_zip": "<strong>File ZIP ({extension})</strong> - File nén bạn tải từ TikTok, chứa dữ liệu ở định dạng JSON hoặc TXT. Không cần giải nén",
   "usage_formats_json": "<strong>File JSON ({extension})</strong> - File chứa toàn bộ dữ liệu của bạn, nằm trong file nén đó",

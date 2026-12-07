@@ -38,7 +38,7 @@
   "usage_title": "Guía de uso",
   "usage_intro": "¡Te damos la bienvenida a TTWrapped! Esta guía te ayudará a sacarle el máximo provecho al análisis de tus datos de TikTok y a usar nuestro servicio de forma responsable.",
   "usage_formats_title": "Formatos de archivo compatibles",
-  "usage_formats_choose_json": "<strong>Si puedes, elige JSON cuando solicites tus datos.</strong> TikTok traduce sus archivos TXT al idioma de tu cuenta, y TTWrapped solo puede leer los que están en inglés y en neerlandés. JSON funciona en todos los idiomas.",
+  "usage_formats_choose_json": "<strong>Si puedes, elige JSON cuando solicites tus datos.</strong> TikTok traduce sus archivos TXT al idioma de tu cuenta, y TTWrapped solo puede leerlos todos en inglés y en neerlandés. En otros idiomas encuentra tu historial de visualización y tus chats. JSON funciona en todos los idiomas.",
   "usage_formats_lead": "TTWrapped acepta:",
   "usage_formats_zip": "<strong>Archivos ZIP ({extension})</strong> - El archivo comprimido que descargas de TikTok, con tus datos en formato JSON o TXT. No hace falta descomprimirlo",
   "usage_formats_json": "<strong>Archivos JSON ({extension})</strong> - El archivo con todos tus datos que viene dentro de ese ZIP",

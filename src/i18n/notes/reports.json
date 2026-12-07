@@ -6,6 +6,8 @@
   "notice_reason_json": "Under the title: why some parts couldn't be read",
   "notice_reason_txt": "The same for somebody who opened TXT files. TikTok offers the data as TXT or as JSON",
   "notice_reason_mixed": "The same for somebody who opened a TXT and a JSON file. \"They\" are the parts that couldn't be read",
+  "notice_translated_title": "A notice above the results for somebody whose TXT files TikTok wrote in another language than English or Dutch. TTWrapped finds two of the files by what is in them",
+  "notice_translated_text": "The text of that notice",
   "notice_unreadable_list": "Above a row of names of parts of the file, in TikTok's own English words (\"Your Activity › Like List\")",
   "notice_in_part_list": "Above a row of such names",
   "open_report": "Button. Opens a window that shows the report; nothing is sent yet",

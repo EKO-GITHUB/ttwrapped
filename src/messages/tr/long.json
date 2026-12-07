@@ -38,7 +38,7 @@
   "usage_title": "Kullanım Rehberi",
   "usage_intro": "TTWrapped'e hoş geldin! Bu rehber, hizmetimizi sorumlu bir şekilde kullanırken TikTok veri analizinden en iyi şekilde yararlanmana yardımcı olur.",
   "usage_formats_title": "Desteklenen dosya formatları",
-  "usage_formats_choose_json": "<strong>Verilerini isterken mümkünse JSON'u seç.</strong> TikTok, TXT dosyalarını hesabının diline çevirir ve TTWrapped yalnızca İngilizce ve Felemenkçe olanları okuyabilir. JSON her dilde çalışır.",
+  "usage_formats_choose_json": "<strong>Verilerini isterken mümkünse JSON'u seç.</strong> TikTok, TXT dosyalarını hesabının diline çevirir ve TTWrapped bunların hepsini yalnızca İngilizce ve Felemenkçe ise okuyabilir. Diğer dillerde izleme geçmişini ve sohbetlerini bulur. JSON her dilde çalışır.",
   "usage_formats_lead": "TTWrapped şunları kabul eder:",
   "usage_formats_zip": "<strong>ZIP dosyaları ({extension})</strong> - TikTok'tan indirdiğin, verilerini JSON veya TXT formatında içeren arşiv. Açmana gerek yok",
   "usage_formats_json": "<strong>JSON dosyaları ({extension})</strong> - Bu arşivin içindeki, tüm verilerini içeren dosya",

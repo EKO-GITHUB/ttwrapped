@@ -6,6 +6,8 @@
   "notice_reason_json": "Có lẽ là do TikTok đã đổi định dạng file dữ liệu. Mọi thứ khác vẫn hiển thị như bình thường.",
   "notice_reason_txt": "File TXT của TikTok khó đọc hơn file JSON. Để xem cả những phần này, hãy yêu cầu lại dữ liệu ở định dạng JSON. Mọi thứ khác vẫn hiển thị như bình thường.",
   "notice_reason_mixed": "Có thể TikTok đã đổi định dạng file dữ liệu, hoặc những phần này đến từ file TXT, loại khó đọc hơn file JSON. Mọi thứ khác vẫn hiển thị như bình thường.",
+  "notice_translated_title": "TTWrapped chỉ đọc được một số file của bạn",
+  "notice_translated_text": "TikTok dịch các file TXT. TTWrapped nhận ra lịch sử xem và các đoạn chat trong mọi ngôn ngữ, nhưng không phân biệt được các file còn lại. Vì vậy không có lượt thích, bình luận, tìm kiếm và những phần khác. Để xem cả những phần đó, hãy yêu cầu lại dữ liệu ở định dạng JSON.",
   "notice_unreadable_list": "Không có trong Wrapped của bạn, và bị thiếu, trống hoặc bằng 0 trên bảng thống kê:",
   "notice_in_part_list": "Chỉ đọc được một phần, nên thiếu vài mục hoặc chi tiết:",
   "open_report": "Báo cho nhà phát triển",

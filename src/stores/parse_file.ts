@@ -1,14 +1,24 @@
 import { file_errors, name_file_in_error } from "./load_error";
 import { Txt_File, get_txt_subsection, has_no_data, parse_txt_export } from "./parse_txt_export";
+import { recognize_txt } from "./recognize_txt";
 import type { Chosen_File, Export_Format, Upload_Phase } from "./types";
 
 /**
  * `only_file` is the name of the one TXT file that was read, when there is no more than one. `name` is there when several
- * files were chosen.
+ * files were chosen. `has_unknown_files` when TikTok translated the files and only some were recognized.
  */
-type Parsed_File = { data: unknown; format: Export_Format; only_file?: string; name?: string };
+type Parsed_File = {
+  data: unknown;
+  format: Export_Format;
+  only_file?: string;
+  name?: string;
+  has_unknown_files?: boolean;
+};
 
-type Export_Text = { format: "json"; text: string } | { format: "txt"; files: Txt_File[] };
+/** `is_recognized` when the files were found by what is in them, so their names are ours. */
+type Export_Text =
+  | { format: "json"; text: string }
+  | { format: "txt"; files: Txt_File[]; is_recognized?: boolean; has_unknown_files?: boolean };
 
 type File_Type = "zip" | "json" | "txt" | "web_page" | "pdf" | "other";
 
@@ -32,37 +42,47 @@ export async function parse_files(
   const [first] = chosen;
   if (first && chosen.length === 1 && !is_in_folder(first)) return [await parse_file(first.file, enter_phase)];
 
-  const files = chosen.filter((item) => !is_in_folder(item) || is_export_name(item.path));
+  const files = find_export_files(chosen);
   if (files.length === 0) throw file_errors.folder_without_data();
 
   const contents: { name: string; content: Export_Text }[] = [];
   const txt_files: Txt_File[] = [];
   const problems: unknown[] = [];
+  let has_recognized_files = false;
   for (const { file, path } of files) {
     try {
       const content = await read_file(file);
-      if (content.format === "json" || content.files.length !== 1 || /\.zip$/i.test(path))
+      if (content.format === "json" || content.files.length !== 1 || /\.zip$/i.test(path)) {
         contents.push({ name: file.name, content });
-      else txt_files.push(...content.files.map(({ text }) => ({ path, text })));
+        continue;
+      }
+      const folder = path.slice(0, path.length - get_file_name(path).length);
+      for (const { path: name, text } of content.files) {
+        txt_files.push({ path: content.is_recognized ? `${folder}${name}` : path, text });
+      }
+      if (content.is_recognized) has_recognized_files = true;
     } catch (error) {
       const named = name_file_in_error(error, get_file_name(path));
       if (!/\.txt$/i.test(path)) throw named;
       problems.push(named);
     }
   }
-  if (contents.length === 0 && txt_files.length === 0) throw problems[0];
+  if (contents.length === 0 && txt_files.length === 0) {
+    throw files.every(is_in_folder) ? file_errors.folder_without_data() : problems[0];
+  }
 
   await enter_phase("parsing");
   const parsed: Parsed_File[] = contents.map(({ name, content }) => {
     try {
       return content.format === "json"
         ? { data: parse_json(content.text), format: "json", name }
-        : { data: parse_txt_export(content.files), format: "txt", name };
+        : { ...parse_txt(content), name };
     } catch (error) {
       throw name_file_in_error(error, name);
     }
   });
-  for (const group of group_txt_files(txt_files)) parsed.push({ data: parse_txt_export(group), format: "txt" });
+  const has_unknown_files = has_recognized_files && problems.length > 0;
+  for (const group of group_txt_files(txt_files)) parsed.push(parse_txt({ files: group, has_unknown_files }));
   return parsed;
 }
 
@@ -80,14 +100,18 @@ export async function parse_file(
   if (content.format === "json") return { data: parse_json(content.text), format: "json" };
 
   const [first_file, ...more_files] = content.files;
-  if (!first_file || more_files.length > 0) return { data: parse_txt_export(content.files), format: "txt" };
+  if (!first_file || more_files.length > 0) return parse_txt(content);
 
   const only_file = get_file_name(first_file.path);
   if (has_no_data(first_file.text)) throw file_errors.txt_without_data(only_file);
-  return { data: parse_txt_export(content.files), format: "txt", only_file };
+  return { ...parse_txt(content), only_file };
 }
 
-/** Finds the export in a ZIP: TikTok's JSON file, else its TXT files, else any JSON file. */
+function parse_txt({ files, has_unknown_files }: { files: Txt_File[]; has_unknown_files?: boolean }): Parsed_File {
+  return { data: parse_txt_export(files), format: "txt", ...(has_unknown_files && { has_unknown_files }) };
+}
+
+/** Finds the export in a ZIP: TikTok's JSON file, else its TXT files, in other languages only some, else any JSON file. */
 export async function read_zip(data: Blob | Uint8Array): Promise<Export_Text> {
   const { default: JSZip } = await import("jszip");
   const zip = await JSZip.loadAsync(data).catch((error: unknown) => {
@@ -113,12 +137,23 @@ export async function read_zip(data: Blob | Uint8Array): Promise<Export_Text> {
     return { format: "txt", files };
   }
 
+  const recognized: Txt_File[] = [];
+  let has_tiktok_files = false;
+  for (const entry of txt_files) {
+    const text = await read(entry);
+    const file = recognize_txt(text);
+    if (file) recognized.push(file);
+    if (/tiktok/i.test(entry.name) || text.includes("tiktok")) has_tiktok_files = true;
+  }
+  if (recognized.some(({ path }) => get_txt_subsection(path) === "Watch History")) {
+    const has_unknown_files = recognized.length < txt_files.length;
+    return { format: "txt", files: recognized, is_recognized: true, has_unknown_files };
+  }
+
   const [other_json] = json_files;
   if (other_json) return { format: "json", text: await read(other_json) };
+  if (has_tiktok_files) throw file_errors.unknown_language();
 
-  for (const entry of txt_files) {
-    if (/tiktok/i.test(entry.name) || (await read(entry)).includes("tiktok")) throw file_errors.unknown_language();
-  }
   const [inner_zip] = with_extension("zip");
   throw inner_zip ? file_errors.zip_in_zip(get_file_name(inner_zip.name)) : file_errors.zip_without_data();
 }
@@ -132,9 +167,13 @@ async function read_file(file: File): Promise<Export_Text> {
       return read_zip(file);
     case "json":
       return { format: "json", text: await open_file(file.text()) };
-    case "txt":
-      if (!get_txt_subsection(file.name)) throw file_errors.unknown_txt();
-      return { format: "txt", files: [{ path: file.name, text: await open_file(file.text()) }] };
+    case "txt": {
+      const text = await open_file(file.text());
+      if (get_txt_subsection(file.name)) return { format: "txt", files: [{ path: file.name, text }] };
+      const recognized = recognize_txt(text);
+      if (!recognized) throw file_errors.unknown_txt();
+      return { format: "txt", files: [recognized], is_recognized: true };
+    }
     case "web_page":
       throw file_errors.web_page();
     case "pdf":
@@ -166,6 +205,12 @@ function parse_json(text: string): unknown {
   } catch (error) {
     throw file_errors.invalid_json(error);
   }
+}
+
+/** Everything chosen on its own. Of a folder, files with TikTok's names, or any TXT file when there are none. */
+function find_export_files(chosen: Chosen_File[]) {
+  const files = chosen.filter((item) => !is_in_folder(item) || is_export_name(item.path));
+  return files.length > 0 ? files : chosen.filter(({ path }) => /\.txt$/i.test(path) && !is_macos_metadata(path));
 }
 
 function is_in_folder({ path }: Chosen_File) {

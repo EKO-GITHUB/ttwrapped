@@ -92,6 +92,8 @@ export type App_State = {
   your_activity_is_valid: boolean;
   schema_issues: Schema_Issue[];
   export_format: Loaded_Format;
+  /** TikTok translated the TXT files, and only those that can be told by what is in them were read. */
+  has_unknown_files: boolean;
   /** Newest first. Only exports joined from several files have any. */
   watch_gaps: Watch_Gap[];
   schema_report_status: Schema_Report_Status;

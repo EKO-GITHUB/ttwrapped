@@ -41,7 +41,7 @@
   "usage_title": "Mwongozo wa Matumizi",
   "usage_intro": "Karibu TTWrapped! Mwongozo huu utakusaidia kunufaika zaidi na uchambuzi wa data yako ya TikTok huku ukitumia huduma yetu kwa kuwajibika.",
   "usage_formats_title": "Miundo ya Faili Inayokubalika",
-  "usage_formats_choose_json": "<strong>Chagua JSON unapoomba data yako, ukiweza.</strong> TikTok hutafsiri faili zake za TXT kwa lugha ya akaunti yako, na TTWrapped inaweza kusoma za Kiingereza na Kiholanzi tu. JSON hufanya kazi kwa kila lugha.",
+  "usage_formats_choose_json": "<strong>Chagua JSON unapoomba data yako, ukiweza.</strong> TikTok hutafsiri faili zake za TXT kwa lugha ya akaunti yako, na TTWrapped inaweza kuzisoma zote kwa Kiingereza na Kiholanzi tu. Katika lugha nyingine hupata historia yako ya kutazama na mazungumzo yako. JSON hufanya kazi kwa kila lugha.",
   "usage_formats_lead": "TTWrapped inakubali:",
   "usage_formats_zip": "<strong>Faili za ZIP ({extension})</strong> - Faili unayopakua kutoka TikTok, yenye data yako katika muundo wa JSON au TXT. Huna haja ya kuifungua",
   "usage_formats_json": "<strong>Faili za JSON ({extension})</strong> - Faili yenye data yako yote iliyomo ndani ya ZIP hiyo",

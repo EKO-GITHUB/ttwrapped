@@ -38,7 +38,7 @@
   "usage_title": "Jagorar Amfani",
   "usage_intro": "Barka da zuwa TTWrapped! Wannan jagora za ta taimaka muku ku fi cin moriyar nazarin bayananku na TikTok, tare da amfani da manhajarmu yadda ya dace.",
   "usage_formats_title": "Nau'ukan fayil da ake karɓa",
-  "usage_formats_choose_json": "<strong>Idan zai yiwu, ku zaɓi JSON lokacin da kuke neman bayananku.</strong> TikTok yana fassara fayilolinsa na TXT zuwa harshen asusunku, kuma na Turanci da na Dutch (harshen Holland) kawai TTWrapped zai iya karantawa. JSON yana aiki a kowane harshe.",
+  "usage_formats_choose_json": "<strong>Idan zai yiwu, ku zaɓi JSON lokacin da kuke neman bayananku.</strong> TikTok yana fassara fayilolinsa na TXT zuwa harshen asusunku, kuma a Turanci da Dutch (harshen Holland) kawai TTWrapped zai iya karanta su duka. A sauran harsuna yana samun tarihin kallonku da hirarrakinku. JSON yana aiki a kowane harshe.",
   "usage_formats_lead": "TTWrapped yana karɓar:",
   "usage_formats_zip": "<strong>Fayilolin ZIP ({extension})</strong> - Fayil ɗin da kuke saukewa daga TikTok, mai ɗauke da bayananku a JSON ko TXT. Babu buƙatar yin unzip",
   "usage_formats_json": "<strong>Fayilolin JSON ({extension})</strong> - Fayil mai ɗauke da dukkan bayananku da ke cikin wannan ZIP",

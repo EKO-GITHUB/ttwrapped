@@ -51,7 +51,7 @@ npm start
 
 1. Open the TikTok app on your phone
 2. Go to Settings > Privacy > Download your data
-3. Request your data, preferably in JSON format (this may take a few days). TikTok translates TXT exports, and TTWrapped can only read the English and Dutch ones
+3. Request your data, preferably in JSON format (this may take a few days). TikTok translates TXT exports, and TTWrapped can only read all of them in English and Dutch. In other languages, it finds your watch history and chats
 4. Download the ZIP file when ready
 
 ### Step 2: Upload Your Data

@@ -6,6 +6,8 @@
   "notice_reason_json": "This is probably because TikTok changed its export format. Everything else is shown as usual.",
   "notice_reason_txt": "TikTok's TXT files are harder to read than its JSON file. To see these parts too, request your data again in JSON format. Everything else is shown as usual.",
   "notice_reason_mixed": "Either TikTok changed its export format, or they are from a TXT file, which is harder to read than a JSON file. Everything else is shown as usual.",
+  "notice_translated_title": "TTWrapped could only read some of your files",
+  "notice_translated_text": "TikTok translates its TXT files. TTWrapped recognizes the watch history and the chats in any language, but it can't tell the other files apart. That's why likes, comments, searches and everything else are missing. To see them too, request your data again in JSON format.",
   "notice_unreadable_list": "Left out of your Wrapped, and missing, empty or zero on the dashboard:",
   "notice_in_part_list": "Read in part, so some entries or details are missing:",
   "open_report": "Report to developer",

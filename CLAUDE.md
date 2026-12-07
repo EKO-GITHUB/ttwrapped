@@ -231,8 +231,9 @@ TXT exports: `parse_file` goes by a file's content before its extension and thro
 says what is wrong and what to choose instead. `parse_txt_export` turns TXT files into the shape of the JSON export, so
 everything after it is the same. It is driven by the schema: a file is recognised by its name and a label by its text,
 both through `other_names`, and the folders are ignored. TikTok translates TXT exports, and only the English and Dutch
-names are known; to support another language, add its names to `other_names`. Subsection names must stay unique across
-sections. Format reports are only offered and sent when every file was JSON (`export_format` in the store).
+names are known; to support another language, add its names to `other_names`. Until then, `recognize_txt` finds the watch
+history (by its pauses of seconds) and the chats by what is in them, in any language. The rest isn't guessed, and
+`has_unknown_files` in the store makes the notice say so. Subsection names must stay unique across sections. Format reports are only offered and sent when every file was JSON (`export_format` in the store).
 
 Several files: `parse_files` reads each one, `join_exports.ts` puts them together. Loose files from one export are parts
 of a whole; several exports of one account are joined list by list, an entry that is in both counts once, and the newest

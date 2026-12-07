@@ -38,7 +38,7 @@
   "usage_title": "إرشادات الاستخدام",
   "usage_intro": "أهلًا بك في TTWrapped! تساعدك هذه الإرشادات على تحقيق أقصى استفادة من تحليل بياناتك على TikTok، مع استخدام خدمتنا بمسؤولية.",
   "usage_formats_title": "تنسيقات الملفات المدعومة",
-  "usage_formats_choose_json": "<strong>الأفضل اختيار JSON عند طلب بياناتك، إن أمكن.</strong> يترجم TikTok ملفات TXT إلى لغة حسابك، ولا يستطيع TTWrapped قراءة سوى الإنجليزية والهولندية منها. أما JSON فيعمل بكل اللغات.",
+  "usage_formats_choose_json": "<strong>الأفضل اختيار JSON عند طلب بياناتك، إن أمكن.</strong> يترجم TikTok ملفات TXT إلى لغة حسابك، ولا يستطيع TTWrapped قراءتها كلها إلا بالإنجليزية والهولندية. وباللغات الأخرى يجد سجل المشاهدة والمحادثات. أما JSON فيعمل بكل اللغات.",
   "usage_formats_lead": "يقبل TTWrapped ما يلي:",
   "usage_formats_zip": "<strong>ملفات ZIP ({extension})</strong> - الأرشيف الذي يأتي من TikTok، وفيه بياناتك بتنسيق JSON أو TXT. لا حاجة إلى فك ضغطه",
   "usage_formats_json": "<strong>ملفات JSON ({extension})</strong> - الملف الذي يضم كل بياناتك من داخل ذلك الأرشيف",

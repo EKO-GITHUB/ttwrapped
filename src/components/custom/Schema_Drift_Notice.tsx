@@ -19,9 +19,22 @@ type Schema_Drift_Notice_Props = {
 export default function Schema_Drift_Notice({ asks_about_new_content = false, className }: Schema_Drift_Notice_Props) {
   const schema_issues = useData_store((state) => state.schema_issues);
   const export_format = useData_store((state) => state.export_format);
+  const has_unknown_files = useData_store((state) => state.has_unknown_files);
   const offered_report = useOffered_Report();
   const left_out = get_areas_with_loss(schema_issues, "all");
   const read_in_part = get_areas_with_loss(schema_issues, "some").filter((area) => !left_out.includes(area));
+
+  if (has_unknown_files) {
+    return (
+      <Notice_Frame
+        className={cn("border-border bg-card text-foreground", className)}
+        icon_class_name="text-muted-foreground"
+      >
+        <p className="font-medium">{t("reports.notice_translated_title")}</p>
+        <p className="text-muted-foreground">{t("reports.notice_translated_text")}</p>
+      </Notice_Frame>
+    );
+  }
 
   if (left_out.length === 0 && read_in_part.length === 0) {
     if (!asks_about_new_content || !offered_report) return null;

@@ -28,18 +28,18 @@ export const useData_store = create<UseData_store>((set, get) => ({
     try {
       const parsed = await parse_files(await files, enter_phase);
       await enter_phase("checking");
-      const exports = parsed.map(({ data, format, only_file, name }) => {
+      const exports = parsed.map(({ data, format, only_file, name, has_unknown_files }) => {
         const sections = validate_sections(data, format);
         const is_lost = (ref: Subsection_Ref) => did_subsection_fall_back(sections.schema_issues, ref);
         if (only_file && STAT_SLIDE_SUBSECTIONS.every(is_lost)) throw file_errors.txt_without_story(only_file);
         if (section_configs.every(({ key }) => !sections[`${key}_is_valid`])) {
           throw name ? name_file_in_error(file_errors.other_json(), name) : file_errors.other_json();
         }
-        return { sections, format };
+        return { sections, format, has_unknown_files };
       });
-      const { sections, format, watch_gaps } = join_exports(exports);
+      const { sections, format, watch_gaps, has_unknown_files } = join_exports(exports);
 
-      set({ ...build_state(sections, watch_gaps), export_format: format, is_demo_mode: false });
+      set({ ...build_state(sections, watch_gaps), export_format: format, has_unknown_files, is_demo_mode: false });
       forget_file_request();
     } catch (error) {
       set({ ...without_loading, error: describe_load_error(error) });
@@ -59,6 +59,7 @@ export const useData_store = create<UseData_store>((set, get) => ({
       set({
         ...build_state(section_state),
         export_format: "json",
+        has_unknown_files: false,
         is_demo_mode: true,
       });
     } catch (error) {
