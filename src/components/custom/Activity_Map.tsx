@@ -7,7 +7,7 @@ import { Tooltip_Content, Tooltip_Provider, Tooltip_Trigger } from "@/components
 import { useScroll_Edges } from "@/hooks/useScroll_Edges";
 import { get_locale, is_rtl, t } from "@/i18n/texts";
 import { is_plausible_time } from "@/lib/export_date";
-import { format_count, format_date, format_weekday, get_date_format, to_date } from "@/lib/format";
+import { format_count, format_date, format_short_month, format_weekday, to_date } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Day_Data = {
@@ -377,7 +377,7 @@ function build_month_labels(weeks: Day_Data[][]): Month_Label[] {
     if (previous && previous.month === month) {
       previous.colspan++;
     } else {
-      labels.push({ month, label: get_date_format({ month: "short" }).format(first_day.date), colspan: 1 });
+      labels.push({ month, label: format_short_month(first_day.date), colspan: 1 });
     }
   }
 

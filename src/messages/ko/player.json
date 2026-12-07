@@ -1,0 +1,17 @@
+{
+  "title": "나의 TikTok Wrapped",
+  "slide_position": "슬라이드 {total}개 중 {number}번째.",
+  "keys": "스페이스바를 누르면 멈추고, 화살표 키를 누르면 이동해요.",
+  "question": "{kicker}. {question}",
+  "share_slide": "이 슬라이드 공유",
+  "pause": "슬라이드쇼 일시정지",
+  "resume": "슬라이드쇼 이어서 재생",
+  "close": "슬라이드쇼 닫기",
+  "previous_slide": "이전 슬라이드",
+  "next_slide": "다음 슬라이드",
+  "search_term": "{term}, {count, plural, other {총 #일}}",
+  "see_cards": "내 카드 보기",
+  "card_label_title": "나의 TikTok 스크롤 칭호",
+  "card_label_animal": "나의 TikTok 스크롤 동물",
+  "card_animal": "{animal}: {habits}"
+}

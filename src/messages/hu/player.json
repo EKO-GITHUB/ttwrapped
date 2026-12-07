@@ -1,0 +1,17 @@
+{
+  "title": "A te TikTok Wrapped sztorid",
+  "slide_position": "{number}. dia, összesen {total}.",
+  "keys": "A szóközzel megállíthatod, a nyilakkal lapozhatsz.",
+  "question": "{kicker} {question}",
+  "share_slide": "Dia megosztása",
+  "pause": "Vetítés szüneteltetése",
+  "resume": "Vetítés folytatása",
+  "close": "Vetítés bezárása",
+  "previous_slide": "Előző dia",
+  "next_slide": "Következő dia",
+  "search_term": "{term}, {count, plural, one {# napon} other {# napon}}",
+  "see_cards": "Mutasd a kártyáimat",
+  "card_label_title": "A scroll-titulusom a TikTokon",
+  "card_label_animal": "A totemállatom a TikTokon",
+  "card_animal": "{animal}: {habits}"
+}

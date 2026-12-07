@@ -18,6 +18,7 @@ type Date_Names = {
 const NAME_FORMATS: Intl.DateTimeFormatOptions[] = [
   { month: "long", timeZone: "UTC" },
   { month: "short", timeZone: "UTC" },
+  { month: "long", year: "numeric", timeZone: "UTC" },
   { weekday: "long", timeZone: "UTC" },
   { weekday: "short", timeZone: "UTC" },
   { dateStyle: "full", timeZone: "UTC" },
@@ -28,20 +29,30 @@ const NAME_FORMATS: Intl.DateTimeFormatOptions[] = [
 /** Fillers that `Intl` doesn't write: "the 12th of September", "ngày 12 tháng 9 năm 2026", "12 сентября 2026 года". */
 const OTHER_FILLERS = ["the", "of", "ngày", "năm", "года"];
 
-const YEAR_AND_MONTH = /(\d{4})([-/.])(\d{1,2})(?:\2(\d{1,2}))?(?!\d)/y;
+const YEAR_AND_MONTH = /(\d{4})([-/.]) ?(\d{1,2})(?:\2 ?(\d{1,2}))?(?!\d)/y;
 const MONTH_AND_YEAR = /(\d{1,2})[-/.](\d{4})(?!\d)/y;
 const DAY_AND_MONTH = /(\d{1,2})([-/.]) ?(\d{1,2})(?:\2 ?(\d{4}|\d{2}))?(?!\d)/y;
-const EAST_ASIAN_NUMBER = /(?:(\d{4}) ?年|(\d{1,2}) ?月份?|(\d{1,2}) ?[日号號])/y;
+/** Also in Korean, whose syllables are in pieces by then (`tidy`). */
+const EAST_ASIAN_NUMBER = new RegExp(
+  "(?:(\\d{4}) ?(?:年|년)|(\\d{1,2}) ?(?:月份?|월)|(\\d{1,2}) ?(?:[日号號]|일))".normalize("NFKD"),
+  "y",
+);
 const NUMBER = /(?:(\d{4})|(\d{1,2})(?:st|nd|rd|th|er|o)?)(?![\p{L}\p{M}\d])/uy;
 const WORD = /[\p{L}\p{M}]+/uy;
 const SEPARATORS = /[\s,.،、॰()-]+/y;
 
-/** Accents of Latin and Cyrillic letters, hamza and madda, marks for the direction or the joining of letters, apostrophes. */
-const IGNORED = /[\u0300-\u036F\u0653-\u0655\u200B-\u200F\u061C\u2066-\u2069'’ʼ]/g;
+/**
+ * Accents of Latin, Greek and Cyrillic letters, hamza and madda, marks for the direction or the joining of letters,
+ * apostrophes, also the Hebrew one.
+ */
+const IGNORED = /[\u0300-\u036F\u0653-\u0655\u200B-\u200F\u061C\u2066-\u2069\u05F3'’ʼ]/g;
 
-/** Arabic, Urdu, Hindi and Marathi, Bengali, Telugu: the page writes 0 to 9, but keyboards have these too. */
-const OTHER_DIGITS = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹०१२३४५६७८९০১২৩৪৫৬৭৮৯౦౧౨౩౪౫౬౭౮౯";
+/** Arabic, Urdu, Hindi and Marathi, Bengali, Telugu, Thai: the page writes 0 to 9, but keyboards have these too. */
+const OTHER_DIGITS = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹०१२३४५६७८९০১২৩৪৫৬৭৮৯౦౧౨౩౪౫౬౭౮౯๐๑๒๓๔๕๖๗๘๙";
 const OTHER_DIGIT = new RegExp(`[${OTHER_DIGITS}]`, "g");
+
+/** "12 בספטמבר" is "12 in September", in one word. */
+const HEBREW_IN = /^ב(?=\p{L})/u;
 
 const names_by_locales = new Map<string, Date_Names>();
 
@@ -106,7 +117,10 @@ function read_date(text: string): Date_Piece[] | null {
       if (!numbers) return null;
       pieces.push(numbers);
     } else if (!names.fillers.has(word)) {
-      const named = find_by_name(word, names) ?? find_by_name(word, english_names);
+      const named =
+        find_by_name(word, names) ??
+        find_by_name(word.replace(HEBREW_IN, ""), names) ??
+        find_by_name(word, english_names);
       if (!named) return null;
       pieces.push(named);
     }
@@ -147,14 +161,16 @@ function to_piece(year?: string, month?: string, day?: string): Date_Piece {
 
 /** On the English page, "9/12" is September 12 or December 9 by how the visitor's browser writes dates. */
 function is_day_before_month() {
+  // Dates with a year begin with it in Swedish, but 12/9 is September 12.
+  if (get_language() === "sv") return true;
   const locales = get_language() === "en" ? undefined : get_locales();
   const parts = new Intl.DateTimeFormat(locales, { dateStyle: "short" }).formatToParts();
   return parts.find(({ type }) => type === "day" || type === "month")?.type === "day";
 }
 
-/** A name of several words at the start of the text: "thứ bảy", "tháng 9" or "segunda-feira". */
+/** A name of several words at the start of the text: "thứ bảy", "tháng 9", "segunda-feira" or "ก.ย.". */
 function find_phrase(text: string, { months, weekdays }: Date_Names) {
-  const phrases = [...months, ...weekdays].flat().filter((name) => name.includes(" "));
+  const phrases = [...months, ...weekdays].flat().filter((name) => /[ .]/.test(name));
   return phrases.find((name) => text.startsWith(name) && !/^[\p{L}\p{M}\d]/u.test(text.slice(name.length))) ?? "";
 }
 
@@ -197,7 +213,7 @@ function get_names(locales: string[]): Date_Names {
   };
   const connecting = formats
     .flatMap((format) => format.formatToParts(0))
-    .filter(({ type, value }) => type === "literal" && !/[年月日]/.test(value))
+    .filter(({ type, value }) => type === "literal" && !/[年月日년월일]/.test(value))
     .flatMap(({ value }) => tidy(value).match(/[\p{L}\p{M}]+/gu) ?? []);
 
   const names = {

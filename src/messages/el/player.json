@@ -1,0 +1,17 @@
+{
+  "title": "Το TikTok Wrapped σου",
+  "slide_position": "Διαφάνεια {number} από {total}.",
+  "keys": "Πάτησε το πλήκτρο διαστήματος για παύση και τα βέλη για να αλλάξεις διαφάνεια.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Μοιράσου αυτή τη διαφάνεια",
+  "pause": "Παύση ιστορίας",
+  "resume": "Συνέχεια ιστορίας",
+  "close": "Κλείσιμο ιστορίας",
+  "previous_slide": "Προηγούμενη διαφάνεια",
+  "next_slide": "Επόμενη διαφάνεια",
+  "search_term": "{term}, σε {count, plural, one {# μέρα} other {# μέρες}}",
+  "see_cards": "Οι κάρτες μου",
+  "card_label_title": "Ο τίτλος μου στο σκρολ του TikTok",
+  "card_label_animal": "Το ζώο μου στο σκρολ του TikTok",
+  "card_animal": "{animal}: {habits}"
+}

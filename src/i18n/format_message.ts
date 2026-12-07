@@ -17,6 +17,9 @@ const SPACE_AT_SIGN = / (?=[:;!?%»–—])|(?<=«) /g;
 const RIGHT_TO_LEFT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 /** Dates and times end with one in many languages ("2026 г.", "5 p.m."). A sentence that ends with them gets no second one. */
 const ENDS_WITH_PERIOD = /[^.]\.\u2069?$/;
+/** "Dal 7 giugno", but "dall'8 giugno": the Italian words for 8, 11, 80 and so on begin with a vowel. */
+const ITALIAN_ARTICLE = /(?<!\p{L})(da|a|de|ne|su|i)l $/iu;
+const ITALIAN_VOWEL = /^(?:8\d*|11)(?!\d)/;
 /** Also for plurals: 5.02 is shown as 5 and needs the form for 5. */
 const NUMBER_STYLE = { maximumFractionDigits: 1 };
 const parsed_messages = new Map<string, Part[]>();
@@ -86,8 +89,9 @@ function format_parts<Node>(
   const result: (Node | string)[] = [];
   const add = (piece: Node | string) => {
     const last = result.at(-1);
-    if (typeof piece !== "string" || typeof last !== "string") result.push(piece);
-    else result[result.length - 1] = last + (ENDS_WITH_PERIOD.test(last) ? piece.replace(/^\.(?!\.)/, "") : piece);
+    if (typeof piece !== "string" || typeof last !== "string") return result.push(piece);
+    const start = context.locale === "it" && ITALIAN_VOWEL.test(piece) ? shorten_article(last) : last;
+    result[result.length - 1] = start + (ENDS_WITH_PERIOD.test(last) ? piece.replace(/^\.(?!\.)/, "") : piece);
   };
 
   for (const part of parts) {
@@ -107,6 +111,13 @@ function format_parts<Node>(
     }
   }
   return result;
+}
+
+function shorten_article(text: string) {
+  return text.replace(ITALIAN_ARTICLE, (_, start: string) => {
+    if (start.toLowerCase() === "i") return start === "I" ? "L'" : "l'";
+    return `${start}ll'`;
+  });
 }
 
 function format_value(name: string, values: Message_Values, { locale, is_rtl }: Message_Context) {

@@ -1,6 +1,6 @@
 import { Message_Values } from "@/i18n/format_message";
 import { get_locale, is_rtl, t } from "@/i18n/texts";
-import { format_hour, format_minutes, format_time, get_locales, keep_together } from "@/lib/format";
+import { format_hour, format_minutes, format_short_month, format_time, get_locales, keep_together } from "@/lib/format";
 import { Slide_Id } from "@/stores/slide_sources";
 import { DAY, get_story_day } from "@/stores/story/calculate_story_stats";
 import { CHARACTERS, Character_Id, get_character_copy } from "@/stores/story/characters";
@@ -21,6 +21,7 @@ import { get_habit_phrase, get_habits, get_scroll_title } from "@/stores/story/s
 import {
   format_day,
   format_moment,
+  format_month_name,
   format_start,
   format_story_date,
   format_story_period,
@@ -456,7 +457,7 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
       headline,
       sentences,
       note: join_sentences([t("story.days_note"), !watch.busiest_day.is_tied && t("story.days_note_busiest")]),
-      labels: get_months(period).map((month) => format_day(month, { month: "short" })),
+      labels: get_months(period).map((month) => keep_together(format_short_month(month * DAY, { timeZone: "UTC" }))),
       read_aloud: join_sentences([t(`story.days_read_aloud_${voice}`, values), run]),
     };
   }),
@@ -527,7 +528,8 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
       format_day(day, { weekday, month, day: "numeric", ...with_year(day, period) });
     return {
       kicker: t(`story.day_kicker_${voice}`, values),
-      headline: format_busiest("short"),
+      // Bulgarian has no short month names: "неделя, 11.10".
+      headline: format_busiest(get_locale() === "bg" ? "long" : "short"),
       sentences:
         voice === "me"
           ? [t("story.day_text_me", values)]
@@ -649,7 +651,10 @@ function write_longest_run({ first_day, days, times }: Watch_Facts["longest_run"
 
 function write_months({ top_month, quiet_month }: Watch_Facts, period: Story_Stats["period"], voice: Voice) {
   if (!top_month) return "";
-  const format_month = (day: number) => format_day(day, { month: "long", ...with_year(day, period) });
+  const format_month = (day: number) => {
+    const { year } = with_year(day, period);
+    return year ? format_day(day, { month: "long", year }) : format_month_name(day);
+  };
   const top = t(`story.days_month_${voice}`, { month: format_month(top_month.day), count: top_month.count });
   if (voice === "me" || !quiet_month || quiet_month.count > QUIET_MONTH * top_month.count) return top;
   const quiet = { month: format_month(quiet_month.day), count: quiet_month.count };

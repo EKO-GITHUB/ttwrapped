@@ -276,7 +276,7 @@ export function Slide_Text_Layer({
   );
 }
 
-/** Chinese and Japanese break between the same words as on the picture to share. */
+/** Chinese, Japanese and Thai break between the same words as on the picture to share. */
 export function Slide_Words({ text }: { text: string }) {
   if (has_spaces()) return text;
 

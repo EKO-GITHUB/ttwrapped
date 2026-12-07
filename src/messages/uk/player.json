@@ -1,0 +1,17 @@
+{
+  "title": "Твій TikTok Wrapped",
+  "slide_position": "Слайд {number} із {total}.",
+  "keys": "Пробіл ставить на паузу, стрілки гортають слайди.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Поділитися цим слайдом",
+  "pause": "Поставити показ на паузу",
+  "resume": "Продовжити показ",
+  "close": "Закрити показ",
+  "previous_slide": "Попередній слайд",
+  "next_slide": "Наступний слайд",
+  "search_term": "{term}: {count, plural, one {# день} few {# дні} many {# днів} other {# дня}}",
+  "see_cards": "До моїх карток",
+  "card_label_title": "Мій скрол-титул у TikTok",
+  "card_label_animal": "Мій скрол-звір у TikTok",
+  "card_animal": "{animal}: {habits}"
+}

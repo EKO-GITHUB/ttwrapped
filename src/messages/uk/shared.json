@@ -1,0 +1,68 @@
+{
+  "duration_under_a_minute": "до 1 хв",
+  "duration_minutes": "{minutes} хв",
+  "duration_hours": "{hours} год",
+  "duration_hours_and_minutes": "{hours} год {minutes} хв",
+
+  "section_error_badge": "Помилка",
+  "section_error_description": "Не вдалося прочитати цей розділ твого експорту",
+  "unreadable_title": "Цей розділ не вдалося прочитати",
+  "unreadable_description": "Частини «{section}» у твоєму експорті немає, або вона у форматі, якого TTWrapped ще не знає. Зазвичай це означає, що TikTok змінив свій експорт.",
+  "unreadable_parts_label": "Основні частини твого експорту",
+  "unreadable_part_mark": "не вдалося прочитати",
+  "unreadable_tips_link": "Поради, якщо щось не працює",
+
+  "stat_period": "<label>Період:</label> {period}",
+
+  "search_placeholder": "Пошук…",
+  "search_table_label": "Пошук: {title}",
+  "filters_clear": "Скинути фільтри",
+
+  "table_details_header": "Подробиці",
+  "table_no_results": "Нічого не знайдено",
+  "table_filtered_from": "(відфільтровано з {total})",
+  "date_header": "Дата й час",
+  "date_missing": "Без дати",
+  "video_header": "Відео",
+  "video_open": "Відкрити відео",
+  "video_posted": "Опубліковано {date}",
+  "link_missing": "Без посилання",
+  "text_show_more": "Показати більше",
+  "text_show_less": "Показати менше",
+
+  "list_range": "{first}–{last} із {total}",
+  "list_range_empty": "0 результатів",
+  "page_first": "Перша сторінка",
+  "page_previous": "Попередня сторінка",
+  "page_next": "Наступна сторінка",
+  "page_last": "Остання сторінка",
+
+  "csv_save": "Зберегти як CSV",
+  "csv_save_short": "CSV",
+  "csv_save_label": "Зберегти як CSV: {list}",
+  "csv_link": "Посилання",
+  "csv_posted": "Опубліковано",
+
+  "chart_show_chart": "Графік",
+  "chart_show_table": "Таблиця",
+  "chart_show_chart_label": "Графік: {title}",
+  "chart_show_table_label": "Таблиця: {title}",
+  "chart_column_label": "{name}: {detail}",
+
+  "calendar_day": "{date}: {amount}",
+  "calendar_day_no_data": "{date}: немає даних",
+  "calendar_day_close": "Закрити",
+  "calendar_active_days": "{days, plural, one {# активний день} few {# активні дні} many {# активних днів} other {# активного дня}}",
+  "calendar_busiest_day": "Найактивніший день: {date}, {amount}",
+  "calendar_shades_label": "Відтінки: {title}",
+  "calendar_shade_no_data": "Немає даних",
+  "calendar_shade_range": "{lowest}–{highest}",
+  "calendar_shades_note": "Кожен відтінок – це приблизно чверть твоїх активних днів.",
+
+  "setting_on": "Увімкнено",
+  "setting_off": "Вимкнено",
+  "setting_not_set": "Не вказано",
+
+  "watch_gaps": "У жодному з твоїх файлів немає історії переглядів за ці дати, тож ці дні не враховано: {dates}.",
+  "watch_gaps_list": "{dates}; {more_dates}"
+}

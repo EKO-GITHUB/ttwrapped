@@ -22,6 +22,7 @@ import {
   format_hour,
   format_month,
   format_percent,
+  format_short_month,
   format_weekday,
   get_date_format,
 } from "@/lib/format";
@@ -71,7 +72,7 @@ export default function When_You_Watched() {
 function Month_Chart({ patterns }: { patterns: Watch_Patterns }) {
   const { months } = patterns;
   const short_months = months.filter((month) => month.days < FEWEST_DAYS);
-  const names = months.map((month) => get_date_format({ month: "short" }).format(get_first_date(month)));
+  const names = months.map((month) => format_short_month(get_first_date(month)));
   const show_every = Math.ceil(months.length / (has_long_name(names) ? 5 : 7));
 
   const columns = months.map((month, index): Chart_Column => {

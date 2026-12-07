@@ -1,0 +1,17 @@
+{
+  "title": "Tvoj TikTok Wrapped",
+  "slide_position": "{number}. slajd od {total}.",
+  "keys": "Pritisni razmaknicu za pauzu, a tipke sa strelicama za pomicanje.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Podijeli ovaj slajd",
+  "pause": "Pauziraj priču",
+  "resume": "Nastavi priču",
+  "close": "Zatvori priču",
+  "previous_slide": "Prethodni slajd",
+  "next_slide": "Sljedeći slajd",
+  "search_term": "{term}, {count, plural, one {# dan} few {# dana} other {# dana}}",
+  "see_cards": "Moje kartice",
+  "card_label_title": "Moja skrolerska titula na TikToku",
+  "card_label_animal": "Moja skrolerska životinja s TikToka",
+  "card_animal": "{animal}: {habits}"
+}

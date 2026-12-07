@@ -1,0 +1,17 @@
+{
+  "title": "Sinun TikTok Wrappedisi",
+  "slide_position": "Dia {number}/{total}.",
+  "keys": "Pysäytä välilyönnillä ja liiku nuolinäppäimillä.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Jaa tämä dia",
+  "pause": "Pysäytä diaesitys",
+  "resume": "Jatka diaesitystä",
+  "close": "Sulje diaesitys",
+  "previous_slide": "Edellinen dia",
+  "next_slide": "Seuraava dia",
+  "search_term": "{term}, {count, plural, one {# päivänä} other {# päivänä}}",
+  "see_cards": "Katso korttini",
+  "card_label_title": "TikTok-skrollitittelini",
+  "card_label_animal": "TikTok-skrollieläimeni",
+  "card_animal": "{animal}: {habits}"
+}

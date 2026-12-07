@@ -97,10 +97,14 @@ describe("languages", () => {
   });
 
   test("are found in the order of the visitor's settings", () => {
-    assert.equal(find_language(["nl-NL", "de-AT", "en"]), "de");
-    assert.equal(find_language(["tl"]), "fil");
-    assert.equal(find_language(["zh-TW"]), "zh");
-    assert.equal(find_language(["nl"]), null);
+    assert.equal(find_language(["is-IS", "de-AT", "en"]), "de");
+    for (const tag of ["zh-TW", "zh-HK", "zh-Hant", "zh-Hant-MO"]) assert.equal(find_language([tag]), "zh-hant", tag);
+    for (const tag of ["zh", "zh-CN", "zh-Hans-HK"]) assert.equal(find_language([tag]), "zh", tag);
+    assert.deepEqual(
+      ["tl", "nb-NO", "nn", "iw"].map((tag) => find_language([tag])),
+      ["fil", "no", "no", "he"],
+    );
+    assert.equal(find_language(["is"]), null);
     assert.equal(find_language(["constructor"]), null);
   });
 });

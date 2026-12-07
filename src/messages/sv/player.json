@@ -1,0 +1,17 @@
+{
+  "title": "Din TikTok Wrapped",
+  "slide_position": "Bild {number} av {total}.",
+  "keys": "Tryck på mellanslag för att pausa och på piltangenterna för att bläddra.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Dela den här bilden",
+  "pause": "Pausa bildspelet",
+  "resume": "Fortsätt bildspelet",
+  "close": "Stäng bildspelet",
+  "previous_slide": "Föregående bild",
+  "next_slide": "Nästa bild",
+  "search_term": "{term}, {count, plural, one {# dag} other {# olika dagar}}",
+  "see_cards": "Visa mina kort",
+  "card_label_title": "Min skrolltitel på TikTok",
+  "card_label_animal": "Mitt skrolldjur på TikTok",
+  "card_animal": "{animal}: {habits}"
+}

@@ -181,13 +181,22 @@
   descent-override: 28.66%;
   line-gap-override: 0%;
   size-adjust: 104.69%;
-  /* Arial has Arabic letters too, and would come before the font for them. */
-  unicode-range: U+0-5FF, U+1C80-FB4F, U+FE00-FE6F, U+FF00-1FFFF;
+  /* Arial has Hebrew and Arabic letters too, and would come before the fonts for them. */
+  unicode-range: U+0-58F, U+1C80-FB1C, U+FE00-FE6F, U+FF00-1FFFF;
 }
 
 /* For what no web font of the language has. The same are in SYSTEM_FONTS in lib/fonts.ts, for the canvas. */
 html:lang(zh) {
   --font-system: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC";
+}
+html:lang(zh-hant) {
+  --font-system: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC";
+}
+html:lang(ko) {
+  --font-system: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR";
+  /* Korean has spaces between words, but browsers break lines between any two syllables. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 html:lang(ja) {
   --font-system: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP";
@@ -214,19 +223,22 @@ html:lang(ja) {
 :lang(mr),
 :lang(bn),
 :lang(te),
+:lang(he),
+:lang(th),
+:lang(ko),
 :lang(zh),
 :lang(ja) {
   font-style: normal;
 }
 
 /* Headings whose lines are too close for marks above and below letters. */
-:is(h1, h2, h3):is(.leading-none, .leading-tight):is(:lang(ar), :lang(ur), :lang(hi), :lang(mr), :lang(bn)) {
+:is(h1, h2, h3):is(.leading-none, .leading-tight):is(:lang(ar), :lang(ur), :lang(hi), :lang(mr), :lang(bn), :lang(th)) {
   line-height: 1.4;
 }
 /* Telugu also puts whole letters below others. */
 :is(h1, h2, h3):is(.leading-none, .leading-tight):lang(te) {
   line-height: 1.6;
 }
-:is(h1, h2, h3):is(.leading-none, .leading-tight):is(:lang(vi), :lang(zh), :lang(ja)) {
+:is(h1, h2, h3):is(.leading-none, .leading-tight):is(:lang(vi), :lang(ko), :lang(zh), :lang(ja)) {
   line-height: 1.25;
 }

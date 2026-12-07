@@ -1,0 +1,17 @@
+{
+  "title": "你的 TikTok Wrapped",
+  "slide_position": "第 {number} 頁，共 {total} 頁。",
+  "keys": "按空白鍵暫停，按方向鍵換頁。",
+  "question": "{kicker}。{question}",
+  "share_slide": "分享這一頁",
+  "pause": "暫停播放",
+  "resume": "繼續播放",
+  "close": "關閉故事",
+  "previous_slide": "上一頁",
+  "next_slide": "下一頁",
+  "search_term": "{term}，搜尋過 {count, plural, other {# 天}}",
+  "see_cards": "看我的卡片",
+  "card_label_title": "我的 TikTok 滑影片稱號",
+  "card_label_animal": "我的 TikTok 靈魂動物",
+  "card_animal": "{animal}：{habits}"
+}

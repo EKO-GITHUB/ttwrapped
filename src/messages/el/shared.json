@@ -1,0 +1,68 @@
+{
+  "duration_under_a_minute": "κάτω από 1 λεπτό",
+  "duration_minutes": "{minutes, plural, one {# λεπτό} other {# λεπτά}}",
+  "duration_hours": "{hours, plural, one {# ώρα} other {# ώρες}}",
+  "duration_hours_and_minutes": "{hours} ώ. {minutes} λεπ.",
+
+  "section_error_badge": "Σφάλμα",
+  "section_error_description": "Αυτή η ενότητα του αρχείου σου δεν διαβάστηκε",
+  "unreadable_title": "Αυτή η ενότητα δεν διαβάστηκε",
+  "unreadable_description": "Το μέρος «{section}» του αρχείου σου λείπει ή έχει μορφή που το TTWrapped δεν αναγνωρίζει ακόμα, συνήθως επειδή το TikTok άλλαξε τα αρχεία του.",
+  "unreadable_parts_label": "Τα κύρια μέρη του αρχείου σου",
+  "unreadable_part_mark": "δεν διαβάστηκε",
+  "unreadable_tips_link": "Συμβουλές για προβλήματα",
+
+  "stat_period": "<label>Περίοδος:</label> {period}",
+
+  "search_placeholder": "Αναζήτηση...",
+  "search_table_label": "Αναζήτηση: {title}",
+  "filters_clear": "Καθαρισμός φίλτρων",
+
+  "table_details_header": "Λεπτομέρειες",
+  "table_no_results": "Κανένα αποτέλεσμα",
+  "table_filtered_from": "(σε σύνολο {total})",
+  "date_header": "Ημερομηνία και ώρα",
+  "date_missing": "Χωρίς ημερομηνία",
+  "video_header": "Βίντεο",
+  "video_open": "Άνοιγμα βίντεο",
+  "video_posted": "Ανέβηκε: {date}",
+  "link_missing": "Χωρίς σύνδεσμο",
+  "text_show_more": "Περισσότερα",
+  "text_show_less": "Λιγότερα",
+
+  "list_range": "{first}–{last} από {total}",
+  "list_range_empty": "0 αποτελέσματα",
+  "page_first": "Πρώτη σελίδα",
+  "page_previous": "Προηγούμενη σελίδα",
+  "page_next": "Επόμενη σελίδα",
+  "page_last": "Τελευταία σελίδα",
+
+  "csv_save": "Λήψη ως CSV",
+  "csv_save_short": "CSV",
+  "csv_save_label": "Λήψη ως CSV: {list}",
+  "csv_link": "Σύνδεσμος",
+  "csv_posted": "Ανέβηκε",
+
+  "chart_show_chart": "Γράφημα",
+  "chart_show_table": "Πίνακας",
+  "chart_show_chart_label": "Γράφημα: {title}",
+  "chart_show_table_label": "Πίνακας: {title}",
+  "chart_column_label": "{name}: {detail}",
+
+  "calendar_day": "{date}: {amount}",
+  "calendar_day_no_data": "{date}: χωρίς δεδομένα",
+  "calendar_day_close": "Κλείσιμο",
+  "calendar_active_days": "{days, plural, one {# ενεργή μέρα} other {# ενεργές μέρες}}",
+  "calendar_busiest_day": "Μέρα-ρεκόρ: {date}, {amount}",
+  "calendar_shades_label": "Αποχρώσεις: {title}",
+  "calendar_shade_no_data": "Χωρίς δεδομένα",
+  "calendar_shade_range": "{lowest}–{highest}",
+  "calendar_shades_note": "Κάθε απόχρωση είναι περίπου το ένα τέταρτο από τις ενεργές σου μέρες.",
+
+  "setting_on": "Ναι",
+  "setting_off": "Όχι",
+  "setting_not_set": "Δεν έχει οριστεί",
+
+  "watch_gaps": "Κανένα από τα αρχεία σου δεν έχει το ιστορικό θέασης για αυτές τις ημερομηνίες, οπότε οι μέρες δεν μετράνε: {dates}.",
+  "watch_gaps_list": "{dates}, {more_dates}"
+}

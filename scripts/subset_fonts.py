@@ -1,9 +1,10 @@
 """
-Cuts Noto Sans SC and JP down to the letters of the Chinese and Japanese messages, because the whole fonts have 17 and 9 MB.
+Cuts Noto Sans SC, TC, JP and KR down to the letters of the Chinese, Japanese and Korean messages, because the whole fonts
+have 9 to 17 MB.
 Run it in the project's folder when those messages changed. Until then, new letters are shown in a font of the system.
 
     pip install fonttools brotli
-    python scripts/subset_fonts.py <folder with NotoSansSC.ttf and NotoSansJP.ttf, the variable fonts from Google Fonts>
+    python scripts/subset_fonts.py <folder with NotoSansSC.ttf, NotoSansTC.ttf and so on, the variable fonts from Google Fonts>
 """
 
 import json
@@ -13,12 +14,13 @@ from pathlib import Path
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
-FONTS = {"zh": "NotoSansSC", "ja": "NotoSansJP"}
+FONTS = {"zh": "NotoSansSC", "zh-hant": "NotoSansTC", "ja": "NotoSansJP", "ko": "NotoSansKR"}
 # Dates, times, lists and quotes that the browser or the code adds.
 EXTRA = "年月日时時分秒点午前後上下中夜朝晚晨凌星期周週一二三四五六七八九十火水木金土曜万億亿約约、。，！？：；（）「」『』“”‘’…·・％〜～—"
+MORE = {"ko": "년월일오전후시분초화수목금토요", "zh-hant": "點號清早"}
 
 for language, name in FONTS.items():
-    letters = set(EXTRA)
+    letters = set(EXTRA + MORE.get(language, ""))
     for path in Path("src/messages", language).glob("*.json"):
         for message in json.loads(path.read_text(encoding="utf-8")).values():
             letters |= set(message)

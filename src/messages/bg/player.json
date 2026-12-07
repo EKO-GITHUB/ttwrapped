@@ -1,0 +1,17 @@
+{
+  "title": "Твоят TikTok Wrapped",
+  "slide_position": "Слайд {number} от {total}.",
+  "keys": "Натисни интервал за пауза и стрелките, за да се движиш между слайдовете.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Сподели този слайд",
+  "pause": "Пауза на историята",
+  "resume": "Продължи историята",
+  "close": "Затвори историята",
+  "previous_slide": "Предишен слайд",
+  "next_slide": "Следващ слайд",
+  "search_term": "{term}, в {count, plural, one {# ден} other {# дни}}",
+  "see_cards": "Виж картичките ми",
+  "card_label_title": "Моята скрол титла в TikTok",
+  "card_label_animal": "Моето скрол животно в TikTok",
+  "card_animal": "{animal}: {habits}"
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Il tuo TikTok Wrapped",
+  "slide_position": "Slide {number} di {total}.",
+  "keys": "Premi la barra spaziatrice per mettere in pausa e i tasti freccia per spostarti.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Condividi questa slide",
+  "pause": "Metti in pausa la story",
+  "resume": "Riprendi la story",
+  "close": "Chiudi la story",
+  "previous_slide": "Slide precedente",
+  "next_slide": "Slide successiva",
+  "search_term": "{term}, in {count, plural, one {# giorno} many {# di giorni} other {# giorni}}",
+  "see_cards": "Vedi le mie card",
+  "card_label_title": "Il mio titolo da scroll su TikTok",
+  "card_label_animal": "Il mio animale da scroll su TikTok",
+  "card_animal": "{animal}: {habits}"
+}

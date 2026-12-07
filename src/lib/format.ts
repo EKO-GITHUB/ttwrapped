@@ -45,9 +45,15 @@ export function get_number_format(options: Intl.NumberFormatOptions = {}): Intl.
   return format;
 }
 
-/** `Intl` writes "1 mai" in French, which has to be "1er mai", and some Marathi and Telugu dates with the comma after the day. */
+/**
+ * `Intl` writes "1 mai" in French, which has to be "1er mai", and "1 maggio" in Italian, which should be "1º maggio". Some
+ * Marathi and Telugu dates have the comma after the day, and some Thai ones have "ค.ศ." for the common era, because most
+ * calendars there are Buddhist.
+ */
 export function fix_date(date: string) {
+  if (get_locale().startsWith("th")) return date.replace(/ค\.ศ\.\s*/, "");
   if (get_locale().startsWith("fr")) return date.replace(/(?<!\S)1(?=\s\p{L})/gu, "1er");
+  if (get_locale() === "it") return date.replace(/(?<!\S)1(?=\s\p{L})/gu, "1º");
   return /^(mr|te)/.test(get_locale()) ? date.replace(/(\d+), (\S+) (\d{4})$/, "$1 $2, $3") : date;
 }
 
@@ -144,10 +150,13 @@ export function format_time_range(start: Date_Input, end: Date_Input): string {
     : follow_page_direction(`${format_time(start_date)} – ${format_time(end_date)}`);
 }
 
-/** An hour of the day, 0 to 23: 21 → "9 PM" or "21:00", on one line. */
+/**
+ * An hour of the day, 0 to 23: 21 → "9 PM" or "21:00", on one line. In Traditional Chinese, `Intl` says "evening" only with
+ * minutes unless it is asked to.
+ */
 export function format_hour(hour: number): string {
   const options: Intl.DateTimeFormatOptions = does_clock_have_12_hours()
-    ? { hour: "numeric", hourCycle: "h12" }
+    ? { hour: "numeric", hourCycle: "h12", dayPeriod: get_locale() === "zh-Hant" ? "short" : undefined }
     : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
   return tidy_clock(get_date_format({ ...options, timeZone: "UTC" }).format(hour * HOUR));
 }
@@ -170,6 +179,8 @@ export function format_percent(share: number): string {
 
 /** Names joined with commas: "Likes, Comments, Chats". */
 export function format_list(items: string[]): string {
+  // `Intl` joins the last two with "및", which is for official letters.
+  if (get_locale() === "ko") return items.join(", ");
   return new Intl.ListFormat(get_locales(), { type: "conjunction", style: "narrow" }).format(items);
 }
 
@@ -214,6 +225,15 @@ export function format_month(value: Date_Input): string {
   return date ? get_date_format({ month: "long", year: "numeric" }).format(date) : String(value);
 }
 
+/** "Dec", for the axis of a chart. `Intl` writes "12" in Bulgarian. */
+export function format_short_month(date: Date | number, options: Intl.DateTimeFormatOptions = {}): string {
+  if (get_locale() === "bg")
+    return get_date_format({ ...options, month: "long" })
+      .format(date)
+      .slice(0, 3);
+  return get_date_format({ ...options, month: "short" }).format(date);
+}
+
 /** The months a range spans: "Nov 2025 – Nov 2026", or "Nov 2026" when both ends share a month. */
 export function format_period(start: Date_Input, end: Date_Input): string {
   const start_date = to_date(start);
@@ -242,23 +262,25 @@ export function format_period_of(values: Iterable<Date_Input>): string {
 
 /** "now", "5 minutes ago", "yesterday", "last week", "2 weeks ago", "last month", "3 years ago". */
 export function format_relative(value: Date_Input, now: Date = new Date()): string {
-  const locales = get_locales();
   const date = to_date(value);
   if (!date) return "";
+  // In Hebrew, `Intl` adds a number to words that say it: "לפני שעתיים (2)".
+  const write = (count: number, unit: Intl.RelativeTimeFormatUnit) =>
+    format_relative_time(get_locales(), count, unit).replace(/ \(\d\)$/, "");
 
   const difference = date.getTime() - now.getTime();
   const distance = Math.abs(difference);
-  if (distance < MINUTE) return format_relative_time(locales, Math.trunc(difference / SECOND), "second");
-  if (distance < HOUR) return format_relative_time(locales, Math.trunc(difference / MINUTE), "minute");
-  if (distance < DAY) return format_relative_time(locales, Math.trunc(difference / HOUR), "hour");
+  if (distance < MINUTE) return write(Math.trunc(difference / SECOND), "second");
+  if (distance < HOUR) return write(Math.trunc(difference / MINUTE), "minute");
+  if (distance < DAY) return write(Math.trunc(difference / HOUR), "hour");
 
   const days = calendar_days_between(now, date);
   const sign = Math.sign(days);
   const whole_days = Math.abs(days);
-  if (whole_days < 7) return format_relative_time(locales, days, "day");
-  if (whole_days < 30) return format_relative_time(locales, sign * Math.floor(whole_days / 7), "week");
-  if (whole_days < 365) return format_relative_time(locales, sign * Math.floor(whole_days / 30), "month");
-  return format_relative_time(locales, sign * Math.floor(whole_days / 365), "year");
+  if (whole_days < 7) return write(days, "day");
+  if (whole_days < 30) return write(sign * Math.floor(whole_days / 7), "week");
+  if (whole_days < 365) return write(sign * Math.floor(whole_days / 30), "month");
+  return write(sign * Math.floor(whole_days / 365), "year");
 }
 
 function to_number(value: number | string) {

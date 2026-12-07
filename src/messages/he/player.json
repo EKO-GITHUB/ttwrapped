@@ -1,0 +1,17 @@
+{
+  "title": "ה-Wrapped שלך מ-TikTok",
+  "slide_position": "שקופית {number} מתוך {total}.",
+  "keys": "מקש הרווח עוצר, ומקשי החצים מעבירים שקופית.",
+  "question": "{kicker}. {question}",
+  "share_slide": "לשתף את השקופית הזו",
+  "pause": "לעצור את המצגת",
+  "resume": "להמשיך את המצגת",
+  "close": "לסגור את המצגת",
+  "previous_slide": "השקופית הקודמת",
+  "next_slide": "השקופית הבאה",
+  "search_term": "{term}, {count, plural, one {ביום אחד} two {בשני ימים} other {ב-# ימים}}",
+  "see_cards": "לכרטיסים שלי",
+  "card_label_title": "תואר הגלילה שלי ב-TikTok",
+  "card_label_animal": "חיית הגלילה שלי ב-TikTok",
+  "card_animal": "{animal}: {habits}"
+}

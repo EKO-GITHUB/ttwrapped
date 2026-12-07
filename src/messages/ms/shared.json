@@ -1,0 +1,68 @@
+{
+  "duration_under_a_minute": "bawah 1 min",
+  "duration_minutes": "{minutes} min",
+  "duration_hours": "{hours} jam",
+  "duration_hours_and_minutes": "{hours} jam {minutes} min",
+
+  "section_error_badge": "Ralat",
+  "section_error_description": "Bahagian eksport anda ini tidak dapat dibaca",
+  "unreadable_title": "Bahagian ini tidak dapat dibaca",
+  "unreadable_description": "Bahagian “{section}” dalam eksport anda tiada atau dalam format yang belum dikenali TTWrapped, biasanya kerana TikTok mengubah eksportnya.",
+  "unreadable_parts_label": "Bahagian utama dalam eksport anda",
+  "unreadable_part_mark": "tidak dapat dibaca",
+  "unreadable_tips_link": "Petua menyelesaikan masalah",
+
+  "stat_period": "<label>Tempoh:</label> {period}",
+
+  "search_placeholder": "Cari...",
+  "search_table_label": "Cari: {title}",
+  "filters_clear": "Kosongkan penapis",
+
+  "table_details_header": "Butiran",
+  "table_no_results": "Tiada hasil",
+  "table_filtered_from": "(ditapis daripada {total})",
+  "date_header": "Tarikh & masa",
+  "date_missing": "Tiada tarikh",
+  "video_header": "Video",
+  "video_open": "Buka video",
+  "video_posted": "Disiarkan {date}",
+  "link_missing": "Tiada pautan",
+  "text_show_more": "Tunjukkan lagi",
+  "text_show_less": "Tunjukkan kurang",
+
+  "list_range": "{first}–{last} daripada {total}",
+  "list_range_empty": "0 hasil",
+  "page_first": "Halaman pertama",
+  "page_previous": "Halaman sebelumnya",
+  "page_next": "Halaman seterusnya",
+  "page_last": "Halaman terakhir",
+
+  "csv_save": "Simpan sebagai CSV",
+  "csv_save_short": "CSV",
+  "csv_save_label": "Simpan sebagai CSV: {list}",
+  "csv_link": "Pautan",
+  "csv_posted": "Disiarkan",
+
+  "chart_show_chart": "Carta",
+  "chart_show_table": "Jadual",
+  "chart_show_chart_label": "Carta: {title}",
+  "chart_show_table_label": "Jadual: {title}",
+  "chart_column_label": "{name}: {detail}",
+
+  "calendar_day": "{date}: {amount}",
+  "calendar_day_no_data": "{date}: tiada data",
+  "calendar_day_close": "Tutup",
+  "calendar_active_days": "{days, plural, other {# hari aktif}}",
+  "calendar_busiest_day": "Hari paling sibuk: {date}, {amount}",
+  "calendar_shades_label": "Tona warna: {title}",
+  "calendar_shade_no_data": "Tiada data",
+  "calendar_shade_range": "{lowest}–{highest}",
+  "calendar_shades_note": "Setiap tona meliputi kira-kira satu perempat daripada hari aktif anda.",
+
+  "setting_on": "Hidup",
+  "setting_off": "Mati",
+  "setting_not_set": "Tidak ditetapkan",
+
+  "watch_gaps": "Tiada satu pun fail anda mengandungi sejarah tontonan antara tarikh berikut, jadi hari-hari itu tidak dikira: {dates}.",
+  "watch_gaps_list": "{dates}; {more_dates}"
+}

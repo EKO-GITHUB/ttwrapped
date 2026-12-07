@@ -25,6 +25,8 @@ describe("split_at_line_breaks", () => {
     assert.ok(chinese.length > 5);
     assert.ok(chinese.includes("TikTok "));
     assert.ok(split("ja", "TikTokを開いた日がいちばん多かった月です。").length > 3);
+    assert.ok(split("zh-hant", "你打開 TikTok 的天數最多，一直到六月。").length > 3);
+    assert.deepEqual(split("th", "วิดีโอขึ้นมาในฟีด 12 ครั้ง"), ["วิดีโอ", "ขึ้น", "มา", "ใน", "ฟีด ", "12 ครั้ง"]);
   });
 
   test("never begins a line with closing punctuation or ends one with an opening sign", () => {

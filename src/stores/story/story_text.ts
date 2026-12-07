@@ -10,7 +10,8 @@ const DAY_PART_HOURS = 6;
 /** Longer dates, like "21 de septiembre de 2025", could be wider than a narrow column of text. */
 const MAX_UNBROKEN_DATE = 18;
 
-const WITHOUT_SPACES: readonly Language[] = ["zh", "ja"];
+/** Between sentences. Thai has none between words only. */
+const WITHOUT_SPACES: readonly Language[] = ["zh", "zh-hant", "ja"];
 
 /** Whole sentences one after the other. Empty ones are left out. */
 export function join_sentences(sentences: (string | null | undefined | false)[]) {
@@ -44,6 +45,13 @@ export function format_weekday(weekday: number) {
 /** A story day as text; the day is already local, so it is written as if it were UTC. */
 export function format_day(day: number, options: Intl.DateTimeFormatOptions) {
   return keep_date_together(get_date_format({ timeZone: "UTC", ...options }).format(day * DAY));
+}
+
+/** "September". `Intl` writes a Greek month in the genitive, as in a date, unless there is a year with it. */
+export function format_month_name(day: number) {
+  if (get_language() !== "el") return format_day(day, { month: "long" });
+  const parts = get_date_format({ timeZone: "UTC", month: "long", year: "numeric" }).formatToParts(day * DAY);
+  return parts.find(({ type }) => type === "month")?.value ?? "";
 }
 
 export function format_moment(time: number, options: Intl.DateTimeFormatOptions) {

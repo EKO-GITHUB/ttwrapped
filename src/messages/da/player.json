@@ -1,0 +1,17 @@
+{
+  "title": "Din TikTok Wrapped",
+  "slide_position": "Slide {number} af {total}.",
+  "keys": "Tryk på mellemrumstasten for at sætte på pause og på piletasterne for at skifte slide.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Del dette slide",
+  "pause": "Sæt storyen på pause",
+  "resume": "Fortsæt storyen",
+  "close": "Luk storyen",
+  "previous_slide": "Forrige slide",
+  "next_slide": "Næste slide",
+  "search_term": "{term}, på {count, plural, one {# dag} other {# forskellige dage}}",
+  "see_cards": "Se mine kort",
+  "card_label_title": "Min scrolltitel på TikTok",
+  "card_label_animal": "Mit scrolldyr på TikTok",
+  "card_animal": "{animal}: {habits}"
+}

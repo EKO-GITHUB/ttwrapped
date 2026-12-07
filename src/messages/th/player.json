@@ -1,0 +1,17 @@
+{
+  "title": "TikTok Wrapped ของคุณ",
+  "slide_position": "สไลด์ที่ {number} จาก {total}",
+  "keys": "กด Spacebar เพื่อหยุดชั่วคราว และกดปุ่มลูกศรเพื่อเลื่อนสไลด์",
+  "question": "{kicker} {question}",
+  "share_slide": "แชร์สไลด์นี้",
+  "pause": "หยุดสไลด์โชว์ชั่วคราว",
+  "resume": "เล่นสไลด์โชว์ต่อ",
+  "close": "ปิดสไลด์โชว์",
+  "previous_slide": "สไลด์ก่อนหน้า",
+  "next_slide": "สไลด์ถัดไป",
+  "search_term": "{term} ค้นหาทั้งหมด {count, plural, other {# วัน}}",
+  "see_cards": "ดูการ์ดของฉัน",
+  "card_label_title": "ฉายาสายไถฟีด TikTok ของฉัน",
+  "card_label_animal": "สัตว์ประจำฟีด TikTok ของฉัน",
+  "card_animal": "{animal}: {habits}"
+}

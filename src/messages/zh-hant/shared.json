@@ -1,0 +1,68 @@
+{
+  "duration_under_a_minute": "不到 1 分鐘",
+  "duration_minutes": "{minutes} 分鐘",
+  "duration_hours": "{hours} 小時",
+  "duration_hours_and_minutes": "{hours} 小時 {minutes} 分",
+
+  "section_error_badge": "錯誤",
+  "section_error_description": "無法讀取檔案的這個部分",
+  "unreadable_title": "這個部分無法讀取",
+  "unreadable_description": "你的檔案缺少「{section}」這個部分，或是它的格式 TTWrapped 還不認得，通常是因為 TikTok 改了匯出格式。",
+  "unreadable_parts_label": "檔案的主要部分",
+  "unreadable_part_mark": "無法讀取",
+  "unreadable_tips_link": "疑難排解",
+
+  "stat_period": "<label>期間：</label>{period}",
+
+  "search_placeholder": "搜尋…",
+  "search_table_label": "搜尋：{title}",
+  "filters_clear": "清除篩選",
+
+  "table_details_header": "詳細資料",
+  "table_no_results": "沒有結果",
+  "table_filtered_from": "（從 {total} 筆中篩選）",
+  "date_header": "日期與時間",
+  "date_missing": "沒有日期",
+  "video_header": "影片",
+  "video_open": "開啟影片",
+  "video_posted": "發布於{date}",
+  "link_missing": "沒有連結",
+  "text_show_more": "顯示更多",
+  "text_show_less": "收合",
+
+  "list_range": "第 {first}–{last} 筆，共 {total} 筆",
+  "list_range_empty": "0 筆結果",
+  "page_first": "第一頁",
+  "page_previous": "上一頁",
+  "page_next": "下一頁",
+  "page_last": "最後一頁",
+
+  "csv_save": "儲存為 CSV",
+  "csv_save_short": "CSV",
+  "csv_save_label": "儲存為 CSV：{list}",
+  "csv_link": "連結",
+  "csv_posted": "發布時間",
+
+  "chart_show_chart": "圖表",
+  "chart_show_table": "表格",
+  "chart_show_chart_label": "圖表：{title}",
+  "chart_show_table_label": "表格：{title}",
+  "chart_column_label": "{name}：{detail}",
+
+  "calendar_day": "{date}：{amount}",
+  "calendar_day_no_data": "{date}：沒有資料",
+  "calendar_day_close": "關閉",
+  "calendar_active_days": "{days, plural, other {# 個活躍日}}",
+  "calendar_busiest_day": "最多的一天：{date}，{amount}",
+  "calendar_shades_label": "顏色深淺：{title}",
+  "calendar_shade_no_data": "沒有資料",
+  "calendar_shade_range": "{lowest}–{highest}",
+  "calendar_shades_note": "每種深淺大約涵蓋四分之一的活躍日。",
+
+  "setting_on": "開啟",
+  "setting_off": "關閉",
+  "setting_not_set": "未設定",
+
+  "watch_gaps": "你的檔案裡都沒有以下日期之間的觀看紀錄，所以這些天沒有算進去：{dates}。",
+  "watch_gaps_list": "{dates}；{more_dates}"
+}

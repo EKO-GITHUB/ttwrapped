@@ -1,0 +1,17 @@
+{
+  "title": "TikTok Wrapped anda",
+  "slide_position": "Slaid {number} daripada {total}.",
+  "keys": "Tekan bar ruang untuk jeda, dan kekunci anak panah untuk bergerak.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Kongsi slaid ini",
+  "pause": "Jeda tayangan slaid",
+  "resume": "Sambung tayangan slaid",
+  "close": "Tutup tayangan slaid",
+  "previous_slide": "Slaid sebelumnya",
+  "next_slide": "Slaid seterusnya",
+  "search_term": "{term}, pada {count, plural, other {# hari}}",
+  "see_cards": "Lihat kad saya",
+  "card_label_title": "Gelaran skrol TikTok saya",
+  "card_label_animal": "Haiwan skrol TikTok saya",
+  "card_animal": "{animal}: {habits}"
+}

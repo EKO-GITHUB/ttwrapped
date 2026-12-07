@@ -8,7 +8,7 @@ TTWrapped is a Next.js 16 application that allows users to upload and analyze th
 files). The app provides a "Spotify Wrapped"-style story with pictures drawn from the user's own numbers, followed by a
 comprehensive analytics dashboard. All parsing and analysis of the export happens client-side for privacy. The app
 adds two server routes, both opt-in: `/api/schema-report` for format reports and `/api/habit-counts` for how far people go
-with each habit (see Data Privacy). The site is in 20 languages (see Languages).
+with each habit (see Data Privacy). The site is in 40 languages (see Languages).
 
 ## Development Commands
 
@@ -141,7 +141,7 @@ keeps the file, where `Resume_Bar` leads back to the results.
 
 **Location**: `src/messages/<language>/*.json` (texts), `src/i18n/` (code and `notes/` for translators)
 
-English is at `/`, the other 19 languages of `src/i18n/languages.ts` at `/de`, `/de/terms` and so on. Nobody is sent to
+English is at `/`, the other languages of `src/i18n/languages.ts` at `/de`, `/de/terms` and so on. Nobody is sent to
 another language: `Language_Bar` offers the one of the browser. `src/app/(english)/` and `src/app/[language]/` only pass the
 language on to the same components in `src/components/pages/`. Links inside the site go through `localize_path`.
 
@@ -159,23 +159,23 @@ To add or change a text:
 
 1. Put it into `src/messages/en/<file>.json` (`src/i18n/messages.ts` says what each file is for), and a note into
    `src/i18n/notes/<file>.json` when the text alone doesn't say where it stands, what its values look like or how long it can be
-2. Put it into the other 19 languages, at the same place in the file. A change of meaning in English needs one in all of them
+2. Put it into the other 39 languages, at the same place in the file. A change of meaning in English needs one in all of them
 3. Run the tests: they compare keys, values and plural forms, and find texts nothing uses
 
 A message is a whole sentence or label. Never join sentences from pieces or add an "s": other languages have another order and
 other plurals. `src/i18n/format_message.ts` knows `{name}`, `{count, plural, one {# video} other {# videos}}`,
 `{kind, select, a {...} other {...}}` and `<link>text</link>`. Numbers are formatted by the message; dates, times, lists and
 percentages by `src/lib/format.ts`. Don't use `Intl` for them elsewhere: Chrome doesn't know Hausa (`hausa_dates.ts`), and some
-of its French, Marathi and Telugu dates are wrong (`fix_date`).
+of its French, Italian, Marathi, Telugu and Thai dates are wrong (`fix_date`).
 
-Arabic and Urdu run from right to left. Use `ms-`, `pe-`, `start-` and `text-start` instead of left and right, `rtl:` for icons
+Arabic, Hebrew and Urdu run from right to left. Use `ms-`, `pe-`, `start-` and `text-start` instead of left and right, `rtl:` for icons
 that point somewhere, `follow_reading_direction` for pictures that are read from one side to the other, and
 `follow_page_direction` for two values in a row ("47% / 53%").
 
-To add a language, add it to `LANGUAGES`, give it a font in `src/lib/fonts.ts` if TikTok Sans lacks its letters, and write its ten
-files.
+To add a language, add it to `LANGUAGES`, give it a font in `src/lib/fonts.ts` if TikTok Sans lacks its letters, write its ten
+files and save its pictures for the home page (see Assets). Look at its dates first, also in the day search.
 
-The fonts for Chinese and Japanese (`src/fonts/`) only have the letters of our own messages. Run `scripts/subset_fonts.py` when
+The fonts for Chinese, Japanese and Korean (`src/fonts/`) only have the letters of our own messages. Run `scripts/subset_fonts.py` when
 those change.
 
 ### State Management (Zustand)
@@ -321,7 +321,7 @@ something changes. The same function draws the slide, the tile in the finish vie
 - Each slide lasts by its words (`count_words`). It stops while paused, while the tab is hidden, while a dialog is open
   at a question and on the last slide
 - Pointer: left third (previous), center (pause), right third (next), press and hold (stops until released). Keyboard:
-  Left/Right arrows, Space, Escape. In Arabic and Urdu, the left third and the left arrow are next, the right ones previous
+  Left/Right arrows, Space, Escape. In Arabic, Hebrew and Urdu, the left third and the left arrow are next, the right ones previous
 - The story is a modal `role="dialog"`: it takes focus on open, keeps Tab inside, and reads each slide's `read_aloud`
   through an `aria-live` region. Dialogs without a trigger need `useReturn_Focus`
 - On screens at least 768 px wide and 640 px tall (the `story-frame` variant) the story is a centered 9:16 frame. A phone

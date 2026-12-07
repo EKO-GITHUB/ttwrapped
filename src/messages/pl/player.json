@@ -1,0 +1,17 @@
+{
+  "title": "Twoje TikTok Wrapped",
+  "slide_position": "Slajd {number} z {total}.",
+  "keys": "Spacja zatrzymuje pokaz, a strzałki zmieniają slajdy.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Udostępnij ten slajd",
+  "pause": "Zatrzymaj pokaz slajdów",
+  "resume": "Wznów pokaz slajdów",
+  "close": "Zamknij pokaz slajdów",
+  "previous_slide": "Poprzedni slajd",
+  "next_slide": "Następny slajd",
+  "search_term": "{term}, {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+  "see_cards": "Zobacz moje karty",
+  "card_label_title": "Mój scrollowy tytuł na TikToku",
+  "card_label_animal": "Moje scrollowe zwierzę na TikToku",
+  "card_animal": "{animal}: {habits}"
+}

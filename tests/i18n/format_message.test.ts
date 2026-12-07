@@ -83,6 +83,19 @@ describe("format_message", () => {
     assert.equal(say(5.2), "5,2\u00a0видео-дробь");
   });
 
+  test("Italian articles are shortened before numbers that begin with a vowel", () => {
+    const say = (message: string, date: string | number) =>
+      format_message(message, { date }, { locale: "it", is_rtl: false });
+    assert.equal(say("Dal {date}", "7 giugno"), "Dal 7 giugno");
+    assert.equal(say("Dal {date}", "8 giugno"), "Dall'8 giugno");
+    assert.equal(say("fino al {date}.", "11 giugno"), "fino all'11 giugno.");
+    assert.equal(say("Il {date}% del feed", 80), "L'80% del feed");
+    assert.equal(say("il {date}%", 18), "il 18%");
+    assert.equal(say("nel {date}", 110), "nel 110");
+    assert.equal(say("Al {date}", 8000), "All'8000");
+    assert.equal(say("“{date}”", "ci vediamo il 8"), "“ci vediamo il 8”");
+  });
+
   test("a line never breaks before a sign that has a space", () => {
     const say = (message: string) => format_message(message, { count: 5 }, { locale: "fr", is_rtl: false });
     assert.equal(say("« Oui » : {count} % ?"), "«\u00a0Oui\u00a0»\u00a0: 5\u00a0%\u00a0?");

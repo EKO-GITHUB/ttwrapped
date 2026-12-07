@@ -1,0 +1,17 @@
+{
+  "title": "Tvůj TikTok Wrapped",
+  "slide_position": "Snímek {number} z celkem {total}.",
+  "keys": "Mezerníkem příběh pozastavíš, šipkami se posouváš.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Sdílet tenhle snímek",
+  "pause": "Pozastavit příběh",
+  "resume": "Pokračovat v příběhu",
+  "close": "Zavřít příběh",
+  "previous_slide": "Předchozí snímek",
+  "next_slide": "Další snímek",
+  "search_term": "{term}, {count, plural, one {# den} few {# různé dny} many {# různého dne} other {# různých dní}}",
+  "see_cards": "Ukázat moje karty",
+  "card_label_title": "Můj scrollovací titul z TikToku",
+  "card_label_animal": "Moje scrollovací zvíře z TikToku",
+  "card_animal": "{animal}: {habits}"
+}

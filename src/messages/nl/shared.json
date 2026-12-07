@@ -1,0 +1,68 @@
+{
+  "duration_under_a_minute": "minder dan 1 min",
+  "duration_minutes": "{minutes} min",
+  "duration_hours": "{hours} u",
+  "duration_hours_and_minutes": "{hours} u {minutes} min",
+
+  "section_error_badge": "Fout",
+  "section_error_description": "Dit deel van je export kon niet worden gelezen",
+  "unreadable_title": "Dit deel kon niet worden gelezen",
+  "unreadable_description": "Het deel “{section}” van je export ontbreekt of heeft een formaat dat TTWrapped nog niet kent. Meestal komt dat doordat TikTok zijn export heeft veranderd.",
+  "unreadable_parts_label": "Hoofdonderdelen van je export",
+  "unreadable_part_mark": "kon niet worden gelezen",
+  "unreadable_tips_link": "Tips bij problemen",
+
+  "stat_period": "<label>Periode:</label> {period}",
+
+  "search_placeholder": "Zoeken...",
+  "search_table_label": "Zoeken: {title}",
+  "filters_clear": "Filters wissen",
+
+  "table_details_header": "Details",
+  "table_no_results": "Geen resultaten",
+  "table_filtered_from": "(gefilterd uit {total})",
+  "date_header": "Datum en tijd",
+  "date_missing": "Geen datum",
+  "video_header": "Video",
+  "video_open": "Open video",
+  "video_posted": "Gepost op {date}",
+  "link_missing": "Geen link",
+  "text_show_more": "Meer tonen",
+  "text_show_less": "Minder tonen",
+
+  "list_range": "{first}–{last} van {total}",
+  "list_range_empty": "0 resultaten",
+  "page_first": "Eerste pagina",
+  "page_previous": "Vorige pagina",
+  "page_next": "Volgende pagina",
+  "page_last": "Laatste pagina",
+
+  "csv_save": "Opslaan als CSV",
+  "csv_save_short": "CSV",
+  "csv_save_label": "Opslaan als CSV: {list}",
+  "csv_link": "Link",
+  "csv_posted": "Gepost",
+
+  "chart_show_chart": "Grafiek",
+  "chart_show_table": "Tabel",
+  "chart_show_chart_label": "Grafiek: {title}",
+  "chart_show_table_label": "Tabel: {title}",
+  "chart_column_label": "{name}: {detail}",
+
+  "calendar_day": "{date}: {amount}",
+  "calendar_day_no_data": "{date}: geen gegevens",
+  "calendar_day_close": "Sluiten",
+  "calendar_active_days": "{days, plural, one {# actieve dag} other {# actieve dagen}}",
+  "calendar_busiest_day": "Drukste dag: {date}, {amount}",
+  "calendar_shades_label": "Kleurtinten: {title}",
+  "calendar_shade_no_data": "Geen gegevens",
+  "calendar_shade_range": "{lowest}–{highest}",
+  "calendar_shades_note": "Elke tint staat voor ongeveer een kwart van je actieve dagen.",
+
+  "setting_on": "Aan",
+  "setting_off": "Uit",
+  "setting_not_set": "Niet ingesteld",
+
+  "watch_gaps": "De kijkgeschiedenis tussen deze datums staat in geen van je bestanden, dus die dagen tellen niet mee: {dates}.",
+  "watch_gaps_list": "{dates}; {more_dates}"
+}

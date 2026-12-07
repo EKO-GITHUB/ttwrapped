@@ -16,6 +16,7 @@ import {
   format_period,
   format_period_of,
   format_relative,
+  format_short_month,
   format_time,
   format_time_range,
   format_weekday,
@@ -116,12 +117,14 @@ describe("date formats", () => {
     assert.equal(split_date_time(date)[0], "Dec 4, 2026,");
   });
 
-  test("the first of a month is written as French needs it, other days and languages as they are", () => {
+  test("the first of a month is written as French and Italian need it, other days and languages as they are", () => {
     use_language("fr");
     assert.equal(normalize_spaces(format_date("2026-05-01", "long")), "1er mai 2026");
     assert.equal(normalize_spaces(format_date("2026-05-11", "long")), "11 mai 2026");
     assert.match(normalize_spaces(format_weekday_date("2026-05-01")), /^ven\. 1er mai 2026$/);
     assert.match(normalize_spaces(split_date_time(new Date(2026, 4, 1, 1, 9))[0]), /^1er mai 2026/);
+    use_language("it");
+    assert.equal(normalize_spaces(format_date("2026-05-01", "long")), "1º maggio 2026");
     use_language("es");
     assert.match(format_date("2026-05-01", "long"), /^1 de mayo/);
   });
@@ -134,12 +137,27 @@ describe("date formats", () => {
     assert.equal(normalize_spaces(format_weekday_date("2026-10-11")), "रवि, 11 ऑक्टो, 2026");
   });
 
+  test("Thai dates have the years of the common era, without its name", () => {
+    use_language("th");
+    assert.equal(normalize_spaces(format_date("2026-09-12", "long")), "12 กันยายน 2026");
+    assert.equal(normalize_spaces(format_date("2026-09-12")), "12 ก.ย. 2026");
+  });
+
   test("format_weekday counts from Sunday", () => {
     assert.deepEqual(
       [0, 1, 6].map((weekday) => format_weekday(weekday)),
       ["Sunday", "Monday", "Saturday"],
     );
     assert.equal(format_weekday(3, "short"), "Wed");
+  });
+
+  test("format_short_month has names in every language that writes months with letters", () => {
+    for (const language of LANGUAGE_CODES) {
+      use_language(language);
+      assert.match(format_short_month(date), /\p{L}/u, language);
+    }
+    use_language("bg");
+    assert.equal(format_short_month(date), "дек");
   });
 
   test("format_month", () => {
@@ -195,7 +213,7 @@ describe("days, hours and lengths of time", () => {
 
   test("a range of times runs like the page", () => {
     const write = (end: number) => format_time_range(new Date(2026, 8, 12, 20, 30), new Date(2026, 8, 12, end, 5));
-    for (const language of ["ar", "ur"] as const) {
+    for (const language of ["ar", "he", "ur"] as const) {
       use_language(language);
       for (const range of [write(23), write(25)]) {
         assert.match(range, /^\u2067\u2068[^\u2069]+\u2069 – \u2068[^\u2069]+\u2069\u2069$/);
@@ -273,6 +291,9 @@ describe("format_relative", () => {
   test("recent times count seconds, minutes and hours", () => {
     assert.equal(format_relative(new Date(2026, 11, 4, 11, 59, 59, 600), now), "now");
     assert.equal(format_relative(new Date(2026, 11, 4, 11, 55), now), "5 minutes ago");
+    use_language("he");
+    assert.equal(format_relative(new Date(2026, 11, 4, 10), now), "לפני שעתיים");
+    use_language("en");
     assert.equal(format_relative(new Date(2026, 11, 4, 9, 0), now), "3 hours ago");
   });
 

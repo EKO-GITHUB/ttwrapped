@@ -10,6 +10,7 @@ type Line_Heights = { headline: number; text: number };
 const LATIN_LINES: Line_Heights = { headline: 1.06, text: 1.28 };
 const DEVANAGARI_LINES: Line_Heights = { headline: 1.34, text: 1.42 };
 const ARABIC_LINES: Line_Heights = { headline: 1.36, text: 1.46 };
+const EAST_ASIAN_LINES: Line_Heights = { headline: 1.1, text: 1.4 };
 
 /** For scripts with marks above and below their letters. */
 const LINE_HEIGHTS: Partial<Record<Language, Line_Heights>> = {
@@ -20,8 +21,11 @@ const LINE_HEIGHTS: Partial<Record<Language, Line_Heights>> = {
   te: { headline: 1.42, text: 1.48 },
   ar: ARABIC_LINES,
   ur: ARABIC_LINES,
-  zh: { headline: 1.1, text: 1.4 },
-  ja: { headline: 1.1, text: 1.4 },
+  th: { headline: 1.4, text: 1.5 },
+  ko: EAST_ASIAN_LINES,
+  ja: EAST_ASIAN_LINES,
+  zh: EAST_ASIAN_LINES,
+  "zh-hant": EAST_ASIAN_LINES,
 };
 
 /** The vowel signs above Arabic letters, as in "26 تعليقًا", are higher than any letter. */
@@ -57,7 +61,7 @@ export function get_headline_font(size: number) {
  */
 export async function load_story_fonts() {
   const letters = get_letters(["story", "player", "cards"]) + get_format_letters();
-  const other_letters = letters.replace(/[\u0000-\u05ff\u1e00-\u2bff]/g, "");
+  const other_letters = letters.replace(/[\u0000-\u058f\u1e00-\u2bff]/g, "");
   await Promise.all(
     STYLES.flatMap((style) => [
       document.fonts.load(`${style} ${tiktok_sans.style.fontFamily}`, letters),
