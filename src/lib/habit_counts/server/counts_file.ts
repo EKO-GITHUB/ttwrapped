@@ -88,9 +88,9 @@ export function open_blob(path: string): Counts_File {
         });
         return true;
       } catch (error) {
-        // The library has no error of its own for a new file that exists by now. Reading it again finds out.
-        if (error instanceof BlobPreconditionFailedError || (version === null && error instanceof BlobError))
-          return false;
+        // For a new file that exists by now, the library has only its general error. The others are its subclasses.
+        const is_taken = version === null && error instanceof BlobError && error.constructor === BlobError;
+        if (is_taken || error instanceof BlobPreconditionFailedError) return false;
         throw error;
       }
     },
