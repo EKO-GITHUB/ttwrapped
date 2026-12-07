@@ -29,8 +29,11 @@ const Counts_File_Schema = z.strictObject({
 
 export type Batch = z.infer<typeof Batch_Schema>;
 
-/** Each one is an upload, and Vercel's free plan stops a store after 2,000 uploads a month. */
-export const MAX_PEOPLE_PER_DAY = 60;
+/**
+ * Keeps made-up steps from drowning real ones, and the costs small: each person is an upload. Vercel's free plan stops a store
+ * after 2,000 uploads a month, so there it would have to be 60.
+ */
+export const MAX_PEOPLE_PER_DAY = 1000;
 /** A new month only begins a new batch when the one before has this many. */
 export const MIN_BATCH = 100;
 const MAX_ATTEMPTS = 4;

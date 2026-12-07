@@ -496,7 +496,7 @@ others, without collecting anybody's numbers.
 - **Server** (`src/lib/habit_counts/server/`): `add_to_counts` adds one to each step in a single JSON file in Vercel
   Blob, which is only overwritten if nobody else did since it was read. The counts are in batches of about a month, so
   that one can be left out, and a batch only ends with `MIN_BATCH` people: one with a single person would be that
-  person's steps. At most `MAX_PEOPLE_PER_DAY`, which keeps within Vercel's free plan. Logs have fixed codes only
+  person's steps. At most `MAX_PEOPLE_PER_DAY`, which needs Vercel's Pro plan. Logs have fixed codes only
 - **Totals**: `pnpm habits:update` copies production's counts into `src/stores/story/habit_totals.json`, but only once
   every scale has `MIN_PEOPLE`: the repository is public. Never write that file by hand. The command compares every
   batch with the ones before (`check_batches.ts`). That finds what a single file can't show, such as a list TikTok

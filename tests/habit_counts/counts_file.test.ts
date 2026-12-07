@@ -50,13 +50,13 @@ describe("counting habits", () => {
   test("stops for the day at the limit and goes on the next", async () => {
     const store = create_store();
     for (let person = 0; person < MAX_PEOPLE_PER_DAY; person++) {
-      assert.equal(await add_to_counts(store.file, { likes: 1 }, on("2026-11-30")), "counted");
+      assert.equal(await add_to_counts(store.file, { likes: 1 }, on("2026-11-29")), "counted");
     }
-    assert.equal(await add_to_counts(store.file, { likes: 1 }, on("2026-11-30")), "full");
+    assert.equal(await add_to_counts(store.file, { likes: 1 }, on("2026-11-29")), "full");
     const reads = store.count_reads();
-    assert.equal(await add_to_counts(store.file, { likes: 1 }, on("2026-11-30")), "full");
+    assert.equal(await add_to_counts(store.file, { likes: 1 }, on("2026-11-29")), "full");
     assert.equal(store.count_reads(), reads);
-    assert.equal(await add_to_counts(store.file, { likes: 1 }, on("2026-12-01")), "counted");
+    assert.equal(await add_to_counts(store.file, { likes: 1 }, on("2026-11-30")), "counted");
     assert.equal(parse_counts(store.get_text()).batches[0]?.people, MAX_PEOPLE_PER_DAY + 1);
   });
 
