@@ -8,7 +8,6 @@ type Axis =
 
 type Character = {
   name: string;
-  art: string;
   axis: Axis;
   /** The trait, or null when the file says too little about it. */
   get_value: (stats: Story_Stats) => number | null;
@@ -29,9 +28,8 @@ const SHORT_VISIT_DAYS = 14;
 const MAX_CHARACTERS = 3;
 
 export const CHARACTERS = {
-  like_monster: {
-    name: "Like Monster",
-    art: "interaction_monster",
+  koala: {
+    name: "Koala",
     axis: "likes",
     get_value: (stats) => get_per_video(stats, stats.likes?.count, 20),
     at: 0.1,
@@ -40,11 +38,10 @@ export const CHARACTERS = {
       stats.likes?.ratio
         ? `${subject(voice)} liked ${format_ratio(stats.likes.ratio)} videos.`
         : `${subject(voice)} liked ${format_count(stats.likes?.count ?? 0)} videos.`,
-    line: same("Hearts first, questions later."),
+    line: { you: "You hug what you like.", me: "I hug what I like." },
   },
-  tough_critic: {
-    name: "Tough Critic",
-    art: "hype_critic_creator",
+  cat: {
+    name: "Cat",
     axis: "likes",
     get_value: (stats) => invert(get_per_video(stats, stats.likes?.count, 5)),
     at: 33,
@@ -52,9 +49,8 @@ export const CHARACTERS = {
     fact: (stats, voice) => `${subject(voice)} liked ${format_ratio(stats.likes?.ratio ?? 0)} videos.`,
     line: { you: "A heart from you means something.", me: "A heart from me means something." },
   },
-  jet_stream: {
-    name: "Jet Stream",
-    art: "dm_jet_stream",
+  cheetah: {
+    name: "Cheetah",
     axis: "pace",
     get_value: (stats) => {
       const seconds = get_pace(stats);
@@ -66,11 +62,10 @@ export const CHARACTERS = {
       const seconds = pluralize(Math.max(1, Math.ceil(stats.watch?.seconds_per_video ?? 0)), "second", "seconds");
       return `${subject(voice)} swiped past half ${possessive(voice)} feed within ${seconds}.`;
     },
-    line: { you: "You know by the first frame.", me: "I know by the first frame." },
+    line: same("Blink, and it's the next one."),
   },
-  feed_scholar: {
-    name: "Feed Scholar",
-    art: "part_time_powerhouse",
+  elephant: {
+    name: "Elephant",
     axis: "pace",
     get_value: get_pace,
     at: 15,
@@ -79,11 +74,10 @@ export const CHARACTERS = {
       const seconds = pluralize(Math.max(1, Math.floor(stats.watch?.seconds_per_video ?? 0)), "second", "seconds");
       return `Half ${possessive(voice)} feed got ${seconds} or more.`;
     },
-    line: { you: "You hear people out.", me: "I hear people out." },
+    line: { you: "You never rush a good video.", me: "I never rush a good video." },
   },
-  midnight_monk: {
-    name: "Midnight Monk",
-    art: "upload_hermit",
+  hedgehog: {
+    name: "Hedgehog",
     axis: "clock",
     get_value: (stats) => get_part_share(stats, 3),
     at: 0.3,
@@ -91,9 +85,8 @@ export const CHARACTERS = {
     fact: (stats) => describe_part(stats, 3),
     line: { you: "The quiet hours are yours.", me: "The quiet hours are mine." },
   },
-  sunrise_scroller: {
-    name: "Sunrise Scroller",
-    art: "balanced_background_sender",
+  rooster: {
+    name: "Rooster",
     axis: "clock",
     get_value: (stats) => get_part_share(stats, 0),
     at: 0.3,
@@ -101,9 +94,8 @@ export const CHARACTERS = {
     fact: (stats) => describe_part(stats, 0),
     line: same("First light, first video."),
   },
-  free_spirit: {
-    name: "Free Spirit",
-    art: "comment_comet",
+  dolphin: {
+    name: "Dolphin",
     axis: "days",
     get_value: ({ watch, period }) =>
       watch && period.days >= MIN_FREE_SPIRIT_DAYS ? period.days / watch.days_opened : null,
@@ -111,11 +103,10 @@ export const CHARACTERS = {
     full: 6,
     fact: ({ watch, period }, voice) =>
       `${subject(voice)} opened TikTok on ${watch?.days_opened ?? 0} of ${period.days} days.`,
-    line: { you: "You come and go as you like.", me: "I come and go as I like." },
+    line: { you: "You come up when you feel like it.", me: "I come up when I feel like it." },
   },
-  color_commentator: {
-    name: "Color Commentator",
-    art: "commentator_creator",
+  parrot: {
+    name: "Parrot",
     axis: "comments",
     get_value: (stats) => get_per_video(stats, stats.comments?.count, 10),
     at: 0.004,
@@ -126,19 +117,17 @@ export const CHARACTERS = {
         : `${subject(voice)} left ${pluralize(stats.comments?.count ?? 0, "comment", "comments")}.`,
     line: { you: "You talk back to the screen.", me: "I talk back to the screen." },
   },
-  quiet_librarian: {
-    name: "Quiet Librarian",
-    art: "quiet_link_librarian",
+  rabbit: {
+    name: "Rabbit",
     axis: "comments",
     get_value: (stats) => invert(get_per_video(stats, stats.comments?.count, 3)),
     at: 500,
     full: 10_000,
     fact: describe_comment_rate,
-    line: { you: "You let the video do the talking.", me: "I let the video do the talking." },
+    line: same("All ears, not a word."),
   },
-  express_courier: {
-    name: "Express Courier",
-    art: "drive_by_hype_courier",
+  pigeon: {
+    name: "Carrier Pigeon",
     axis: "sending",
     get_value: ({ watch, shares }) =>
       watch && watch.count >= MIN_VIDEOS && shares && shares.count >= 10 && shares.count <= shares.videos
@@ -153,9 +142,8 @@ export const CHARACTERS = {
       me: "Good videos don't stay with me for long.",
     },
   },
-  inbox_legend: {
-    name: "Inbox Legend",
-    art: "curious_chat_conduit",
+  octopus: {
+    name: "Octopus",
     axis: "sending",
     get_value: ({ chats, period }) =>
       chats && chats.videos_received >= 20 ? chats.videos_received / (period.days / 7) : null,
@@ -163,43 +151,39 @@ export const CHARACTERS = {
     full: 40,
     fact: ({ chats }, voice) =>
       `${format_count(chats?.videos_received ?? 0)} videos landed in ${possessive(voice)} inbox.`,
-    line: same("It never stays empty for long."),
+    line: same("Eight arms would help."),
   },
-  window_shopper: {
-    name: "Window Shopper",
-    art: "all_round_window_shopper",
+  squirrel: {
+    name: "Squirrel",
     axis: "saves",
     get_value: (stats) => get_per_video(stats, stats.saves, 10),
     at: 0.008,
     full: 0.08,
     fact: ({ saves }, voice) => `${subject(voice)} saved ${format_count(saves ?? 0)} videos for later.`,
-    line: same("Later is going to be busy."),
+    line: same("Winter can come."),
   },
-  wave_catcher: {
-    name: "Wave Catcher",
-    art: "creator_crowd_surfer",
+  penguin: {
+    name: "Penguin",
     axis: "age",
     get_value: (stats) => get_age_share(stats, 0),
     at: 0.25,
     full: 0.6,
     fact: ({ watch }) =>
       `${format_share(watch?.age.layers[0] ?? 0, watch?.age.dated ?? 1)} videos were less than a day old.`,
-    line: { you: "You catch them while they're new.", me: "I catch them while they're new." },
+    line: { you: "You like them fresh.", me: "I like them fresh." },
   },
-  feed_archaeologist: {
-    name: "Feed Archaeologist",
-    art: "watcher_with_workshop",
+  dinosaur: {
+    name: "Dinosaur",
     axis: "age",
     get_value: (stats) => get_age_share(stats, 4),
     at: 0.06,
     full: 0.3,
     fact: ({ watch }) =>
       `${format_share(watch?.age.layers[4] ?? 0, watch?.age.dated ?? 1)} videos were over a year old.`,
-    line: { you: "You dig up the classics.", me: "I dig up the classics." },
+    line: same("The classics never died out."),
   },
-  search_detective: {
-    name: "Search Detective",
-    art: "thoughtful_lurker_lite",
+  raccoon: {
+    name: "Raccoon",
     axis: "searches",
     get_value: ({ watch, searches }) =>
       watch && watch.count >= MIN_VIDEOS && searches && searches.count >= 20
@@ -208,22 +192,20 @@ export const CHARACTERS = {
     at: 1.5,
     full: 20,
     fact: ({ searches }, voice) => `${subject(voice)} searched ${format_count(searches?.count ?? 0)} times.`,
-    line: { you: "You don't wait for the feed to guess.", me: "I don't wait for the feed to guess." },
+    line: { you: "If it's out there, you'll find it.", me: "If it's out there, I'll find it." },
   },
-  broadcast_botanist: {
-    name: "Broadcast Botanist",
-    art: "broadcast_botanist",
+  bee: {
+    name: "Bee",
     axis: "posts",
     get_value: ({ posts }) => (posts !== null && posts >= 3 ? posts : null),
     at: 4,
     full: 60,
     fact: (stats, voice) =>
       `${subject(voice)} posted ${format_count(stats.posts ?? 0)} times since ${format_start(stats)}.`,
-    line: { you: "You grow your own.", me: "I grow my own." },
+    line: { you: "You make your own honey.", me: "I make my own honey." },
   },
-  all_rounder: {
-    name: "All-Rounder",
-    art: "off_app_producer",
+  bear: {
+    name: "Bear",
     axis: "neutral",
     get_value: () => null,
     at: 1,
@@ -234,9 +216,8 @@ export const CHARACTERS = {
         : "Some of this, some of that.",
     line: same("A bit of everything."),
   },
-  short_visit: {
-    name: "Short Visit",
-    art: "busy_bee_minimalist",
+  hummingbird: {
+    name: "Hummingbird",
     axis: "neutral",
     get_value: () => null,
     at: 1,
@@ -256,12 +237,12 @@ const WITHOUT_WATCH_HISTORY: {
   typical: number;
   minimum: number;
 }[] = [
-  { id: "like_monster", get_count: (stats) => stats.likes?.count, typical: 300, minimum: 50 },
-  { id: "window_shopper", get_count: (stats) => stats.saves, typical: 100, minimum: 20 },
-  { id: "color_commentator", get_count: (stats) => stats.comments?.count, typical: 50, minimum: 20 },
-  { id: "inbox_legend", get_count: (stats) => stats.chats?.videos_received, typical: 50, minimum: 20 },
-  { id: "search_detective", get_count: (stats) => stats.searches?.count, typical: 100, minimum: 50 },
-  { id: "broadcast_botanist", get_count: (stats) => stats.posts, typical: 5, minimum: 3 },
+  { id: "koala", get_count: (stats) => stats.likes?.count, typical: 300, minimum: 50 },
+  { id: "squirrel", get_count: (stats) => stats.saves, typical: 100, minimum: 20 },
+  { id: "parrot", get_count: (stats) => stats.comments?.count, typical: 50, minimum: 20 },
+  { id: "octopus", get_count: (stats) => stats.chats?.videos_received, typical: 50, minimum: 20 },
+  { id: "raccoon", get_count: (stats) => stats.searches?.count, typical: 100, minimum: 50 },
+  { id: "bee", get_count: (stats) => stats.posts, typical: 5, minimum: 3 },
 ];
 
 /**
@@ -283,8 +264,8 @@ export function is_fact_a_total(id: Character_Id) {
   return CHARACTERS[id].axis === "neutral";
 }
 
-export function get_art_url(art: string) {
-  return `/user_profiles/${art}_512.webp`;
+export function get_art_url(id: Character_Id) {
+  return `/animals/${id}.svg`;
 }
 
 export function get_character_copy(id: Character_Id, stats: Story_Stats, voice: Voice): Character_Copy {
@@ -333,7 +314,7 @@ function get_score(character: Character, stats: Story_Stats) {
 
 function get_neutral({ watch }: Story_Stats): Character_Id {
   const is_short = watch && (watch.count < SHORT_VISIT_VIDEOS || watch.days_opened < SHORT_VISIT_DAYS);
-  return is_short ? "short_visit" : "all_rounder";
+  return is_short ? "hummingbird" : "bear";
 }
 
 function is_about_when(id: Character_Id) {

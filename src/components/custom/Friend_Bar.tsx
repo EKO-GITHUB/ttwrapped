@@ -28,7 +28,7 @@ export default function Friend_Bar() {
           id="friend-bar-heading"
           className="text-lg font-semibold text-foreground"
         >
-          Your friend is the {CHARACTERS[friend.character].name}. And you?
+          Your friend&apos;s scroll animal: {CHARACTERS[friend.character].name}. And yours?
         </h2>
         <p className="text-sm text-muted-foreground">
           Open your own file to see both side by side. If you have to get it from TikTok first, open your friend&apos;s

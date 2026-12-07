@@ -47,7 +47,7 @@ export function Friend_Section({ stats, character }: { stats: Story_Stats; chara
 
 function Comparison({ own, friend }: { own: Friend_Numbers; friend: Friend_Numbers }) {
   const rows = [
-    { label: "Character", mine: CHARACTERS[own.character].name, theirs: CHARACTERS[friend.character].name },
+    { label: "Scroll animal", mine: CHARACTERS[own.character].name, theirs: CHARACTERS[friend.character].name },
     ...list_numbers(own, friend),
   ];
   return (
@@ -132,7 +132,7 @@ function Send_Link({
         aria-labelledby={list_id}
         className="grid list-disc gap-1 pl-5 font-medium"
       >
-        <li>{CHARACTERS[character].name}</li>
+        <li>Scroll animal: {CHARACTERS[character].name}</li>
         {list_numbers(numbers).map(({ label, mine }) => (
           <li key={label}>
             {label}: {mine}

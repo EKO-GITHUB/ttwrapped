@@ -118,7 +118,7 @@ const SECTIONS: Prose_Section[] = [
           </li>
           <li>Some data may be incomplete or missing depending on when you started using TikTok</li>
           <li>The data reflects your account activity and may not capture all interactions</li>
-          <li>The character at the end of the story is for fun. Each one comes from a number in your export</li>
+          <li>The animal at the end of the story is for fun. Each one comes from a number in your export</li>
         </ul>
       </>
     ),

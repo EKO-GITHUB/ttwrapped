@@ -46,8 +46,8 @@ describe("a friend's link", () => {
     for (const hash of [
       "#friend?",
       "#friend?character=nobody",
-      "#friend?character=all_rounder&videos=lots",
-      "#friend?character=all_rounder&minutes=5000",
+      "#friend?character=bear&videos=lots",
+      "#friend?character=bear&minutes=5000",
       "#friend?character=__proto__",
     ]) {
       assert.equal(read_friend_hash(hash), null, hash);

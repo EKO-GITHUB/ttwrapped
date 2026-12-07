@@ -56,7 +56,7 @@ describe("time zones", { concurrency: true }, () => {
       test("the demo has every slide and three characters", async () => {
         const { demo } = await telling;
         assert.deepEqual(demo.slides, ["cover", ...STAT_SLIDE_SOURCES.map((slide) => slide.id)]);
-        assert.deepEqual(demo.characters, ["inbox_legend", "color_commentator", "window_shopper"]);
+        assert.deepEqual(demo.characters, ["octopus", "parrot", "squirrel"]);
         assert.equal(demo.winner, 2);
       });
     });

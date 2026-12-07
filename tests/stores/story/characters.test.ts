@@ -39,112 +39,112 @@ const opened_on = (days: number, of: number) => [
 describe("each character", () => {
   const cases: { id: Character_Id; fits: Person; just_misses: Person; you: string; me: string }[] = [
     {
-      id: "like_monster",
+      id: "koala",
       fits: { views: plain, likes: like(plain, 30) },
       just_misses: { views: plain, likes: like(plain, 29) },
       you: "You liked 1 in 10 videos.",
       me: "I liked 1 in 10 videos.",
     },
     {
-      id: "tough_critic",
+      id: "cat",
       fits: { views: plain, likes: like(plain, 9) },
       just_misses: { views: plain, likes: like(plain, 10) },
       you: "You liked 1 in 33 videos.",
       me: "I liked 1 in 33 videos.",
     },
     {
-      id: "jet_stream",
+      id: "cheetah",
       fits: { views: scroll({ seconds: 5 }) },
       just_misses: { views: scroll({ seconds: 6 }) },
       you: "You swiped past half your feed within 5 seconds.",
       me: "I swiped past half my feed within 5 seconds.",
     },
     {
-      id: "feed_scholar",
+      id: "elephant",
       fits: { views: scroll({ seconds: 15 }) },
       just_misses: { views: scroll({ seconds: 14 }) },
       you: "Half your feed got 15 seconds or more.",
       me: "Half my feed got 15 seconds or more.",
     },
     {
-      id: "midnight_monk",
+      id: "hedgehog",
       fits: { views: by_parts(24, 23, 23, 30) },
       just_misses: { views: by_parts(24, 24, 23, 29) },
       you: "30 of every 100 videos came up between 11 PM and 5 AM.",
       me: "30 of every 100 videos came up between 11 PM and 5 AM.",
     },
     {
-      id: "sunrise_scroller",
+      id: "rooster",
       fits: { views: by_parts(30, 24, 23, 23) },
       just_misses: { views: by_parts(29, 24, 24, 23) },
       you: "30 of every 100 videos came up between 5 and 11 AM.",
       me: "30 of every 100 videos came up between 5 and 11 AM.",
     },
     {
-      id: "free_spirit",
+      id: "dolphin",
       fits: { views: opened_on(50, 90) },
       just_misses: { views: opened_on(51, 90) },
       you: "You opened TikTok on 50 of 90 days.",
       me: "I opened TikTok on 50 of 90 days.",
     },
     {
-      id: "color_commentator",
+      id: "parrot",
       fits: { views: plain, comments: comment(10) },
       just_misses: { views: plain, comments: comment(9) },
       you: "You left a comment for every 30 videos.",
       me: "I left a comment for every 30 videos.",
     },
     {
-      id: "quiet_librarian",
+      id: "rabbit",
       fits: { views: scroll({ days: 50, per_day: 30 }), comments: comment(3) },
       just_misses: { views: scroll({ days: 50, per_day: 29 }), comments: comment(3) },
       you: "You left a comment for every 500 videos.",
       me: "I left a comment for every 500 videos.",
     },
     {
-      id: "express_courier",
+      id: "pigeon",
       fits: { views: plain, shares: moments(10) },
       just_misses: { views: plain, shares: moments(9) },
       you: "You sent on 1 in 30 videos.",
       me: "I sent on 1 in 30 videos.",
     },
     {
-      id: "inbox_legend",
+      id: "octopus",
       fits: { username: "me", views: plain, chats: receive(20) },
       just_misses: { username: "me", views: plain, chats: receive(19) },
       you: "20 videos landed in your inbox.",
       me: "20 videos landed in my inbox.",
     },
     {
-      id: "window_shopper",
+      id: "squirrel",
       fits: { views: plain, saves: moments(10) },
       just_misses: { views: plain, saves: moments(9) },
       you: "You saved 10 videos for later.",
       me: "I saved 10 videos for later.",
     },
     {
-      id: "wave_catcher",
+      id: "penguin",
       fits: { views: with_ages(75, 5 * HOUR) },
       just_misses: { views: with_ages(74, 5 * HOUR) },
       you: "25 of every 100 videos were less than a day old.",
       me: "25 of every 100 videos were less than a day old.",
     },
     {
-      id: "feed_archaeologist",
+      id: "dinosaur",
       fits: { views: with_ages(18, 400 * DAY) },
       just_misses: { views: with_ages(17, 400 * DAY) },
       you: "6 of every 100 videos were over a year old.",
       me: "6 of every 100 videos were over a year old.",
     },
     {
-      id: "search_detective",
+      id: "raccoon",
       fits: { views: plain, searches: search(45) },
       just_misses: { views: plain, searches: search(44) },
       you: "You searched 45 times.",
       me: "I searched 45 times.",
     },
     {
-      id: "broadcast_botanist",
+      id: "bee",
       fits: { views: plain, posts: moments(4) },
       just_misses: { views: plain, posts: moments(3) },
       you: "You posted 4 times since November 4.",
@@ -166,34 +166,34 @@ describe("each character", () => {
 
   test("every one is tested, apart from the neutral ones", () => {
     const tested = cases.map(({ id }) => id);
-    assert.deepEqual(Object.keys(CHARACTERS).sort(), [...tested, "all_rounder", "short_visit"].sort());
+    assert.deepEqual(Object.keys(CHARACTERS).sort(), [...tested, "bear", "hummingbird"].sort());
   });
 });
 
 describe("the choice", () => {
   test("is neutral when nothing stands out", () => {
     const { characters, say } = tell_story({ views: plain });
-    assert.deepEqual(characters, ["all_rounder"]);
-    assert.match(say("character"), /^All-Rounder 300 videos on 30 days\. A bit of everything\./);
+    assert.deepEqual(characters, ["bear"]);
+    assert.match(say("character"), /^Your scroll animal Bear 300 videos on 30 days\. A bit of everything\./);
   });
 
-  test("is Short Visit below 300 videos or 14 days", () => {
-    assert.deepEqual(tell_story({ views: plain.slice(1) }).characters, ["short_visit"]);
-    assert.deepEqual(tell_story({ views: scroll({ days: 13, per_day: 30 }) }).characters, ["short_visit"]);
+  test("is Hummingbird below 300 videos or 14 days", () => {
+    assert.deepEqual(tell_story({ views: plain.slice(1) }).characters, ["hummingbird"]);
+    assert.deepEqual(tell_story({ views: scroll({ days: 13, per_day: 30 }) }).characters, ["hummingbird"]);
     assert.match(tell_story({ views: scroll({ days: 5, per_day: 8 }) }).say("character"), /40 videos on 5 days\./);
   });
 
   test("never starts with the nights or the days someone used TikTok", () => {
-    assert.deepEqual(tell_story({ views: by_parts(0, 0, 0, 10) }).characters, ["all_rounder", "midnight_monk"]);
+    assert.deepEqual(tell_story({ views: by_parts(0, 0, 0, 10) }).characters, ["bear", "hedgehog"]);
     const views = by_parts(0, 0, 0, 10);
     const characters = tell_story({ views, posts: moments(4) }).characters;
-    assert.deepEqual(characters, ["broadcast_botanist", "midnight_monk", "all_rounder"]);
+    assert.deepEqual(characters, ["bee", "hedgehog", "bear"]);
   });
 
   test("a clock character needs its part of the day to win on the hours slide", () => {
     const views = by_parts(0, 0, 49, 51);
     assert.equal(tell_story({ views }).stats.watch?.winner, null);
-    assert.deepEqual(tell_story({ views }).characters, ["all_rounder"]);
+    assert.deepEqual(tell_story({ views }).characters, ["bear"]);
   });
 
   test("a strong night replaces the weakest of three", () => {
@@ -201,14 +201,14 @@ describe("the choice", () => {
     const others = { likes: like(views, 250), saves: moments(60) };
     assert.deepEqual(tell_story({ views, ...others, posts: moments(4) }).characters.slice(1), [
       tell_story({ views, ...others }).characters[1],
-      "midnight_monk",
+      "hedgehog",
     ]);
   });
 
   test("goes by the strongest count when there is no watch history", () => {
     const person = { likes: plain, saves: moments(300), posts: moments(10), searches: search(49) };
-    assert.deepEqual(tell_story(person).characters, ["window_shopper", "broadcast_botanist", "like_monster"]);
-    assert.match(tell_story({ likes: plain }).say("character"), /^Like Monster You liked 300 videos\./);
+    assert.deepEqual(tell_story(person).characters, ["squirrel", "bee", "koala"]);
+    assert.match(tell_story({ likes: plain }).say("character"), /^Your scroll animal Koala You liked 300 videos\./);
   });
 
   test("follows the rules for anyone", () => {
@@ -243,8 +243,8 @@ describe("the choice", () => {
       assert.equal(new Set(axes).size, axes.length, `one for each trait: ${characters}`);
       assert.ok(!is_about_when(axes[0]!), `first: ${characters}`);
       assert.ok(axes.filter(is_about_when).length <= 1, String(characters));
-      if (characters.includes("midnight_monk")) assert.equal(stats.watch?.winner, 3);
-      if (characters.includes("sunrise_scroller")) assert.equal(stats.watch?.winner, 0);
+      if (characters.includes("hedgehog")) assert.equal(stats.watch?.winner, 3);
+      if (characters.includes("rooster")) assert.equal(stats.watch?.winner, 0);
     }
   });
 });
@@ -263,9 +263,9 @@ describe("a character's fact is true", () => {
     for (const id of characters) assert.doesNotMatch(say("character", "you", null, id), /in 10 videos/);
   });
 
-  test("All-Rounder says nothing about comments and chats the file doesn't have", () => {
+  test("Bear says nothing about comments and chats the file doesn't have", () => {
     const { characters, say } = tell_story({ likes: like(plain, 25) });
-    assert.deepEqual(characters, ["all_rounder"]);
+    assert.deepEqual(characters, ["bear"]);
     assert.doesNotMatch(say("character"), /comments|chats/);
   });
 });

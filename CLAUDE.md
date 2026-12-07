@@ -227,7 +227,7 @@ The pieces, in the order data goes through them:
    0
 2. `generate_slides.ts`: which slides there is enough data for. `slide_sources.ts` says which subsections each slide
    reads; it must not import components because the report server uses it too. Without a slide between the cover and the
-   character, `Slideshow_Validation_Error` is shown instead
+   animal, `Slideshow_Validation_Error` is shown instead
 3. `slide_copy.ts`: everything a slide says, as data. The slide, its picture, its time on screen, screen readers and the
    tests use the same strings
 4. `slide_registry.ts`: colors, layout and the `draw_*` function of each slide (`pictures/`)
@@ -235,7 +235,7 @@ The pieces, in the order data goes through them:
 To add a slide, add it to `slide_sources.ts`; TypeScript then asks for the other three.
 
 **Slides**: cover, feed, video age, time (with a guess first), hours, days, busiest day, likes, comeback, comments, searches,
-chats, you and others (`usage_study.ts`), character.
+chats, you and others (`usage_study.ts`), animal (`character` in the code).
 
 **Numbers**
 
@@ -255,9 +255,9 @@ chats, you and others (`usage_study.ts`), character.
   stay longer (`CHOICE_TIME`), then go on covered. "Keep covered" answers for the rest of the story
 - No text may make a light or a heavy user feel bad
 
-**Characters** (`characters.ts`): 18, each from one number in the export. The story reveals the one that stands out most
-and offers up to two others. The first is never about the time of day or the days opened, so nobody's nights end up on a
-card unless they choose that.
+**Animals** (`characters.ts`): 18, each from one number in the export. The story reveals the one that stands out most and
+offers up to two others. The first is never about the time of day or the days opened, so nobody's nights end up on a card
+unless they choose that.
 
 **Pictures** (`pictures/draw_*.ts`): plain canvas functions. `t` goes from 0 to 1 once; after that nothing is drawn until
 something changes. The same function draws the slide, the tile in the finish view and the 1080×1920 picture to share
@@ -278,7 +278,7 @@ something changes. The same function draws the slide, the tile in the finish vie
 
 **Comparing with a friend** (`friend_numbers.ts`, `Friend_Section.tsx`): a link holds a few rounded numbers after the "#",
 which browsers never send to a server. `TTWrapped.tsx` reads them and takes them out of the address, and `Site_Analytics`
-cuts off everything after a "#". Never put names, words, dates or times of day into the link, and list on the page
+cuts off everything after a "#". Never put usernames, words, dates or times of day into the link, and list on the page
 everything it holds.
 
 **Reduced motion**: pictures are drawn finished (`is_still`). Respect `prefers-reduced-motion` in every animation you add;
@@ -528,8 +528,9 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 
 ### Assets
 
-- `/public/user_profiles/`: 81 character drawings as 1024 px PNG originals with older JPG and 150 px WebP copies (both
-  unused). The story uses the 18 `*_512.webp` files (made with sharp; regenerate one when its PNG changes)
+- `/public/animals/`: the 18 animals, one SVG per id in `characters.ts`, in the colors of `pictures/palette.ts`. Each fills
+  its square, because it is shown in a circle
+- `/public/user_profiles/`: 81 older character drawings (PNG, JPG and WebP), no longer used
 - `/public/story_preview/`: pictures of the demo's story on the home page. Save them again when those slides change
 
 ## Important Instruction Reminders

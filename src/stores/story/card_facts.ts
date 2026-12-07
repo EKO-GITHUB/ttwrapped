@@ -163,7 +163,7 @@ export function get_card_description(
   footer: string,
 ) {
   const sentences = [
-    `I'm the ${character.name}.`,
+    `My scroll animal: ${character.name}.`,
     ...(does_show_fact ? [character.fact] : []),
     character.line,
     ...facts.map(({ value, label }) => `${label.charAt(0).toUpperCase()}${label.slice(1)}: ${value}.`),

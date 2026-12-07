@@ -174,8 +174,8 @@ describe("what the slides say", () => {
     ],
     [
       "character",
-      "Color Commentator You left a comment for every 130 videos. You talk back to the screen.",
-      "Color Commentator I left a comment for every 130 videos. I talk back to the screen.",
+      "Your scroll animal Parrot You left a comment for every 130 videos. You talk back to the screen.",
+      "My scroll animal Parrot I left a comment for every 130 videos. I talk back to the screen.",
     ],
   ];
 

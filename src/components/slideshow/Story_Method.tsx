@@ -73,7 +73,7 @@ export function Story_Method({ stats, slide_ids }: { stats: Story_Stats; slide_i
           TikTok&apos;s file lists the videos in your feed by number, without who made them or what they were about.
           Looking them up would mean telling someone what came up in your feed, so TTWrapped doesn&apos;t.
         </Method>
-        <Method title="Characters">They&apos;re picked from what stands out in your file.</Method>
+        <Method title="Scroll animal">It belongs to what stands out most in your file.</Method>
       </div>
     </details>
   );

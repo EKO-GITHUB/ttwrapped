@@ -12,7 +12,7 @@ import { get_headline_font, get_text_font, load_story_fonts } from "@/components
 import { Box } from "@/components/slideshow/pictures/picture_types";
 import { SLIDE_REGISTRY } from "@/components/slideshow/slide_registry";
 import { Slide_Id } from "@/stores/slide_sources";
-import { CHARACTERS, get_art_url } from "@/stores/story/characters";
+import { CHARACTERS, Character_Id, get_art_url } from "@/stores/story/characters";
 import { keep_numbers_together } from "@/stores/story/story_text";
 import { Card_Fact, Character_Copy, Slide_Copy, Story_Stats } from "@/stores/story/story_types";
 
@@ -78,28 +78,28 @@ function wait_for_fonts() {
   return load_story_fonts().catch(() => undefined);
 }
 
-const character_art = new Map<string, Promise<HTMLImageElement>>();
+const character_art = new Map<Character_Id, Promise<HTMLImageElement>>();
 
-/** Asks for every character at once, so the server can't tell which one somebody got. */
-export function load_character_art(art_name: string): Promise<HTMLImageElement> {
-  for (const { art } of Object.values(CHARACTERS)) void load_art(art).catch(() => undefined);
-  return load_art(art_name);
+/** Asks for every animal at once, so the server can't tell which one somebody got. */
+export function load_character_art(id: Character_Id): Promise<HTMLImageElement> {
+  for (const other of Object.keys(CHARACTERS) as Character_Id[]) void load_art(other).catch(() => undefined);
+  return load_art(id);
 }
 
-function load_art(art_name: string): Promise<HTMLImageElement> {
-  const known = character_art.get(art_name);
+function load_art(id: Character_Id): Promise<HTMLImageElement> {
+  const known = character_art.get(id);
   if (known) return known;
 
-  const image = new Image();
-  image.src = get_art_url(art_name);
-  const loaded = image.decode().then(
-    () => image,
-    (error: unknown) => {
-      character_art.delete(art_name);
-      throw error;
-    },
-  );
-  character_art.set(art_name, loaded);
+  const loaded = new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => {
+      character_art.delete(id);
+      reject(new Error("The animal couldn't be loaded"));
+    };
+    image.src = get_art_url(id);
+  });
+  character_art.set(id, loaded);
   return loaded;
 }
 
@@ -189,7 +189,7 @@ const CARD_GROUND_TOP = 1672;
 /** The face may start here; only rays may reach further up. */
 const FACE_TOP = 292;
 
-/** The card people share: the character under a fan of their weeks, and up to four facts. Fonts must be loaded. */
+/** The card people share: the animal under a fan of their weeks, and up to four facts. Fonts must be loaded. */
 export function draw_card_image(
   ctx: CanvasRenderingContext2D,
   { stats, character, show_fact, facts, art, footer }: Card_Image,

@@ -10,7 +10,7 @@ export function Seo_Info_Section() {
           <p>
             TTWrapped is a free, privacy-focused TikTok Wrapped analytics tool that transforms your TikTok data export
             into an illustrated story, similar to Spotify Wrapped. Every picture is drawn from your own numbers: how
-            many videos came up, how old they were, how long you stayed, your hours, your busiest day, and a character
+            many videos came up, how old they were, how long you stayed, your hours, your busiest day, and an animal
             that fits you.
           </p>
 
@@ -24,7 +24,7 @@ export function Seo_Info_Section() {
 
         <Info_Topic title="Key Features">
           <p>
-            A story of up to 14 slides with a guess to make and one of 18 characters at the end, pictures of every slide
+            A story of up to 14 slides with a guess to make, and one of 18 animals at the end, pictures of every slide
             to share, cards on which you choose the facts, and a link to compare with a friend. The dashboard shows when
             you watched by month, hour and weekday, your busiest days and longest sittings, every chat, search and
             comment, ad tracking, logins and shopping, with CSV downloads.

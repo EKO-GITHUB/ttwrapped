@@ -108,7 +108,7 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
             {characters.length > 1 && (
               <Story_Button onClick={() => set_is_choosing(true)}>
                 <Users aria-hidden="true" />
-                Choose another character
+                Choose another animal
               </Story_Button>
             )}
           </div>

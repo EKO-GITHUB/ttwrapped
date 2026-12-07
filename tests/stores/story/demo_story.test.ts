@@ -18,7 +18,7 @@ describe("the demo", () => {
       const { slides, characters } = load();
       context.mock.timers.reset();
       assert.deepEqual(slides, ["cover", ...STAT_SLIDE_SOURCES.map((slide) => slide.id)]);
-      assert.deepEqual(characters, ["inbox_legend", "color_commentator", "window_shopper"]);
+      assert.deepEqual(characters, ["octopus", "parrot", "squirrel"]);
     }
   });
 

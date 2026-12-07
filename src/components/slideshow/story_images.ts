@@ -8,7 +8,7 @@ import {
   get_default_card_facts,
   get_image_footer,
 } from "@/stores/story/card_facts";
-import { CHARACTERS, Character_Id, get_character_copy, is_fact_a_total } from "@/stores/story/characters";
+import { Character_Id, get_character_copy, is_fact_a_total } from "@/stores/story/characters";
 import { get_slide_copy } from "@/stores/story/slide_copy";
 import { Story_Stats } from "@/stores/story/story_types";
 
@@ -31,7 +31,7 @@ export type Image_Context = {
  */
 export async function render_story_image(target: Image_Target, context: Image_Context): Promise<Blob> {
   const { stats, character } = context;
-  const load_art = () => load_character_art(CHARACTERS[character].art);
+  const load_art = () => load_character_art(character);
 
   if (target.type === "slide") {
     const art = target.id === "character" ? await load_art() : undefined;

@@ -6,7 +6,7 @@ TTWrapped is a web application that analyzes your TikTok data and presents it in
 
 TTWrapped processes your TikTok data export to show you:
 
-- **Story**: Up to 14 slides, each with a picture drawn from your own numbers: how many videos came up and how old they were, how long you stayed, your hours, your busiest day, a video that kept coming back, your searches, comments and chats, and a character that fits you. Every slide can be shared as a picture, two cards sum it up with the facts you choose, and a link lets a friend see their numbers beside yours
+- **Story**: Up to 14 slides, each with a picture drawn from your own numbers: how many videos came up and how old they were, how long you stayed, your hours, your busiest day, a video that kept coming back, your searches, comments and chats, and an animal that fits you. Every slide can be shared as a picture, two cards sum it up with the facts you choose, and a link lets a friend see their numbers beside yours
 - **Analytics Dashboard**: When you watched by month, hour and weekday, your busiest days and longest sittings, one search over your searches, comments and messages, every chat person by person, and more. Any list can be saved as a CSV file, made in your browser
 
 Your export is analyzed entirely in your browser and is never uploaded to any server. If part of it can't be read or is new to the app, you can optionally send the developer an anonymous format report (field names, data types and counts only), which is published as a public GitHub issue.

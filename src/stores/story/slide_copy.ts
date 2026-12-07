@@ -527,7 +527,9 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
     const { name, fact, line } = get_character_copy(character, stats, voice);
     const others = characters.length - 1;
     const has_rays = stats.buckets.items.filter((item) => item.count > 0).length >= 4;
+    const kicker = `${voice === "me" ? "My" : "Your"} scroll animal`;
     return {
+      kicker,
       headline: name,
       sentences: [fact, line],
       note:
@@ -535,7 +537,7 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
           ? `One ray is one ${stats.buckets.unit}${stats.buckets.busiest === null ? "" : ", red the busiest"}.`
           : undefined,
       actions: others > 0 ? { others: `Not you? See ${pluralize(others, "other", "others")}` } : undefined,
-      read_aloud: `${voice === "me" ? "I'm" : "You're"} the ${name}. ${fact} ${line}`,
+      read_aloud: `${kicker}: ${name}. ${fact} ${line}`,
     };
   },
 };

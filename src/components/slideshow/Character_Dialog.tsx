@@ -3,7 +3,7 @@
 import { PALETTE } from "@/components/slideshow/pictures/palette";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useReturn_Focus } from "@/hooks/useReturn_Focus";
-import { CHARACTERS, Character_Id, get_art_url, get_character_copy } from "@/stores/story/characters";
+import { Character_Id, get_art_url, get_character_copy } from "@/stores/story/characters";
 import { Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
 
@@ -47,10 +47,10 @@ export function Character_Dialog({ is_open, characters, character, stats, on_clo
                   type="button"
                   aria-pressed={id === character}
                   onClick={() => handle_pick(id)}
-                  className="flex w-full cursor-pointer items-center gap-4 rounded-xl border-2 border-border p-3 text-left outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-black aria-pressed:bg-[#FFE0BD]"
+                  className="flex w-full cursor-pointer items-center gap-4 rounded-xl border-2 border-border p-3 text-left outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-black aria-pressed:bg-[#DDF7E6]"
                 >
                   <img
-                    src={get_art_url(CHARACTERS[id].art)}
+                    src={get_art_url(id)}
                     alt=""
                     className="size-18 shrink-0 rounded-full border-2"
                     style={{ borderColor: PALETTE.ink, backgroundColor: PALETTE.paper }}

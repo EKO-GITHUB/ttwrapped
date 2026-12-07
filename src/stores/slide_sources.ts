@@ -41,7 +41,7 @@ export const STAT_SLIDE_SOURCES = [
   { id: "crowd", label: "You and others", needs: [WATCH_HISTORY] },
   {
     id: "character",
-    label: "Character",
+    label: "Scroll animal",
     needs: [],
     needs_one_of: [
       WATCH_HISTORY,
