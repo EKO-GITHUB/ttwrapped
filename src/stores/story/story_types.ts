@@ -137,7 +137,8 @@ export type Slide_Copy = {
 };
 
 /** `habits` are the two it stands for, strongest first. */
-export type Scroll_Title_Copy = { title: string; habits: [string, string] };
+/** `habits` are those of its two habits that stand out, `reason` says so in a sentence. */
+export type Scroll_Title_Copy = { title: string; habits: string[]; reason: string };
 
 export type Character_Copy = { name: string; fact: string; line: string };
 

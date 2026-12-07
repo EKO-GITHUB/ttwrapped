@@ -588,15 +588,14 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
   title: (stats, { voice }) => {
     const scroll_title = get_scroll_title(stats);
     if (!scroll_title) return NOTHING;
-    const { title, habits } = scroll_title;
-    const [first, second] = habits;
+    const { title, reason } = scroll_title;
     return {
       kicker: t(`story.title_kicker_${voice}`),
       headline: title,
-      sentences: [t("story.title_text", { first, second })],
+      sentences: [reason],
       note: voice === "you" ? t(HABIT_TOTALS.counts ? "story.title_note_compared" : "story.title_note") : undefined,
       labels: get_habits(stats).map(get_habit_phrase),
-      read_aloud: t(`story.title_read_aloud_${voice}`, { title, first, second }),
+      read_aloud: join_sentences([t(`story.title_read_aloud_${voice}`, { title }), reason]),
     };
   },
 

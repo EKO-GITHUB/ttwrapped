@@ -20,6 +20,8 @@ export const HABIT_IDS = (Object.keys(CHARACTERS) as Character_Id[]).filter(
 /** Everybody is somewhere between the two ends of these. The others only count when they stand out. */
 const SCALES: readonly string[] = ["likes", "pace", "comments", "age"];
 export const MAX_RATING = 5;
+/** From here on, a habit may be called "many comments" or "few hearts". */
+const STRONG_RATING = 3;
 const MAX_HABITS = 6;
 
 /**
@@ -136,19 +138,21 @@ export function get_habit_phrase({ id }: Habit) {
 }
 
 /** The title for the two strongest habits, or null when the file shows only one. Works before the texts are loaded. */
-export function find_scroll_title(stats: Story_Stats): { id: Title_Id; habits: [Habit_Id, Habit_Id] } | null {
+export function find_scroll_title(stats: Story_Stats): { id: Title_Id; habits: [Habit, Habit] } | null {
   const [first, second] = get_habits(stats);
   if (!first || !second) return null;
   const name = HABIT_IDS.filter((id) => id === first.id || id === second.id).join("_");
   const id = TITLE_IDS.find((one) => one === name);
-  return id ? { id, habits: [first.id, second.id] } : null;
+  return id ? { id, habits: [first, second] } : null;
 }
 
 export function get_scroll_title(stats: Story_Stats): Scroll_Title_Copy | null {
   const found = find_scroll_title(stats);
   if (!found) return null;
-  const [first, second] = found.habits;
-  return { title: get_title_text(found.id), habits: [t(`story.${first}_word`), t(`story.${second}_word`)] };
+  const habits = found.habits.filter(({ rating }) => rating >= STRONG_RATING).map(({ id }) => t(`story.${id}_word`));
+  const [first = "", second = ""] = habits;
+  const strong = second ? "two" : first ? "one" : "none";
+  return { title: get_title_text(found.id), habits, reason: t("story.title_text", { strong, first, second }) };
 }
 
 export function get_title_text(id: Title_Id) {
@@ -157,5 +161,5 @@ export function get_title_text(id: Title_Id) {
 
 /** 3 where a habit starts to stand out, 5 where it is full. */
 function to_rating(score: number) {
-  return Math.max(1, Math.min(MAX_RATING, 3 + Math.floor(score * 2 + 1e-9)));
+  return Math.max(1, Math.min(MAX_RATING, STRONG_RATING + Math.floor(score * 2 + 1e-9)));
 }

@@ -229,9 +229,7 @@ export function draw_card_image(
   const get_disc_bottom = (lines: string[]) => get_name_baseline(lines) - label_rise - label_above - 26;
 
   const texts = [
-    ...(scroll_title
-      ? [t("player.card_animal", { animal: character.name, habits: format_list(scroll_title.habits) })]
-      : []),
+    ...(scroll_title ? [name_animal(character.name, scroll_title.habits)] : []),
     ...(show_fact ? [character.fact] : []),
     character.line,
   ].map((text) => split_long_line(ctx, text, CARD_TEXT_SIZE));
@@ -284,6 +282,10 @@ export function draw_card_image(
     }
     draw_footer(ctx, footer, PALETTE.paper, CARD_FOOTER_BASELINE);
   });
+}
+
+function name_animal(animal: string, habits: string[]) {
+  return habits.length > 0 ? t("player.card_animal", { animal, habits: format_list(habits) }) : animal;
 }
 
 /** A slide's picture without text, for the overview after the story. */

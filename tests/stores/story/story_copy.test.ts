@@ -189,8 +189,8 @@ describe("what the slides say", () => {
     ],
     [
       "title",
-      "Your scroll title Straight Talker The title for many comments and few hearts.",
-      "My scroll title Straight Talker The title for many comments and few hearts.",
+      "Your scroll title Straight Talker The title for many comments above all.",
+      "My scroll title Straight Talker The title for many comments above all.",
     ],
     [
       "character",

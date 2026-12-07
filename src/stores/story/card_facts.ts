@@ -153,12 +153,8 @@ export function get_card_description(
   footer: string,
 ) {
   return join_sentences([
-    scroll_title &&
-      t("story.title_read_aloud_me", {
-        title: scroll_title.title,
-        first: scroll_title.habits[0],
-        second: scroll_title.habits[1],
-      }),
+    scroll_title && t("story.title_read_aloud_me", { title: scroll_title.title }),
+    scroll_title?.reason,
     t("story.card_described_animal", { name: character.name }),
     does_show_fact && character.fact,
     character.line,
