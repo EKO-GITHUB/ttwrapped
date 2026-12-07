@@ -55,17 +55,17 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
       className="-mb-16 grow px-4 py-8 text-black sm:py-12"
       style={{ backgroundColor: PALETTE.sky }}
     >
-      <div className="mx-auto grid max-w-[60rem] gap-10">
+      <div className="mx-auto grid max-w-[60rem] grid-cols-1 gap-10">
         <section
           aria-labelledby="cards-heading"
-          className="grid justify-items-center gap-5"
+          className="grid grid-cols-1 justify-items-center gap-5"
         >
           <div className="grid gap-1 text-center">
             <h1
               ref={heading_ref}
               id="cards-heading"
               tabIndex={-1}
-              className="text-5xl leading-none font-black font-stretch-condensed outline-none sm:text-6xl"
+              className="text-5xl leading-none font-black text-balance font-stretch-condensed outline-none sm:text-6xl"
             >
               {get_heading(is_demo_mode, was_story_closed, card_kinds.length)}
             </h1>
@@ -79,7 +79,10 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
             )}
           >
             {card_kinds.map((kind) => (
-              <li key={kind}>
+              <li
+                key={kind}
+                className="row-span-2 grid grid-cols-1 grid-rows-subgrid gap-3 text-center"
+              >
                 <Share_Card
                   kind={kind}
                   has_name={card_kinds.length > 1}
@@ -163,7 +166,10 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
   );
 }
 
-/** One tap on the button sends the card. A tap on the card itself opens everything else that can be done with it. */
+/**
+ * One tap on a button sends or saves the card. A tap on the card itself opens everything else that can be done with it.
+ * The two parts are rows of the list, so the buttons of both cards are level when only one name needs two lines.
+ */
 function Share_Card({
   kind,
   has_name,
@@ -180,19 +186,20 @@ function Share_Card({
   const { image, is_current, did_fail, retry } = useStory_Image(target, context);
   const can_share = can_share_images();
 
-  const handle_send = async () => {
+  const label_values = { kind: has_name ? kind : "only" };
+
+  const handle_send = async (send: typeof share_image | typeof save_image) => {
     if (!image || !is_current) return;
-    const file_name = get_image_name(target);
-    const result = can_share ? await share_image(image.blob, file_name) : save_image(image.blob, file_name);
+    const result = await send(image.blob, get_image_name(target));
     set_message(result === "failed" ? t("cards.card_share_failed") : SHARE_MESSAGES[result]);
   };
 
   return (
-    <div className="grid gap-3 text-center">
+    <>
       <button
         type="button"
         onClick={on_open}
-        className="group grid cursor-pointer gap-2 rounded-2xl outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-black focus-visible:outline-solid"
+        className="group grid cursor-pointer content-start gap-2 rounded-2xl outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-black focus-visible:outline-solid"
       >
         <span
           className="block aspect-[9/16] overflow-hidden rounded-2xl border-3 border-black transition-transform group-hover:-rotate-1 motion-reduce:transition-none motion-reduce:group-hover:rotate-0"
@@ -206,42 +213,56 @@ function Share_Card({
             />
           )}
         </span>
-        <span className="inline-flex items-center justify-center gap-1.5 font-bold">
+        <span className="font-bold">
           {has_name ? get_card_name(kind) : t("cards.card_change")}
+          {" "}
           <SlidersHorizontal
             aria-hidden="true"
-            className="size-4 shrink-0"
+            className="inline size-4 align-[-0.125em]"
           />
         </span>
       </button>
-      {did_fail ? (
-        <Story_Button
-          variant="ink"
-          onClick={retry}
+      <div className="grid content-start gap-2">
+        {did_fail ? (
+          <Story_Button
+            variant="ink"
+            onClick={retry}
+          >
+            <RotateCcw aria-hidden="true" />
+            {t("cards.try_again")}
+          </Story_Button>
+        ) : (
+          <>
+            {can_share && (
+              <Story_Button
+                variant="ink"
+                aria-disabled={!is_current}
+                aria-label={t("cards.share_card_label", label_values)}
+                onClick={() => void handle_send(share_image)}
+              >
+                <Share aria-hidden="true" />
+                {t("cards.share")}
+              </Story_Button>
+            )}
+            <Story_Button
+              variant={can_share ? "paper" : "ink"}
+              aria-disabled={!is_current}
+              aria-label={t("cards.save_card_label", label_values)}
+              onClick={() => void handle_send(save_image)}
+            >
+              <Download aria-hidden="true" />
+              {t("cards.save")}
+            </Story_Button>
+          </>
+        )}
+        <p
+          role="status"
+          className="text-sm font-medium empty:hidden"
         >
-          <RotateCcw aria-hidden="true" />
-          {t("cards.try_again")}
-        </Story_Button>
-      ) : (
-        <Story_Button
-          variant="ink"
-          aria-disabled={!is_current}
-          aria-label={t(can_share ? "cards.share_card_label" : "cards.save_card_label", {
-            kind: has_name ? kind : "only",
-          })}
-          onClick={() => void handle_send()}
-        >
-          {can_share ? <Share aria-hidden="true" /> : <Download aria-hidden="true" />}
-          {can_share ? t("cards.share") : t("cards.save")}
-        </Story_Button>
-      )}
-      <p
-        role="status"
-        className="text-sm font-medium empty:hidden"
-      >
-        {did_fail ? t("cards.card_not_drawn") : message}
-      </p>
-    </div>
+          {did_fail ? t("cards.card_not_drawn") : message}
+        </p>
+      </div>
+    </>
   );
 }
 
