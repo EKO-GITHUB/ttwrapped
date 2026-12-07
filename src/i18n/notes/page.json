@@ -49,7 +49,7 @@
   "instructions_open_text": "The names are those of TikTok's menus, in the order they are tapped. \"The menu\" is the icon with three lines.",
   "instructions_open_button": "Button that opens TikTok's website.",
   "instructions_request_title": "The title of the second step.",
-  "instructions_request_text": "TikTok writes TXT files in the language of the account, and TTWrapped can only read the English and Dutch ones. It must be clear that people with any other language have to choose JSON.",
+  "instructions_request_text": "TikTok writes TXT files in the language of the account, and TTWrapped can only read all of them in English and Dutch. In other languages it finds the watch history and the chats. It must be clear that people with any other language have to choose JSON.",
   "instructions_return_title": "The title of the third step. \"It\" is the file.",
   "instructions_return_text": "\"As it is\" means without unpacking it. Downloads, Files and My Files are names on phones: use those that iPhones and Android phones show in this language.",
   "remind_saved": "Appears after one of the three buttons of the reminder was pressed.",
