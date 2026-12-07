@@ -41,7 +41,7 @@ export function Picture_Grid({ context, art, on_open }: Picture_Grid_Props) {
             <button
               type="button"
               onClick={() => on_open({ type: "slide", id })}
-              className="grid w-full cursor-pointer gap-1.5 rounded-xl text-center text-sm font-bold outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-black focus-visible:outline-solid"
+              className="grid w-full cursor-pointer grid-cols-1 gap-1.5 rounded-xl text-center text-sm font-bold wrap-break-word outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-black focus-visible:outline-solid"
             >
               <Picture_Tile
                 id={id}

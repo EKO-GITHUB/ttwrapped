@@ -215,14 +215,16 @@ function Share_Card({
         </span>
         <span className="font-bold">
           {has_name ? get_card_name(kind) : t("cards.card_change")}
-          {" "}
-          <SlidersHorizontal
-            aria-hidden="true"
-            className="inline size-4 align-[-0.125em]"
-          />
+          <span className="whitespace-nowrap">
+            {" "}
+            <SlidersHorizontal
+              aria-hidden="true"
+              className="inline size-4 align-[-0.125em]"
+            />
+          </span>
         </span>
       </button>
-      <div className="grid content-start gap-2">
+      <div className="grid grid-cols-1 content-start gap-2 *:px-3">
         {did_fail ? (
           <Story_Button
             variant="ink"
