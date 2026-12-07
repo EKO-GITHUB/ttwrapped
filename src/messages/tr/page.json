@@ -150,5 +150,6 @@
   "footer_terms": "Kullanım Koşulları",
   "footer_usage": "Kullanım Rehberi",
   "footer_rights": "© {year} TTWrapped. Tüm hakları saklıdır.",
-  "languages": "Diller"
+  "languages": "Diller",
+  "languages_note": "Bir çerez, seçimini en fazla bir yıl hatırlar."
 }

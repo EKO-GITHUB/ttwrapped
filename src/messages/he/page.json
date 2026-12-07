@@ -150,5 +150,6 @@
   "footer_terms": "תנאי השימוש",
   "footer_usage": "הנחיות שימוש",
   "footer_rights": "© {year} TTWrapped. כל הזכויות שמורות.",
-  "languages": "שפות"
+  "languages": "שפות",
+  "languages_note": "עוגייה זוכרת את הבחירה שלך עד שנה."
 }

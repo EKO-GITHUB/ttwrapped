@@ -150,5 +150,6 @@
   "footer_terms": "ข้อกำหนดในการให้บริการ",
   "footer_usage": "แนวทางการใช้งาน",
   "footer_rights": "© {year} TTWrapped สงวนลิขสิทธิ์",
-  "languages": "ภาษา"
+  "languages": "ภาษา",
+  "languages_note": "คุกกี้จะจำภาษาที่คุณเลือกไว้ไม่เกินหนึ่งปี"
 }

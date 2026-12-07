@@ -82,6 +82,8 @@ Your TikTok export is analyzed entirely in your browser and is never uploaded to
 
 Your browser also keeps the date you went to TikTok's download page from here, for two weeks or until you open your file, so the page can ask whether it is ready. The date never leaves your browser.
 
+The site opens in the language your browser asks for. If you pick another one in the list of languages, a cookie remembers it for up to a year. It contains nothing else.
+
 ## Contributing
 
 Contributions are welcome. Please open an issue first to discuss what you would like to change. Issues are public, so never include any part of your TikTok export or screenshots of it.

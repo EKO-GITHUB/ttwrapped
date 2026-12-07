@@ -68,16 +68,53 @@ export function localize_path(language: Language, path: string) {
 }
 
 /** Other codes browsers use for languages of the site. */
-const OTHER_CODES: Partial<Record<string, Language>> = { tl: "fil", nb: "no", nn: "no", iw: "he", in: "id" };
+const OTHER_CODES = new Map<string, Language>([
+  ["tl", "fil"],
+  ["nb", "no"],
+  ["nn", "no"],
+  ["iw", "he"],
+  ["in", "id"],
+  ["yue", "zh-hant"],
+]);
 const TRADITIONAL_CHINESE = /^zh-(?:hant|tw|hk|mo)\b/;
 
-/** The first of the visitor's languages that the site has, in their order. */
+/** Languages the site doesn't have, by the one most people who speak them can read. From Unicode's list of such pairs. */
+const CLOSE_LANGUAGES = {
+  da: ["fo"],
+  de: ["gsw", "lb", "rm"],
+  es: ["ca", "eu", "gl"],
+  fr: ["br", "co", "ht", "oc"],
+  hr: ["bs", "sh"],
+  id: ["jv", "su"],
+  nl: ["fy"],
+  ru: ["be", "kk", "ky", "tt"],
+} satisfies Partial<Record<Language, string[]>>;
+
+/**
+ * The first of the visitor's languages that the site has, in their order, or else one close to them. Browsers often add
+ * English on their own, so a close language goes before English further down: Indonesian for "jv, en".
+ */
 export function find_language(wanted: readonly string[]): Language | null {
-  for (const tag of wanted.map((one) => one.toLowerCase())) {
-    if (TRADITIONAL_CHINESE.test(tag)) return "zh-hant";
-    const code = tag.split("-")[0] ?? "";
-    if (is_language(code)) return code;
-    if (Object.hasOwn(OTHER_CODES, code)) return OTHER_CODES[code] ?? null;
+  let close: Language | null = null;
+  for (const tag of wanted) {
+    const language = match_tag(tag.toLowerCase());
+    if (language) return language === "en" ? (close ?? language) : language;
+    close ??= find_close_language(tag.toLowerCase());
   }
-  return null;
+  return close;
+}
+
+function match_tag(tag: string): Language | null {
+  if (TRADITIONAL_CHINESE.test(tag)) return "zh-hant";
+  const code = get_code(tag);
+  return is_language(code) ? code : (OTHER_CODES.get(code) ?? null);
+}
+
+function find_close_language(tag: string): Language | null {
+  const entries = Object.entries(CLOSE_LANGUAGES) as [Language, string[]][];
+  return entries.find(([, codes]) => codes.includes(get_code(tag)))?.[0] ?? null;
+}
+
+function get_code(tag: string) {
+  return tag.split("-")[0] ?? "";
 }

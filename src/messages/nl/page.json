@@ -150,5 +150,6 @@
   "footer_terms": "Gebruiksvoorwaarden",
   "footer_usage": "Gebruiksrichtlijnen",
   "footer_rights": "© {year} TTWrapped. Alle rechten voorbehouden.",
-  "languages": "Talen"
+  "languages": "Talen",
+  "languages_note": "Een cookie onthoudt je keuze maximaal een jaar."
 }

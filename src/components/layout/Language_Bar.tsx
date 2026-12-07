@@ -2,14 +2,15 @@
 
 import { useSyncExternalStore } from "react";
 import { useTexts } from "@/i18n/Texts_Provider";
-import { LANGUAGES, Language, find_language } from "@/i18n/languages";
+import { find_wanted_language } from "@/i18n/chosen_language";
+import { LANGUAGES, Language } from "@/i18n/languages";
 import { cn, page_container } from "@/lib/utils";
 import { useLanguage_Link } from "./useLanguage_Link";
 
-/** Offers the page in the visitor's own language, in that language. Nobody is sent there without asking. */
+/** Offers the page in the visitor's own language, in that language: for links to the site that lead to another one. */
 export default function Language_Bar({ invitations }: { invitations: Record<string, string> }) {
   const { language } = useTexts();
-  const wanted = useSyncExternalStore(subscribe_to_languages, get_browser_language, () => null);
+  const wanted = useSyncExternalStore(subscribe_to_languages, get_wanted_language, () => null);
   const get_link = useLanguage_Link();
   if (!wanted || wanted === language || !get_link) return null;
 
@@ -33,6 +34,6 @@ function subscribe_to_languages(on_change: () => void) {
   return () => window.removeEventListener("languagechange", on_change);
 }
 
-function get_browser_language(): Language | null {
-  return find_language(navigator.languages);
+function get_wanted_language(): Language | null {
+  return find_wanted_language(document.cookie, navigator.languages);
 }

@@ -150,5 +150,6 @@
   "footer_terms": "Felhasználási feltételek",
   "footer_usage": "Használati útmutató",
   "footer_rights": "© {year} TTWrapped. Minden jog fenntartva.",
-  "languages": "Nyelvek"
+  "languages": "Nyelvek",
+  "languages_note": "Egy süti legfeljebb egy évig megjegyzi a választásodat."
 }

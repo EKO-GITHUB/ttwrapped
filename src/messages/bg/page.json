@@ -150,5 +150,6 @@
   "footer_terms": "Условия за ползване",
   "footer_usage": "Указания за ползване",
   "footer_rights": "© {year} TTWrapped. Всички права запазени.",
-  "languages": "Езици"
+  "languages": "Езици",
+  "languages_note": "Бисквитка помни избора ти до една година."
 }

@@ -150,5 +150,6 @@
   "footer_terms": "Όροι χρήσης",
   "footer_usage": "Οδηγίες χρήσης",
   "footer_rights": "© {year} TTWrapped. Με την επιφύλαξη παντός δικαιώματος.",
-  "languages": "Γλώσσες"
+  "languages": "Γλώσσες",
+  "languages_note": "Ένα cookie θυμάται την επιλογή σου για έως και έναν χρόνο."
 }

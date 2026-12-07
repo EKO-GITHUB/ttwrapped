@@ -150,5 +150,6 @@
   "footer_terms": "Podmienky používania",
   "footer_usage": "Pokyny na používanie",
   "footer_rights": "© {year} TTWrapped. Všetky práva vyhradené.",
-  "languages": "Jazyky"
+  "languages": "Jazyky",
+  "languages_note": "Tvoju voľbu si najviac rok pamätá súbor cookie."
 }

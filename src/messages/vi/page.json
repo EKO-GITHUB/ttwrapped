@@ -150,5 +150,6 @@
   "footer_terms": "Điều khoản dịch vụ",
   "footer_usage": "Hướng dẫn sử dụng",
   "footer_rights": "© {year} TTWrapped. Bảo lưu mọi quyền.",
-  "languages": "Ngôn ngữ"
+  "languages": "Ngôn ngữ",
+  "languages_note": "Một cookie ghi nhớ lựa chọn của bạn trong tối đa một năm."
 }

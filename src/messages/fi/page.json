@@ -150,5 +150,6 @@
   "footer_terms": "Käyttöehdot",
   "footer_usage": "Käyttöohjeet",
   "footer_rights": "© {year} TTWrapped. Kaikki oikeudet pidätetään.",
-  "languages": "Kielet"
+  "languages": "Kielet",
+  "languages_note": "Eväste muistaa valintasi enintään vuoden."
 }

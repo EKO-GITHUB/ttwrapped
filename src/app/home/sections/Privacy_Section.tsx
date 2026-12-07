@@ -88,6 +88,10 @@ export default async function Privacy_Section({ language }: { language: Language
           <p>{t("long.privacy_visits_transfer")}</p>
         </Info_Topic>
 
+        <Info_Topic title={t("page.languages")}>
+          <p>{t("long.privacy_language_text")}</p>
+        </Info_Topic>
+
         <Info_Topic title={t("long.privacy_operator_title")}>
           <p>{t_rich("long.privacy_operator_text", { name: OPERATOR, email_link, email: EMAIL })}</p>
         </Info_Topic>

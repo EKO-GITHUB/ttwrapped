@@ -150,5 +150,6 @@
   "footer_terms": "Termeni și condiții",
   "footer_usage": "Ghid de utilizare",
   "footer_rights": "© {year} TTWrapped. Toate drepturile rezervate.",
-  "languages": "Limbi"
+  "languages": "Limbi",
+  "languages_note": "Un cookie îți ține minte alegerea cel mult un an."
 }

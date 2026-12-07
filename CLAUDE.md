@@ -135,15 +135,22 @@ when somebody opens a view, never in answer to Back: Chrome skips entries a page
 keeps the file, where `Resume_Bar` leads back to the results.
 
 `src/lib/file_request.ts` remembers in `localStorage` for two weeks that somebody went to TikTok's download page, so
-`Request_Bar` can ask on a later visit whether the file is ready. It is the only thing the app stores.
+`Request_Bar` can ask on a later visit whether the file is ready. Apart from that, the app only stores the language
+somebody picked (see Languages).
 
 ### Languages
 
 **Location**: `src/messages/<language>/*.json` (texts), `src/i18n/` (code and `notes/` for translators)
 
-English is at `/`, the other languages of `src/i18n/languages.ts` at `/de`, `/de/terms` and so on. Nobody is sent to
-another language: `Language_Bar` offers the one of the browser. `src/app/(english)/` and `src/app/[language]/` only pass the
-language on to the same components in `src/components/pages/`. Links inside the site go through `localize_path`.
+English is at `/`, the other languages of `src/i18n/languages.ts` at `/de`, `/de/terms` and so on. `src/app/(english)/` and
+`src/app/[language]/` only pass the language on to the same components in `src/components/pages/`. Links inside the site go
+through `localize_path`.
+
+Whoever comes to `/` from elsewhere is sent to the page in their language (`src/proxy.ts`): the one they picked in the list of
+languages before (`chosen_language.ts`, a cookie), else the first of their browser's that the site has or one close to it
+(`find_language`), else English. Never guess from the IP address. Links on the site to the English page, crawlers and link
+previews get English, and nobody is sent away from any other address: there, `Language_Bar` offers the visitor's language.
+The cookie is only set by a tap in that list, where `languages_note` says so, because EU rules want that for one that stays.
 
 No text that visitors see is in the code, except on `global-error.tsx` and `global-not-found.tsx`, the lines of a format report
 and everything only developers see. How to get one depends on where the code runs:

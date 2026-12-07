@@ -150,5 +150,6 @@
   "footer_terms": "服務條款",
   "footer_usage": "使用指南",
   "footer_rights": "© {year} TTWrapped。版權所有。",
-  "languages": "語言"
+  "languages": "語言",
+  "languages_note": "Cookie 會記住你的選擇，最長一年。"
 }

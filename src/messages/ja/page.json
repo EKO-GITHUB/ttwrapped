@@ -150,5 +150,6 @@
   "footer_terms": "利用規約",
   "footer_usage": "利用ガイドライン",
   "footer_rights": "© {year} TTWrapped. All rights reserved.",
-  "languages": "言語"
+  "languages": "言語",
+  "languages_note": "選んだ言語は、Cookieに最長1年間保存されます。"
 }

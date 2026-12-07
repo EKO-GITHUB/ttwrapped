@@ -104,7 +104,16 @@ describe("languages", () => {
       ["tl", "nb-NO", "nn", "iw"].map((tag) => find_language([tag])),
       ["fil", "no", "no", "he"],
     );
+    assert.equal(find_language(["en-GB", "de"]), "en");
     assert.equal(find_language(["is"]), null);
     assert.equal(find_language(["constructor"]), null);
+  });
+
+  test("close to the visitor's are better than English that comes later, but not than another one of theirs", () => {
+    assert.equal(find_language(["jv-ID"]), "id");
+    assert.equal(find_language(["ca-ES", "ca", "en-US", "en"]), "es");
+    assert.equal(find_language(["ca", "fr", "en"]), "fr");
+    assert.equal(find_language(["en", "ca"]), "en");
+    assert.equal(find_language(["is", "en", "ca"]), "en");
   });
 });

@@ -150,5 +150,6 @@
   "footer_terms": "شروط الخدمة",
   "footer_usage": "إرشادات الاستخدام",
   "footer_rights": "© {year} TTWrapped. جميع الحقوق محفوظة.",
-  "languages": "اللغات"
+  "languages": "اللغات",
+  "languages_note": "يحفظ ملف تعريف ارتباط (cookie) اختيارك لمدة تصل إلى سنة."
 }

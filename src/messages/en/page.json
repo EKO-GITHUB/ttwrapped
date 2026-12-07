@@ -150,5 +150,6 @@
   "footer_terms": "Terms of Service",
   "footer_usage": "Usage Guidelines",
   "footer_rights": "© {year} TTWrapped. All rights reserved.",
-  "languages": "Languages"
+  "languages": "Languages",
+  "languages_note": "A cookie remembers your choice for up to a year."
 }

@@ -150,5 +150,6 @@
   "footer_terms": "이용약관",
   "footer_usage": "이용 가이드",
   "footer_rights": "© {year} TTWrapped. All rights reserved.",
-  "languages": "언어"
+  "languages": "언어",
+  "languages_note": "선택한 언어는 쿠키에 최대 1년 동안 저장돼요."
 }

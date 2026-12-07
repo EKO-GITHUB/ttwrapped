@@ -111,5 +111,6 @@
   "footer_author": "Describes the photo of the author, which links to his page on GitHub. Murad Tochiev is his name.",
   "footer_terms": "Link at the bottom of every page.",
   "footer_usage": "Link at the bottom of every page.",
-  "languages": "Headline of the list of languages, which a button at the top of every page opens."
+  "languages": "Headline of the list of languages, which a button at the top of every page opens. Also the title of the paragraph about languages among the privacy texts.",
+  "languages_note": "Above the list of languages. It must say \"cookie\" and how long it stays."
 }

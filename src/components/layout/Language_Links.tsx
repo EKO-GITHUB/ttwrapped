@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useTexts } from "@/i18n/Texts_Provider";
+import { remember_language } from "@/i18n/chosen_language";
 import { LANGUAGES, LANGUAGE_CODES } from "@/i18n/languages";
 import { useLanguage_Link } from "./useLanguage_Link";
 
@@ -41,6 +42,7 @@ export default function Language_Links() {
           <span className="sr-only">{t("page.close")}</span>
         </button>
       </div>
+      <p className="px-5 pb-2 text-sm text-muted-foreground">{t("page.languages_note")}</p>
       <ul className="grid grid-cols-2 px-2 pb-2 sm:grid-cols-4">
         {LANGUAGE_CODES.map((language) => (
           <li key={language}>
@@ -49,6 +51,7 @@ export default function Language_Links() {
               hrefLang={language}
               lang={language}
               aria-current={language === current ? "page" : undefined}
+              onClick={() => remember_language(language)}
               className="flex min-h-11 items-center rounded-md px-3 hover:bg-accent aria-[current]:bg-accent aria-[current]:font-semibold"
             >
               {LANGUAGES[language].name}

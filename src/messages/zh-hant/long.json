@@ -110,6 +110,7 @@
   "privacy_visits_text": "和任何網站一樣，當你開啟網頁時，我們的代管商 Vercel 會收到你的 IP 位址和瀏覽器類型。它需要這些資訊才能把網頁傳給你，並阻擋攻擊。我們能存取的請求紀錄，最多一天後就會刪除。為了在不使用 Cookie 的情況下計算訪客人數，Vercel Web Analytics 會把這些資訊轉換成一組代碼，並在 24 小時後捨棄。你檔案中的圖片直接來自 TikTok 的伺服器，所以顯示圖片時，TikTok 會收到你的 IP 位址和瀏覽器類型。",
   "privacy_visits_basis": "如果你寫信給我們，我們只會在協助你所需的期間內保留你的電子郵件地址和訊息。以上所有處理的法律依據，是我們在經營安全的網站、了解網站使用情況和回覆你等方面的正當利益。格式回報和習慣區間只有在你同意後才會傳送。",
   "privacy_visits_transfer": "Vercel 是美國公司，也會在美國處理這些資料。它已通過 EU-U.S. Data Privacy Framework（歐盟—美國資料隱私框架）認證，該框架訂有保護歐洲資料的規則。",
+  "privacy_language_text": "你的瀏覽器會告訴每個網站你偏好哪些語言。我們只用這些資訊來選擇開啟 TTWrapped 時的語言。當你自己從清單中選擇語言時，Cookie 會記住它，最長一年。Cookie 裡沒有其他內容。",
   "privacy_operator_title": "誰經營 TTWrapped",
   "privacy_operator_text": "TTWrapped 由 {name} 經營，並由其負責此處所述的個人資料。你可以寫信到 <email_link>{email}</email_link> 與我們聯絡。",
   "privacy_contact_title": "有疑問或隱私相關請求？",

@@ -150,5 +150,6 @@
   "footer_terms": "Умови користування",
   "footer_usage": "Правила використання",
   "footer_rights": "© {year} TTWrapped. Усі права захищено.",
-  "languages": "Мови"
+  "languages": "Мови",
+  "languages_note": "Файл cookie пам’ятає твій вибір не довше року."
 }

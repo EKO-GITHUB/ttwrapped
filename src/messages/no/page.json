@@ -150,5 +150,6 @@
   "footer_terms": "Tjenestevilkår",
   "footer_usage": "Retningslinjer for bruk",
   "footer_rights": "© {year} TTWrapped. Alle rettigheter forbeholdt.",
-  "languages": "Språk"
+  "languages": "Språk",
+  "languages_note": "En informasjonskapsel husker valget ditt i opptil ett år."
 }

@@ -150,5 +150,6 @@
   "footer_terms": "Terma Perkhidmatan",
   "footer_usage": "Garis Panduan Penggunaan",
   "footer_rights": "© {year} TTWrapped. Hak cipta terpelihara.",
-  "languages": "Bahasa"
+  "languages": "Bahasa",
+  "languages_note": "Kuki mengingati pilihan anda sehingga setahun."
 }

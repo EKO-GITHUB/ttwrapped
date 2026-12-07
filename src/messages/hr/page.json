@@ -150,5 +150,6 @@
   "footer_terms": "Uvjeti korištenja",
   "footer_usage": "Smjernice za korištenje",
   "footer_rights": "© {year} TTWrapped. Sva prava pridržana.",
-  "languages": "Jezici"
+  "languages": "Jezici",
+  "languages_note": "Kolačić pamti tvoj odabir najviše godinu dana."
 }

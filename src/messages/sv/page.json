@@ -150,5 +150,6 @@
   "footer_terms": "Användarvillkor",
   "footer_usage": "Riktlinjer för användning",
   "footer_rights": "© {year} TTWrapped. Alla rättigheter förbehållna.",
-  "languages": "Språk"
+  "languages": "Språk",
+  "languages_note": "En cookie kommer ihåg ditt val i högst ett år."
 }
