@@ -43,7 +43,7 @@ export default function Demo_Button() {
             unoptimized
             loading="eager"
             className={cn(
-              "h-auto min-w-0 flex-1 rounded-lg sm:rounded-xl",
+              "h-auto w-0 min-w-0 flex-1 rounded-lg sm:rounded-xl",
               name === "card" && "flex-[1.2]",
               is_extra && "hidden md:block",
             )}
