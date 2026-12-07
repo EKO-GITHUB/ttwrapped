@@ -375,9 +375,15 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
     const count = likes?.count ?? 0;
     const ratio = likes?.ratio ?? null;
     const oldest = likes?.oldest && is_from_before(likes.oldest.time, stats.period) ? likes.oldest : null;
+    const best_year = likes?.best_year;
     const below =
       oldest && voice === "you"
-        ? [t("story.likes_oldest", { date: format_moment(oldest.time, FULL_DATE) })]
+        ? [
+            t("story.likes_oldest", { date: format_moment(oldest.time, FULL_DATE) }),
+            ...(best_year
+              ? [t("story.likes_best_year", { year: String(best_year.year), count: best_year.count })]
+              : []),
+          ]
         : undefined;
     const actions = oldest ? { open: t("story.likes_open") } : undefined;
 

@@ -126,6 +126,7 @@
   "likes_remark_few": "كل قلب عن جدارة.",
   "likes_delay": "القلب يأتي عادةً بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.",
   "likes_oldest": "أقدم قلب منك يعود إلى {date}.",
+  "likes_best_year": "أكثر سنواتك قلوبًا كانت {year}: {count}.",
   "likes_note": "كل مربع يساوي {count, plural, zero {# فيديو} one {فيديو واحدًا} two {فيديوهين} few {# فيديوهات} many {# فيديو} other {# فيديو}}.",
   "likes_open": "عرض الفيديو على TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {أعجبك {count} من كل 10 فيديوهات.} other {أعجبك فيديو واحد من كل {count}.}}",

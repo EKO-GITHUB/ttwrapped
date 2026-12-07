@@ -41,6 +41,10 @@ const MIN_VIEWS = 20;
 
 const MAX_HEART_DELAY = 10 * MINUTE;
 const MIN_HEART_DELAYS = 20;
+const MIN_LIKE_YEARS = 3;
+const MIN_LIKES_OF_YEAR = 50;
+/** A year that is only just ahead can fall behind when somebody takes back a few likes. */
+const CLEAR_LEAD = 1.1;
 const MIN_GAPS = 100;
 const WINNING_LEAD = 3;
 const MIN_MESSAGES_PER_SIDE = 5;
@@ -586,7 +590,20 @@ function calculate_likes(
     ratio: watched && count > 0 ? watched.facts.different / count : null,
     seconds: delays.length >= MIN_HEART_DELAYS ? get_median(delays) / SECOND : null,
     oldest,
+    best_year: find_best_year(likes.map(({ time }) => time)),
   };
+}
+
+function find_best_year(times: number[]): Like_Facts["best_year"] {
+  const years = new Map<number, number>();
+  for (const time of times) {
+    const year = new Date(time).getFullYear();
+    years.set(year, (years.get(year) ?? 0) + 1);
+  }
+  const [best, second] = [...years].sort(([, a], [, b]) => b - a);
+  if (!best || !second || years.size < MIN_LIKE_YEARS) return null;
+  const [year, count] = best;
+  return count >= MIN_LIKES_OF_YEAR && count >= second[1] * CLEAR_LEAD ? { year, count } : null;
 }
 
 /**

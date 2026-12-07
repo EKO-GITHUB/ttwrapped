@@ -126,6 +126,7 @@
   "likes_remark_few": "یہاں دل جیتنا پڑتا ہے۔",
   "likes_delay": "عام طور پر دل {seconds, plural, one {# سیکنڈ} other {# سیکنڈ}} بعد ملا۔",
   "likes_oldest": "آپ کا دیا ہوا سب سے پرانا دل {date} کا ہے۔",
+  "likes_best_year": "سب سے زیادہ دل آپ نے {year} میں دیے: {count}۔",
   "likes_note": "ایک ٹائل {count, plural, one {# ویڈیو} other {# ویڈیوز}} کے برابر ہے۔",
   "likes_open": "اسے TikTok پر دیکھیں",
   "likes_read_aloud_you": "{kind, select, tenths {آپ نے ہر 10 میں سے {count} ویڈیوز لائک کیں۔} other {آپ نے ہر {count} میں سے 1 ویڈیو لائک کی۔}}",

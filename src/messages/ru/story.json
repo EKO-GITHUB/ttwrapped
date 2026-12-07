@@ -126,6 +126,7 @@
   "likes_remark_few": "Каждое сердечко надо заслужить.",
   "likes_delay": "Обычно сердечко прилетало через {seconds, plural, one {# секунду} few {# секунды} many {# секунд} other {# секунды}}.",
   "likes_oldest": "Твоё самое старое сердечко — от {date}.",
+  "likes_best_year": "Больше всего сердечек было в {year} году: {count}.",
   "likes_note": "Одна плитка — это {count, plural, one {# видео} few {# видео} many {# видео} other {# видео}}.",
   "likes_open": "Посмотреть в TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {Твой лайк получило {count} из 10 видео.} other {Твой лайк получило 1 из {count} видео.}}",

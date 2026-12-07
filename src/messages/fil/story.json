@@ -126,6 +126,7 @@
   "likes_remark_few": "Pinaghihirapan ang bawat heart.",
   "likes_delay": "Karaniwang dumarating ang heart pagkalipas ng {seconds, plural, one {# segundo} other {# na segundo}}.",
   "likes_oldest": "Ang pinakauna mong heart ay mula pa noong {date}.",
+  "likes_best_year": "Pinakamarami kang binigay na heart noong {year}: {count}.",
   "likes_note": "Bawat tile ay {count, plural, one {# video} other {# na video}}.",
   "likes_open": "Tingnan sa TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {Ni-like mo ang {count} sa bawat 10 video.} other {Ni-like mo ang 1 sa bawat {count, plural, one {# video} other {# na video}}.}}",

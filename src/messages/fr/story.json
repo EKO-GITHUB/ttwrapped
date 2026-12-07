@@ -126,6 +126,7 @@
   "likes_remark_few": "Un cœur, ça se mérite.",
   "likes_delay": "En général, le cœur arrive au bout de {seconds, plural, one {# seconde} many {# de secondes} other {# secondes}}.",
   "likes_oldest": "Ton plus vieux cœur date du {date}.",
+  "likes_best_year": "Ton année record pour les cœurs : {year}, avec {count}.",
   "likes_note": "Un carreau, c'est {count, plural, one {# vidéo} many {# de vidéos} other {# vidéos}}.",
   "likes_open": "Voir la vidéo sur TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {Tu as liké {count} vidéos sur 10.} other {Tu as liké 1 vidéo sur {count}.}}",

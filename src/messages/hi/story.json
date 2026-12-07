@@ -126,6 +126,7 @@
   "likes_remark_few": "यहाँ दिल जीतना पड़ता है।",
   "likes_delay": "वीडियो पर दिल आम तौर पर {seconds, plural, one {# सेकंड} other {# सेकंड}} बाद आया।",
   "likes_oldest": "आपका दिया सबसे पुराना दिल {date} का है।",
+  "likes_best_year": "सबसे ज़्यादा दिल आपने {year} में दिए: {count}।",
   "likes_note": "हर टाइल में {count, plural, one {# वीडियो है} other {# वीडियो हैं}}।",
   "likes_open": "TikTok पर देखें",
   "likes_read_aloud_you": "{kind, select, tenths {आपने हर 10 में से {count} वीडियो लाइक किए।} other {आपने हर {count} में से 1 वीडियो लाइक किया।}}",

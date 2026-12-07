@@ -126,6 +126,7 @@
   "likes_remark_few": "इथे हार्ट कमवावा लागतो.",
   "likes_delay": "हार्ट साधारणपणे {seconds, plural, one {# सेकंदाने} other {# सेकंदांनी}} आला.",
   "likes_oldest": "तुमचा सर्वात जुना हार्ट {date} रोजीचा आहे.",
+  "likes_best_year": "सर्वात जास्त हार्ट्स तुम्ही {year} मध्ये दिले: {count}.",
   "likes_note": "एक चौकोन म्हणजे {count, plural, one {# व्हिडिओ} other {# व्हिडिओ}}.",
   "likes_open": "TikTok वर पाहा",
   "likes_read_aloud_you": "{kind, select, tenths {तुम्ही 10 पैकी {count} व्हिडिओ लाइक केले.} other {तुम्ही {count} पैकी 1 व्हिडिओ लाइक केला.}}",

@@ -58,6 +58,8 @@ export type Like_Facts = {
   ratio: number | null;
   seconds: number | null;
   oldest: Video_Link | null;
+  /** The calendar year with clearly the most likes in the whole file, when there are several years to compare. */
+  best_year: { year: number; count: number } | null;
 };
 
 export type Comment_Facts = {

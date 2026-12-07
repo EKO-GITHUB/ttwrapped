@@ -126,6 +126,7 @@
   "likes_remark_few": "Her kalp sonuna kadar hak edilmiş.",
   "likes_delay": "Kalp genelde {seconds, plural, one {# saniye} other {# saniye}} sonra geldi.",
   "likes_oldest": "En eski kalbin {date} tarihli.",
+  "likes_best_year": "En çok kalp verdiğin yıl {year}: {count}.",
   "likes_note": "Her kare {count, plural, one {# video} other {# video}}.",
   "likes_open": "TikTok'ta gör",
   "likes_read_aloud_you": "{kind, select, tenths {Her 10 videodan {count} tanesini beğendin.} other {Her {count} videodan 1'ini beğendin.}}",

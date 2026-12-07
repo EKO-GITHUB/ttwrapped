@@ -108,6 +108,7 @@
   "likes_remark_few": "For somebody who likes fewer than 1 in 40 videos: a video has to deserve it. On the page and on pictures.",
   "likes_delay": "How long after a video came up it got its like. On the page and on pictures.",
   "likes_oldest": "The first like in the person's file. {date}: \"March 3, 2021\".",
+  "likes_best_year": "Right after likes_oldest. {year}: \"2023\", {count}: how many likes (hearts) the person gave in that calendar year, \"4,100\". At most about 60 letters.",
   "likes_note": "Small print that explains the drawing: many small tiles, one of them with a heart. {count} is 2, 5, 10, 20 and so on.",
   "likes_open": "Link to the video of the oldest heart.",
   "likes_read_aloud_you": "For screen readers. See likes_kicker_you for the two forms.",

@@ -126,6 +126,7 @@
   "likes_remark_few": "每个赞都来之不易。",
   "likes_delay": "一般在视频出现 {seconds, plural, other {# 秒}}后点赞。",
   "likes_oldest": "你最早的一个赞是在{date}。",
+  "likes_best_year": "你点赞最多的一年是 {year} 年，一共 {count} 次。",
   "likes_note": "一个小方块是 {count, plural, other {# 个视频}}。",
   "likes_open": "在 TikTok 上查看",
   "likes_read_aloud_you": "{kind, select, tenths {每 10 个视频，你会赞 {count} 个。} other {每 {count} 个视频，你会赞 1 个。}}",

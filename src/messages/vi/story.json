@@ -126,6 +126,7 @@
   "likes_remark_few": "Phải xứng đáng mới có tim.",
   "likes_delay": "Tim thường được thả sau {seconds, plural, other {# giây}}.",
   "likes_oldest": "Lượt thả tim cũ nhất của bạn là từ ngày {date}.",
+  "likes_best_year": "Năm bạn thả tim nhiều nhất là {year}: {count} lượt.",
   "likes_note": "Mỗi ô là {count, plural, other {# video}}.",
   "likes_open": "Xem trên TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {Bạn thả tim cho {count} trong 10 video.} other {Bạn thả tim cho 1 trong {count} video.}}",

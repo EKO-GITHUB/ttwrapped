@@ -126,6 +126,7 @@
   "likes_remark_few": "హార్ట్‌లు ఎవరికీ ఊరికే రావు.",
   "likes_delay": "సాధారణంగా వీడియో వచ్చిన {seconds, plural, one {# సెకనుకు} other {# సెకన్లకు}} హార్ట్ పడింది.",
   "likes_oldest": "మీ హార్ట్‌లలో అన్నింటికన్నా పాతది {date} నాటిది.",
+  "likes_best_year": "మీరు ఎక్కువ హార్ట్‌లు ఇచ్చిన సంవత్సరం {year}: {count}.",
   "likes_note": "ఒక్కో టైల్ అంటే {count, plural, one {# వీడియో} other {# వీడియోలు}}.",
   "likes_open": "TikTokలో చూడండి",
   "likes_read_aloud_you": "{kind, select, tenths {ప్రతి 10 వీడియోల్లో {count} మీరు లైక్ చేశారు.} other {ప్రతి {count} వీడియోల్లో ఒకటి మీరు లైక్ చేశారు.}}",

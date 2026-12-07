@@ -126,6 +126,7 @@
   "likes_remark_few": "Moyo hautolewi bure.",
   "likes_delay": "Kwa kawaida, moyo ulikuja baada ya sekunde {seconds}.",
   "likes_oldest": "Moyo wa zamani zaidi uliotoa ni wa {date}.",
+  "likes_best_year": "Mwaka uliotoa mioyo mingi zaidi ni {year}: {count}.",
   "likes_note": "Kigae kimoja ni video {count}.",
   "likes_open": "Iangalie kwenye TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {Ulipenda video {count} kati ya 10.} other {Ulipenda video 1 kati ya {count}.}}",

@@ -126,6 +126,7 @@
   "likes_remark_few": "Jedes Herz ist verdient.",
   "likes_delay": "Ein typisches Herz kam nach {seconds, plural, one {# Sekunde} other {# Sekunden}}.",
   "likes_oldest": "Dein ältestes Herz ist vom {date}.",
+  "likes_best_year": "Dein Rekordjahr für Herzen war {year}, mit {count}.",
   "likes_note": "Eine Kachel steht für {count, plural, one {# Video} other {# Videos}}.",
   "likes_open": "Auf TikTok ansehen",
   "likes_read_aloud_you": "{kind, select, tenths {Du hast {count} von 10 Videos gelikt.} other {Du hast 1 von {count} Videos gelikt.}}",

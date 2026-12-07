@@ -126,6 +126,7 @@
   "likes_remark_few": "ハートは、ここぞの1本に。",
   "likes_delay": "いいねするまで、だいたい{seconds, plural, other {#秒}}。",
   "likes_oldest": "いちばん古い「いいね」は{date}です。",
+  "likes_best_year": "「いいね」がいちばん多かったのは{year}年で、{count}回です。",
   "likes_note": "タイル1枚が動画{count, plural, other {#本}}。",
   "likes_open": "TikTokで見る",
   "likes_read_aloud_you": "{kind, select, tenths {動画10本中{count}本にいいねしました。} other {動画{count}本に1本、いいねしました。}}",

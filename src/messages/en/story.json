@@ -126,6 +126,7 @@
   "likes_remark_few": "Every heart is earned.",
   "likes_delay": "A typical heart came after {seconds, plural, one {# second} other {# seconds}}.",
   "likes_oldest": "Your oldest heart is from {date}.",
+  "likes_best_year": "Your biggest year for hearts was {year}, with {count}.",
   "likes_note": "One tile is {count, plural, one {# video} other {# videos}}.",
   "likes_open": "See it on TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {You liked {count} in 10 videos.} other {You liked 1 in {count} videos.}}",

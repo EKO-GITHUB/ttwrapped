@@ -126,6 +126,7 @@
   "likes_remark_few": "Coração aqui é por merecimento.",
   "likes_delay": "Em geral, o coração veio depois de {seconds, plural, one {# segundo} many {# de segundos} other {# segundos}}.",
   "likes_oldest": "Seu coração mais antigo é de {date}.",
+  "likes_best_year": "Seu ano com mais corações foi {year}: {count}.",
   "likes_note": "Cada quadradinho vale {count, plural, one {# vídeo} many {# de vídeos} other {# vídeos}}.",
   "likes_open": "Ver no TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {Você curtiu {count} a cada 10 vídeos.} other {Você curtiu 1 a cada {count} vídeos.}}",

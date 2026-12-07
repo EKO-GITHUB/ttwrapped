@@ -126,6 +126,7 @@
   "likes_remark_few": "Hati memang harus diperjuangkan.",
   "likes_delay": "Hati biasanya mendarat setelah {seconds, plural, other {# detik}}.",
   "likes_oldest": "Hati pertama kamu yang tercatat: {date}.",
+  "likes_best_year": "Hati paling banyak kamu kasih di tahun {year}: {count}.",
   "likes_note": "Satu kotak mewakili {count, plural, other {# video}}.",
   "likes_open": "Lihat di TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {Kamu kasih hati ke {count} dari 10 video.} other {Kamu kasih hati ke 1 dari {count} video.}}",

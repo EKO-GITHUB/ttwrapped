@@ -126,6 +126,7 @@
   "likes_remark_few": "এখানে লাইক অর্জন করে নিতে হয়।",
   "likes_delay": "সাধারণত লাইক পড়েছে {seconds, plural, one {# সেকেন্ড} other {# সেকেন্ড}} পর।",
   "likes_oldest": "আপনার সবচেয়ে পুরোনো লাইক {date} তারিখের।",
+  "likes_best_year": "আপনি সবচেয়ে বেশি লাইক দিয়েছেন {year} সালে: {count}টি।",
   "likes_note": "একটি টাইল মানে {count, plural, one {#টি ভিডিও} other {#টি ভিডিও}}।",
   "likes_open": "TikTok-এ দেখুন",
   "likes_read_aloud_you": "{kind, select, tenths {প্রতি 10টি ভিডিওর {count}টিতে আপনি লাইক দিয়েছেন।} other {প্রতি {count}টি ভিডিওর 1টিতে আপনি লাইক দিয়েছেন।}}",

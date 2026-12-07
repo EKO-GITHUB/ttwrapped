@@ -369,6 +369,19 @@ describe("likes", () => {
     assert.deepEqual(likes.oldest, before[0]);
   });
 
+  test("the year with the most is named when it is clearly ahead of two others", () => {
+    const get_best_year = (counts: Record<number, number>) => {
+      const likes = Object.entries(counts).flatMap(([year, count]) =>
+        times(count, (index) => ({ time: at(Number(year), 5, 1, 12) + index * MINUTE, link: create_link(0) })),
+      );
+      return read_stats({ views: scroll({ days: 30 }), likes })?.likes?.best_year;
+    };
+    assert.deepEqual(get_best_year({ 2023: 20, 2024: 60, 2025: 50 }), { year: 2024, count: 60 });
+    assert.equal(get_best_year({ 2023: 20, 2024: 60, 2025: 58 }), null);
+    assert.equal(get_best_year({ 2023: 5, 2024: 40, 2025: 10 }), null);
+    assert.equal(get_best_year({ 2024: 60, 2025: 20 }), null);
+  });
+
   test("a heart's delay counts from the latest time the video came up, from 20 hearts on", () => {
     const views = scroll({ days: 30, per_day: 1 });
     const again = views.map(({ time, link }) => ({ time: time + 4 * MINUTE, link }));

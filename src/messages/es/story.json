@@ -126,6 +126,7 @@
   "likes_remark_few": "Cada corazón hay que ganárselo.",
   "likes_delay": "Un corazón típico tardó {seconds, plural, one {# segundo} many {# de segundos} other {# segundos}} en llegar.",
   "likes_oldest": "Tu corazón más antiguo es del {date}.",
+  "likes_best_year": "Tu año con más corazones fue {year}: {count}.",
   "likes_note": "Cada cuadro equivale a {count, plural, one {# video} many {# de videos} other {# videos}}.",
   "likes_open": "Verlo en TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {Le diste corazón a {count} de cada 10 videos.} other {Le diste corazón a 1 de cada {count} videos.}}",

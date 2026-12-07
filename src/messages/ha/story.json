@@ -126,6 +126,7 @@
   "likes_remark_few": "Zuciya sai ga wanda ya cancanta.",
   "likes_delay": "Yawanci zuciyar na zuwa bayan daƙiƙa {seconds}.",
   "likes_oldest": "Zuciya ta farko da kuka bayar ta {date} ce.",
+  "likes_best_year": "Shekarar da kuka fi bayar da zukata ita ce {year}: {count}.",
   "likes_note": "Tayil ɗaya na nufin bidiyo {count}.",
   "likes_open": "Duba shi a TikTok",
   "likes_read_aloud_you": "{kind, select, tenths {Kun danna like a bidiyo {count} cikin 10.} other {Kun danna like a bidiyo 1 cikin {count}.}}",
