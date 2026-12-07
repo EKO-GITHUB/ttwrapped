@@ -6,6 +6,8 @@
   "notice_reason_json": "Huenda ni kwa sababu TikTok imebadilisha muundo wa faili zake za data. Vingine vyote vinaonyeshwa kama kawaida.",
   "notice_reason_txt": "Faili za TXT za TikTok ni ngumu kusoma kuliko faili yake ya JSON. Ili uone na sehemu hizi pia, omba data yako tena katika muundo wa JSON. Vingine vyote vinaonyeshwa kama kawaida.",
   "notice_reason_mixed": "Ama TikTok imebadilisha muundo wa faili zake za data, au sehemu hizi zimetoka kwenye faili ya TXT, ambayo ni ngumu kusoma kuliko faili ya JSON. Vingine vyote vinaonyeshwa kama kawaida.",
+  "notice_absent_title": "Baadhi ya sehemu hazimo kwenye faili yako",
+  "notice_absent_text": "Ikiwa uliomba TikTok sehemu tu ya data yako, iombe tena na uchague data yote. La sivyo, huenda TikTok imebadilisha muundo wa faili zake za data. Vingine vyote vinaonyeshwa kama kawaida.",
   "notice_translated_title": "TTWrapped imeweza kusoma baadhi tu ya faili zako",
   "notice_translated_text": "TikTok hutafsiri faili zake za TXT. TTWrapped hutambua historia ya kutazama na mazungumzo katika lugha yoyote, lakini haiwezi kutofautisha faili nyingine. Ndiyo maana likes, maoni, utafutaji na vingine vyote havipo. Ili uvione pia, omba data yako tena katika muundo wa JSON.",
   "notice_unreadable_list": "Zimeachwa nje ya Wrapped yako, na kwenye dashibodi hazipo, ni tupu au ni sifuri:",

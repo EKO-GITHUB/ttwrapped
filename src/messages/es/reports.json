@@ -6,6 +6,8 @@
   "notice_reason_json": "Probablemente sea porque TikTok cambió el formato de sus archivos. Todo lo demás se muestra como siempre.",
   "notice_reason_txt": "Los archivos TXT de TikTok son más difíciles de leer que su archivo JSON. Para ver también estas partes, solicita tus datos otra vez en formato JSON. Todo lo demás se muestra como siempre.",
   "notice_reason_mixed": "O TikTok cambió el formato de sus archivos, o estas partes vienen de un archivo TXT, que es más difícil de leer que uno JSON. Todo lo demás se muestra como siempre.",
+  "notice_absent_title": "Faltan algunas partes en tu archivo",
+  "notice_absent_text": "Si solo le pediste a TikTok una parte de tus datos, solicítalos de nuevo y elige todos los datos. Si no, probablemente TikTok cambió el formato de sus archivos. Todo lo demás se muestra como siempre.",
   "notice_translated_title": "TTWrapped solo pudo leer algunos de tus archivos",
   "notice_translated_text": "TikTok traduce sus archivos TXT. TTWrapped reconoce el historial de visualización y los chats en cualquier idioma, pero no puede distinguir los demás archivos. Por eso faltan los Me gusta, los comentarios, las búsquedas y todo lo demás. Para verlos también, solicita tus datos otra vez en formato JSON.",
   "notice_unreadable_list": "No aparecen en tu Wrapped, y en el panel faltan, están vacías o en cero:",

@@ -6,6 +6,8 @@
   "notice_reason_json": "C'est sans doute parce que TikTok a changé le format de son export. Tout le reste s'affiche comme d'habitude.",
   "notice_reason_txt": "Les fichiers TXT de TikTok sont plus difficiles à lire que son fichier JSON. Pour voir aussi ces parties, demande à nouveau tes données au format JSON. Tout le reste s'affiche comme d'habitude.",
   "notice_reason_mixed": "Soit TikTok a changé le format de son export, soit elles viennent d'un fichier TXT, plus difficile à lire qu'un fichier JSON. Tout le reste s'affiche comme d'habitude.",
+  "notice_absent_title": "Certaines parties ne sont pas dans ton fichier",
+  "notice_absent_text": "Si tu n'as demandé à TikTok qu'une partie de tes données, refais la demande en choisissant toutes les données. Sinon, TikTok a sans doute changé le format de son export. Tout le reste s'affiche comme d'habitude.",
   "notice_translated_title": "TTWrapped n'a pu lire qu'une partie de tes fichiers",
   "notice_translated_text": "TikTok traduit ses fichiers TXT. TTWrapped reconnaît l'historique de visionnage et les discussions dans toutes les langues, mais il ne peut pas distinguer les autres fichiers. C'est pourquoi les J'aime, les commentaires, les recherches et tout le reste manquent. Pour les voir aussi, demande à nouveau tes données au format JSON.",
   "notice_unreadable_list": "Absent de ton Wrapped, et manquant, vide ou à zéro dans le tableau de bord :",

@@ -6,6 +6,8 @@
   "notice_reason_json": "这很可能是因为 TikTok 改了导出格式。其他内容照常显示。",
   "notice_reason_txt": "TikTok 的 TXT 文件比 JSON 文件更难读取。想看到这些部分，请以 JSON 格式重新请求你的数据。其他内容照常显示。",
   "notice_reason_mixed": "可能是 TikTok 改了导出格式，也可能是它们来自 TXT 文件，而 TXT 文件比 JSON 文件更难读取。其他内容照常显示。",
+  "notice_absent_title": "你的文件缺少一些部分",
+  "notice_absent_text": "如果你只向 TikTok 申请了部分数据，请重新申请并选择全部数据。否则，很可能是 TikTok 改了导出格式。其他内容照常显示。",
   "notice_translated_title": "TTWrapped 只能读取你的部分文件",
   "notice_translated_text": "TikTok 会翻译 TXT 文件。无论什么语言，TTWrapped 都能认出观看历史和聊天，但分不清其他文件，所以没有点赞、评论、搜索和其他内容。想看到这些，请以 JSON 格式重新请求你的数据。",
   "notice_unreadable_list": "没有放进你的 Wrapped，在数据面板上缺失、为空或显示为零：",

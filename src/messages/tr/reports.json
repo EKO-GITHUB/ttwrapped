@@ -6,6 +6,8 @@
   "notice_reason_json": "Bunun nedeni büyük ihtimalle TikTok'un dosya formatını değiştirmesi. Geri kalan her şey her zamanki gibi gösteriliyor.",
   "notice_reason_txt": "TikTok'un TXT dosyalarını okumak, JSON dosyasını okumaktan daha zor. Bu bölümleri de görmek için verilerini JSON formatında tekrar iste. Geri kalan her şey her zamanki gibi gösteriliyor.",
   "notice_reason_mixed": "Ya TikTok dosya formatını değiştirdi ya da bu bölümler, okunması JSON'dan daha zor olan bir TXT dosyasından geliyor. Geri kalan her şey her zamanki gibi gösteriliyor.",
+  "notice_absent_title": "Dosyanda bazı bölümler yok",
+  "notice_absent_text": "TikTok'tan verilerinin yalnızca bir kısmını istediysen yeniden talep et ve tüm verileri seç. Öyle değilse büyük ihtimalle TikTok dosya formatını değiştirdi. Geri kalan her şey her zamanki gibi gösteriliyor.",
   "notice_translated_title": "TTWrapped dosyalarının yalnızca bir kısmını okuyabildi",
   "notice_translated_text": "TikTok, TXT dosyalarını çevirir. TTWrapped izleme geçmişini ve sohbetleri her dilde tanır ama diğer dosyaları birbirinden ayıramaz. Bu yüzden beğeniler, yorumlar, aramalar ve geri kalan her şey eksik. Onları da görmek için verilerini JSON formatında tekrar iste.",
   "notice_unreadable_list": "Wrapped'inde yer almayan, panelde ise eksik, boş veya sıfır görünenler:",

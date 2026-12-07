@@ -6,6 +6,8 @@
   "notice_reason_json": "Provavelmente, o TikTok mudou o formato da exportação. Todo o resto aparece normalmente.",
   "notice_reason_txt": "Os arquivos TXT do TikTok são mais difíceis de ler do que o arquivo JSON. Para ver essas partes também, peça seus dados de novo no formato JSON. Todo o resto aparece normalmente.",
   "notice_reason_mixed": "Ou o TikTok mudou o formato da exportação, ou elas vêm de um arquivo TXT, que é mais difícil de ler do que um arquivo JSON. Todo o resto aparece normalmente.",
+  "notice_absent_title": "Algumas partes não estão no seu arquivo",
+  "notice_absent_text": "Se você pediu ao TikTok só uma parte dos seus dados, solicite de novo e escolha todos os dados. Se não, o TikTok provavelmente mudou o formato da exportação. Todo o resto aparece normalmente.",
   "notice_translated_title": "O TTWrapped só conseguiu ler alguns dos seus arquivos",
   "notice_translated_text": "O TikTok traduz os arquivos TXT. O TTWrapped reconhece o histórico de vídeos e as conversas em qualquer idioma, mas não consegue distinguir os outros arquivos. Por isso faltam as curtidas, os comentários, as pesquisas e todo o resto. Para ver isso também, peça seus dados de novo no formato JSON.",
   "notice_unreadable_list": "Fora do seu Wrapped e, no painel, faltando, vazio ou zerado:",

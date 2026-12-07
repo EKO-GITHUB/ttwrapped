@@ -6,6 +6,8 @@
   "notice_reason_json": "Malamang na ito ay dahil binago ng TikTok ang format ng export nito. Ipinapakita ang lahat ng iba pa gaya ng dati.",
   "notice_reason_txt": "Mas mahirap basahin ang mga TXT file ng TikTok kaysa sa JSON file nito. Para makita rin ang mga bahaging ito, hilingin ulit ang data mo sa JSON format. Ipinapakita ang lahat ng iba pa gaya ng dati.",
   "notice_reason_mixed": "Maaaring binago ng TikTok ang format ng export nito, o galing ang mga ito sa TXT file, na mas mahirap basahin kaysa sa JSON file. Ipinapakita ang lahat ng iba pa gaya ng dati.",
+  "notice_absent_title": "May mga bahaging wala sa file mo",
+  "notice_absent_text": "Kung ilang data mo lang ang hiningi mo sa TikTok, mag-request ulit at piliin ang lahat ng data. Kung hindi, malamang na binago ng TikTok ang format ng export nito. Ipinapakita ang lahat ng iba pa gaya ng dati.",
   "notice_translated_title": "Ilan lang sa mga file mo ang nabasa ng TTWrapped",
   "notice_translated_text": "Isinasalin ng TikTok ang mga TXT file nito. Nakikilala ng TTWrapped ang watch history at mga chat sa anumang wika, pero hindi nito mapag-iba-iba ang ibang file. Kaya wala rito ang mga like, komento, search at lahat ng iba pa. Para makita rin ang mga iyon, hilingin ulit ang data mo sa JSON format.",
   "notice_unreadable_list": "Hindi kasama sa Wrapped mo, at nawawala, walang laman o zero sa dashboard:",

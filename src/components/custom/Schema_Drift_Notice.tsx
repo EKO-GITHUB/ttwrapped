@@ -6,7 +6,7 @@ import Schema_Report_Button, { useOffered_Report } from "@/components/custom/Sch
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
-import { get_areas_with_loss } from "@/stores/schema_drift";
+import { are_lost_parts_absent, get_areas_with_loss } from "@/stores/schema_drift";
 import type { Loaded_Format } from "@/stores/types";
 import { useData_store } from "@/stores/useData_store";
 
@@ -23,6 +23,8 @@ export default function Schema_Drift_Notice({ asks_about_new_content = false, cl
   const offered_report = useOffered_Report();
   const left_out = get_areas_with_loss(schema_issues, "all");
   const read_in_part = get_areas_with_loss(schema_issues, "some").filter((area) => !left_out.includes(area));
+
+  const is_absent = export_format === "json" && are_lost_parts_absent(schema_issues);
 
   if (has_unknown_files) {
     return (
@@ -56,9 +58,13 @@ export default function Schema_Drift_Notice({ asks_about_new_content = false, cl
       icon_class_name="text-warning"
     >
       <p className="font-medium">
-        {left_out.length > 0 ? t("reports.notice_unreadable_title") : t("reports.notice_in_part_title")}
+        {is_absent
+          ? t("reports.notice_absent_title")
+          : left_out.length > 0
+            ? t("reports.notice_unreadable_title")
+            : t("reports.notice_in_part_title")}
       </p>
-      <p>{REASONS[export_format]}</p>
+      <p>{is_absent ? t("reports.notice_absent_text") : REASONS[export_format]}</p>
 
       {left_out.length > 0 && (
         <Area_List

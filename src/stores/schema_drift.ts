@@ -262,6 +262,19 @@ export function get_empty_areas(issues: Schema_Issue[], refs: readonly Subsectio
   return [...new Set(areas)];
 }
 
+/** Whether everything the app can't show at all is missing from the file, as when somebody asked TikTok for some data only. */
+export function are_lost_parts_absent(issues: Schema_Issue[]): boolean {
+  const lost = issues.filter((issue) => get_issue_loss(issue) === "all");
+  return (
+    lost.length > 0 &&
+    lost.every(
+      (issue) =>
+        issue.kind === "missing_section" ||
+        (issue.kind === "invalid_subsection" && issue.path.length === 1 && issue.received === "undefined"),
+    )
+  );
+}
+
 export function get_issue_loss(issue: Schema_Issue): Loss {
   return "loss" in issue ? issue.loss : "none";
 }
