@@ -28,7 +28,7 @@ export default function Friend_Bar() {
           id="friend-bar-heading"
           className="text-lg font-semibold text-foreground"
         >
-          Your friend&apos;s scroll animal: {CHARACTERS[friend.character].name}. And yours?
+          {friend.name ? `Your friend's scroll name is ${friend.name}.` : "A friend sent you their numbers."} And yours?
         </h2>
         <p className="text-sm text-muted-foreground">
           Open your own file to see both side by side. If you have to get it from TikTok first, open your friend&apos;s
@@ -36,15 +36,17 @@ export default function Friend_Bar() {
         </p>
       </div>
       <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-        {list_numbers(friend).map(({ label, mine }) => (
-          <div
-            key={label}
-            className="flex flex-wrap justify-between gap-x-3 text-sm"
-          >
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="font-medium text-foreground">{mine}</dd>
-          </div>
-        ))}
+        {[{ label: "Scroll animal", mine: CHARACTERS[friend.character].name }, ...list_numbers(friend)].map(
+          ({ label, mine }) => (
+            <div
+              key={label}
+              className="flex flex-wrap justify-between gap-x-3 text-sm"
+            >
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="font-medium text-foreground">{mine}</dd>
+            </div>
+          ),
+        )}
       </dl>
     </section>
   );

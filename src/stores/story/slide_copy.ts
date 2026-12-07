@@ -15,6 +15,7 @@ import {
   round_minutes,
   round_ratio,
 } from "@/stores/story/number_text";
+import { get_habits, get_scroll_name } from "@/stores/story/scroll_name";
 import {
   DAY_PART_NAMES,
   format_clock,
@@ -520,6 +521,19 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
         ? { private: { show: "Show my top chat", keep: "Keep covered", hide: "Cover it" } }
         : undefined,
       read_aloud: `In ${possessive(voice)} chats, ${total} ${is_mine ? "went around." : went_around}`,
+    };
+  },
+
+  name: (stats, { voice }) => {
+    const { name, words } = get_scroll_name(stats) ?? { name: "", words: "" };
+    const owner = voice === "me" ? "My" : "Your";
+    return {
+      kicker: `${owner} scroll name`,
+      headline: name,
+      sentences: [`A syllable for each of ${possessive(voice)} strongest habits.`],
+      note: voice === "you" ? "Three bars stand out. Five are as strong as it gets." : undefined,
+      labels: get_habits(stats).map(({ phrase }) => phrase),
+      read_aloud: `${owner} scroll name is ${name}. It stands for ${words}.`,
     };
   },
 

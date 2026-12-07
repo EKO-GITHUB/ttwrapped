@@ -3,7 +3,7 @@ import { Slide_Id } from "@/stores/slide_sources";
 import { format_age, format_minutes, format_ratio, round_hours, round_minutes } from "@/stores/story/number_text";
 import { get_chat_view } from "@/stores/story/slide_copy";
 import { DAY_PART_NAMES, format_day, format_story_period, with_year } from "@/stores/story/story_text";
-import { Card_Fact, Character_Copy, Comment_Facts, Story_Stats } from "@/stores/story/story_types";
+import { Card_Fact, Character_Copy, Comment_Facts, Scroll_Name_Copy, Story_Stats } from "@/stores/story/story_types";
 import { USAGE_STUDY, get_study_fact, get_study_place } from "@/stores/story/usage_study";
 
 export type Card_Kind = "with_totals" | "without_totals";
@@ -157,12 +157,14 @@ export const CARD_FACT_LABELS: Record<Card_Fact_Id, string> = {
 };
 
 export function get_card_description(
+  scroll_name: Scroll_Name_Copy | null,
   character: Character_Copy,
   facts: Card_Fact[],
   does_show_fact: boolean,
   footer: string,
 ) {
   const sentences = [
+    ...(scroll_name ? [`My scroll name is ${scroll_name.name}: ${scroll_name.words}.`] : []),
     `My scroll animal: ${character.name}.`,
     ...(does_show_fact ? [character.fact] : []),
     character.line,

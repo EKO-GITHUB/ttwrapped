@@ -131,6 +131,9 @@ export type Slide_Copy = {
   read_aloud: string;
 };
 
+/** `words` are the habits in it, strongest first. */
+export type Scroll_Name_Copy = { name: string; words: string };
+
 export type Character_Copy = { name: string; fact: string; line: string };
 
 export type Card_Fact = { value: string; label: string };

@@ -87,9 +87,9 @@ const SECTIONS: Prose_Section[] = [
           <li>Some pictures show when and how much you use TikTok, such as your busiest day</li>
           <li>Pictures are made in your browser and go only to the app you share them with</li>
           <li>
-            To compare with a friend, send the link from the end of the story. It contains only the numbers listed
-            there, and anyone who has it can read them. Your friend opens the link, then their own file, and sees both
-            side by side
+            To compare with a friend, send the link from the end of the story. It contains only the scroll name and
+            numbers listed there, and anyone who has it can read them. Your friend opens the link, then their own file,
+            and sees both side by side
           </li>
         </ul>
       </>
@@ -118,7 +118,9 @@ const SECTIONS: Prose_Section[] = [
           </li>
           <li>Some data may be incomplete or missing depending on when you started using TikTok</li>
           <li>The data reflects your account activity and may not capture all interactions</li>
-          <li>The animal at the end of the story is for fun. Each one comes from a number in your export</li>
+          <li>
+            The scroll name and the animal at the end of the story are for fun. They come from numbers in your export
+          </li>
         </ul>
       </>
     ),

@@ -2,6 +2,7 @@ import { Schema_Issue, did_subsection_fall_back } from "@/stores/schema_drift";
 import { STAT_SLIDE_SOURCES, Slide_Id, Stat_Slide_Id, is_slide_lost } from "@/stores/slide_sources";
 import { MIN_SHARE_DATED } from "@/stores/story/characters";
 import { round_minutes } from "@/stores/story/number_text";
+import { get_scroll_name } from "@/stores/story/scroll_name";
 import { get_comment_facts, has_favorite_emoji } from "@/stores/story/slide_copy";
 import { Story_Stats } from "@/stores/story/story_types";
 import { get_study_place } from "@/stores/story/usage_study";
@@ -24,6 +25,7 @@ const HAS_ENOUGH: Record<Exclude<Stat_Slide_Id, "character">, (stats: Story_Stat
   hours: ({ watch }) => watch !== null && watch.count >= 20 && watch.days_opened >= 3,
   days: ({ watch, period }) => watch !== null && period.days >= 28 && watch.days_opened >= 7,
   crowd: (stats) => get_study_place(stats) !== null,
+  name: (stats) => get_scroll_name(stats) !== null,
   day: ({ watch }) =>
     watch !== null && watch.days_opened >= 3 && watch.busiest_day.times.length >= 5 && !watch.busiest_day.is_tied,
   chats: ({ chats }) => chats !== null && (chats.videos_received + chats.videos_sent >= 20 || chats.messages >= 40),

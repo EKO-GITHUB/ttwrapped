@@ -2,6 +2,7 @@ import { z } from "zod";
 import { format_count, pluralize } from "@/lib/format";
 import { CHARACTERS, Character_Id } from "@/stores/story/characters";
 import { format_age, format_minutes, format_ratio, round_minutes } from "@/stores/story/number_text";
+import { get_scroll_name, is_scroll_name } from "@/stores/story/scroll_name";
 import { Story_Stats } from "@/stores/story/story_types";
 
 const FRIEND_HASH = "#friend?";
@@ -15,6 +16,7 @@ const amount = (most: number) => z.coerce.number().min(0).max(most).optional();
  */
 const Friend_Numbers_Schema = z.object({
   character: z.enum(Object.keys(CHARACTERS) as [Character_Id, ...Character_Id[]]),
+  name: z.string().refine(is_scroll_name).optional(),
   /** Videos on a day with TikTok. */
   videos: amount(20_000),
   /** Estimated minutes on such a day. */
@@ -31,7 +33,7 @@ const Friend_Numbers_Schema = z.object({
 
 export type Friend_Numbers = z.infer<typeof Friend_Numbers_Schema>;
 
-type Number_Key = Exclude<keyof Friend_Numbers, "character">;
+type Number_Key = Exclude<keyof Friend_Numbers, "character" | "name">;
 
 const HOW_MUCH: readonly Number_Key[] = ["videos", "minutes", "days"];
 
@@ -48,6 +50,7 @@ export function get_friend_numbers(stats: Story_Stats, character: Character_Id, 
   const { watch, likes, period } = stats;
   const numbers: Friend_Numbers = {
     character,
+    name: get_scroll_name(stats)?.name,
     videos: watch ? Math.round(watch.count / watch.days_opened) : undefined,
     minutes: watch ? round_minutes(watch.minutes_per_day) : undefined,
     days: watch ? Math.round((100 * watch.days_opened) / period.days) : undefined,

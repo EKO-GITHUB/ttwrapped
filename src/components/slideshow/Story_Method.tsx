@@ -73,6 +73,13 @@ export function Story_Method({ stats, slide_ids }: { stats: Story_Stats; slide_i
           TikTok&apos;s file lists the videos in your feed by number, without who made them or what they were about.
           Looking them up would mean telling someone what came up in your feed, so TTWrapped doesn&apos;t.
         </Method>
+        {has_slide("name") && (
+          <Method title="Scroll name">
+            Every habit has fixed limits: a heart for 1 in 10 videos is three bars for “warm”, 4 in 10 is five. So the
+            bars say how far you go, not whether others go further. Your strongest habits give the name one syllable
+            each. How much you watch and when don&apos;t count.
+          </Method>
+        )}
         <Method title="Scroll animal">It belongs to what stands out most in your file.</Method>
       </div>
     </details>

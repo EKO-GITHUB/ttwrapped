@@ -40,6 +40,12 @@ export const STAT_SLIDE_SOURCES = [
   { id: "chats", label: "Chats", needs: [DIRECT_MESSAGES], uses: [PROFILE_INFO, WATCH_HISTORY, SHARE_HISTORY] },
   { id: "crowd", label: "You and others", needs: [WATCH_HISTORY] },
   {
+    id: "name",
+    label: "Scroll name",
+    needs: [WATCH_HISTORY],
+    uses: [LIKE_LIST, FAVORITE_VIDEOS, COMMENTS, SHARE_HISTORY, SEARCHES, POSTS, DIRECT_MESSAGES],
+  },
+  {
     id: "character",
     label: "Scroll animal",
     needs: [],

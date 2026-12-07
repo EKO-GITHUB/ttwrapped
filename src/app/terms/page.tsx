@@ -77,9 +77,9 @@ const SECTIONS: Prose_Section[] = [
           goes to the app you choose, under that app&apos;s terms. We don&apos;t receive it.
         </p>
         <p>
-          <strong>Links for friends:</strong> A link to compare with a friend contains the few numbers listed above the
-          button. They are after the “#” in the link, a part browsers don&apos;t send to us. Anyone who has the link can
-          read them.
+          <strong>Links for friends:</strong> A link to compare with a friend contains the scroll name and the few
+          numbers listed above the button. They are after the “#” in the link, a part browsers don&apos;t send to us.
+          Anyone who has the link can read them.
         </p>
         <p>
           <strong>Format reports:</strong> If part of your export can&apos;t be read or is new to TTWrapped, you may

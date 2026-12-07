@@ -13,6 +13,7 @@ import {
 } from "@/stores/story/card_facts";
 import { Character_Id, get_character_copy, get_characters } from "@/stores/story/characters";
 import { round_minutes } from "@/stores/story/number_text";
+import { get_scroll_name } from "@/stores/story/scroll_name";
 import { get_private_texts, get_slide_copy } from "@/stores/story/slide_copy";
 import { Slide_Copy, Time_Guess, Voice } from "@/stores/story/story_types";
 import { validate_sections } from "@/stores/validate_sections";
@@ -173,8 +174,10 @@ export function tell_story_of(file: unknown, now = NOW) {
     const { name, line, fact } = get_character_copy(character, stats, "me");
     const footer = get_image_footer(stats, false);
     const shows_fact = kind === "with_totals";
-    const description = get_card_description({ name, line, fact }, facts, shows_fact, footer);
-    return [name, line, ...(shows_fact ? [fact] : []), ...facts.flatMap(Object.values), footer, description].map(tidy);
+    const scroll_name = get_scroll_name(stats);
+    const description = get_card_description(scroll_name, { name, line, fact }, facts, shows_fact, footer);
+    const strings = [name, line, ...(shows_fact ? [fact] : []), ...facts.flatMap(Object.values), footer, description];
+    return [...(scroll_name ? Object.values(scroll_name) : []), ...strings].map(tidy);
   };
 
   /** Every string of the slides, with each character and some guesses at the time. */

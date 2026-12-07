@@ -14,7 +14,7 @@ import { SLIDE_REGISTRY } from "@/components/slideshow/slide_registry";
 import { Slide_Id } from "@/stores/slide_sources";
 import { CHARACTERS, Character_Id, get_art_url } from "@/stores/story/characters";
 import { keep_numbers_together } from "@/stores/story/story_text";
-import { Card_Fact, Character_Copy, Slide_Copy, Story_Stats } from "@/stores/story/story_types";
+import { Card_Fact, Character_Copy, Scroll_Name_Copy, Slide_Copy, Story_Stats } from "@/stores/story/story_types";
 
 export const IMAGE_WIDTH = 1080;
 export const IMAGE_HEIGHT = 1920;
@@ -52,6 +52,7 @@ export type Slide_Image = {
 
 export type Card_Image = {
   stats: Story_Stats;
+  scroll_name: Scroll_Name_Copy | null;
   character: Character_Copy;
   /** The character's fact often contains a total. */
   show_fact: boolean;
@@ -189,18 +190,22 @@ const CARD_GROUND_TOP = 1672;
 /** The face may start here; only rays may reach further up. */
 const FACE_TOP = 292;
 
-/** The card people share: the animal under a fan of their weeks, and up to four facts. Fonts must be loaded. */
+/** The card people share: the animal under a fan of their weeks, their scroll name and up to four facts. Fonts must be loaded. */
 export function draw_card_image(
   ctx: CanvasRenderingContext2D,
-  { stats, character, show_fact, facts, art, footer }: Card_Image,
+  { stats, scroll_name, character, show_fact, facts, art, footer }: Card_Image,
 ) {
   const rows = to_fact_rows(facts);
   const facts_height = rows.length * (CARD_FACT_HEIGHT + CARD_FACT_GAP);
   const floor = CARD_FOOTER_BASELINE - 76 - facts_height - (rows.length > 0 ? 24 : 0);
-  const fact_lines = show_fact ? split_long_line(ctx, character.fact, CARD_TEXT_SIZE) : [];
-  const text_lines = [...fact_lines, character.line];
+  const headline = scroll_name?.name ?? character.name;
+  const bold_lines = [
+    ...(scroll_name ? [`${character.name}: ${scroll_name.words}`] : []),
+    ...(show_fact ? split_long_line(ctx, character.fact, CARD_TEXT_SIZE) : []),
+  ];
+  const text_lines = [...bold_lines, character.line];
   const text_height = 22 + 60 * text_lines.length;
-  const name_size = fit_headline(ctx, character.name, COLUMN_WIDTH, 176);
+  const name_size = fit_headline(ctx, headline, COLUMN_WIDTH, 176);
   const name_baseline = floor - 44 - text_height;
 
   ctx.fillStyle = PALETTE.pink;
@@ -225,14 +230,14 @@ export function draw_card_image(
     t: 1,
   });
 
-  draw_centered(ctx, character.name, name_baseline, get_headline_font(name_size));
+  draw_centered(ctx, headline, name_baseline, get_headline_font(name_size));
   for (const [index, text] of text_lines.entries()) {
     const size = fit_text(ctx, text, COLUMN_WIDTH, CARD_TEXT_SIZE);
     draw_centered(
       ctx,
       text,
       name_baseline + 86 + index * 60,
-      get_text_font(size, index < fact_lines.length ? 600 : 500),
+      get_text_font(size, index < bold_lines.length ? 600 : 500),
     );
   }
 

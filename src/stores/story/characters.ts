@@ -6,8 +6,13 @@ import { Character_Copy, Story_Stats, Voice } from "@/stores/story/story_types";
 type Axis =
   "likes" | "pace" | "clock" | "days" | "comments" | "sending" | "saves" | "age" | "searches" | "posts" | "neutral";
 
+/** The syllables were checked in every order against rude words in the app's languages: do that again for a new one. */
+export type Habit_Words = { syllable: string; word: string; phrase: string };
+
 type Character = {
   name: string;
+  /** What it adds to the scroll name. Animals about when somebody is on TikTok add nothing. */
+  habit?: Habit_Words;
   axis: Axis;
   /** The trait, or null when the file says too little about it. */
   get_value: (stats: Story_Stats) => number | null;
@@ -30,6 +35,7 @@ const MAX_CHARACTERS = 3;
 export const CHARACTERS = {
   koala: {
     name: "Koala",
+    habit: { syllable: "Wa", word: "warm", phrase: "Warm with hearts" },
     axis: "likes",
     get_value: (stats) => get_per_video(stats, stats.likes?.count, 20),
     at: 0.1,
@@ -42,6 +48,7 @@ export const CHARACTERS = {
   },
   cat: {
     name: "Cat",
+    habit: { syllable: "Se", word: "selective", phrase: "Selective with hearts" },
     axis: "likes",
     get_value: (stats) => invert(get_per_video(stats, stats.likes?.count, 5)),
     at: 33,
@@ -51,6 +58,7 @@ export const CHARACTERS = {
   },
   cheetah: {
     name: "Cheetah",
+    habit: { syllable: "Zi", word: "zippy", phrase: "Zippy swiper" },
     axis: "pace",
     get_value: (stats) => {
       const seconds = get_pace(stats);
@@ -66,6 +74,7 @@ export const CHARACTERS = {
   },
   elephant: {
     name: "Elephant",
+    habit: { syllable: "Ca", word: "calm", phrase: "Calm swiper" },
     axis: "pace",
     get_value: get_pace,
     at: 15,
@@ -107,6 +116,7 @@ export const CHARACTERS = {
   },
   parrot: {
     name: "Parrot",
+    habit: { syllable: "Vo", word: "vocal", phrase: "Vocal in the comments" },
     axis: "comments",
     get_value: (stats) => get_per_video(stats, stats.comments?.count, 10),
     at: 0.004,
@@ -119,6 +129,7 @@ export const CHARACTERS = {
   },
   rabbit: {
     name: "Rabbit",
+    habit: { syllable: "Hu", word: "hushed", phrase: "Hushed in the comments" },
     axis: "comments",
     get_value: (stats) => invert(get_per_video(stats, stats.comments?.count, 3)),
     at: 500,
@@ -128,6 +139,7 @@ export const CHARACTERS = {
   },
   pigeon: {
     name: "Carrier Pigeon",
+    habit: { syllable: "So", word: "sociable", phrase: "Sociable sharer" },
     axis: "sending",
     get_value: ({ watch, shares }) =>
       watch && watch.count >= MIN_VIDEOS && shares && shares.count >= 10 && shares.count <= shares.videos
@@ -144,6 +156,7 @@ export const CHARACTERS = {
   },
   octopus: {
     name: "Octopus",
+    habit: { syllable: "Lu", word: "lucky", phrase: "Lucky inbox" },
     axis: "sending",
     get_value: ({ chats, period }) =>
       chats && chats.videos_received >= 20 ? chats.videos_received / (period.days / 7) : null,
@@ -155,6 +168,7 @@ export const CHARACTERS = {
   },
   squirrel: {
     name: "Squirrel",
+    habit: { syllable: "Tu", word: "tucking away", phrase: "Tucks videos away" },
     axis: "saves",
     get_value: (stats) => get_per_video(stats, stats.saves, 10),
     at: 0.008,
@@ -164,6 +178,7 @@ export const CHARACTERS = {
   },
   penguin: {
     name: "Penguin",
+    habit: { syllable: "Ne", word: "newest first", phrase: "Newest videos first" },
     axis: "age",
     get_value: (stats) => get_age_share(stats, 0),
     at: 0.25,
@@ -174,6 +189,7 @@ export const CHARACTERS = {
   },
   dinosaur: {
     name: "Dinosaur",
+    habit: { syllable: "Vi", word: "vintage", phrase: "Vintage taste" },
     axis: "age",
     get_value: (stats) => get_age_share(stats, 4),
     at: 0.06,
@@ -184,6 +200,7 @@ export const CHARACTERS = {
   },
   raccoon: {
     name: "Raccoon",
+    habit: { syllable: "Wo", word: "wondering", phrase: "Wonders, so searches" },
     axis: "searches",
     get_value: ({ watch, searches }) =>
       watch && watch.count >= MIN_VIDEOS && searches && searches.count >= 20
@@ -196,6 +213,7 @@ export const CHARACTERS = {
   },
   bee: {
     name: "Bee",
+    habit: { syllable: "Da", word: "daring", phrase: "Daring enough to post" },
     axis: "posts",
     get_value: ({ posts }) => (posts !== null && posts >= 3 ? posts : null),
     at: 4,
@@ -306,7 +324,7 @@ function find_counts(stats: Story_Stats): Character_Id[] {
 }
 
 /** 0 where the trait starts to stand out, 1 where it is full; below 0 the file doesn't show it. */
-function get_score(character: Character, stats: Story_Stats) {
+export function get_score(character: Character, stats: Story_Stats) {
   const value = character.get_value(stats);
   if (value === null || !(value > 0)) return -Infinity;
   return Math.log(value / character.at) / Math.log(character.full / character.at);

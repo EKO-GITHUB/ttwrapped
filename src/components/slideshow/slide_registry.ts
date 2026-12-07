@@ -10,6 +10,7 @@ import { draw_days } from "@/components/slideshow/pictures/draw_days";
 import { draw_feed } from "@/components/slideshow/pictures/draw_feed";
 import { draw_hours } from "@/components/slideshow/pictures/draw_hours";
 import { draw_likes } from "@/components/slideshow/pictures/draw_likes";
+import { draw_name } from "@/components/slideshow/pictures/draw_name";
 import { draw_searches } from "@/components/slideshow/pictures/draw_searches";
 import { draw_time } from "@/components/slideshow/pictures/draw_time";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
@@ -143,6 +144,14 @@ export const SLIDE_REGISTRY: Record<Slide_Id, Slide_Definition> = {
     max_headline: 92,
     box_padding: 20,
     draw: draw_chats,
+  },
+  name: {
+    ...IN_PAPER,
+    ground: PALETTE.blue,
+    layout: "top",
+    max_headline: 116,
+    box_padding: 24,
+    draw: draw_name,
   },
   character: {
     ...IN_INK,

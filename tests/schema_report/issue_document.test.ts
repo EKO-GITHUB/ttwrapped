@@ -516,7 +516,7 @@ describe("issue document", () => {
     const watch_history = body_for(["your-activity"], [SAMPLE_ITEMS[0]!, SAMPLE_ITEMS[1]!]);
     assert.equal(
       line_of(watch_history, "- Slides skipped:"),
-      "- Slides skipped: Feed, Video age, Time, Hours, Days, Busiest day, Comeback, You and others",
+      "- Slides skipped: Feed, Video age, Time, Hours, Days, Busiest day, Comeback, You and others, Scroll name",
     );
     assert.equal(
       line_of(watch_history, "- Schema as of the last build:"),
