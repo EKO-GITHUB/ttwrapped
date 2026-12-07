@@ -172,6 +172,13 @@ describe("each character", () => {
 });
 
 describe("the choice", () => {
+  test("posting counts by how often, so a few posts in half a year don't stand out", () => {
+    const views = scroll({ days: 180, per_day: 10 });
+    const post = (count: number) => times(count, (index) => at(2026, 12, 3 - index * 7, 19));
+    assert.ok(!tell_story({ views, posts: post(4) }).characters.includes("bee"));
+    assert.ok(tell_story({ views, posts: post(24) }).characters.includes("bee"));
+  });
+
   test("is neutral when nothing stands out", () => {
     const { characters, say } = tell_story({ views: plain });
     assert.deepEqual(characters, ["bear"]);
@@ -187,7 +194,7 @@ describe("the choice", () => {
   test("never starts with the nights or the days someone used TikTok", () => {
     assert.deepEqual(tell_story({ views: by_parts(0, 0, 0, 10) }).characters, ["bear", "hedgehog"]);
     const views = by_parts(0, 0, 0, 10);
-    const characters = tell_story({ views, posts: moments(4) }).characters;
+    const characters = tell_story({ views, posts: moments(7) }).characters;
     assert.deepEqual(characters, ["bee", "hedgehog", "bear"]);
   });
 
@@ -200,7 +207,7 @@ describe("the choice", () => {
   test("a strong night replaces the weakest of three", () => {
     const views = by_parts(0, 0, 0, 10);
     const others = { likes: like(views, 250), saves: moments(60) };
-    assert.deepEqual(tell_story({ views, ...others, posts: moments(4) }).characters.slice(1), [
+    assert.deepEqual(tell_story({ views, ...others, posts: moments(7) }).characters.slice(1), [
       tell_story({ views, ...others }).characters[1],
       "hedgehog",
     ]);

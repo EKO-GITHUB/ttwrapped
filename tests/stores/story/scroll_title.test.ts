@@ -21,14 +21,14 @@ afterEach(() => use_language("en"));
 
 describe("the scroll title", () => {
   test("is for the two strongest habits", () => {
-    const person = { views: plain, likes: like(plain, 120), saves: moments(10), posts: moments(20) };
+    const person = { views: plain, likes: like(plain, 120), saves: moments(10), posts: moments(8) };
     const { stats, slides, say } = tell_story(person);
     assert.deepEqual(
       get_habits(stats).map(({ id, rating }) => [id, rating]),
       [
         ["koala", 5],
         ["squirrel", 4],
-        ["bee", 4],
+        ["bee", 3],
         ["cheetah", 1],
       ],
     );

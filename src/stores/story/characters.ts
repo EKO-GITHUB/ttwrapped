@@ -2,6 +2,7 @@ import { Message_Values } from "@/i18n/format_message";
 import { t } from "@/i18n/texts";
 import { Habit_Scale, get_compared_score } from "@/stores/story/compare_habits";
 import {
+  HABIT_VALUES,
   MIN_VIDEOS,
   get_age_share,
   get_pace,
@@ -161,9 +162,9 @@ export const CHARACTERS = {
   bee: {
     habit: { scale: "posts", end: "more" },
     axis: "posts",
-    get_value: ({ posts }) => (posts !== null && posts >= 3 ? posts : null),
+    get_value: (stats) => (stats.posts !== null && stats.posts >= 4 ? HABIT_VALUES.posts(stats) : null),
     at: 4,
-    full: 60,
+    full: 30,
     get_fact: (stats) => ({ count: stats.posts ?? 0, start: format_start(stats) }),
   },
   bear: {
