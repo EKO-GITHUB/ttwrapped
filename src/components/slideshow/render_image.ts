@@ -13,6 +13,7 @@ import { split_at_line_breaks } from "@/components/slideshow/pictures/line_break
 import { PALETTE } from "@/components/slideshow/pictures/palette";
 import {
   get_headline_font,
+  get_headline_rise,
   get_line_heights,
   get_line_stretch,
   get_text_font,
@@ -122,6 +123,7 @@ export function draw_slide_image(ctx: CanvasRenderingContext2D, { id, copy, stat
 
   const headline_size = fit_headline(ctx, copy.headline, text_width, definition.max_headline * UNIT);
   const headline_height = get_line_heights().headline;
+  const headline_rise = get_headline_rise(copy.headline);
   const upper: Line[] = [
     ...(copy.kicker ? wrap_text(ctx, copy.kicker, { size: TEXT_SIZE, color, width: text_width }) : []),
     {
@@ -129,8 +131,8 @@ export function draw_slide_image(ctx: CanvasRenderingContext2D, { id, copy, stat
       font: get_headline_font(headline_size),
       color,
       x: IMAGE_EDGE,
-      height: headline_size * (headline_height + 0.02),
-      baseline: headline_size * (headline_height / 2 + 0.31),
+      height: headline_size * (headline_rise + headline_height + 0.02),
+      baseline: headline_size * (headline_rise + headline_height / 2 + 0.31),
     },
     ...copy.sentences.flatMap((text) => wrap_text(ctx, text, { size: TEXT_SIZE, color, width: text_width })),
   ];

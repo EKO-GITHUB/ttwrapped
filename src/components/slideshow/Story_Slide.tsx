@@ -5,7 +5,7 @@ import { CSSProperties, Fragment, MouseEvent, ReactNode, RefObject, useLayoutEff
 import { Slide_Picture } from "@/components/slideshow/Slide_Picture";
 import { has_spaces, split_at_line_breaks } from "@/components/slideshow/pictures/line_breaks";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
-import { get_line_heights } from "@/components/slideshow/pictures/picture_fonts";
+import { get_headline_rise, get_line_heights } from "@/components/slideshow/pictures/picture_fonts";
 import { Slide_Definition } from "@/components/slideshow/slide_registry";
 import { Story_Layout, fit_headline, useStory_Layout } from "@/components/slideshow/useStory_Layout";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
@@ -398,6 +398,7 @@ function Headline({
       style={{
         fontSize: `min(${fitted}px, ${max_size / 16} * var(--rem) * var(--unit))`,
         lineHeight: get_line_heights().headline,
+        paddingTop: `${get_headline_rise(text)}em`,
       }}
     >
       {text}

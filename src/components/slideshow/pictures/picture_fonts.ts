@@ -24,6 +24,14 @@ const LINE_HEIGHTS: Partial<Record<Language, Line_Heights>> = {
   ja: { headline: 1.1, text: 1.4 },
 };
 
+/** The vowel signs above Arabic letters, as in "26 تعليقًا", are higher than any letter. */
+const HIGH_SIGNS = /[ًٌَُّْ]/;
+
+/** Room to add above a headline, as a part of its size. */
+export function get_headline_rise(text: string) {
+  return HIGH_SIGNS.test(text) ? 0.22 : 0;
+}
+
 /** As parts of the text size, the same on slides and on their pictures. */
 export function get_line_heights(): Line_Heights {
   return LINE_HEIGHTS[get_language()] ?? LATIN_LINES;
