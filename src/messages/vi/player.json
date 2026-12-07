@@ -11,5 +11,7 @@
   "next_slide": "Slide tiếp theo",
   "search_term": "{term}, vào {count, plural, other {# ngày}}",
   "see_cards": "Xem thẻ của mình",
+  "card_label_title": "Danh hiệu lướt TikTok của mình",
+  "card_label_animal": "Linh vật lướt TikTok của mình",
   "card_animal": "{animal}: {habits}"
 }

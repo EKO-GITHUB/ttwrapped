@@ -11,5 +11,7 @@
   "next_slide": "পরের স্লাইড",
   "search_term": "{term}, {count, plural, one {# দিন} other {# দিন}}",
   "see_cards": "আমার কার্ড দেখি",
+  "card_label_title": "TikTok-এ আমার স্ক্রল খেতাব",
+  "card_label_animal": "TikTok-এ আমার স্ক্রল প্রাণী",
   "card_animal": "{animal}: {habits}"
 }

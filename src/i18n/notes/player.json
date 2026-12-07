@@ -11,5 +11,7 @@
   "next_slide": "Only read aloud: the side of the screen that goes on when tapped.",
   "search_term": "An entry in the list of what the visitor searched for most often, read aloud: \"pasta recipe, on 12 days\". {term} is what they typed, in any language; {count} is the number of days they searched for it.",
   "see_cards": "Button on the last slide, at most about 20 letters. Opens the page with the pictures (\"cards\") the visitor can share. It is the visitor who speaks: my cards.",
+  "card_label_title": "A line on the card people share, above their scroll title in large letters, so that somebody who sees only the picture knows what it is about. The person speaks, and TikTok must be in it. Like story.title_kicker_me, at most about 35 letters.",
+  "card_label_animal": "The same line above the name of their animal, on cards without a scroll title. Like story.character_kicker_me.",
   "card_animal": "A line on the card people share, below their scroll title: \"Koala: lots of hearts, few comments\". {animal} is the name of their animal, {habits} the two habits the title is for, already joined with a comma. Only change the sign between them if your language writes it in another way."
 }

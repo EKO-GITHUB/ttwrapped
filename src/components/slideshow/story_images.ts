@@ -86,8 +86,7 @@ export function get_card_kinds(context: Image_Context): Card_Kind[] {
 }
 
 function does_card_show_fact(kind: Card_Kind, context: Image_Context) {
-  if (kind !== "with_totals") return false;
-  return !is_fact_a_total(context.character) || get_card_fact_choice(kind, context).includes("videos");
+  return kind === "with_totals" && !is_fact_a_total(context.character);
 }
 
 function get_card_footer({ stats, is_demo_mode, shows_name }: Image_Context) {

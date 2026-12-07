@@ -11,5 +11,7 @@
   "next_slide": "Nächste Folie",
   "search_term": "{term}, an {count, plural, one {# Tag} other {# Tagen}}",
   "see_cards": "Meine Karten ansehen",
+  "card_label_title": "Mein Scroll-Titel auf TikTok",
+  "card_label_animal": "Mein Scroll-Tier auf TikTok",
   "card_animal": "{animal}: {habits}"
 }

@@ -198,12 +198,14 @@ const CARD_FACT_GAP = 20;
 const MAX_VALUE_HEIGHT = 100;
 const CARD_EDGE = 60;
 const CARD_TEXT_SIZE = 48;
+const CARD_LABEL_SIZE = 52;
 const CARD_LINE_HEIGHT = 60;
 /** Layers below the footer, where Instagram cuts the picture or covers it with buttons. */
 const CARD_GROUND_COLORS = [PALETTE.blue, PALETTE.aqua, PALETTE.yellow, PALETTE.teal];
 const CARD_GROUND_TOP = 1672;
 /** The face may start here; only rays may reach further up. */
 const FACE_TOP = 292;
+const MIN_DISC_RADIUS = 180;
 
 /** The card people share: the animal under a fan of their weeks, their scroll title and up to four facts. Fonts must be loaded. */
 export function draw_card_image(
@@ -215,18 +217,29 @@ export function draw_card_image(
   const facts_height = rows.length * (fact_height + CARD_FACT_GAP);
   const floor = CARD_FOOTER_BASELINE - 76 - facts_height - (rows.length > 0 ? 24 : 0);
   const headline = scroll_title?.title ?? character.name;
-  const bold_lines = [
-    ...(scroll_title
-      ? [t("player.card_animal", { animal: character.name, habits: format_list(scroll_title.habits) })]
-      : []),
-    ...(show_fact ? split_long_line(ctx, character.fact, CARD_TEXT_SIZE) : []),
-  ];
-  const text_lines = [...bold_lines, character.line];
+  const label = t(scroll_title ? "player.card_label_title" : "player.card_label_animal");
+  const label_font = get_text_font(fit_text(ctx, label, COLUMN_WIDTH, CARD_LABEL_SIZE), 600);
+  const { above: label_above, below: label_below } = measure_text(ctx, label, label_font);
   const line_height = CARD_LINE_HEIGHT * get_line_stretch();
   const name_size = fit_headline(ctx, headline, COLUMN_WIDTH, 176);
   const name = measure_text(ctx, headline, get_headline_font(name_size));
   const first_baseline = Math.max(86, name.below + CARD_TEXT_SIZE * get_line_stretch());
-  const name_baseline = floor - 40 - first_baseline - line_height * (text_lines.length - 1);
+  const label_rise = Math.max(name_size * 0.74, name.above) + 24 + label_below;
+  const get_name_baseline = (lines: string[]) => floor - 40 - first_baseline - line_height * (lines.length - 1);
+  const get_disc_bottom = (lines: string[]) => get_name_baseline(lines) - label_rise - label_above - 26;
+
+  const texts = [
+    ...(scroll_title
+      ? [t("player.card_animal", { animal: character.name, habits: format_list(scroll_title.habits) })]
+      : []),
+    ...(show_fact ? [character.fact] : []),
+    character.line,
+  ].map((text) => split_long_line(ctx, text, CARD_TEXT_SIZE));
+  // In some languages not all of it fits below a face that Instagram doesn't cut.
+  while (texts.length > 1 && get_disc_bottom(texts.flat()) < FACE_TOP + MIN_DISC_RADIUS * 2) texts.pop();
+  const text_lines = texts.flat();
+  const text_size = Math.min(...text_lines.map((text) => fit_text(ctx, text, COLUMN_WIDTH, CARD_TEXT_SIZE)));
+  const name_baseline = get_name_baseline(text_lines);
 
   ctx.fillStyle = PALETTE.pink;
   ctx.fillRect(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
@@ -237,8 +250,8 @@ export function draw_card_image(
     paint(ctx, color, get_outline_width(IMAGE_WIDTH));
   }
 
-  const disc_bottom = name_baseline - Math.max(name_size * 0.74, name.above) - 34;
-  const disc_radius = clamp((disc_bottom - FACE_TOP) / 2, 200, has_rays(stats.buckets) ? 350 : 430);
+  const disc_bottom = get_disc_bottom(text_lines);
+  const disc_radius = clamp((disc_bottom - FACE_TOP) / 2, MIN_DISC_RADIUS, has_rays(stats.buckets) ? 350 : 430);
   const disc_y = disc_bottom - disc_radius;
   draw_character_fan(ctx, {
     x: IMAGE_WIDTH / 2,
@@ -250,15 +263,10 @@ export function draw_card_image(
     t: 1,
   });
 
+  draw_centered(ctx, label, name_baseline - label_rise, label_font);
   draw_centered(ctx, headline, name_baseline, get_headline_font(name_size));
   for (const [index, text] of text_lines.entries()) {
-    const size = fit_text(ctx, text, COLUMN_WIDTH, CARD_TEXT_SIZE);
-    draw_centered(
-      ctx,
-      text,
-      name_baseline + first_baseline + index * line_height,
-      get_text_font(size, index < bold_lines.length ? 600 : 500),
-    );
+    draw_centered(ctx, text, name_baseline + first_baseline + index * line_height, get_text_font(text_size, 600));
   }
 
   const first_top = floor + 44;
@@ -354,8 +362,10 @@ function wrap_text(
 function split_long_line(ctx: CanvasRenderingContext2D, text: string, size: number): string[] {
   if (fit_text(ctx, text, COLUMN_WIDTH, size) > size * 0.85) return [text];
   ctx.font = get_text_font(size, 500);
-  const width = ctx.measureText(text).width * 0.58;
-  return wrap_text(ctx, text, { size, color: PALETTE.ink, width }).map((line) => line.text);
+  const { width } = ctx.measureText(text);
+  const split = (share: number) => wrap_text(ctx, text, { size, color: PALETTE.ink, width: width * share });
+  const lines = [0.5, 0.54, 0.58, 0.62, 0.66].map(split).find(({ length }) => length <= 2) ?? split(0.7);
+  return lines.map((line) => line.text);
 }
 
 function add_space_above([first, ...rest]: Line[], space: number): Line[] {

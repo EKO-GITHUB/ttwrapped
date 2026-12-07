@@ -11,5 +11,7 @@
   "next_slide": "Susunod na slide",
   "search_term": "{term}, sa {count, plural, one {# araw} other {# na araw}}",
   "see_cards": "Mga card ko",
+  "card_label_title": "Ang scroll title ko sa TikTok",
+  "card_label_animal": "Ang scroll animal ko sa TikTok",
   "card_animal": "{animal}: {habits}"
 }

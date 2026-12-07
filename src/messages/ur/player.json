@@ -11,5 +11,7 @@
   "next_slide": "اگلی سلائیڈ",
   "search_term": "{term}، {count, plural, one {# دن} other {# دن}}",
   "see_cards": "میرے کارڈز دیکھیں",
+  "card_label_title": "TikTok پر میرا اسکرول ٹائٹل",
+  "card_label_animal": "TikTok پر میرا اسکرول اینیمل",
   "card_animal": "{animal}: {habits}"
 }

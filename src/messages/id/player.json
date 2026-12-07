@@ -11,5 +11,7 @@
   "next_slide": "Slide berikutnya",
   "search_term": "{term}, di {count, plural, other {# hari}}",
   "see_cards": "Lihat kartuku",
+  "card_label_title": "Gelar scroll TikTok-ku",
+  "card_label_animal": "Hewan scroll TikTok-ku",
   "card_animal": "{animal}: {habits}"
 }

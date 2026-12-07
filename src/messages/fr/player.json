@@ -11,5 +11,7 @@
   "next_slide": "Diapo suivante",
   "search_term": "{term}, {count, plural, one {# jour} many {# de jours} other {# jours}}",
   "see_cards": "Voir mes cartes",
+  "card_label_title": "Mon titre de scroll sur TikTok",
+  "card_label_animal": "Mon animal de scroll sur TikTok",
   "card_animal": "{animal} : {habits}"
 }

@@ -11,5 +11,7 @@
   "next_slide": "Diapositiva siguiente",
   "search_term": "{term}, en {count, plural, one {# día} many {# de días} other {# días}}",
   "see_cards": "Ver mis tarjetas",
+  "card_label_title": "Mi título de scroll en TikTok",
+  "card_label_animal": "Mi animal de scroll en TikTok",
   "card_animal": "{animal}: {habits}"
 }

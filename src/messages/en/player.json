@@ -11,5 +11,7 @@
   "next_slide": "Next slide",
   "search_term": "{term}, on {count, plural, one {# day} other {# days}}",
   "see_cards": "See my cards",
+  "card_label_title": "My TikTok scroll title",
+  "card_label_animal": "My TikTok scroll animal",
   "card_animal": "{animal}: {habits}"
 }

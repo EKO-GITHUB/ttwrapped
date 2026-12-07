@@ -214,7 +214,7 @@ export function get_characters(stats: Story_Stats): Character_Id[] {
   return found.slice(0, MAX_CHARACTERS);
 }
 
-/** Whether the fact is only the number of videos, which somebody may have taken off the card. */
+/** Whether the fact is only the number of videos, which has its own place on the card unless somebody took it off. */
 export function is_fact_a_total(id: Character_Id) {
   return CHARACTERS[id].axis === "neutral";
 }

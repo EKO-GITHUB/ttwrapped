@@ -11,5 +11,7 @@
   "next_slide": "下一页",
   "search_term": "{term}，搜过 {count, plural, other {# 天}}",
   "see_cards": "看看我的卡片",
+  "card_label_title": "我的 TikTok 刷视频称号",
+  "card_label_animal": "我的 TikTok 动物分身",
   "card_animal": "{animal}：{habits}"
 }

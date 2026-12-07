@@ -11,5 +11,7 @@
   "next_slide": "Shafi na gaba",
   "search_term": "{term}, {count, plural, one {a rana #} other {a ranaku #}}",
   "see_cards": "Duba katunana",
+  "card_label_title": "Laƙabina na scroll a TikTok",
+  "card_label_animal": "Dabbata ta scroll a TikTok",
   "card_animal": "{animal}: {habits}"
 }
