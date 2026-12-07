@@ -159,7 +159,7 @@ describe("validate_sections", () => {
         ["Watch History", null, true, "object", "none"],
       ],
     );
-    assert.deepEqual(get_areas_with_loss(schema_issues, "all"), ["Your Activity › Favorite Effects"]);
+    assert.deepEqual(get_areas_with_loss(schema_issues, "all"), ["Favorite effects"]);
     assert.equal(your_activity?.["Like List"].ItemFavoriteList.length, like_count);
     assert.ok(your_activity?.["Watch History"].VideoList.length);
   });
@@ -359,10 +359,7 @@ describe("validate_sections", () => {
     assert.deepEqual(get_areas_with_loss(result.schema_issues, "all"), []);
     assert.equal(did_subsection_fall_back(result.schema_issues, { section: "Comment", subsection: "Comments" }), true);
     assert.equal(did_subsection_fall_back(result.schema_issues, { section: "Post", subsection: "Posts" }), false);
-    assert.deepEqual(get_empty_areas(result.schema_issues, STAT_SLIDE_SUBSECTIONS), [
-      "Comment › Comments",
-      "Your Activity › Watch History",
-    ]);
+    assert.deepEqual(get_empty_areas(result.schema_issues, STAT_SLIDE_SUBSECTIONS), ["Comments", "Watch History"]);
   });
 
   test("an export with every subsection empty skips every slide and has nothing unreadable", () => {

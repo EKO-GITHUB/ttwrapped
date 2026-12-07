@@ -53,6 +53,10 @@
   "setting_on": "चालू",
   "setting_off": "बंद",
   "setting_not_set": "सेट केलेलं नाही",
+  "audience_everyone": "सर्वजण",
+  "audience_friends": "फ्रेंड्स",
+  "audience_only_me": "फक्त मी",
+  "audience_no_one": "कोणीही नाही",
   "watch_gaps": "या तारखांमधली वॉच हिस्ट्री तुमच्या कोणत्याच फाइलमध्ये नाही, त्यामुळे हे दिवस मोजलेले नाहीत: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

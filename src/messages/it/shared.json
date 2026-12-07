@@ -53,6 +53,10 @@
   "setting_on": "Sì",
   "setting_off": "No",
   "setting_not_set": "Non impostato",
+  "audience_everyone": "Tutti",
+  "audience_friends": "Amici",
+  "audience_only_me": "Solo io",
+  "audience_no_one": "Nessuno",
   "watch_gaps": "In nessuno dei tuoi file c'è la cronologia visualizzazioni tra queste date, quindi questi giorni non vengono contati: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

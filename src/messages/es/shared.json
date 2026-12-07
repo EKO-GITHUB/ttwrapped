@@ -53,6 +53,10 @@
   "setting_on": "Activado",
   "setting_off": "Desactivado",
   "setting_not_set": "Sin definir",
+  "audience_everyone": "Todos",
+  "audience_friends": "Amigos",
+  "audience_only_me": "Solo yo",
+  "audience_no_one": "Nadie",
   "watch_gaps": "Ninguno de tus archivos tiene el historial de visualización entre estas fechas, así que esos días no cuentan: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

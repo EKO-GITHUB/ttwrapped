@@ -1,3 +1,5 @@
+import { Share_Way } from "@/stores/share_ways";
+
 export type Video_Link = { time: number; link: string };
 
 /** Days are story days (5 AM to 5 AM, local time), counted from 1970-01-01. */
@@ -93,9 +95,6 @@ export type Chat_Facts = {
   most_sent: { day: number; count: number } | null;
   top: { username: string; messages: number } | null;
 };
-
-export type Share_App = "whatsapp" | "messenger" | "facebook" | "instagram" | "snapchat" | "telegram" | "x" | "discord";
-export type Share_Way = Share_App | "link" | "sms" | "email";
 
 /** Videos sent on with another app. What went to TikTok chats is in `Chat_Facts` already. */
 export type Outside_Shares = { count: number; top: { way: Share_Way; count: number } | null };

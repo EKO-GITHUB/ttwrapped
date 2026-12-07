@@ -53,6 +53,10 @@
   "setting_on": "开启",
   "setting_off": "关闭",
   "setting_not_set": "未设置",
+  "audience_everyone": "所有人",
+  "audience_friends": "好友",
+  "audience_only_me": "仅自己",
+  "audience_no_one": "没有人",
   "watch_gaps": "以下日期之间的观看历史，你的文件里都没有，所以这些天没有计入：{dates}。",
   "watch_gaps_list": "{dates}；{more_dates}"
 }

@@ -62,6 +62,10 @@
   "setting_on": "Aktif",
   "setting_off": "Nonaktif",
   "setting_not_set": "Belum diatur",
+  "audience_everyone": "Semua orang",
+  "audience_friends": "Teman",
+  "audience_only_me": "Hanya saya",
+  "audience_no_one": "Tidak ada",
 
   "watch_gaps": "Tidak satu pun file kamu memuat riwayat tontonan di antara tanggal-tanggal ini, jadi hari-hari itu tidak dihitung: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"

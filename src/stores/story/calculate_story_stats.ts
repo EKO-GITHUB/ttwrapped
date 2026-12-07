@@ -1,6 +1,7 @@
 import { get_upload_time, is_plausible_time, parse_export_date } from "@/lib/export_date";
 import { get_locales } from "@/lib/format";
 import { Subsection_Ref, did_subsection_fall_back } from "@/stores/schema_drift";
+import { Share_Way, find_outside_way } from "@/stores/share_ways";
 import { share_out } from "@/stores/story/number_text";
 import {
   Chat_Facts,
@@ -8,7 +9,6 @@ import {
   Like_Facts,
   Outside_Shares,
   Search_Facts,
-  Share_Way,
   Story_Bucket,
   Story_Period,
   Story_Stats,
@@ -762,31 +762,11 @@ function find_top_day(days: number[]) {
   return first && first[1] !== second?.[1] ? { day: first[0], count: first[1] } : null;
 }
 
-/** In-app shares have names like "chat_head"; unknown ways are left out, since they could be either. */
-const OUTSIDE_WAYS: Record<string, Share_Way> = {
-  copy: "link",
-  copy_link: "link",
-  whatsapp: "whatsapp",
-  whatsapp_status: "whatsapp",
-  sms: "sms",
-  imessage: "sms",
-  messenger: "messenger",
-  facebook: "facebook",
-  instagram: "instagram",
-  instagram_direct: "instagram",
-  instagram_story: "instagram",
-  snapchat: "snapchat",
-  telegram: "telegram",
-  twitter: "x",
-  discord: "discord",
-  email: "email",
-};
-
 function count_outside_shares(shares: Dated<Share>[]): Outside_Shares {
   const ways = new Map<Share_Way, number>();
   let count = 0;
   for (const { item } of shares) {
-    const way = OUTSIDE_WAYS[item.Method.trim().toLowerCase()];
+    const way = find_outside_way(item.Method);
     if (!way || !/video|^$/i.test(item.SharedContent.trim())) continue;
     count += 1;
     ways.set(way, (ways.get(way) ?? 0) + 1);

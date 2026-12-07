@@ -53,6 +53,10 @@
   "setting_on": "آن",
   "setting_off": "آف",
   "setting_not_set": "سیٹ نہیں",
+  "audience_everyone": "سب",
+  "audience_friends": "دوست",
+  "audience_only_me": "صرف میں",
+  "audience_no_one": "کوئی نہیں",
   "watch_gaps": "آپ کی کسی فائل میں ان تاریخوں کے درمیان کی واچ ہسٹری نہیں، اس لیے یہ دن نہیں گنے گئے: {dates}۔",
   "watch_gaps_list": "{dates}؛ {more_dates}"
 }

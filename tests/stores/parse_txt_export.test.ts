@@ -132,7 +132,7 @@ describe("parse_txt_export", () => {
     }
     for (const text of ["some\nother layout", "Gesehen: 2026-11-01\nAdresse: https://example.com"]) {
       const { schema_issues } = read([{ path: "Like List.txt", text }]);
-      assert.deepEqual(get_areas_with_loss(schema_issues, "all"), ["Your Activity › Like List"], text);
+      assert.deepEqual(get_areas_with_loss(schema_issues, "all"), ["Liked videos"], text);
     }
     const { schema_issues } = read([{ path: "Watch History.txt", text: "" }]);
     assert.ok(did_subsection_fall_back(schema_issues, likes), "a missing file");

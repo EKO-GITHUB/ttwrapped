@@ -53,6 +53,10 @@
   "setting_on": "চালু",
   "setting_off": "বন্ধ",
   "setting_not_set": "সেট করা নেই",
+  "audience_everyone": "সবাই",
+  "audience_friends": "বন্ধুরা",
+  "audience_only_me": "শুধু আমি",
+  "audience_no_one": "কেউ না",
   "watch_gaps": "এই তারিখগুলোর ওয়াচ হিস্ট্রি আপনার কোনো ফাইলে নেই, তাই দিনগুলো গোনা হয়নি: {dates}।",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

@@ -9,6 +9,7 @@ import { External_Link } from "@/components/analytics/shared/video_columns";
 import Export_Image from "@/components/custom/Export_Image";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/i18n/texts";
+import { describe_audience, find_audience } from "@/lib/dashboard/audience";
 import type { Csv_Column } from "@/lib/dashboard/csv";
 import { format_count, format_list } from "@/lib/format";
 import { get_given_text } from "@/lib/given_text";
@@ -61,7 +62,7 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
     fit: true,
     cell: (row) =>
       row.WhoCanView.trim() ? (
-        <Badge variant={PRIVACY_BADGE_VARIANTS[normalize_privacy(row.WhoCanView)]}>{row.WhoCanView}</Badge>
+        <Visibility_Badge value={row.WhoCanView} />
       ) : (
         <Empty_Value
           label={t("activity.posts_table_who_can_view_unknown")}
@@ -154,11 +155,12 @@ export const posts_csv_columns: Csv_Column<Post_Item>[] = [
   { header: t("shared.csv_link"), value: (row) => row.Link },
 ];
 
-const PRIVACY_BADGE_VARIANTS = {
-  public: "success",
+const AUDIENCE_BADGE_VARIANTS = {
+  everyone: "success",
+  followers: "info",
   friends: "info",
-  private: "secondary",
-  other: "secondary",
+  only_me: "secondary",
+  no_one: "secondary",
 } as const;
 
 const INTERACTIONS = [
@@ -185,12 +187,11 @@ function Post_Thumbnail({ src }: { src: string }) {
   );
 }
 
-function normalize_privacy(value: string): keyof typeof PRIVACY_BADGE_VARIANTS {
-  const normalized = value.trim().toLowerCase();
-  if (normalized.includes("everyone") || normalized.includes("public")) return "public";
-  if (normalized.includes("friend") || normalized.includes("follower")) return "friends";
-  if (normalized.includes("only") || normalized.includes("private") || normalized === "self") return "private";
-  return "other";
+function Visibility_Badge({ value }: { value: string }) {
+  const audience = find_audience(value);
+  if (!audience) return <Badge variant="secondary">{value}</Badge>;
+
+  return <Badge variant={AUDIENCE_BADGE_VARIANTS[audience]}>{describe_audience(audience)}</Badge>;
 }
 
 export function is_allowed(value: string) {

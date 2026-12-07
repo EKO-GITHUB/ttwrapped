@@ -62,6 +62,10 @@
   "setting_on": "Aan",
   "setting_off": "Uit",
   "setting_not_set": "Niet ingesteld",
+  "audience_everyone": "Iedereen",
+  "audience_friends": "Vrienden",
+  "audience_only_me": "Alleen ik",
+  "audience_no_one": "Niemand",
 
   "watch_gaps": "De kijkgeschiedenis tussen deze datums staat in geen van je bestanden, dus die dagen tellen niet mee: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"

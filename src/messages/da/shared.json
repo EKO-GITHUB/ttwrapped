@@ -53,6 +53,10 @@
   "setting_on": "Til",
   "setting_off": "Fra",
   "setting_not_set": "Ikke angivet",
+  "audience_everyone": "Alle",
+  "audience_friends": "Venner",
+  "audience_only_me": "Kun mig",
+  "audience_no_one": "Ingen",
   "watch_gaps": "Ingen af dine filer har visningshistorikken mellem disse datoer, så dagene tæller ikke med: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

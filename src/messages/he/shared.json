@@ -53,6 +53,10 @@
   "setting_on": "מופעל",
   "setting_off": "כבוי",
   "setting_not_set": "לא הוגדר",
+  "audience_everyone": "כולם",
+  "audience_friends": "חברים",
+  "audience_only_me": "רק אני",
+  "audience_no_one": "אף אחד",
   "watch_gaps": "באף אחד מהקבצים שלך אין היסטוריית צפייה בין התאריכים האלה, ולכן הימים האלה לא נספרים: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

@@ -53,6 +53,10 @@
   "setting_on": "På",
   "setting_off": "Av",
   "setting_not_set": "Ikke angitt",
+  "audience_everyone": "Alle",
+  "audience_friends": "Venner",
+  "audience_only_me": "Bare meg",
+  "audience_no_one": "Ingen",
   "watch_gaps": "Ingen av filene dine har visningshistorikken mellom disse datoene, så dagene telles ikke med: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

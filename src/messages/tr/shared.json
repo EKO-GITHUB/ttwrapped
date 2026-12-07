@@ -53,6 +53,10 @@
   "setting_on": "Açık",
   "setting_off": "Kapalı",
   "setting_not_set": "Ayarlanmamış",
+  "audience_everyone": "Herkes",
+  "audience_friends": "Arkadaşlar",
+  "audience_only_me": "Yalnızca ben",
+  "audience_no_one": "Hiç kimse",
   "watch_gaps": "Dosyalarının hiçbirinde şu tarihler arasındaki izleme geçmişi yok, bu yüzden o günler sayılmadı: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

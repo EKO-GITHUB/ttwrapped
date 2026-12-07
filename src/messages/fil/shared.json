@@ -53,6 +53,10 @@
   "setting_on": "Naka-on",
   "setting_off": "Naka-off",
   "setting_not_set": "Hindi naka-set",
+  "audience_everyone": "Lahat",
+  "audience_friends": "Mga kaibigan",
+  "audience_only_me": "Ako lang",
+  "audience_no_one": "Walang sinuman",
   "watch_gaps": "Wala sa alinmang file mo ang watch history sa pagitan ng mga petsang ito, kaya hindi binilang ang mga araw na iyon: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

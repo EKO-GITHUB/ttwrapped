@@ -53,6 +53,10 @@
   "setting_on": "An",
   "setting_off": "Aus",
   "setting_not_set": "Nicht festgelegt",
+  "audience_everyone": "Alle",
+  "audience_friends": "Freunde",
+  "audience_only_me": "Nur ich",
+  "audience_no_one": "Niemand",
   "watch_gaps": "Für diese Zeit hat keine deiner Dateien den Wiedergabeverlauf, deshalb zählen die Tage nicht mit: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

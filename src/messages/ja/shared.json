@@ -53,6 +53,10 @@
   "setting_on": "オン",
   "setting_off": "オフ",
   "setting_not_set": "未設定",
+  "audience_everyone": "誰でも",
+  "audience_friends": "友達",
+  "audience_only_me": "自分のみ",
+  "audience_no_one": "なし",
   "watch_gaps": "次の期間の視聴履歴はどのファイルにもないため、日数に含めていません：{dates}。",
   "watch_gaps_list": "{dates}、{more_dates}"
 }

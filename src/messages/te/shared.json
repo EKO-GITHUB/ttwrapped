@@ -53,6 +53,10 @@
   "setting_on": "ఆన్",
   "setting_off": "ఆఫ్",
   "setting_not_set": "సెట్ చేయలేదు",
+  "audience_everyone": "అందరూ",
+  "audience_friends": "ఫ్రెండ్స్",
+  "audience_only_me": "నేను మాత్రమే",
+  "audience_no_one": "ఎవరూ కాదు",
   "watch_gaps": "ఈ తేదీల మధ్య వాచ్ హిస్టరీ మీ ఫైల్‌లలో దేనిలోనూ లేదు, కాబట్టి ఆ రోజులను లెక్కించలేదు: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

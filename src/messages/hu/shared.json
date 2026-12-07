@@ -53,6 +53,10 @@
   "setting_on": "Be",
   "setting_off": "Ki",
   "setting_not_set": "Nincs megadva",
+  "audience_everyone": "Mindenki",
+  "audience_friends": "Ismerősök",
+  "audience_only_me": "Csak én",
+  "audience_no_one": "Senki",
   "watch_gaps": "Ezekről a napokról egyik fájlodban sincsenek megtekintési előzmények, ezért nem számítanak bele: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

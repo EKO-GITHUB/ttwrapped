@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
 import { t } from "@/i18n/texts";
+import { describe_audience, find_audience } from "@/lib/dashboard/audience";
 import { format_date, format_month, format_percent, format_period_of, format_relative, to_date } from "@/lib/format";
 import { Post_Item } from "@/types/App_Data_Schema";
 import { is_allowed } from "./Posts_Table_Columns";
@@ -176,7 +177,8 @@ function get_most_active_month(posts_by_month: Map<string, number>) {
 function get_most_common_visibility(posts: Post_Item[]) {
   const counts = new Map<string, number>();
   for (const post of posts) {
-    const value = post.WhoCanView.trim();
+    const audience = find_audience(post.WhoCanView);
+    const value = audience ? describe_audience(audience) : post.WhoCanView.trim();
     if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
   }
 

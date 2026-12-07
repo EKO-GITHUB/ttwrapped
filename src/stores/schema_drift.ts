@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TikTok_Data } from "@/types/TikTok_Data_Schema";
+import { name_areas } from "./area_names";
 import { mask_field_name } from "./field_names";
 import { DATA_KEY, Field_Shape, describe_shape, limit_shape, merge_shapes } from "./field_shape";
 import { Json_Type_Name, get_json_type_name, is_plain_object, sample_items } from "./json_types";
@@ -108,7 +109,7 @@ export function finalize_issues(collector: Issue_Collector): Schema_Issue[] {
   const is_always_kept = issues.map((issue) => {
     if (issue.kind === "empty_subsection") return true;
     if (get_issue_loss(issue) === "none") return false;
-    const area = get_area_label(issue);
+    const area = `${issue.section}/${issue.path[0]}`;
     if (seen_areas.has(area)) return false;
     seen_areas.add(area);
     return true;
@@ -244,22 +245,20 @@ export function is_not_exported(issues: Schema_Issue[], ref: Subsection_Ref): bo
   );
 }
 
-/** Human-readable names of the parts with the given loss, e.g. "Your Activity › Like List". */
+/** The parts with the given loss, in the visitor's language, e.g. "Liked videos". */
 export function get_areas_with_loss(issues: Schema_Issue[], loss: Exclude<Loss, "none">): string[] {
-  const areas = issues.filter((issue) => get_issue_loss(issue) === loss).map(get_area_label);
-  return [...new Set(areas)];
+  return name_areas(issues.filter((issue) => get_issue_loss(issue) === loss));
 }
 
-/** Human-readable names of the given subsections that the export has empty, e.g. "Comment › Comments". */
+/** The given subsections that the export has empty, in the visitor's language. */
 export function get_empty_areas(issues: Schema_Issue[], refs: readonly Subsection_Ref[]): string[] {
-  const areas = issues
-    .filter(
+  return name_areas(
+    issues.filter(
       (issue) =>
         issue.kind === "empty_subsection" &&
         refs.some((ref) => ref.section === issue.section && ref.subsection === issue.path[0]),
-    )
-    .map(get_area_label);
-  return [...new Set(areas)];
+    ),
+  );
 }
 
 /** Whether everything the app can't show at all is missing from the file, as when somebody asked TikTok for some data only. */
@@ -277,10 +276,6 @@ export function are_lost_parts_absent(issues: Schema_Issue[]): boolean {
 
 export function get_issue_loss(issue: Schema_Issue): Loss {
   return "loss" in issue ? issue.loss : "none";
-}
-
-function get_area_label(issue: Schema_Issue): string {
-  return issue.kind === "missing_section" ? issue.section : `${issue.section} › ${issue.path[0]}`;
 }
 
 function follow_path(schema: z.core.$ZodType, value: unknown, raw_path: PropertyKey[]) {

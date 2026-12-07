@@ -53,6 +53,10 @@
   "setting_on": "Вкл.",
   "setting_off": "Выкл.",
   "setting_not_set": "Не указано",
+  "audience_everyone": "Все",
+  "audience_friends": "Друзья",
+  "audience_only_me": "Только я",
+  "audience_no_one": "Никто",
   "watch_gaps": "Ни в одном из твоих файлов нет истории просмотров между этими датами, поэтому эти дни не считаются: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

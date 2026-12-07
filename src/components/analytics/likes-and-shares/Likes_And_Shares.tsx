@@ -13,9 +13,9 @@ import DeferredRender from "@/components/custom/DeferredRender";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { t } from "@/i18n/texts";
 import type { Csv_Column } from "@/lib/dashboard/csv";
+import { describe_share } from "@/lib/dashboard/describe_share";
 import { get_video_id } from "@/lib/dashboard/video_age";
 import { format_period_of } from "@/lib/format";
-import { get_given_text } from "@/lib/given_text";
 import { is_not_exported } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
 import type { Your_Activity } from "@/types/App_Data_Schema";
@@ -206,7 +206,7 @@ const SHARE_COLUMNS: Data_Table_Column<Share>[] = [
         <External_Link href={row.Link}>{t("activity.shares_table_open")}</External_Link>
       </>
     ),
-    search_value: describe_share,
+    search_value: (row) => `${describe_share(row)} ${row.SharedContent} ${row.Method}`,
     search_link: (row) => get_video_id(row.Link) ?? row.Link,
   },
 ];
@@ -217,13 +217,6 @@ const SHARE_CSV_COLUMNS: Csv_Column<Share>[] = [
   { header: t("activity.shares_csv_how"), value: (row) => row.Method },
   { header: t("shared.csv_link"), value: (row) => row.Link },
 ];
-
-/** TikTok's own words for both: "video · copy". */
-function describe_share({ SharedContent, Method }: Share) {
-  return (
-    [SharedContent, Method].map(get_given_text).filter(Boolean).join(" · ") || t("activity.shares_table_no_details")
-  );
-}
 
 function get_csv_columns(date_header: string): Csv_Column<Saved_Video>[] {
   return [{ header: date_header, date: (row) => row.date }, ...video_csv_columns(VIDEO)];

@@ -1,6 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import type { ReactNode } from "react";
 import { t } from "@/i18n/texts";
+import { describe_audience, find_audience } from "@/lib/dashboard/audience";
 
 const ON_VALUES = new Set(["enabled", "on", "yes", "true"]);
 const OFF_VALUES = new Set(["disabled", "off", "no", "false"]);
@@ -11,7 +12,7 @@ export default function Setting_List({ children }: { children: ReactNode }) {
   return <dl className="max-w-3xl divide-y divide-border rounded-lg border border-border">{children}</dl>;
 }
 
-/** One setting: its label and its value in one spelling ("On", "Off", "Not set" or TikTok's own word in sentence case). */
+/** One setting: its label and its value ("On", "Off", "Not set", "Friends" or TikTok's own word in sentence case). */
 export function Setting_Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4 px-4 py-3">
@@ -54,7 +55,8 @@ function Setting_Value({ value }: { value: string }) {
     return <span className="font-normal text-muted-foreground">{t("shared.setting_not_set")}</span>;
   }
 
-  return format_setting_value(value);
+  const audience = find_audience(value);
+  return audience ? describe_audience(audience) : format_setting_value(value);
 }
 
 function format_setting_value(value: string) {

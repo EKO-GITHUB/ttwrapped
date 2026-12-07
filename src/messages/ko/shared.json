@@ -53,6 +53,10 @@
   "setting_on": "켜짐",
   "setting_off": "꺼짐",
   "setting_not_set": "설정 안 함",
+  "audience_everyone": "모두",
+  "audience_friends": "친구",
+  "audience_only_me": "나만",
+  "audience_no_one": "없음",
   "watch_gaps": "어느 파일에도 시청 기록이 없는 기간({dates})은 집계하지 않았어요.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

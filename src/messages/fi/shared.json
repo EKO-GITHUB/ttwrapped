@@ -53,6 +53,10 @@
   "setting_on": "Päällä",
   "setting_off": "Pois päältä",
   "setting_not_set": "Ei asetettu",
+  "audience_everyone": "Kaikki",
+  "audience_friends": "Kaverit",
+  "audience_only_me": "Vain minä",
+  "audience_no_one": "Ei kukaan",
   "watch_gaps": "Missään tiedostoistasi ei ole katseluhistoriaa tältä ajalta, joten näitä päiviä ei lasketa: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

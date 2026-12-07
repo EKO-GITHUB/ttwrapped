@@ -53,6 +53,10 @@
   "setting_on": "Включено",
   "setting_off": "Изключено",
   "setting_not_set": "Не е зададено",
+  "audience_everyone": "Всички",
+  "audience_friends": "Приятели",
+  "audience_only_me": "Само аз",
+  "audience_no_one": "Никой",
   "watch_gaps": "В нито един от файловете ти няма хронология на гледанията между тези дати, затова дните не се броят: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

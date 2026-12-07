@@ -1,6 +1,7 @@
 import { Message_Values } from "@/i18n/format_message";
 import { get_locale, is_rtl, t } from "@/i18n/texts";
 import { format_hour, format_minutes, format_short_month, format_time, get_locales, keep_together } from "@/lib/format";
+import { APP_NAMES, is_app } from "@/stores/share_ways";
 import { Slide_Id } from "@/stores/slide_sources";
 import { DAY, get_story_day } from "@/stores/story/calculate_story_stats";
 import { CHARACTERS, Character_Id, get_character_copy } from "@/stores/story/characters";
@@ -38,8 +39,6 @@ import {
   Chat_Facts,
   Comment_Facts,
   Outside_Shares,
-  Share_App,
-  Share_Way,
   Slide_Copy,
   Story_Stats,
   Time_Guess,
@@ -75,17 +74,6 @@ const MANY_SEARCH_DAYS = 5;
 const AGE_LAYERS = ["day", "week", "month", "year", "older"] as const;
 
 const FULL_DATE = { month: "long", day: "numeric", year: "numeric" } as const;
-
-const APP_NAMES: Record<Share_App, string> = {
-  whatsapp: "WhatsApp",
-  messenger: "Messenger",
-  facebook: "Facebook",
-  instagram: "Instagram",
-  snapchat: "Snapchat",
-  telegram: "Telegram",
-  x: "X",
-  discord: "Discord",
-};
 
 const NOTHING: Slide_Copy = { headline: "", sentences: [], read_aloud: "" };
 
@@ -695,10 +683,6 @@ function write_outside_shares({ count, top }: Outside_Shares) {
   return is_app(way)
     ? t(`story.chats_outside_${share}_app`, { count, top: top.count, app: APP_NAMES[way] })
     : t(`story.chats_outside_${share}_${way}`, { count, top: top.count });
-}
-
-function is_app(way: Share_Way): way is Share_App {
-  return way in APP_NAMES;
 }
 
 /** The oldest of something is only worth a sentence when the rest of the story doesn't reach back that far. */

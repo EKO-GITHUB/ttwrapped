@@ -127,7 +127,7 @@ describe("what one odd field costs", () => {
     assert.equal(read?.length, videos.length - 1);
     assert.equal(read?.[0]?.Link, "");
     assert.deepEqual(get_areas_with_loss(schema_issues, "all"), []);
-    assert.deepEqual(get_areas_with_loss(schema_issues, "some"), ["Your Activity › Watch History"]);
+    assert.deepEqual(get_areas_with_loss(schema_issues, "some"), ["Watch History"]);
     assert.deepEqual(get_skipped_slides(schema_issues), []);
   });
 
@@ -148,7 +148,7 @@ describe("what one odd field costs", () => {
     Reflect.set(data["Your Activity"]["Watch History"], "VideoList", renamed);
 
     const { schema_issues } = validate_sections(data);
-    assert.deepEqual(get_areas_with_loss(schema_issues, "all"), ["Your Activity › Watch History"]);
+    assert.deepEqual(get_areas_with_loss(schema_issues, "all"), ["Watch History"]);
     assert.deepEqual(get_areas_with_loss(schema_issues, "some"), []);
     assert.ok(!get_skipped_slides(schema_issues).includes("Likes"));
     assert.ok(get_skipped_slides(schema_issues).includes("Feed"));

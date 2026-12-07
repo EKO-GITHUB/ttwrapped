@@ -53,6 +53,10 @@
   "setting_on": "مفعّل",
   "setting_off": "غير مفعّل",
   "setting_not_set": "غير محدد",
+  "audience_everyone": "الجميع",
+  "audience_friends": "الأصدقاء",
+  "audience_only_me": "أنا فقط",
+  "audience_no_one": "لا أحد",
   "watch_gaps": "لا يوجد في أي من ملفاتك سجل المشاهدة بين هذه التواريخ، لذلك لا تُحسب هذه الأيام: {dates}.",
   "watch_gaps_list": "{dates}؛ {more_dates}"
 }

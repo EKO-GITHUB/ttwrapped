@@ -53,6 +53,10 @@
   "setting_on": "Value of a setting in somebody's TikTok account: it is turned on.",
   "setting_off": "Value of a setting in somebody's TikTok account: it is turned off.",
   "setting_not_set": "Value of a setting or a field that was left empty.",
+  "audience_everyone": "Who can see or do something, such as see a post or write a comment. Use the word of the TikTok app in your language, also for the next three.",
+  "audience_friends": "Like audience_everyone. Friends on TikTok are people who follow each other.",
+  "audience_only_me": "Like audience_everyone: the person whose account it is.",
+  "audience_no_one": "Like audience_everyone.",
 
   "watch_gaps": "Somebody opened several files from TikTok, and there are days between them that no file has. {dates} is one range of dates or more, such as \"Jun 8 – Aug 3, 2025; Jan 2 – 9, 2026\".",
   "watch_gaps_list": "Puts the ranges of dates in that sentence next to each other. Use the sign that separates things in a list when the things have commas in them."

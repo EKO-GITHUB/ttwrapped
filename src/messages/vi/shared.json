@@ -53,6 +53,10 @@
   "setting_on": "Bật",
   "setting_off": "Tắt",
   "setting_not_set": "Chưa đặt",
+  "audience_everyone": "Mọi người",
+  "audience_friends": "Bạn bè",
+  "audience_only_me": "Chỉ mình tôi",
+  "audience_no_one": "Không ai",
   "watch_gaps": "Không file nào của bạn có lịch sử xem trong những khoảng sau, nên các ngày này không được tính: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }

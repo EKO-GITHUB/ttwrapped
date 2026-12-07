@@ -62,6 +62,10 @@
   "setting_on": "Imewashwa",
   "setting_off": "Imezimwa",
   "setting_not_set": "Haijawekwa",
+  "audience_everyone": "Kila mtu",
+  "audience_friends": "Marafiki",
+  "audience_only_me": "Mimi tu",
+  "audience_no_one": "Hakuna mtu",
 
   "watch_gaps": "Hakuna faili yako yoyote yenye historia ya kutazama kati ya tarehe hizi, kwa hiyo siku hizo hazihesabiwi: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"

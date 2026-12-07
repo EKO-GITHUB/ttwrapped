@@ -53,6 +53,10 @@
   "setting_on": "Zapnuto",
   "setting_off": "Vypnuto",
   "setting_not_set": "Nenastaveno",
+  "audience_everyone": "Všichni",
+  "audience_friends": "Přátelé",
+  "audience_only_me": "Jen já",
+  "audience_no_one": "Nikdo",
   "watch_gaps": "Historii sledování za tahle období nemá žádný z tvých souborů, takže se tyhle dny nepočítají: {dates}.",
   "watch_gaps_list": "{dates}; {more_dates}"
 }
