@@ -32,5 +32,5 @@ export function is_shared(outcome: Share_Outcome | "sending" | null) {
 }
 
 export function is_sharing_enabled() {
-  return process.env.NEXT_PUBLIC_HABIT_COUNTS_ENABLED === "1" || process.env.NODE_ENV === "development";
+  return process.env.HAS_HABIT_STORE === "1" || process.env.NODE_ENV === "development";
 }

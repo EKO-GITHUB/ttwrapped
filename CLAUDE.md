@@ -456,12 +456,13 @@ others, without collecting anybody's numbers.
 - **Comparison** (`compare_habits.ts`): with totals, three bars mean that at most a quarter of the people go further,
   five at most 5%, for titles and animals alike. Without totals, the limits in `characters.ts` count. It all happens in
   the browser. Texts must say that these are people who use TTWrapped and chose to share
-- **Modes** (`counts_config.ts`): `live` on Vercel with a store and the switch on (previews count in a file of their
-  own), `dry_run` anywhere else outside production (checks, saves nothing), `off` (503) in production without them
+- **Modes** (`counts_config.ts`): `live` on Vercel with a store (previews count in a file of their own), `dry_run`
+  anywhere else outside production (checks, saves nothing), `off` (503) in production without a store. The question is
+  shown when there was a store at build time (`HAS_HABIT_STORE`, set by `next.config.ts`; don't set it) and always under
+  `next dev`, so deploy again after connecting or disconnecting the store
 
 Environment variables:
 
-- `NEXT_PUBLIC_HABIT_COUNTS_ENABLED`: `1` shows the question and lets the server count (always shown under `next dev`)
 - `BLOB_STORE_ID`: set by Vercel when a private Blob store is connected to the project; `BLOB_READ_WRITE_TOKEN` (secret)
   works too
 - `SCHEMA_REPORT_ALLOWED_ORIGINS` (above) counts for this route too

@@ -5,7 +5,7 @@ import { get_counts_config } from "@/lib/habit_counts/server/counts_config";
 
 const ORIGIN = "http://localhost:3000";
 const SHARE = { steps: { likes: 7, searches: 2 } };
-const STORE = { BLOB_STORE_ID: "store_a", NEXT_PUBLIC_HABIT_COUNTS_ENABLED: "1" };
+const STORE = { BLOB_STORE_ID: "store_a" };
 
 describe("/api/habit-counts", () => {
   afterEach(() => {
@@ -35,11 +35,12 @@ describe("/api/habit-counts", () => {
     assert.deepEqual(await send(SHARE, { Origin: "https://ttwrapped.com" }), [503, "unavailable"]);
   });
 
-  test("counts only on Vercel, with a store, once it is switched on", () => {
+  test("counts only on Vercel, with a store", () => {
     const get_mode = (env: Record<string, string>) => get_counts_config(env).mode;
     assert.equal(get_mode({ ...STORE, VERCEL_ENV: "production" }), "live");
-    assert.equal(get_mode({ VERCEL_ENV: "production", BLOB_STORE_ID: "store_a" }), "off");
-    assert.equal(get_mode({ VERCEL_ENV: "production", NEXT_PUBLIC_HABIT_COUNTS_ENABLED: "1" }), "off");
+    assert.equal(get_mode({ VERCEL_ENV: "production", BLOB_READ_WRITE_TOKEN: "token" }), "live");
+    assert.equal(get_mode({ VERCEL_ENV: "production" }), "off");
+    assert.equal(get_mode({ VERCEL_ENV: "production", BLOB_STORE_ID: " " }), "off");
     assert.equal(get_mode({ ...STORE, VERCEL_ENV: "development" }), "dry_run");
     assert.equal(get_mode(STORE), "dry_run");
   });
