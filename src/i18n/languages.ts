@@ -53,6 +53,24 @@ export const FALLBACK_LOCALE = "en-GB";
 
 export type Language = keyof typeof LANGUAGES;
 
+/**
+ * For `Intl`, where the visitor's country writes dates (English) or numbers (Spanish) in another way than most people with
+ * their language. Only three more, because dates of some countries, like "12-09-2026" in Chile, don't fit into our sentences.
+ */
+export function find_locale(language: Language, browser_languages: readonly string[]): string {
+  const tags = browser_languages.map((tag) => tag.slice(0, 5).toLowerCase());
+  const tag = tags.find((one) => one.startsWith(`${language}-`) && /[a-z]{2}$/.test(one));
+  if (tag && language === "es") {
+    if (tag === "es-es") return "es-ES";
+    if (new Intl.NumberFormat(tag).format(12_345) === "12.345") return "es-AR";
+  }
+  if (tag && language === "en") {
+    const date = new Intl.DateTimeFormat(tag, { dateStyle: "long", timeZone: "UTC" }).format(Date.UTC(2026, 4, 1));
+    if (date.startsWith("1 ")) return "en-GB";
+  }
+  return LANGUAGES[language].locale;
+}
+
 export const LANGUAGE_CODES = Object.keys(LANGUAGES) as Language[];
 
 export function is_language(code: string): code is Language {

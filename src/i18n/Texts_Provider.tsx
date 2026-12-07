@@ -12,7 +12,7 @@ type Texts_Provider_Props = { language: Language; messages: Pick<Messages, "page
 
 export function Texts_Provider({ language, messages, children }: Texts_Provider_Props) {
   const [texts] = useState(() => {
-    if (typeof window !== "undefined") set_texts(language, messages);
+    if (typeof window !== "undefined") set_texts(language, messages, navigator.languages);
     return create_translator<"page">(language, messages);
   });
   return <Texts_Context value={texts}>{children}</Texts_Context>;

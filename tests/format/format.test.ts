@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
-import { LANGUAGE_CODES } from "@/i18n/languages";
+import { LANGUAGE_CODES, Language } from "@/i18n/languages";
+import { t } from "@/i18n/texts";
 import {
   does_clock_have_12_hours,
   fix_date,
@@ -22,6 +23,7 @@ import {
   format_weekday,
   format_weekday_date,
   get_date_format,
+  list_weekdays,
   split_date_time,
   to_date,
 } from "@/lib/format";
@@ -141,6 +143,41 @@ describe("date formats", () => {
     use_language("th");
     assert.equal(normalize_spaces(format_date("2026-09-12", "long")), "12 กันยายน 2026");
     assert.equal(normalize_spaces(format_date("2026-09-12")), "12 ก.ย. 2026");
+  });
+
+  test("numbers and dates are those of the visitor's country where our texts allow it", () => {
+    const write = (language: Language, ...browser_languages: string[]) => {
+      use_language(language, browser_languages);
+      return [format_count(24_556), t("shared.duration_hours", { hours: 1400 }), format_date("2026-05-01")];
+    };
+    const [mexico, spain, chile] = [write("es", "es-MX"), write("es", "en", "es-ES"), write("es", "es-CL", "es")];
+    assert.deepEqual([mexico[0], spain[0], chile[0]], ["24,556", "24.556", "24.556"]);
+    assert.deepEqual(
+      [mexico[1], spain[1], chile[1]].map((text) => text?.match(/[\d.,]+/)?.[0]),
+      ["1,400", "1400", "1.400"],
+    );
+    for (const [, , date] of [mexico, spain, chile]) assert.equal(normalize_spaces(date!), "1 may 2026");
+
+    for (const tag of ["en", "en-US", "en-PH", "en-US@posix", "de-DE"])
+      assert.equal(write("en", tag)[2], "May 1, 2026", tag);
+    for (const tag of ["en-GB", "en-AU", "en-IN"]) assert.equal(write("en", "de", tag)[2], "1 May 2026", tag);
+    assert.equal(write("de", "de-CH")[0], "24.556");
+  });
+
+  test("the week starts on the calendar's first day", () => {
+    const start = (language: Language, ...browser_languages: string[]) => {
+      use_language(language, browser_languages);
+      return list_weekdays().slice(0, 2);
+    };
+    assert.deepEqual(
+      [start("en"), start("en", "en-GB"), start("de"), start("ar")],
+      [
+        [0, 1],
+        [1, 2],
+        [1, 2],
+        [6, 0],
+      ],
+    );
   });
 
   test("format_weekday counts from Sunday", () => {

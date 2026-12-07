@@ -15,8 +15,9 @@ export type Translator<File extends Message_File> = {
 export function create_translator<File extends Message_File>(
   language: Language,
   messages: Partial<Messages>,
+  locale: string = LANGUAGES[language].locale,
 ): Translator<File> {
-  const context = { locale: LANGUAGES[language].locale, is_rtl: LANGUAGES[language].direction === "rtl" };
+  const context = { locale, is_rtl: LANGUAGES[language].direction === "rtl" };
 
   const find = (key: string) => {
     const [file = "", name = ""] = key.split(".");

@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { Rich_Values, Translator, create_translator } from "./create_translator";
 import { Message_Values } from "./format_message";
-import { LANGUAGES, Language } from "./languages";
+import { LANGUAGES, Language, find_locale } from "./languages";
 import { Message_File, Messages, RESULT_FILES, Text_Key } from "./messages";
 
 /**
@@ -11,13 +11,21 @@ import { Message_File, Messages, RESULT_FILES, Text_Key } from "./messages";
  * many languages at once.
  */
 let language: Language = "en";
+let browser_languages: readonly string[] = [];
+let locale: string = LANGUAGES[language].locale;
 let messages: Partial<Messages> = {};
 let translator: Translator<Message_File> = create_translator(language, messages);
 
-export function set_texts(new_language: Language, new_messages: Partial<Messages>) {
+export function set_texts(
+  new_language: Language,
+  new_messages: Partial<Messages>,
+  new_browser_languages = browser_languages,
+) {
   messages = new_language === language ? { ...messages, ...new_messages } : new_messages;
   language = new_language;
-  translator = create_translator(language, messages);
+  browser_languages = new_browser_languages;
+  locale = find_locale(language, browser_languages);
+  translator = create_translator(language, messages, locale);
 }
 
 export function t(key: Text_Key, values?: Message_Values): string {
@@ -34,7 +42,7 @@ export function get_language() {
 
 /** For `Intl`. */
 export function get_locale() {
-  return LANGUAGES[language].locale;
+  return locale;
 }
 
 /** Every character of these files once, to load the parts of a font that have them. */

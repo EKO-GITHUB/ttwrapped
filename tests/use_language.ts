@@ -17,8 +17,8 @@ const MESSAGE_FILES = [
 ] as const;
 
 /** The app's texts in a language, as on its page with results. The tests start in English. */
-export function use_language(language: Language) {
-  set_texts(language, read_messages(language));
+export function use_language(language: Language, browser_languages: string[] = []) {
+  set_texts(language, read_messages(language), browser_languages);
 }
 
 export function read_messages(language: Language): Messages {

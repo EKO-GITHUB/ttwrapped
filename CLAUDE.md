@@ -175,6 +175,9 @@ other plurals. `src/i18n/format_message.ts` knows `{name}`, `{count, plural, one
 percentages by `src/lib/format.ts`. Don't use `Intl` for them elsewhere: Chrome doesn't know Hausa (`hausa_dates.ts`), and some
 of its French, Italian, Marathi, Telugu and Thai dates are wrong (`fix_date`).
 
+The results follow the visitor's country where it matters (`find_locale`): "1 May" in Britain, "24.556" in Spain. What the server
+renders can't, or React would find other texts in the browser.
+
 Arabic, Hebrew and Urdu run from right to left. Use `ms-`, `pe-`, `start-` and `text-start` instead of left and right, `rtl:` for icons
 that point somewhere, `follow_reading_direction` for pictures that are read from one side to the other, and
 `follow_page_direction` for two values in a row ("47% / 53%").
