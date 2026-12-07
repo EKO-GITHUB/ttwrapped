@@ -3,12 +3,14 @@
 import { ExternalLink } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import { useTexts } from "@/i18n/Texts_Provider";
 import { DOWNLOAD_PAGE, forget_file_request, get_file_request, subscribe_to_file_request } from "@/lib/file_request";
 import { format_weekday_date } from "@/lib/format";
 import { has_results, useData_store } from "@/stores/useData_store";
 
 /** On the home page for somebody who comes back after asking TikTok for their file. */
 export default function Request_Bar() {
+  const { t } = useTexts();
   const requested_at = useSyncExternalStore(subscribe_to_file_request, get_file_request, () => null);
   const is_hidden = useData_store((state) => state.is_loading || has_results(state));
 
@@ -17,9 +19,9 @@ export default function Request_Bar() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
       <div className="grid gap-1">
-        <p className="font-medium text-foreground">Is your TikTok file ready?</p>
+        <p className="font-medium text-foreground">{t("page.request_bar_title")}</p>
         <p className="text-sm text-muted-foreground">
-          You went to get it on {format_weekday_date(requested_at)}. Once you have it, choose it below.
+          {t("page.request_bar_text", { date: format_weekday_date(requested_at) })}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -32,9 +34,9 @@ export default function Request_Bar() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Look on TikTok
+            {t("page.request_bar_look")}
             <ExternalLink aria-hidden />
-            <span className="sr-only">(opens in a new tab)</span>
+            <span className="sr-only">{t("page.opens_in_new_tab")}</span>
           </a>
         </Button>
         <Button
@@ -42,7 +44,7 @@ export default function Request_Bar() {
           onClick={forget_file_request}
           className="h-11"
         >
-          Stop asking
+          {t("page.request_bar_stop")}
         </Button>
       </div>
     </div>

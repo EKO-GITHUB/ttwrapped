@@ -1,0 +1,68 @@
+{
+  "duration_under_a_minute": "di bawah 1 mnt",
+  "duration_minutes": "{minutes} mnt",
+  "duration_hours": "{hours} jam",
+  "duration_hours_and_minutes": "{hours} jam {minutes} mnt",
+
+  "section_error_badge": "Error",
+  "section_error_description": "Bagian ini di ekspor kamu tidak bisa dibaca",
+  "unreadable_title": "Bagian ini tidak bisa dibaca",
+  "unreadable_description": "Bagian “{section}” di ekspor kamu tidak ada atau formatnya belum dikenali TTWrapped, biasanya karena TikTok mengubah ekspornya.",
+  "unreadable_parts_label": "Bagian utama ekspor kamu",
+  "unreadable_part_mark": "tidak bisa dibaca",
+  "unreadable_tips_link": "Tips mengatasi masalah",
+
+  "stat_period": "<label>Periode:</label> {period}",
+
+  "search_placeholder": "Cari...",
+  "search_table_label": "Cari: {title}",
+  "filters_clear": "Hapus filter",
+
+  "table_details_header": "Detail",
+  "table_no_results": "Tidak ada hasil",
+  "table_filtered_from": "(difilter dari {total})",
+  "date_header": "Tanggal & waktu",
+  "date_missing": "Tanpa tanggal",
+  "video_header": "Video",
+  "video_open": "Buka video",
+  "video_posted": "Diposting {date}",
+  "link_missing": "Tanpa link",
+  "text_show_more": "Lihat selengkapnya",
+  "text_show_less": "Lihat lebih sedikit",
+
+  "list_range": "{first}–{last} dari {total}",
+  "list_range_empty": "0 hasil",
+  "page_first": "Halaman pertama",
+  "page_previous": "Halaman sebelumnya",
+  "page_next": "Halaman berikutnya",
+  "page_last": "Halaman terakhir",
+
+  "csv_save": "Simpan sebagai CSV",
+  "csv_save_short": "CSV",
+  "csv_save_label": "Simpan sebagai CSV: {list}",
+  "csv_link": "Link",
+  "csv_posted": "Diposting",
+
+  "chart_show_chart": "Grafik",
+  "chart_show_table": "Tabel",
+  "chart_show_chart_label": "Grafik: {title}",
+  "chart_show_table_label": "Tabel: {title}",
+  "chart_column_label": "{name}: {detail}",
+
+  "calendar_day": "{date}: {amount}",
+  "calendar_day_no_data": "{date}: tidak ada data",
+  "calendar_day_close": "Tutup",
+  "calendar_active_days": "{days, plural, other {# hari aktif}}",
+  "calendar_busiest_day": "Hari paling ramai: {date}, {amount}",
+  "calendar_shades_label": "Tingkat warna: {title}",
+  "calendar_shade_no_data": "Tidak ada data",
+  "calendar_shade_range": "{lowest}–{highest}",
+  "calendar_shades_note": "Setiap tingkat warna mencakup sekitar seperempat hari aktif kamu.",
+
+  "setting_on": "Aktif",
+  "setting_off": "Nonaktif",
+  "setting_not_set": "Belum diatur",
+
+  "watch_gaps": "Tidak satu pun file kamu memuat riwayat tontonan di antara tanggal-tanggal ini, jadi hari-hari itu tidak dihitung: {dates}.",
+  "watch_gaps_list": "{dates}; {more_dates}"
+}

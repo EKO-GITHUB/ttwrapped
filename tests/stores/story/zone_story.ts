@@ -1,5 +1,6 @@
 import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
 import { get_story_day } from "@/stores/story/calculate_story_stats";
+import "../../start_in_english";
 import {
   DAY,
   HOUR,
@@ -10,6 +11,7 @@ import {
   scroll,
   tell_story,
   tell_story_of,
+  tidy,
   times,
   with_locale,
 } from "./made_up_people";
@@ -87,7 +89,7 @@ function describe_oldest(time: number) {
     { time: views[9]!.time + 3 * SECOND, link: views[9]!.link },
   ];
   const { copy, uncover } = tell_story({ views, likes, comments });
-  return [...(copy("likes").below ?? []), ...uncover("comments")].filter((text) => text.includes("oldest"));
+  return [...(copy("likes").below ?? []).map(tidy), ...uncover("comments")].filter((text) => text.includes("oldest"));
 }
 
 function tell_demo() {

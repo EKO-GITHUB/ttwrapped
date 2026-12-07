@@ -1,0 +1,15 @@
+{
+  "title": "Ton TikTok Wrapped",
+  "slide_position": "Diapo {number} sur {total}.",
+  "keys": "Appuie sur Espace pour mettre en pause, et sur les flèches pour te déplacer.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Partager cette diapo",
+  "pause": "Mettre le diaporama en pause",
+  "resume": "Reprendre le diaporama",
+  "close": "Fermer le diaporama",
+  "previous_slide": "Diapo précédente",
+  "next_slide": "Diapo suivante",
+  "search_term": "{term}, {count, plural, one {# jour} many {# de jours} other {# jours}}",
+  "see_cards": "Voir mes cartes",
+  "card_animal": "{animal} : {habits}"
+}

@@ -1,0 +1,15 @@
+{
+  "title": "আপনার TikTok Wrapped",
+  "slide_position": "স্লাইড {number}, মোট {total}টির মধ্যে।",
+  "keys": "থামাতে স্পেস চাপুন, আগে-পরে যেতে তীর চিহ্নের কী চাপুন।",
+  "question": "{kicker}। {question}",
+  "share_slide": "এই স্লাইড শেয়ার করুন",
+  "pause": "স্লাইড শো থামান",
+  "resume": "স্লাইড শো আবার চালান",
+  "close": "স্লাইড শো বন্ধ করুন",
+  "previous_slide": "আগের স্লাইড",
+  "next_slide": "পরের স্লাইড",
+  "search_term": "{term}, {count, plural, one {# দিন} other {# দিন}}",
+  "see_cards": "আমার কার্ড দেখি",
+  "card_animal": "{animal}: {habits}"
+}

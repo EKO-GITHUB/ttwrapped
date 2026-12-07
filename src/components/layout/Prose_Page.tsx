@@ -1,6 +1,8 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import React from "react";
+import { get_texts } from "@/i18n/get_texts";
+import { Language, localize_path } from "@/i18n/languages";
 import { cn, page_container } from "@/lib/utils";
 
 export type Prose_Section = {
@@ -9,43 +11,56 @@ export type Prose_Section = {
   content: React.ReactNode;
 };
 
-export const prose_link = "underline underline-offset-4 hover:text-foreground";
+const prose_link = "underline underline-offset-4 hover:text-foreground";
 
 /**
  * The layout of the long text pages (Terms, Usage): the shared page edge, a 65ch column of 16px text, a header with
  * the title and `lead` (the date or an intro line), an "On this page" list and one linkable section per entry. Each
- * section's id sits on its h2, so `/page#id` lands on the heading below the sticky nav.
+ * section's id sits on its h2, so `/page#id` lands on the heading below the sticky nav. `path` is the English address.
  */
-export default function Prose_Page({
+export default async function Prose_Page({
+  language,
+  path,
   title,
   lead,
   sections,
 }: {
+  language: Language;
+  path: string;
   title: string;
   lead: React.ReactNode;
   sections: Prose_Section[];
 }) {
+  const { t } = await get_texts(language);
+
   return (
     <main className="flex grow flex-col">
       <div className={cn(page_container, "grow py-8")}>
         <Link
-          href="/"
-          className="mb-4 -ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm text-muted-foreground hover:text-foreground"
+          href={localize_path(language, "/")}
+          className="-ms-1 mb-4 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft
             aria-hidden
-            className="size-4"
+            className="size-4 rtl:-scale-x-100"
           />
-          Back to Home
+          {t("long.back_home")}
         </Link>
 
         <article className="max-w-prose text-base/7 text-pretty text-foreground/80">
           <header className="mb-10 space-y-2">
             <h1 className="text-4xl font-bold text-balance text-foreground">{title}</h1>
             {lead}
+            <Translation_Note
+              language={language}
+              english_path={path}
+            />
           </header>
 
-          <Contents sections={sections} />
+          <Contents
+            title={t("long.on_this_page")}
+            sections={sections}
+          />
 
           <div className="space-y-10">
             {sections.map((section) => (
@@ -69,17 +84,17 @@ export default function Prose_Page({
   );
 }
 
-function Contents({ sections }: { sections: Prose_Section[] }) {
+function Contents({ title, sections }: { title: string; sections: Prose_Section[] }) {
   return (
     <nav
       aria-labelledby="on-this-page"
-      className="mb-10 border-l-2 border-border pl-4"
+      className="mb-10 border-s-2 border-border ps-4"
     >
       <h2
         id="on-this-page"
         className="text-sm font-semibold text-foreground"
       >
-        On this page
+        {title}
       </h2>
       <ol className="mt-2 grid gap-1 text-sm">
         {sections.map((section) => (
@@ -95,4 +110,50 @@ function Contents({ sections }: { sections: Prose_Section[] }) {
       </ol>
     </nav>
   );
+}
+
+/**
+ * At the top of a text with legal weight. `english_path` is where the English one is, in a new tab because an open file
+ * would be gone.
+ */
+export async function Translation_Note({ language, english_path }: { language: Language; english_path: string }) {
+  if (language === "en") return null;
+  const { t, t_rich } = await get_texts(language);
+
+  return (
+    <p>
+      {t_rich("long.translation_note", {
+        english_link: (children) => (
+          <a
+            href={english_path}
+            hrefLang="en"
+            target="_blank"
+            className={prose_link}
+          >
+            {children}
+            <span className="sr-only"> {t("page.opens_in_new_tab")}</span>
+          </a>
+        ),
+      })}
+    </p>
+  );
+}
+
+/** For the tags of `t_rich`, like `strong`. */
+export function link_to(href: string) {
+  const Element = href.startsWith("/") ? Link : "a";
+  return function render_link(children: React.ReactNode) {
+    return (
+      <Element
+        href={href}
+        className={prose_link}
+      >
+        {children}
+      </Element>
+    );
+  };
+}
+
+export function strong(children: React.ReactNode) {
+  return <strong>{children}</strong>;
 }

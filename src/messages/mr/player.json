@@ -1,0 +1,15 @@
+{
+  "title": "तुमचं TikTok Wrapped",
+  "slide_position": "{total} पैकी स्लाइड {number}.",
+  "keys": "थांबवण्यासाठी Space आणि पुढे-मागे जाण्यासाठी बाणांच्या की दाबा.",
+  "question": "{kicker}. {question}",
+  "share_slide": "ही स्लाइड शेअर करा",
+  "pause": "स्लाइडशो थांबवा",
+  "resume": "स्लाइडशो पुन्हा सुरू करा",
+  "close": "स्लाइडशो बंद करा",
+  "previous_slide": "मागची स्लाइड",
+  "next_slide": "पुढची स्लाइड",
+  "search_term": "{term}, {count, plural, one {# दिवस} other {# दिवस}}",
+  "see_cards": "माझी कार्ड्स पाहा",
+  "card_animal": "{animal}: {habits}"
+}

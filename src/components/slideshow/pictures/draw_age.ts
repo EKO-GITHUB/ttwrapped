@@ -2,6 +2,7 @@ import { is_oldest_told } from "@/stores/story/slide_copy";
 import {
   draw_label,
   ease_out,
+  follow_reading_direction,
   get_label_size,
   get_outline_width,
   get_text_edge,
@@ -10,18 +11,18 @@ import {
   trace_ground,
   trace_round_rect,
   trace_shape,
+  turn_back,
 } from "./draw_helpers";
 import { PALETTE } from "./palette";
-import { Draw_Picture } from "./picture_types";
 
 const LAYER_COLORS = [PALETTE.yellow, PALETTE.lime, PALETTE.teal, PALETTE.aqua, PALETTE.blue];
 const DARK_LAYER = 4;
 
-/** How far below the layers the fossil's centre is; the text about it stands to its right. */
+/** How far below the layers the fossil's centre is; the text about it stands beside it. */
 const FOSSIL_DEPTH = 52;
 
 /** The feed as ground: newest videos on top, each layer as thick as its share, the oldest one a fossil in the rock. */
-export const draw_age: Draw_Picture = (ctx, { frame, box, stats, labels, t, variant, unit }) => {
+export const draw_age = follow_reading_direction((ctx, { frame, box, stats, labels, t, variant, unit }) => {
   const age = stats.watch?.age;
   if (!age) return;
 
@@ -60,11 +61,12 @@ export const draw_age: Draw_Picture = (ctx, { frame, box, stats, labels, t, vari
   if (age.oldest && variant !== "tile" && t > 0.8 && is_oldest_told(age.oldest.time, stats.period, voice)) {
     draw_fossil(ctx, get_text_edge(variant, unit), top + FOSSIL_DEPTH * unit, 50 * unit, outline);
   }
-};
+});
 
 function draw_fossil(ctx: CanvasRenderingContext2D, left: number, y: number, height: number, outline: number) {
   ctx.save();
   ctx.translate(left + height * 0.36, y);
+  turn_back(ctx);
   ctx.rotate(-0.16);
   trace_round_rect(ctx, -height * 0.3, -height / 2, height * 0.6, height, height * 0.1);
   paint(ctx, PALETTE.mint, outline * 0.4, PALETTE.paper);

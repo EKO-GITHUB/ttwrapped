@@ -3,13 +3,16 @@
 import { Loader2, Upload } from "lucide-react";
 import React, { useId, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { useTexts } from "@/i18n/Texts_Provider";
+import type { Text_Key } from "@/i18n/messages";
 import { list_dropped_files, list_input_files } from "@/lib/chosen_files";
-import { format_count } from "@/lib/format";
+import { get_tiktok_names } from "@/lib/tiktok_names";
 import { cn } from "@/lib/utils";
 import type { Chosen_File, Upload_Phase } from "@/stores/types";
 import { useData_store } from "@/stores/useData_store";
 
 export default function File_Upload() {
+  const { t, t_rich } = useTexts();
   const [is_dragging, set_is_dragging] = useState(false);
   const [file_name, set_file_name] = useState<string | null>(null);
   const input_id = useId();
@@ -21,11 +24,11 @@ export default function File_Upload() {
   const upload_phase = useData_store((state) => state.upload_phase);
   const handle_file_load = useData_store((state) => state.handle_file_load);
 
-  const phase_label = describe_phase(upload_phase, file_name);
+  const phase_text = get_phase_text(upload_phase, file_name);
 
   const name_files = (files: Chosen_File[]) => {
     const [first] = files;
-    set_file_name(files.length > 1 ? `${format_count(files.length)} files` : (first?.file.name ?? null));
+    set_file_name(files.length > 1 ? t("page.upload_file_count", { count: files.length }) : (first?.file.name ?? null));
   };
 
   const handle_drag_over = (e: React.DragEvent) => {
@@ -96,15 +99,13 @@ export default function File_Upload() {
               is_loading ? "text-base font-medium break-all" : "text-lg font-semibold text-balance",
             )}
           >
-            {is_loading ? (file_name ?? "Processing your data") : "Upload your TikTok export"}
+            <bdi>{is_loading ? (file_name ?? t("page.upload_processing")) : t("page.upload_title")}</bdi>
           </span>
           <span
             id={hint_id}
             className="text-sm text-muted-foreground"
           >
-            {is_loading
-              ? (phase_label ?? "This may take a moment")
-              : "The ZIP from TikTok's “Download your data” page, or the JSON or TXT files from it"}
+            {is_loading ? t(phase_text ?? "page.upload_wait") : t("page.upload_hint", get_tiktok_names(t))}
           </span>
         </span>
 
@@ -114,10 +115,10 @@ export default function File_Upload() {
               id={choose_id}
               className={cn(buttonVariants({ variant: "outline" }), "pointer-coarse:h-11")}
             >
-              Choose a file
+              {t("page.choose_file")}
             </span>
-            <span className="text-sm text-muted-foreground pointer-coarse:hidden">or drop files or a folder here</span>
-            <span className="text-sm text-muted-foreground">Your file stays on this device. No ads, no account.</span>
+            <span className="text-sm text-muted-foreground pointer-coarse:hidden">{t("page.upload_drop")}</span>
+            <span className="text-sm text-muted-foreground">{t("page.upload_promise")}</span>
           </span>
         )}
 
@@ -135,32 +136,32 @@ export default function File_Upload() {
       </label>
 
       <p className="mt-3 text-center text-sm text-pretty text-muted-foreground">
-        No file yet?{" "}
-        <a
-          href="#instructions"
-          className="relative font-medium text-primary underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3"
-        >
-          Get it from TikTok
-        </a>
+        {t_rich("page.upload_no_file", {
+          link: (children) => (
+            <a
+              href="#instructions"
+              className="relative font-medium text-primary underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3"
+            >
+              {children}
+            </a>
+          ),
+        })}
       </p>
 
       <p
         role="status"
         className="sr-only"
       >
-        {is_loading ? (phase_label ?? "Processing your data…") : ""}
+        {is_loading ? t(phase_text ?? "page.upload_processing") : ""}
       </p>
     </div>
   );
 }
 
-function describe_phase(phase: Upload_Phase | null, file_name: string | null) {
-  if (phase === "reading") {
-    return file_name?.toLowerCase().endsWith(".zip")
-      ? "Step 1 of 3: Reading your ZIP…"
-      : "Step 1 of 3: Reading your file…";
-  }
-  if (phase === "parsing") return "Step 2 of 3: Parsing your data…";
-  if (phase === "checking") return "Step 3 of 3: Checking each section of your export…";
+function get_phase_text(phase: Upload_Phase | null, file_name: string | null): Text_Key<"page"> | null {
+  if (phase === "reading")
+    return /\.zip$/i.test(file_name ?? "") ? "page.upload_reading_zip" : "page.upload_reading_file";
+  if (phase === "parsing") return "page.upload_parsing";
+  if (phase === "checking") return "page.upload_checking";
   return null;
 }

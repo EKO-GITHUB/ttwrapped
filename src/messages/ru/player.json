@@ -1,0 +1,15 @@
+{
+  "title": "Твой TikTok Wrapped",
+  "slide_position": "Слайд {number} из {total}.",
+  "keys": "Пробел ставит на паузу, стрелки листают слайды.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Отправить этот слайд",
+  "pause": "Поставить историю на паузу",
+  "resume": "Продолжить историю",
+  "close": "Закрыть историю",
+  "previous_slide": "Предыдущий слайд",
+  "next_slide": "Следующий слайд",
+  "search_term": "{term}, {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+  "see_cards": "К моим карточкам",
+  "card_animal": "{animal}: {habits}"
+}

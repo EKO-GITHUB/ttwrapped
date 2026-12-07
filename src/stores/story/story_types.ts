@@ -1,5 +1,3 @@
-import type { Title_Id } from "@/stores/story/scroll_title";
-
 export type Video_Link = { time: number; link: string };
 
 /** Days are story days (5 AM to 5 AM, local time), counted from 1970-01-01. */
@@ -94,8 +92,11 @@ export type Chat_Facts = {
   top: { username: string; messages: number } | null;
 };
 
+export type Share_App = "whatsapp" | "messenger" | "facebook" | "instagram" | "snapchat" | "telegram" | "x" | "discord";
+export type Share_Way = Share_App | "link" | "sms" | "email";
+
 /** Videos sent on with another app. What went to TikTok chats is in `Chat_Facts` already. */
-export type Outside_Shares = { count: number; top: { way: string; count: number } | null };
+export type Outside_Shares = { count: number; top: { way: Share_Way; count: number } | null };
 
 /** Everything the story shows. `null` means the export doesn't have it, which is not the same as 0. */
 export type Story_Stats = {
@@ -120,7 +121,7 @@ export type Voice = "you" | "me";
 
 /**
  * Everything a slide says, as data, so the slide, its image, its time on screen, screen readers and the tests all use
- * the same strings. `labels` are written into the picture; `actions` are the slide's buttons and links.
+ * the same strings. Kicker, headline and the first sentence often read as one sentence. `labels` are written into the picture; `actions` are the slide's buttons and links.
  */
 export type Slide_Copy = {
   kicker?: string;
@@ -134,8 +135,9 @@ export type Slide_Copy = {
 };
 
 /** `habits` are the two it stands for, strongest first. */
-export type Scroll_Title_Copy = { id: Title_Id; title: string; habits: [string, string] };
+export type Scroll_Title_Copy = { title: string; habits: [string, string] };
 
 export type Character_Copy = { name: string; fact: string; line: string };
 
-export type Card_Fact = { value: string; label: string };
+/** `described` says the same in one sentence, for people who can't see the card. */
+export type Card_Fact = { value: string; label: string; described: string };

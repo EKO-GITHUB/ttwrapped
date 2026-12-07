@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Schema_Report_Dialog, { Report_Issue_Links } from "@/components/custom/Schema_Report_Dialog";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n/texts";
 import { type Built_Report, build_report_details } from "@/lib/schema_report/build_report";
 import { can_retry_report, get_outcome_message } from "@/lib/schema_report/send_report";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,7 @@ export default function Schema_Report_Button({ className }: { className?: string
   if (!offered) return null;
 
   const can_open = status === "idle" || (status === "failed" && can_retry_report(result));
-  const status_message = status === "sending" ? "Sending your report…" : result ? get_outcome_message(result) : "";
+  const status_message = status === "sending" ? t("reports.status_sending") : result ? get_outcome_message(result) : "";
 
   const handle_open = () => set_is_dialog_open(true);
 
@@ -56,9 +57,9 @@ export default function Schema_Report_Button({ className }: { className?: string
             aria-haspopup="dialog"
             onClick={handle_open}
           >
-            {status === "idle" ? "Report to developer" : "Review and try again"}
+            {status === "idle" ? t("reports.open_report") : t("reports.open_report_again")}
           </Button>
-          {status === "idle" && <span>Optional. You&apos;ll see exactly what&apos;s sent first.</span>}
+          {status === "idle" && <span>{t("reports.open_report_hint")}</span>}
         </div>
       )}
 

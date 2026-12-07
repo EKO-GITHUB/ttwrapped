@@ -1,15 +1,17 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { CSSProperties, MouseEvent, ReactNode, RefObject, useLayoutEffect, useRef, useState } from "react";
+import { CSSProperties, Fragment, MouseEvent, ReactNode, RefObject, useLayoutEffect, useRef, useState } from "react";
 import { Slide_Picture } from "@/components/slideshow/Slide_Picture";
+import { has_spaces, split_at_line_breaks } from "@/components/slideshow/pictures/line_breaks";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
+import { get_line_heights } from "@/components/slideshow/pictures/picture_fonts";
 import { Slide_Definition } from "@/components/slideshow/slide_registry";
 import { Story_Layout, fit_headline, useStory_Layout } from "@/components/slideshow/useStory_Layout";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
+import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import { Slide_Id } from "@/stores/slide_sources";
-import { keep_numbers_together } from "@/stores/story/story_text";
 import { Slide_Copy, Story_Stats } from "@/stores/story/story_types";
 
 type Story_Slide_Props = {
@@ -74,7 +76,11 @@ export function Story_Slide({
     <div
       style={is_overlay ? { width: "calc(66cqw - 1.5 * var(--rem) * var(--unit))", paddingTop: "0.25rem" } : undefined}
     >
-      {copy.kicker && <p className={cn(id === "cover" && "truncate font-extrabold")}>{copy.kicker}</p>}
+      {copy.kicker && (
+        <p className={cn(id === "cover" && "truncate font-extrabold")}>
+          <Slide_Words text={copy.kicker} />
+        </p>
+      )}
       <Headline
         text={copy.headline}
         max_size={definition.max_headline * (is_sideways ? SIDEWAYS_HEADLINE : 1)}
@@ -83,12 +89,12 @@ export function Story_Slide({
         className={get_fade(shows_all_text, "delay-[1200ms]")}
       />
       <div className={get_fade(shows_all_text, "delay-[1500ms]")}>
-        {copy.sentences.map((sentence) => (
+        {copy.sentences.map((sentence, index) => (
           <p
-            key={sentence}
+            key={index}
             className="text-pretty"
           >
-            {keep_numbers_together(sentence)}
+            <Slide_Words text={sentence} />
           </p>
         ))}
         {revealed}
@@ -104,18 +110,18 @@ export function Story_Slide({
           ? {
               height: "calc(6.5 * var(--rem) * var(--unit))",
               fontSize: "calc(1.05 * var(--rem) * var(--unit))",
-              paddingLeft: "calc(3.5 * var(--rem) * var(--unit))",
+              paddingInlineStart: "calc(3.5 * var(--rem) * var(--unit))",
               color: PALETTE.paper,
             }
           : undefined
       }
     >
-      {copy.below.map((sentence) => (
+      {copy.below.map((sentence, index) => (
         <p
-          key={sentence}
+          key={index}
           className="text-pretty break-words"
         >
-          {keep_numbers_together(sentence)}
+          <Slide_Words text={sentence} />
         </p>
       ))}
     </div>
@@ -186,7 +192,7 @@ export function Story_Slide({
                 visibility: has_room_for_picture || id === "time" ? undefined : "hidden",
               }}
             >
-              {keep_numbers_together(copy.note)}
+              <Slide_Words text={copy.note} />
             </p>
           )}
           {action && (
@@ -230,6 +236,7 @@ export function Slide_Text_Layer({
     paddingBottom: layout?.is_sideways ? "1rem" : "max(1.75rem, env(safe-area-inset-bottom))",
     paddingInline: "calc(1.5 * var(--rem) * var(--unit))",
     fontSize: SENTENCE_SIZE,
+    lineHeight: get_line_heights().text,
     color,
     visibility: layout ? "visible" : "hidden",
   };
@@ -244,8 +251,8 @@ export function Slide_Text_Layer({
       tabIndex={has_to_scroll ? 0 : undefined}
       onClick={has_to_scroll ? pass_tap_on : undefined}
       className={cn(
-        "group/slide absolute top-[calc(var(--rem)*4.75)] bottom-0 left-0 z-10 grid grid-cols-1 leading-[1.28] font-medium",
-        is_half ? "right-1/2" : "right-0",
+        "group/slide absolute start-0 top-[calc(var(--rem)*4.75)] bottom-0 z-10 grid grid-cols-1 font-medium",
+        is_half ? "end-1/2" : "end-0",
         has_to_scroll
           ? "overflow-y-auto outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-solid"
           : "pointer-events-none",
@@ -254,6 +261,22 @@ export function Slide_Text_Layer({
     >
       {children}
     </div>
+  );
+}
+
+/** Chinese and Japanese break between the same words as on the picture to share. */
+export function Slide_Words({ text }: { text: string }) {
+  if (has_spaces()) return text;
+
+  return (
+    <span className="wrap-anywhere break-keep">
+      {split_at_line_breaks(text).map((words, index) => (
+        <Fragment key={index}>
+          {words}
+          <wbr />
+        </Fragment>
+      ))}
+    </span>
   );
 }
 
@@ -267,7 +290,7 @@ function pass_tap_on({ target, clientX, clientY }: MouseEvent<HTMLElement>) {
 const NO_LABELS: string[] = [];
 
 const ACTION_CLASS =
-  "pointer-events-auto inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-left font-semibold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-current";
+  "pointer-events-auto inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-start font-semibold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-current";
 
 type Slide_Action_Props = {
   children: ReactNode;
@@ -309,7 +332,7 @@ export function Slide_Link({ children, color, text_color, on_use, href }: Slide_
           className="size-4 shrink-0"
           style={{ color: text_color }}
         />
-        <span className="sr-only">(opens in a new tab)</span>
+        <span className="sr-only">{t("page.opens_in_new_tab")}</span>
       </a>
     </span>
   );
@@ -359,9 +382,10 @@ function Headline({
     <h2
       ref={ref}
       key={font_state}
-      className={cn("w-max pb-[0.06em] leading-[1.06] font-black whitespace-nowrap font-stretch-condensed", className)}
+      className={cn("w-max pb-[0.06em] font-black whitespace-nowrap font-stretch-condensed", className)}
       style={{
         fontSize: `min(${fitted}px, ${max_size / 16} * var(--rem) * var(--unit))`,
+        lineHeight: get_line_heights().headline,
       }}
     >
       {text}

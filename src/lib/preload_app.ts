@@ -1,14 +1,18 @@
+import { load_result_texts } from "@/i18n/texts";
+
 type Load_Part = () => Promise<unknown>;
 
 const IMAGES_AT_ONCE = 6;
 
-export const load_slideshow = () => import("@/components/slideshow/Story_Slideshow");
-export const load_complete = () => import("@/components/slideshow/Slideshow_Complete");
-export const load_dashboard = () => import("@/components/analytics/Analytics_Dashboard");
+export const load_slideshow = () => with_texts(() => import("@/components/slideshow/Story_Slideshow"));
+export const load_complete = () => with_texts(() => import("@/components/slideshow/Slideshow_Complete"));
+export const load_friend_bar = () => with_texts(() => import("@/components/custom/Friend_Bar"));
+export const load_dashboard = () => with_texts(() => import("@/components/analytics/Analytics_Dashboard"));
 
 /**
  * Everything loaded on demand between choosing a file and saving the story's images, in the order it is needed. When
  * such an `import()` is added elsewhere, add it here too. The demo isn't here: it is large, and most visitors have a file.
+ * Neither is the friend bar: whoever comes with a friend's link needs it at once, and nobody else does.
  */
 const PARTS: Load_Part[] = [
   () => import("jszip"),
@@ -20,6 +24,12 @@ const PARTS: Load_Part[] = [
 ];
 
 let has_started = false;
+
+/** The texts come first, so the modules of a view can use them in constants. */
+async function with_texts<Module>(load_view: () => Promise<Module>): Promise<Module> {
+  await load_result_texts();
+  return load_view();
+}
 
 /**
  * Loads the rest of the app in the background, so it keeps working when the connection drops. Starts when the page has

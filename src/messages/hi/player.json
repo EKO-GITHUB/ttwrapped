@@ -1,0 +1,15 @@
+{
+  "title": "आपका TikTok Wrapped",
+  "slide_position": "{total} में से स्लाइड {number}।",
+  "keys": "रोकने के लिए स्पेस दबाएँ, आगे-पीछे जाने के लिए ऐरो कुंजियाँ।",
+  "question": "{kicker}। {question}",
+  "share_slide": "यह स्लाइड शेयर करें",
+  "pause": "स्लाइडशो रोकें",
+  "resume": "स्लाइडशो फिर चलाएँ",
+  "close": "स्लाइडशो बंद करें",
+  "previous_slide": "पिछली स्लाइड",
+  "next_slide": "अगली स्लाइड",
+  "search_term": "{term}, {count, plural, one {# दिन} other {# दिन}}",
+  "see_cards": "मेरे कार्ड देखें",
+  "card_animal": "{animal}: {habits}"
+}

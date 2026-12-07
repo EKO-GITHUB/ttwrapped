@@ -3,9 +3,10 @@ import { useDashboard_View } from "@/components/analytics/shared/Dashboard_View"
 import Stat_Grid, { Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
+import { t } from "@/i18n/texts";
 import { day_to_date, to_day } from "@/lib/dashboard/calendar_day";
 import type { Day_Run, Watch_Day, Watch_Patterns } from "@/lib/dashboard/watch_patterns";
-import { format_count, format_day_range, pluralize } from "@/lib/format";
+import { format_day_range } from "@/lib/format";
 
 export default function Watch_Calendar({ patterns }: { patterns: Watch_Patterns }) {
   const { show_watched_videos } = useDashboard_View();
@@ -16,35 +17,39 @@ export default function Watch_Calendar({ patterns }: { patterns: Watch_Patterns 
       <Stat_Grid className="sm:grid-cols-3">
         <Stat_Tile
           icon={CalendarCheck}
-          label="Days with videos"
+          label={t("watching.calendar_days")}
           value={days.length}
-          detail={`Of ${pluralize(days_covered, "day", "days")}, ${format_day_range(day_to_date(patterns.first_day), day_to_date(patterns.last_day))}`}
+          detail={t("watching.calendar_days_detail", {
+            days: days_covered,
+            period: format_day_range(day_to_date(patterns.first_day), day_to_date(patterns.last_day)),
+          })}
         />
         <Stat_Tile
           icon={Flame}
-          label="Longest streak"
-          value={`${pluralize(longest_streak.days, "day", "days")}${longest_streak.days > 1 ? " in a row" : ""}`}
+          label={t("watching.calendar_streak")}
+          value={t("watching.calendar_streak_days", { days: longest_streak.days })}
           detail={describe_run(longest_streak)}
         />
         <Stat_Tile
           icon={CalendarX}
-          label="Longest break"
-          value={longest_break ? pluralize(longest_break.days, "day", "days") : "None"}
-          detail={longest_break ? describe_run(longest_break) : "You watched every day"}
+          label={t("watching.calendar_break")}
+          value={
+            longest_break ? t("watching.day_count", { count: longest_break.days }) : t("watching.calendar_break_none")
+          }
+          detail={longest_break ? describe_run(longest_break) : t("watching.calendar_break_none_detail")}
         />
       </Stat_Grid>
 
       <Subsection
         icon={CalendarDays}
-        title="Videos per day"
+        title={t("watching.calendar_title")}
       >
         <Activity_Map
           data={list_days(days)}
           date_field="date"
-          title="Videos per day"
-          singular_label="video"
-          plural_label="videos"
-          day_action={{ label: "See these videos", on_click: (date) => show_watched_videos(to_day(date)) }}
+          title={t("watching.calendar_title")}
+          describe_count={(count) => t("watching.video_count", { count })}
+          day_action={{ label: t("watching.see_videos"), on_click: (date) => show_watched_videos(to_day(date)) }}
         />
       </Subsection>
     </>
@@ -59,7 +64,6 @@ function list_days(days: Watch_Day[]) {
 }
 
 function describe_run(run: Day_Run) {
-  const dates = format_day_range(day_to_date(run.first_day), day_to_date(run.last_day));
-  if (run.times === 1) return dates;
-  return `${format_count(run.times)} times, last ${dates}`;
+  const period = format_day_range(day_to_date(run.first_day), day_to_date(run.last_day));
+  return run.times === 1 ? period : t("watching.calendar_run_ties", { times: run.times, period });
 }

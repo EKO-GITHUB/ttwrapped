@@ -29,6 +29,9 @@ const FORMULA_START = /^[=+\-@\t\r\n\uFF1D\uFF0B\uFF0D\uFF20]/;
  */
 const FORMULA_AFTER_SEPARATOR = /([;\t\r\n]\s*)(?=[=+\-@\uFF1D\uFF0B\uFF0D\uFF20][\p{L}\p{N}("'+\-@=.])/gu;
 
+/** `t` puts these invisible marks around names in right-to-left languages; a spreadsheet would keep them as text. */
+const DIRECTION_MARKS = /[⁨⁩]/g;
+
 /** The file in parts, for a Blob: a watch history can be tens of megabytes, too long to join into one string twice. */
 export function build_csv<Row>(rows: Row[], columns: Csv_Column<Row>[]): string[] {
   const header = columns.map((column) => format_cell("date" in column ? add_time_zone(column.header) : column.header));
@@ -47,9 +50,9 @@ export function save_csv<Row>(rows: Row[], { file_name, columns }: Csv_File<Row>
   save_file(new Blob(build_csv(rows, columns), { type: "text/csv;charset=utf-8" }), `${to_file_name(file_name)}.csv`);
 }
 
-/** Names from the export (a chat partner) can hold characters that file systems refuse. */
+/** Names from the export (a chat partner) can hold characters that file systems refuse. Hindi vowels are marks (`\p{M}`). */
 export function to_file_name(name: string) {
-  return name.replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(0, 80);
+  return name.replace(/[^\p{L}\p{M}\p{N}._-]+/gu, "_").slice(0, 80);
 }
 
 function read_cell<Row>(column: Csv_Column<Row>, row: Row) {
@@ -63,7 +66,7 @@ function read_cell<Row>(column: Csv_Column<Row>, row: Row) {
 function format_cell(value: string | number | null | undefined) {
   if (value === null || value === undefined) return "";
   if (typeof value === "number") return String(value);
-  const inner_text = value.replace(FORMULA_AFTER_SEPARATOR, "$1'");
+  const inner_text = value.replace(DIRECTION_MARKS, "").replace(FORMULA_AFTER_SEPARATOR, "$1'");
   const text = FORMULA_START.test(inner_text) ? `'${inner_text}` : inner_text;
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
@@ -79,5 +82,5 @@ function pad(value: number) {
 }
 
 function add_time_zone(header: string) {
-  return `${header} (${new Intl.DateTimeFormat("en-US").resolvedOptions().timeZone})`;
+  return `${header} (${new Intl.DateTimeFormat().resolvedOptions().timeZone})`;
 }

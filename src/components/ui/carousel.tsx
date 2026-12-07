@@ -4,6 +4,8 @@ import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-reac
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { useTexts } from "@/i18n/Texts_Provider";
+import { LANGUAGES } from "@/i18n/languages";
 import { cn } from "@/lib/utils";
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -48,8 +50,11 @@ function Carousel({
   children,
   ...props
 }: React.ComponentProps<"div"> & CarouselProps) {
+  const { language, t } = useTexts();
+  const { direction } = LANGUAGES[language];
   const [carouselRef, api] = useEmblaCarousel(
     {
+      direction,
       ...opts,
       axis: orientation === "horizontal" ? "x" : "y",
     },
@@ -88,15 +93,12 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        scrollPrev();
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        scrollNext();
-      }
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      if ((event.key === "ArrowRight") === (direction === "ltr")) scrollNext();
+      else scrollPrev();
     },
-    [scrollPrev, scrollNext],
+    [direction, scrollPrev, scrollNext],
   );
 
   React.useEffect(() => {
@@ -121,7 +123,7 @@ function Carousel({
         onKeyDownCapture={handleKeyDown}
         className={cn("relative", className)}
         role="region"
-        aria-roledescription="carousel"
+        aria-roledescription={t("page.carousel_role")}
         data-slot="carousel"
         {...props}
       >
@@ -141,7 +143,7 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="carousel-content"
     >
       <div
-        className={cn("flex", orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col", className)}
+        className={cn("flex", orientation === "horizontal" ? "-ms-4" : "-mt-4 flex-col", className)}
         {...props}
       />
     </div>
@@ -149,14 +151,15 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
+  const { t } = useTexts();
   const { orientation } = useCarousel();
 
   return (
     <div
       role="group"
-      aria-roledescription="slide"
+      aria-roledescription={t("page.carousel_slide_role")}
       data-slot="carousel-item"
-      className={cn("min-w-0 shrink-0 grow-0 basis-full", orientation === "horizontal" ? "pl-4" : "pt-4", className)}
+      className={cn("min-w-0 shrink-0 grow-0 basis-full", orientation === "horizontal" ? "ps-4" : "pt-4", className)}
       {...props}
     />
   );
@@ -168,6 +171,7 @@ function CarouselPrevious({
   size = "icon",
   ...props
 }: React.ComponentProps<typeof Button>) {
+  const { t } = useTexts();
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();
 
   return (
@@ -178,7 +182,7 @@ function CarouselPrevious({
       className={cn(
         "absolute size-11 rounded-full sm:size-9",
         orientation === "horizontal"
-          ? "top-1/2 -left-12 -translate-y-1/2"
+          ? "-start-12 top-1/2 -translate-y-1/2"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
         className,
       )}
@@ -186,8 +190,8 @@ function CarouselPrevious({
       onClick={scrollPrev}
       {...props}
     >
-      <ArrowLeft />
-      <span className="sr-only">Previous slide</span>
+      <ArrowLeft className={orientation === "horizontal" ? "rtl:-scale-x-100" : undefined} />
+      <span className="sr-only">{t("page.carousel_previous")}</span>
     </Button>
   );
 }
@@ -198,6 +202,7 @@ function CarouselNext({
   size = "icon",
   ...props
 }: React.ComponentProps<typeof Button>) {
+  const { t } = useTexts();
   const { orientation, scrollNext, canScrollNext } = useCarousel();
 
   return (
@@ -208,7 +213,7 @@ function CarouselNext({
       className={cn(
         "absolute size-11 rounded-full sm:size-9",
         orientation === "horizontal"
-          ? "top-1/2 -right-12 -translate-y-1/2"
+          ? "-end-12 top-1/2 -translate-y-1/2"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
         className,
       )}
@@ -216,8 +221,8 @@ function CarouselNext({
       onClick={scrollNext}
       {...props}
     >
-      <ArrowRight />
-      <span className="sr-only">Next slide</span>
+      <ArrowRight className={orientation === "horizontal" ? "rtl:-scale-x-100" : undefined} />
+      <span className="sr-only">{t("page.carousel_next")}</span>
     </Button>
   );
 }

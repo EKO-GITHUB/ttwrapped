@@ -1,0 +1,15 @@
+{
+  "title": "TikTok Wrapped của bạn",
+  "slide_position": "Slide {number} trên {total}.",
+  "keys": "Nhấn phím cách để tạm dừng và phím mũi tên để chuyển slide.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Chia sẻ slide này",
+  "pause": "Tạm dừng trình chiếu",
+  "resume": "Tiếp tục trình chiếu",
+  "close": "Đóng trình chiếu",
+  "previous_slide": "Slide trước",
+  "next_slide": "Slide tiếp theo",
+  "search_term": "{term}, vào {count, plural, other {# ngày}}",
+  "see_cards": "Xem thẻ của mình",
+  "card_animal": "{animal}: {habits}"
+}

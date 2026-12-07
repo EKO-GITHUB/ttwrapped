@@ -3,14 +3,15 @@
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { Image_Context, get_card_fact_choice } from "@/components/slideshow/story_images";
+import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import {
   CARD_FACT_IDS,
-  CARD_FACT_LABELS,
   Card_Fact_Id,
   Card_Kind,
   MAX_CARD_FACTS,
   get_card_fact_ids,
+  get_card_fact_label,
 } from "@/stores/story/card_facts";
 import { useData_store } from "@/stores/useData_store";
 
@@ -36,12 +37,14 @@ export function Card_Switches({ kind, context }: { kind: Card_Kind; context: Ima
 
   return (
     <details className="rounded-lg border">
-      <summary className="flex min-h-11 cursor-pointer items-center px-4 font-medium">Change what&apos;s on it</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center px-4 font-medium">
+        {t("cards.switches_heading")}
+      </summary>
       <p
         id="card-room"
         className="px-4 pb-2 text-sm text-muted-foreground"
       >
-        The card has room for {MAX_CARD_FACTS}.
+        {t("cards.switches_room", { count: MAX_CARD_FACTS })}
       </p>
       <ul className="grid px-2 pb-2">
         {get_card_fact_ids(kind, context.stats, context.slide_ids).map((id) => {
@@ -50,10 +53,10 @@ export function Card_Switches({ kind, context }: { kind: Card_Kind; context: Ima
           return (
             <li key={id}>
               <Card_Switch
-                label={CARD_FACT_LABELS[id]}
+                label={get_card_fact_label(id)}
                 is_on={is_on}
                 is_blocked={is_blocked}
-                hint={refused === id ? "Turn one off first" : undefined}
+                hint={refused === id ? t("cards.switches_full") : undefined}
                 on_toggle={() => handle_toggle(id)}
               />
             </li>
@@ -62,7 +65,7 @@ export function Card_Switches({ kind, context }: { kind: Card_Kind; context: Ima
         {context.stats.username && !context.is_demo_mode && (
           <li className="mt-1 border-t pt-1">
             <Card_Switch
-              label={`My name, @${context.stats.username}`}
+              label={t("cards.switches_my_name", { username: `@${context.stats.username}` })}
               is_on={context.shows_name}
               on_toggle={() => set_shows_name(!context.shows_name)}
             />
@@ -95,7 +98,7 @@ function Card_Switch({
       aria-describedby={is_blocked ? "card-room" : undefined}
       onClick={on_toggle}
       className={cn(
-        "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-left outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
+        "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-start outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
         is_blocked && "cursor-not-allowed text-muted-foreground",
       )}
     >
@@ -111,7 +114,7 @@ function Card_Switch({
       <span className="min-w-0 wrap-anywhere">{label}</span>
       <span
         role="status"
-        className="ml-auto text-right text-sm font-medium text-foreground"
+        className="ms-auto text-end text-sm font-medium text-foreground"
       >
         {hint}
       </span>

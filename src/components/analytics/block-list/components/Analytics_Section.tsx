@@ -1,14 +1,7 @@
 import { useMemo } from "react";
 import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
-import {
-  format_count,
-  format_date,
-  format_month,
-  format_period_of,
-  format_relative,
-  pluralize,
-  to_date,
-} from "@/lib/format";
+import { t } from "@/i18n/texts";
+import { format_date, format_month, format_period_of, format_relative, to_date } from "@/lib/format";
 import { Block_List_Item } from "@/types/App_Data_Schema";
 
 export default function Analytics_Section({ blocked_users }: { blocked_users: Block_List_Item[] }) {
@@ -39,26 +32,26 @@ export default function Analytics_Section({ blocked_users }: { blocked_users: Bl
       <Stat_Grid period={format_period_of(blocked_users.map((user) => user.Date))}>
         <Stat_Tile
           size="lg"
-          label="This year"
-          value={pluralize(analytics.blocks_this_year, "block", "blocks")}
-          detail={`${format_count(analytics.blocks_this_month)} this month`}
+          label={t("account.blocks_this_year")}
+          value={t("account.blocks_value", { count: analytics.blocks_this_year })}
+          detail={t("account.blocks_this_year_detail", { count: analytics.blocks_this_month })}
         />
         <Stat_Tile
           size="lg"
-          label="Monthly average"
-          value={pluralize(analytics.avg_per_month, "block", "blocks")}
-          detail={`Over ${pluralize(analytics.active_months, "month", "months")} with blocks`}
+          label={t("account.blocks_monthly_average")}
+          value={t("account.blocks_value", { count: analytics.avg_per_month })}
+          detail={t("account.blocks_monthly_average_detail", { months: analytics.active_months })}
         />
         <Stat_Tile
           size="lg"
-          label="Peak month"
+          label={t("account.peak_month")}
           value={analytics.peak_month.month}
-          detail={pluralize(analytics.peak_month.count, "block", "blocks")}
+          detail={t("account.blocks_count", { count: analytics.peak_month.count })}
         />
         <Stat_Tile
           size="lg"
-          label="Most recent"
-          value={analytics.most_recent ? format_date(analytics.most_recent) : "None"}
+          label={t("account.blocks_most_recent")}
+          value={analytics.most_recent ? format_date(analytics.most_recent) : t("account.no_value")}
           detail={analytics.most_recent ? format_relative(analytics.most_recent) : undefined}
         />
       </Stat_Grid>
@@ -66,8 +59,8 @@ export default function Analytics_Section({ blocked_users }: { blocked_users: Bl
       <Stat_List
         items={[
           {
-            label: "First block",
-            value: analytics.first_block ? format_date(analytics.first_block) : "None",
+            label: t("account.blocks_first"),
+            value: analytics.first_block ? format_date(analytics.first_block) : t("account.no_value"),
             detail: analytics.first_block ? format_relative(analytics.first_block) : undefined,
           },
         ]}
@@ -112,7 +105,7 @@ function group_blocks_by_month(blocked_users: Block_List_Item[]) {
 }
 
 function get_peak_month(blocks_by_month: Map<string, number>) {
-  if (blocks_by_month.size === 0) return { month: "None", count: 0 };
+  if (blocks_by_month.size === 0) return { month: t("account.no_value"), count: 0 };
 
   let most_active = { month: "", count: 0 };
   blocks_by_month.forEach((count, month_key) => {

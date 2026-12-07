@@ -5,7 +5,7 @@ import { Section_Body, Subsection } from "@/components/analytics/shared/Subsecti
 import Activity_Map from "@/components/custom/Activity_Map";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
-import { pluralize } from "@/lib/format";
+import { t } from "@/i18n/texts";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Comments_Table from "./components/Comments_Table";
@@ -26,10 +26,10 @@ export default function Comment_History() {
   return (
     <Data_Section_Card
       value="comment-history"
-      title="Comment History"
-      description="Your comments on TikTok videos and engagement patterns"
+      title={t("activity.comments_title")}
+      description={t("activity.comments_description")}
       icon={<MessageSquare className="h-6 w-6" />}
-      badge={pluralize(comments.length, "comment", "comments")}
+      badge={t("activity.comments_count", { count: comments.length })}
     >
       <Section_Body>
         <Comments_Table comments={comments} />
@@ -37,14 +37,13 @@ export default function Comment_History() {
 
         <Subsection
           icon={CalendarDays}
-          title="Comments per day"
+          title={t("activity.comments_per_day")}
         >
           <Activity_Map
             data={comments}
             date_field="date"
-            title="Comments per day"
-            singular_label="comment"
-            plural_label="comments"
+            title={t("activity.comments_per_day")}
+            describe_count={(count) => t("activity.comments_count", { count })}
           />
         </Subsection>
       </Section_Body>
@@ -56,15 +55,15 @@ function No_Comments() {
   return (
     <Data_Section_Card
       value="comment-history"
-      title="Comment History"
-      description="Your comments on TikTok videos and engagement patterns"
+      title={t("activity.comments_title")}
+      description={t("activity.comments_description")}
       icon={<MessageSquare className="h-6 w-6" />}
     >
       <Empty_State
         variant="no_items"
         icon={MessageSquare}
-        title="No comments found"
-        description="You haven't posted any comments yet, or they were not included in your TikTok data export."
+        title={t("activity.comments_empty_title")}
+        description={t("activity.comments_empty_text")}
       />
     </Data_Section_Card>
   );

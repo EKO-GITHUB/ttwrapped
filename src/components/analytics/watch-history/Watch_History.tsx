@@ -7,10 +7,10 @@ import Unreadable_Section from "@/components/analytics/shared/Unreadable_Section
 import DeferredRender from "@/components/custom/DeferredRender";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { t } from "@/i18n/texts";
 import { get_watch_patterns } from "@/lib/dashboard/watch_patterns";
 import { get_watch_views } from "@/lib/dashboard/watch_views";
 import { describe_gaps } from "@/lib/describe_gaps";
-import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import type { Your_Activity } from "@/types/App_Data_Schema";
 import Account_Totals from "./components/Account_Totals";
@@ -27,7 +27,7 @@ export default function Watch_History() {
     return (
       <Unreadable_Section
         value={WATCH_HISTORY_SECTION}
-        title="Watch History"
+        title={t("watching.history_title")}
         icon={History}
       />
     );
@@ -38,10 +38,10 @@ export default function Watch_History() {
   return (
     <Data_Section_Card
       value={WATCH_HISTORY_SECTION}
-      title="Watch History"
-      description="Busiest days, longest sittings, streaks and every video"
+      title={t("watching.history_title")}
+      description={t("watching.history_description")}
       icon={<History className="size-6" />}
-      badge={pluralize(video_count, "video", "videos")}
+      badge={t("watching.video_count", { count: video_count })}
     >
       <DeferredRender>
         <Watch_History_Content your_activity={your_activity} />
@@ -78,8 +78,8 @@ function Watch_History_Content({ your_activity }: { your_activity: Your_Activity
         <Empty_State
           variant="no_items"
           icon={History}
-          title="No watch history"
-          description="Your export lists no videos you watched. TikTok leaves them out when watch history is turned off or was cleared."
+          title={t("watching.history_empty_title")}
+          description={t("watching.history_empty_text")}
         />
       )}
       {account_totals && <Account_Totals totals={account_totals} />}

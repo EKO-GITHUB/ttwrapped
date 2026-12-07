@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
-import { format_date, format_decimal, format_period_of, pluralize, to_date } from "@/lib/format";
+import { t } from "@/i18n/texts";
+import { format_date, format_decimal, format_period_of, to_date } from "@/lib/format";
 import { Product_Browsing_History_Item, Shopping_Cart_Item } from "@/types/App_Data_Schema";
 
 export default function Analytics_Section({
@@ -37,34 +38,37 @@ export default function Analytics_Section({
       <Stat_Grid period={period}>
         <Stat_Tile
           size="lg"
-          label="Products viewed"
+          label={t("account.shop_viewed")}
           value={analytics.total_browsed}
-          detail={`In ${pluralize(analytics.unique_shops_browsed, "shop", "shops")}`}
+          detail={t("account.shop_viewed_detail", { shops: analytics.unique_shops_browsed })}
         />
         <Stat_Tile
           size="lg"
           kind="name"
-          label="Most viewed shop"
-          value={analytics.top_browsed_shop?.name ?? "None"}
+          label={t("account.shop_most_viewed_shop")}
+          value={analytics.top_browsed_shop?.name ?? t("account.no_value")}
           detail={
             analytics.top_browsed_shop
-              ? pluralize(analytics.top_browsed_shop.count, "product viewed", "products viewed")
+              ? t("account.shop_viewed_count", { count: analytics.top_browsed_shop.count })
               : undefined
           }
         />
         <Stat_Tile
           size="lg"
-          label="Cart items"
+          label={t("account.shop_cart_items")}
           value={analytics.total_cart_items}
-          detail={`${pluralize(analytics.total_quantity, "unit", "units")} from ${pluralize(analytics.unique_shops_in_cart, "shop", "shops")}`}
+          detail={t("account.shop_cart_items_detail", {
+            units: analytics.total_quantity,
+            shops: analytics.unique_shops_in_cart,
+          })}
         />
         <Stat_Tile
           size="lg"
-          label="Busiest browsing day"
-          value={analytics.peak_browsing_day ? format_date(analytics.peak_browsing_day.key) : "None"}
+          label={t("account.shop_busiest_day")}
+          value={analytics.peak_browsing_day ? format_date(analytics.peak_browsing_day.key) : t("account.no_value")}
           detail={
             analytics.peak_browsing_day
-              ? pluralize(analytics.peak_browsing_day.count, "product viewed", "products viewed")
+              ? t("account.shop_viewed_count", { count: analytics.peak_browsing_day.count })
               : undefined
           }
         />
@@ -73,14 +77,16 @@ export default function Analytics_Section({
       <Stat_List
         items={[
           {
-            label: "Products viewed per active day",
+            label: t("account.shop_viewed_per_day"),
             value: format_decimal(analytics.avg_browsing_per_day),
-            detail: "on average",
+            detail: t("account.shop_viewed_per_day_detail"),
           },
           {
-            label: "Shop with most cart items",
-            value: analytics.top_cart_shop?.name ?? "None",
-            detail: analytics.top_cart_shop ? pluralize(analytics.top_cart_shop.count, "item", "items") : undefined,
+            label: t("account.shop_top_cart_shop"),
+            value: analytics.top_cart_shop?.name ?? t("account.no_value"),
+            detail: analytics.top_cart_shop
+              ? t("account.shop_cart_item_count", { count: analytics.top_cart_shop.count })
+              : undefined,
           },
         ]}
       />

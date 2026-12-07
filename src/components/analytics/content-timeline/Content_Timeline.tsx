@@ -5,7 +5,7 @@ import { Section_Body, Subsection } from "@/components/analytics/shared/Subsecti
 import Activity_Map from "@/components/custom/Activity_Map";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
-import { pluralize } from "@/lib/format";
+import { t } from "@/i18n/texts";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Deleted_Posts_Section from "./components/Deleted_Posts_Section";
@@ -29,24 +29,23 @@ export default function Content_Timeline() {
   return (
     <Data_Section_Card
       value="content-timeline"
-      title="Content Timeline"
-      description="Your posted videos and engagement metrics"
+      title={t("activity.posts_title")}
+      description={t("activity.posts_description")}
       icon={<FileVideo className="h-6 w-6" />}
-      badge={pluralize(posts.length, "post", "posts")}
+      badge={t("activity.posts_count", { count: posts.length })}
     >
       <Section_Body>
         <Analytics_Section posts={posts} />
 
         <Subsection
           icon={CalendarDays}
-          title="Posts per day"
+          title={t("activity.posts_per_day")}
         >
           <Activity_Map
             data={posts}
             date_field="Date"
-            title="Posts per day"
-            singular_label="post"
-            plural_label="posts"
+            title={t("activity.posts_per_day")}
+            describe_count={(count) => t("activity.posts_count", { count })}
           />
         </Subsection>
 
@@ -62,15 +61,15 @@ function No_Posts() {
   return (
     <Data_Section_Card
       value="content-timeline"
-      title="Content Timeline"
-      description="Your posted videos and engagement metrics"
+      title={t("activity.posts_title")}
+      description={t("activity.posts_description")}
       icon={<FileVideo className="h-6 w-6" />}
     >
       <Empty_State
         variant="no_items"
         icon={FileVideo}
-        title="No posts found"
-        description="You haven't posted any videos yet, or they were not included in your TikTok data export."
+        title={t("activity.posts_empty_title")}
+        description={t("activity.posts_empty_text")}
       />
     </Data_Section_Card>
   );

@@ -6,7 +6,7 @@ import Filter_Bar, { Filter_Select } from "@/components/analytics/shared/Filter_
 import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
-import { format_count, pluralize } from "@/lib/format";
+import { get_locale, t } from "@/i18n/texts";
 import { useData_store } from "@/stores/useData_store";
 import { Off_TikTok_Activity_DataList } from "@/types/App_Data_Schema";
 import Activity_Table from "./components/Activity_Table";
@@ -21,7 +21,7 @@ export default function Ad_Tracking_Sections() {
     return (
       <Data_Section_Card
         value="ad-tracking"
-        title="Ads & Tracking"
+        title={t("account.ads_title")}
         icon={<Target className="h-6 w-6" />}
         has_error
       >
@@ -43,10 +43,10 @@ export default function Ad_Tracking_Sections() {
   return (
     <Data_Section_Card
       value="ad-tracking"
-      title="Ads & Tracking"
-      description="Ad interests and off-TikTok activity tracking"
+      title={t("account.ads_title")}
+      description={t("account.ads_description")}
       icon={<Target className="h-6 w-6" />}
-      badge={pluralize(off_tiktok_activities.length, "off-TikTok event", "off-TikTok events")}
+      badge={t("account.ads_badge", { count: off_tiktok_activities.length })}
     >
       <Section_Body>
         <Ad_Interests_Section ad_interests={ads_and_data["Ad Interests"]} />
@@ -65,7 +65,7 @@ function Activity_Section({ activities }: { activities: Off_TikTok_Activity_Data
       selected_source === "all" ? activities : activities.filter((activity) => activity.Source === selected_source);
 
     const events = new Set(filtered_activities.map((activity) => activity.Event).filter((event) => event.trim()));
-    return Array.from(events).sort((a, b) => format_event_name(a).localeCompare(format_event_name(b)));
+    return Array.from(events).sort((a, b) => format_event_name(a).localeCompare(format_event_name(b), get_locale()));
   }, [activities, selected_source]);
 
   const available_sources = useMemo(() => {
@@ -73,7 +73,7 @@ function Activity_Section({ activities }: { activities: Off_TikTok_Activity_Data
       selected_event === "all" ? activities : activities.filter((activity) => activity.Event === selected_event);
 
     const sources = new Set(filtered_activities.map((activity) => activity.Source).filter((source) => source.trim()));
-    return Array.from(sources).sort();
+    return Array.from(sources).sort((a, b) => a.localeCompare(b, get_locale()));
   }, [activities, selected_event]);
 
   const filtered_activities = useMemo(() => {
@@ -100,7 +100,7 @@ function Activity_Section({ activities }: { activities: Off_TikTok_Activity_Data
   return (
     <Subsection
       icon={Activity}
-      title="Off-TikTok activity"
+      title={t("account.ads_activity_title")}
       count={activities.length}
     >
       <Filter_Bar
@@ -108,25 +108,25 @@ function Activity_Section({ activities }: { activities: Off_TikTok_Activity_Data
         on_clear_filters={clear_all_filters}
       >
         <Filter_Select
-          label="Event"
+          label={t("account.ads_table_event")}
           value={selected_event}
           on_change={set_selected_event}
           options={available_events}
-          all_label="All events"
+          all_label={t("account.ads_filter_all_events")}
           format_option={format_event_name}
         />
         <Filter_Select
-          label="Source"
+          label={t("account.ads_table_source")}
           value={selected_source}
           on_change={set_selected_source}
           options={available_sources}
-          all_label="All sources"
+          all_label={t("account.ads_filter_all_sources")}
         />
       </Filter_Bar>
 
       <Activity_Table
         activities={filtered_activities}
-        summary={has_active_filters ? `(filtered from ${format_count(activities.length)})` : undefined}
+        summary={has_active_filters ? t("shared.table_filtered_from", { total: activities.length }) : undefined}
       />
     </Subsection>
   );
@@ -136,14 +136,14 @@ function No_Data() {
   return (
     <Data_Section_Card
       value="ad-tracking"
-      title="Ads & Tracking"
+      title={t("account.ads_title")}
       icon={<Target className="h-6 w-6" />}
     >
       <Empty_State
         variant="no_items"
         icon={Target}
-        title="No ad or tracking data"
-        description="Your export has no ad interest categories and no off-TikTok activity, so there is nothing to show here."
+        title={t("account.ads_empty_title")}
+        description={t("account.ads_empty_text")}
       />
     </Data_Section_Card>
   );

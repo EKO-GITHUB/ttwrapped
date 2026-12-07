@@ -7,8 +7,8 @@ import Activity_Map from "@/components/custom/Activity_Map";
 import DeferredRender from "@/components/custom/DeferredRender";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { t } from "@/i18n/texts";
 import { type Conversation, get_conversations } from "@/lib/dashboard/conversations";
-import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section, { type Flat_Message } from "./components/Analytics_Section";
 import Chat_List from "./components/Chat_List";
@@ -22,7 +22,7 @@ export default function Direct_Message() {
     return (
       <Data_Section_Card
         value={DIRECT_MESSAGE_SECTION}
-        title="Direct Messages"
+        title={t("activity.messages_title")}
         icon={<MessageCircle className="size-6" />}
         has_error
       >
@@ -40,10 +40,10 @@ export default function Direct_Message() {
   return (
     <Data_Section_Card
       value={DIRECT_MESSAGE_SECTION}
-      title="Direct Messages"
-      description="Your chats, person by person"
+      title={t("activity.messages_title")}
+      description={t("activity.messages_description")}
       icon={<MessageCircle className="size-6" />}
-      badge={message_count > 0 ? pluralize(message_count, "message", "messages") : undefined}
+      badge={message_count > 0 ? t("activity.messages_count", { count: message_count }) : undefined}
     >
       {message_count > 0 ? (
         <Direct_Message_Content conversations={conversations} />
@@ -51,8 +51,8 @@ export default function Direct_Message() {
         <Empty_State
           variant="no_items"
           icon={MessageCircle}
-          title="No messages found"
-          description="You haven't sent or received any direct messages, or they were not included in your TikTok data export."
+          title={t("activity.messages_empty_title")}
+          description={t("activity.messages_empty_text")}
         />
       )}
     </Data_Section_Card>
@@ -95,14 +95,13 @@ function Message_Statistics({ conversations }: { conversations: Conversation[] }
       <Analytics_Section messages={messages} />
       <Subsection
         icon={CalendarDays}
-        title="Messages per day"
+        title={t("activity.messages_per_day")}
       >
         <Activity_Map
           data={messages}
           date_field="date"
-          title="Messages per day"
-          singular_label="message"
-          plural_label="messages"
+          title={t("activity.messages_per_day")}
+          describe_count={(count) => t("activity.messages_count", { count })}
         />
       </Subsection>
     </>

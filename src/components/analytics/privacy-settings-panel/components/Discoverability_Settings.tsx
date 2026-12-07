@@ -2,6 +2,7 @@
 
 import { Users } from "lucide-react";
 import { Setting_Row } from "@/components/analytics/shared/Setting_Row";
+import { t } from "@/i18n/texts";
 import { useData_store } from "@/stores/useData_store";
 import Setting_Group from "./Setting_Group";
 
@@ -9,27 +10,23 @@ export default function Discoverability_Settings() {
   const app_settings = useData_store((state) => state.app_settings)!;
   const settings = app_settings.Settings.SettingsMap;
 
-  const discovery_settings = [
-    { label: "Suggest your account to Facebook friends", value: settings["Suggest your account to Facebook friends"] },
-    { label: "Suggest your account to contacts", value: settings["Suggest your account to contacts"] },
-    {
-      label: "Suggest your account to people who open or send links to you",
-      value: settings["Suggest your account to people who open or send links to you"],
-    },
-  ];
-
   return (
     <Setting_Group
-      title="Discoverability"
+      title={t("account.settings_discoverability_title")}
       icon={Users}
     >
-      {discovery_settings.map((setting) => (
-        <Setting_Row
-          key={setting.label}
-          label={setting.label}
-          value={setting.value}
-        />
-      ))}
+      <Setting_Row
+        label={t("account.settings_suggest_to_facebook")}
+        value={settings["Suggest your account to Facebook friends"]}
+      />
+      <Setting_Row
+        label={t("account.settings_suggest_to_contacts")}
+        value={settings["Suggest your account to contacts"]}
+      />
+      <Setting_Row
+        label={t("account.settings_suggest_to_links")}
+        value={settings["Suggest your account to people who open or send links to you"]}
+      />
     </Setting_Group>
   );
 }

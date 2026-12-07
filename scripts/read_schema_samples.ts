@@ -1,6 +1,10 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { set_texts } from "@/i18n/texts";
+import page from "@/messages/en/page.json";
 import { read_zip } from "@/stores/parse_file";
+
+set_texts("en", { page });
 
 export const SCHEMA_SAMPLES_DIR = "schema_samples";
 export const schema_samples_path = path.resolve(process.cwd(), SCHEMA_SAMPLES_DIR);

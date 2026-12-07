@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { format_count } from "@/lib/format";
+import { t } from "@/i18n/texts";
 import type { Report_Issue_Link, Report_Request, Report_Would_Create } from "./report_wire_schema";
 
 /**
@@ -91,20 +91,20 @@ export function get_outcome_message(outcome: Report_Outcome): string {
     case "filed":
     case "already_known":
       return outcome.unfiled > 0
-        ? `Thanks, your report was sent, but ${format_count(outcome.unfiled)} of its lines couldn't be filed right now. They'll be filed when someone reports them again.`
-        : "Thanks, your report was sent.";
+        ? t("reports.status_sent_in_part", { count: outcome.unfiled })
+        : t("reports.status_sent");
     case "already_fixed":
-      return "This has already been fixed in a newer version of TTWrapped. Reload the page and upload your file again.";
+      return t("reports.status_already_fixed");
     case "dry_run":
-      return "Test mode: nothing was sent.";
+      return t("reports.status_dry_run");
     case "busy":
-      return "Too many reports right now. Please try again later.";
+      return t("reports.status_busy");
     case "unavailable":
-      return "Reporting is temporarily unavailable. Please try again later.";
+      return t("reports.status_unavailable");
     case "rejected":
-      return "This report couldn't be sent.";
+      return t("reports.status_rejected");
     case "network_error":
-      return "Couldn't reach the server (an ad blocker may be blocking it).";
+      return t("reports.status_network_error");
   }
 }
 

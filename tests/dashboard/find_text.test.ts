@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { get_conversations } from "@/lib/dashboard/conversations";
 import { count_searches } from "@/lib/dashboard/count_searches";
-import { find_texts, list_findable_texts, split_at_matches } from "@/lib/dashboard/find_text";
+import { find_texts, list_findable_texts, split_at_matches, to_search_text } from "@/lib/dashboard/find_text";
 import type { Direct_Message, Profile } from "@/types/App_Data_Schema";
 
 const direct_message: Direct_Message = {
@@ -119,6 +119,13 @@ describe("split_at_matches", () => {
     assert.deepEqual(split_at_matches("Moss garden", "moss"), ["", "Moss", " garden"]);
     assert.deepEqual(split_at_matches("what? (yes)", "? ("), ["what", "? (", "yes)"]);
     assert.deepEqual(split_at_matches("text", ""), ["text"]);
+  });
+
+  test("finds Turkish words with either kind of i", () => {
+    for (const query of ["istanbul", "ISTANBUL", "İSTANBUL", "ıstanbul"]) {
+      assert.ok(to_search_text("İstanbul gezisi").includes(to_search_text(query)), query);
+      assert.deepEqual(split_at_matches("İstanbul gezisi", query), ["", "İstanbul", " gezisi"]);
+    }
   });
 });
 

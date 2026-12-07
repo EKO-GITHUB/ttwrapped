@@ -1,0 +1,68 @@
+{
+  "duration_under_a_minute": "1 मिनट से कम",
+  "duration_minutes": "{minutes} मिनट",
+  "duration_hours": "{hours, plural, one {# घंटा} other {# घंटे}}",
+  "duration_hours_and_minutes": "{hours, plural, one {# घंटा} other {# घंटे}} {minutes} मिनट",
+
+  "section_error_badge": "गड़बड़ी",
+  "section_error_description": "आपकी फ़ाइल का यह हिस्सा नहीं पढ़ा जा सका",
+  "unreadable_title": "यह हिस्सा नहीं पढ़ा जा सका",
+  "unreadable_description": "आपकी फ़ाइल का “{section}” वाला हिस्सा ग़ायब है या ऐसे फ़ॉर्मैट में है, जिसे TTWrapped अभी नहीं पहचानता। आम तौर पर ऐसा तब होता है, जब TikTok अपनी फ़ाइल में कुछ बदल देता है।",
+  "unreadable_parts_label": "आपकी फ़ाइल के मुख्य हिस्से",
+  "unreadable_part_mark": "नहीं पढ़ा जा सका",
+  "unreadable_tips_link": "दिक्कतें सुलझाने के टिप्स",
+
+  "stat_period": "<label>समय:</label> {period}",
+
+  "search_placeholder": "खोजें...",
+  "search_table_label": "खोजें: {title}",
+  "filters_clear": "फ़िल्टर हटाएँ",
+
+  "table_details_header": "ज़्यादा जानकारी",
+  "table_no_results": "कुछ नहीं मिला",
+  "table_filtered_from": "(कुल {total} में से फ़िल्टर किए)",
+  "date_header": "तारीख़ और समय",
+  "date_missing": "तारीख़ नहीं है",
+  "video_header": "वीडियो",
+  "video_open": "वीडियो खोलें",
+  "video_posted": "पोस्ट हुआ: {date}",
+  "link_missing": "लिंक नहीं है",
+  "text_show_more": "और दिखाएँ",
+  "text_show_less": "कम दिखाएँ",
+
+  "list_range": "{total} में से {first}–{last}",
+  "list_range_empty": "0 नतीजे",
+  "page_first": "पहला पेज",
+  "page_previous": "पिछला पेज",
+  "page_next": "अगला पेज",
+  "page_last": "आख़िरी पेज",
+
+  "csv_save": "CSV में सेव करें",
+  "csv_save_short": "CSV",
+  "csv_save_label": "CSV में सेव करें: {list}",
+  "csv_link": "लिंक",
+  "csv_posted": "पोस्ट हुआ",
+
+  "chart_show_chart": "चार्ट",
+  "chart_show_table": "टेबल",
+  "chart_show_chart_label": "चार्ट: {title}",
+  "chart_show_table_label": "टेबल: {title}",
+  "chart_column_label": "{name}: {detail}",
+
+  "calendar_day": "{date}: {amount}",
+  "calendar_day_no_data": "{date}: डेटा नहीं है",
+  "calendar_day_close": "बंद करें",
+  "calendar_active_days": "{days, plural, one {# एक्टिव दिन} other {# एक्टिव दिन}}",
+  "calendar_busiest_day": "सबसे बिज़ी दिन: {date}, {amount}",
+  "calendar_shades_label": "रंगों का मतलब: {title}",
+  "calendar_shade_no_data": "डेटा नहीं है",
+  "calendar_shade_range": "{lowest}–{highest}",
+  "calendar_shades_note": "हर शेड में आपके करीब एक चौथाई एक्टिव दिन आते हैं।",
+
+  "setting_on": "चालू",
+  "setting_off": "बंद",
+  "setting_not_set": "सेट नहीं है",
+
+  "watch_gaps": "इन तारीख़ों के बीच की वॉच हिस्ट्री आपकी किसी फ़ाइल में नहीं है, इसलिए ये दिन नहीं गिने गए: {dates}।",
+  "watch_gaps_list": "{dates}; {more_dates}"
+}

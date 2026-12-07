@@ -1,12 +1,18 @@
 "use client";
 
+import { Globe } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { useTexts } from "@/i18n/Texts_Provider";
+import { LANGUAGES, localize_path } from "@/i18n/languages";
 import { cn, page_container } from "@/lib/utils";
 import { useData_store } from "@/stores/useData_store";
+import { useLanguage_Link } from "./useLanguage_Link";
 
 export default function Site_Nav() {
+  const { language, t } = useTexts();
+  const has_language_links = useLanguage_Link() !== null;
   const go_home = useData_store((state) => state.go_home);
   const is_demo_mode = useData_store((state) => state.is_demo_mode && state.view_state !== "upload");
 
@@ -14,7 +20,7 @@ export default function Site_Nav() {
     <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
       <div className={cn(page_container, "flex h-14 items-center gap-3")}>
         <Link
-          href="/"
+          href={localize_path(language, "/")}
           className="flex items-center gap-2"
           onClick={go_home}
         >
@@ -22,11 +28,23 @@ export default function Site_Nav() {
             src="/logo.svg"
             width={28}
             height={28}
-            alt="TTWrapped logo"
+            alt={t("page.nav_logo")}
           />
           <span className="text-lg font-semibold text-foreground/80">TTWrapped</span>
         </Link>
-        {is_demo_mode && <Badge variant="outline">Demo</Badge>}
+        {is_demo_mode && <Badge variant="outline">{t("page.nav_demo")}</Badge>}
+        {has_language_links && (
+          <a
+            href="#languages"
+            className="ms-auto inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground/80 hover:text-foreground"
+          >
+            <Globe
+              aria-hidden
+              className="size-4"
+            />
+            {LANGUAGES[language].name}
+          </a>
+        )}
       </div>
     </nav>
   );

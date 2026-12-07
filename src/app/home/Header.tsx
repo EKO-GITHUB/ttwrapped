@@ -1,9 +1,13 @@
+"use client";
+
+import { useTexts } from "@/i18n/Texts_Provider";
 import { cn } from "@/lib/utils";
 
 type Header_Props =
   { variant: "hero" } | { variant: "compact"; title: string; description?: string; className?: string };
 
 export default function Header(props: Header_Props) {
+  const { t } = useTexts();
   if (props.variant === "compact") {
     return (
       <div className={cn("grid gap-1", props.className)}>
@@ -16,11 +20,9 @@ export default function Header(props: Header_Props) {
   return (
     <div className="grid gap-2 text-center">
       <h1 className="text-4xl font-bold tracking-tight text-balance text-foreground sm:text-5xl">
-        Your TikTok, wrapped
+        {t("page.hero_title")}
       </h1>
-      <p className="text-lg text-muted-foreground">
-        A story drawn from your own TikTok data, and every detail behind it
-      </p>
+      <p className="text-lg text-muted-foreground">{t("page.hero_text")}</p>
     </div>
   );
 }

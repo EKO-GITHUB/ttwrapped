@@ -1,0 +1,59 @@
+{
+  "duration_under_a_minute": "A length of time, short: \"min\" is minutes. Stands alone or after a label.",
+  "duration_minutes": "A length of time, as short as your language can write it: \"min\" is minutes.",
+  "duration_hours": "A length of time, as short as your language can write it: \"h\" is hours. Can be a large number, \"1,400 h\".",
+  "duration_hours_and_minutes": "A length of time, as short as your language can write it: \"3 h 19 min\" is 3 hours and 19 minutes.",
+
+  "section_error_badge": "A small red mark next to the title of a dashboard section that couldn't be read.",
+  "section_error_description": "One line under the title of that section.",
+  "unreadable_description": "{section} is TikTok's own English name for a part of its file, for example Your Activity.",
+  "unreadable_parts_label": "For screen readers: names a list of TikTok's own names for the main parts of the file.",
+  "unreadable_part_mark": "Stands behind one name in that list, in red.",
+  "unreadable_tips_link": "Button that leads to the help page.",
+
+  "stat_period": "Above a group of numbers: the time they cover, such as \"Jan 2025 – Nov 2026\". Only screen readers hear what is in <label>.",
+
+  "search_placeholder": "Grey text in an empty search box.",
+  "search_table_label": "For screen readers: the name of the search box above a table. {title} is the heading of the table, such as \"Every video\".",
+  "filters_clear": "Button that turns all filters of a table off.",
+
+  "table_details_header": "For screen readers: the header of a column of buttons that open more about a row.",
+  "table_no_results": "In an empty table, when nothing matches the search.",
+  "table_filtered_from": "After \"1–10 of 32\" while a search is active. {total} is how many rows the whole table has.",
+  "date_header": "Header of a table column with the date and the time when something happened.",
+  "date_missing": "In a table cell, when TikTok's file has no date.",
+  "video_header": "Header of a table column with links to videos.",
+  "video_open": "Link to a video on TikTok.",
+  "video_posted": "Below the link to a video: the day somebody uploaded it to TikTok.",
+  "link_missing": "In a table cell, when TikTok's file has no link.",
+  "text_show_more": "Button below a long text that is cut off after two lines.",
+
+  "list_range": "Below a table: the rows that are visible and how many there are, \"11–20 of 2,997\".",
+  "csv_save": "Button that saves a table as a CSV file, which spreadsheet programs such as Excel open.",
+  "csv_save_short": "The same button on a phone, where there is little room.",
+  "csv_save_label": "The same button for screen readers. {list} is the name of the table.",
+  "csv_link": "Column header in a saved spreadsheet: the web address of a video.",
+  "csv_posted": "Column header in a saved spreadsheet: when the video was uploaded to TikTok.",
+
+  "chart_show_chart": "Button that swaps a table for a chart with the same numbers. One short word.",
+  "chart_show_table": "Button that swaps a chart for a table with the same numbers. One short word.",
+  "chart_show_chart_label": "The same button for screen readers. {title} is the title of the chart.",
+  "chart_show_table_label": "The same button for screen readers. {title} is the title of the chart.",
+  "chart_column_label": "For screen readers: one column of a chart, such as \"September 2026: 2,800 videos, 93 a day\".",
+
+  "calendar_day": "One day in a calendar that is darker on busy days. {amount} is a number with its noun: \"Sep 12, 2026: 3 comments\".",
+  "calendar_day_no_data": "One day in that calendar from before or after the time TikTok's file covers.",
+  "calendar_day_close": "For screen readers: button that closes the small box about a day.",
+  "calendar_active_days": "Below the calendar: on how many days there was something.",
+  "calendar_busiest_day": "Below the calendar. {amount} is a number with its noun: \"Busiest day: Sep 12, 2026, 35 comments\".",
+  "calendar_shades_label": "For screen readers: names the legend that says which shade of color stands for which number. {title} is the title of the calendar, such as \"Comments per day\".",
+  "calendar_shade_no_data": "In the legend: the color of days the file doesn't cover.",
+  "calendar_shade_range": "In the legend: from one number to another, \"5–12\".",
+
+  "setting_on": "Value of a setting in somebody's TikTok account: it is turned on.",
+  "setting_off": "Value of a setting in somebody's TikTok account: it is turned off.",
+  "setting_not_set": "Value of a setting or a field that was left empty.",
+
+  "watch_gaps": "Somebody opened several files from TikTok, and there are days between them that no file has. {dates} is one range of dates or more, such as \"Jun 8 – Aug 3, 2025; Jan 2 – 9, 2026\".",
+  "watch_gaps_list": "Puts the ranges of dates in that sentence next to each other. Use the sign that separates things in a list when the things have commas in them."
+}

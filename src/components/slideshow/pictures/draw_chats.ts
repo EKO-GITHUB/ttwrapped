@@ -1,14 +1,13 @@
 import { get_chat_view } from "@/stores/story/slide_copy";
-import { draw_label, ease_out, get_label_size, paint } from "./draw_helpers";
+import { draw_label, ease_out, fit_labels, follow_reading_direction, get_label_size, paint } from "./draw_helpers";
 import { PALETTE } from "./palette";
-import { Draw_Picture } from "./picture_types";
 
 const SPLIT_COLUMNS = 4;
 const SINGLE_COLUMNS = 6;
 const ROW_HEIGHT = 0.8;
 
 /** Piles of speech bubbles: to and from the person when both sent a similar amount, otherwise one for everything. */
-export const draw_chats: Draw_Picture = (ctx, { box, stats, labels, t, variant, unit }) => {
+export const draw_chats = follow_reading_direction((ctx, { box, stats, labels, t, variant, unit }) => {
   if (!stats.chats) return;
   const { videos_received, videos_sent } = stats.chats;
   const view = get_chat_view(stats.chats);
@@ -44,10 +43,13 @@ export const draw_chats: Draw_Picture = (ctx, { box, stats, labels, t, variant, 
   if (variant === "tile") return;
 
   const label_y = box.y + box.h - label_room * 0.35;
-  const [left = "", right = ""] = labels;
-  draw_label(ctx, left, middle - gap - pile_width / 2, label_y, { size: label_size, align: "center" });
-  draw_label(ctx, right, middle + gap + pile_width / 2, label_y, { size: label_size, align: "center" });
-};
+  const [received = "", sent = ""] = labels;
+  // Each label is centred under its pile, between the other label and the picture's edge.
+  const room = Math.min(pile_width + gap * 2 - label_size * 0.6, box.w - pile_width - gap * 2);
+  const size = fit_labels(ctx, labels, label_size, room);
+  draw_label(ctx, received, middle - gap - pile_width / 2, label_y, { size, align: "center" });
+  draw_label(ctx, sent, middle + gap + pile_width / 2, label_y, { size, align: "center" });
+});
 
 function get_cell_size(bubbles: number, columns: number, width: number, height: number) {
   const rows = Math.ceil(bubbles / columns);

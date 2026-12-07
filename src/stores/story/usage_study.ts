@@ -1,3 +1,4 @@
+import { t } from "@/i18n/texts";
 import { Story_Stats } from "@/stores/story/story_types";
 
 /**
@@ -12,6 +13,7 @@ export const USAGE_STUDY = {
 } as const;
 
 const MIN_DAYS_OPENED = 7;
+const SHARES = ["quarter", "half", "three_quarters"] as const;
 
 /** The quarters of the study somebody can be in, from 0 (fewest videos) to 3. */
 export type Study_Place = { lowest: number; highest: number };
@@ -32,17 +34,19 @@ export function get_study_place({ watch, period }: Story_Stats): Study_Place | n
 
 /** What the place allows to say. */
 export function describe_study_place({ lowest, highest }: Study_Place): string {
-  const people = `${USAGE_STUDY.people} people in a 2022 study`;
-  if (lowest === 1 && highest === 2) return `That's in the middle half of ${people}.`;
-  if (lowest === 1 && highest === 1) return `A quarter of ${people} had fewer, half had more.`;
-  if (lowest === 2 && highest === 2) return `Half of ${people} had fewer, a quarter had more.`;
-  const shares = ["One in four", "Half", "Three in four"];
-  return lowest > 0 ? `${shares[lowest - 1]} of ${people} had fewer.` : `${shares[2 - highest]} of ${people} had more.`;
+  const values = { people: USAGE_STUDY.people };
+  if (lowest === 1 && highest === 2) return t("story.study_middle_half", values);
+  if (lowest === 1 && highest === 1) return t("story.study_second_quarter", values);
+  if (lowest === 2 && highest === 2) return t("story.study_third_quarter", values);
+  return lowest > 0
+    ? t(`story.study_${SHARES[lowest - 1]!}_had_fewer`, values)
+    : t(`story.study_${SHARES[2 - highest]!}_had_more`, values);
 }
 
 /** The place in a few words, for a card. */
 export function get_study_fact({ lowest, highest }: Study_Place) {
-  const shares = ["1 in 4", "half", "3 in 4"];
-  if (lowest === 1 && highest === 2) return "middle half";
-  return lowest > 0 ? `more than ${shares[lowest - 1]}` : `fewer than ${shares[2 - highest]}`;
+  if (lowest === 1 && highest === 2) return t("story.card_crowd_middle_half");
+  return lowest > 0
+    ? t(`story.card_crowd_more_than_${SHARES[lowest - 1]!}`)
+    : t(`story.card_crowd_fewer_than_${SHARES[2 - highest]!}`);
 }

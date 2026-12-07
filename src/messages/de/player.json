@@ -1,0 +1,15 @@
+{
+  "title": "Dein TikTok Wrapped",
+  "slide_position": "Folie {number} von {total}.",
+  "keys": "Mit der Leertaste pausierst du, mit den Pfeiltasten blätterst du.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Diese Folie teilen",
+  "pause": "Story pausieren",
+  "resume": "Story fortsetzen",
+  "close": "Story schließen",
+  "previous_slide": "Vorherige Folie",
+  "next_slide": "Nächste Folie",
+  "search_term": "{term}, an {count, plural, one {# Tag} other {# Tagen}}",
+  "see_cards": "Meine Karten ansehen",
+  "card_animal": "{animal}: {habits}"
+}

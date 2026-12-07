@@ -3,6 +3,7 @@
 import { Loader2, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { useTexts } from "@/i18n/Texts_Provider";
 import { cn } from "@/lib/utils";
 import { useData_store } from "@/stores/useData_store";
 
@@ -16,6 +17,7 @@ const PICTURES = [
 ];
 
 export default function Demo_Button() {
+  const { t } = useTexts();
   const is_loading = useData_store((state) => state.is_loading);
   const load_demo_data = useData_store((state) => state.load_demo_data);
 
@@ -23,7 +25,7 @@ export default function Demo_Button() {
     <div className="flex flex-col items-center gap-4">
       <div className="flex w-full max-w-xs items-center gap-3">
         <div className="h-px flex-1 bg-border" />
-        <span className="text-sm text-muted-foreground">or look around first</span>
+        <span className="text-center text-sm text-muted-foreground">{t("page.demo_invitation")}</span>
         <div className="h-px flex-1 bg-border" />
       </div>
 
@@ -57,10 +59,10 @@ export default function Demo_Button() {
         className="gap-2 pointer-coarse:h-11"
       >
         {is_loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-        Show Demo
+        {t("page.demo_button")}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">A whole story and dashboard, with made-up data</p>
+      <p className="text-center text-sm text-muted-foreground">{t("page.demo_text")}</p>
     </div>
   );
 }

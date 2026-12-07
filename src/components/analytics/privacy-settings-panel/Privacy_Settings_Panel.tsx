@@ -3,6 +3,7 @@
 import { ShieldCheck } from "lucide-react";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { t } from "@/i18n/texts";
 import { useData_store } from "@/stores/useData_store";
 import Content_Filters from "./components/Content_Filters";
 import Discoverability_Settings from "./components/Discoverability_Settings";
@@ -17,7 +18,7 @@ export default function Privacy_Settings_Panel() {
     return (
       <Data_Section_Card
         value="privacy-settings"
-        title="Privacy Settings"
+        title={t("account.settings_title")}
         icon={
           <ShieldCheck
             aria-hidden
@@ -37,8 +38,8 @@ export default function Privacy_Settings_Panel() {
   return (
     <Data_Section_Card
       value="privacy-settings"
-      title="Privacy Settings"
-      description="Your TikTok privacy and account settings"
+      title={t("account.settings_title")}
+      description={t("account.settings_description")}
       icon={
         <ShieldCheck
           aria-hidden

@@ -2,7 +2,7 @@ import { CalendarDays, LogIn } from "lucide-react";
 import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
-import { pluralize } from "@/lib/format";
+import { t } from "@/i18n/texts";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Empty_Login_History from "./components/Empty_Login_History";
@@ -19,28 +19,27 @@ export default function Login_History() {
   return (
     <Data_Section_Card
       value="login-history"
-      title="Login History"
-      description="Security and device login activity"
+      title={t("account.logins_title")}
+      description={t("account.logins_description")}
       icon={
         <LogIn
           aria-hidden
           className="size-6"
         />
       }
-      badge={pluralize(login_history.length, "login", "logins")}
+      badge={t("account.logins_count", { count: login_history.length })}
     >
       <Section_Body>
         <Analytics_Section login_history={login_history} />
         <Subsection
           icon={CalendarDays}
-          title="Logins per day"
+          title={t("account.logins_per_day_title")}
         >
           <Activity_Map
             data={login_history}
             date_field="Date"
-            title="Logins per day"
-            singular_label="login"
-            plural_label="logins"
+            title={t("account.logins_per_day_title")}
+            describe_count={(count) => t("account.logins_count", { count })}
           />
         </Subsection>
         <Login_Table login_history={login_history} />

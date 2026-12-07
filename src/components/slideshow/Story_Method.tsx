@@ -1,9 +1,12 @@
 import { ReactNode } from "react";
+import { t, t_rich } from "@/i18n/texts";
 import { describe_gaps } from "@/lib/describe_gaps";
+import { format_hour } from "@/lib/format";
 import { Slide_Id } from "@/stores/slide_sources";
-import { describe_comparison } from "@/stores/story/compare_habits";
+import { DAY_STARTS_AT } from "@/stores/story/calculate_story_stats";
+import { HABIT_TOTALS } from "@/stores/story/compare_habits";
 import { format_ratio } from "@/stores/story/number_text";
-import { SCROLL_TITLES } from "@/stores/story/scroll_title";
+import { TITLE_IDS } from "@/stores/story/scroll_title";
 import { format_day } from "@/stores/story/story_text";
 import { Story_Stats } from "@/stores/story/story_types";
 import { USAGE_STUDY } from "@/stores/story/usage_study";
@@ -16,81 +19,67 @@ export function Story_Method({ stats, slide_ids }: { stats: Story_Stats; slide_i
   const { period, likes } = stats;
   const watch_gaps = useData_store((state) => state.watch_gaps);
   const has_slide = (...ids: Slide_Id[]) => ids.some((id) => slide_ids.includes(id));
-  const covered = period.source === "watch" ? "watch history covers" : "likes, saves, comments and messages cover";
 
   return (
     <details className="rounded-2xl border-3 border-black bg-white">
-      <summary className="flex min-h-12 cursor-pointer items-center rounded-2xl px-5 font-bold outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-black focus-visible:outline-solid">
-        How these numbers are made
+      <summary className="flex min-h-12 cursor-pointer items-center rounded-2xl px-5 py-2 font-bold outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-black focus-visible:outline-solid">
+        {t("cards.method_heading")}
       </summary>
       <div className="grid max-w-[65ch] gap-3 px-5 pb-5">
-        <Method title="Dates">
-          Everything counts from {format_day(period.start_day, FULL_DATE)} to {format_day(period.end_day, FULL_DATE)},
-          the time your {covered}, up to one year. TikTok stores times in UTC; you see them in your current time zone. A
-          day starts at 5 AM. Only your oldest heart and comment can be from before. The dashboard counts everything in
-          your file, so its totals can be higher.
-        </Method>
-        {watch_gaps.length > 0 && (
-          <Method title="Your files">{describe_gaps(watch_gaps)} The story is about one part without a gap.</Method>
-        )}
-        {has_slide("feed") && (
-          <Method title="Videos">
-            TikTok lists every video that came up, also the ones you skipped at once and repeats. That isn&apos;t the
-            same as videos watched.
-          </Method>
-        )}
-        {has_slide("time") && (
-          <Method title="Time">
-            Your file doesn&apos;t say how long you watched. The estimate adds up the gaps between videos, 3 minutes at
-            most for each. TikTok&apos;s own screen time can differ.
-          </Method>
-        )}
-        {has_slide("age") && (
-          <Method title="Video age">
-            A video&apos;s number contains the time it was uploaded. Nothing is looked up online.
-          </Method>
-        )}
+        <p>
+          {t_rich("cards.method_dates", {
+            strong,
+            source: period.source,
+            start: format_day(period.start_day, FULL_DATE),
+            end: format_day(period.end_day, FULL_DATE),
+            day_start: format_hour(DAY_STARTS_AT),
+          })}
+        </p>
+        {watch_gaps.length > 0 && <p>{t_rich("cards.method_files", { strong, gaps: describe_gaps(watch_gaps) })}</p>}
+        {has_slide("feed") && <p>{t_rich("cards.method_videos", { strong })}</p>}
+        {has_slide("time") && <p>{t_rich("cards.method_time", { strong })}</p>}
+        {has_slide("age") && <p>{t_rich("cards.method_age", { strong })}</p>}
         {has_slide("likes") && likes?.ratio && (
-          <Method title="Hearts">
-            “{format_ratio(likes.ratio)}” counts each video once, however often it came up, and only likes from the same
-            time.
-          </Method>
+          <p>{t_rich("cards.method_hearts", { strong, ratio: format_ratio(likes.ratio) })}</p>
         )}
         {has_slide("crowd") && (
-          <Method title="The study">
-            {USAGE_STUDY.people} people gave researchers the same file you opened here. A quarter of them had under 41
-            videos a day, half under 90, three quarters under about 170. They joined in early 2022, after a tweet or an
-            ad, and were paid, so they don&apos;t stand for everybody.{" "}
-            <a
-              href={USAGE_STUDY.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium underline underline-offset-4"
-            >
-              Read the study
-            </a>
-          </Method>
+          <p>{t_rich("cards.method_study", { strong, people: USAGE_STUDY.people, link: render_study_link })}</p>
         )}
-        <Method title="Creators and sounds">
-          TikTok&apos;s file lists the videos in your feed by number, without who made them or what they were about.
-          Looking them up would mean telling someone what came up in your feed, so TTWrapped doesn&apos;t.
-        </Method>
+        <p>{t_rich("cards.method_creators", { strong })}</p>
         {has_slide("title") && (
-          <Method title="Scroll title">
-            {describe_comparison()} Every two habits have their own title, {Object.keys(SCROLL_TITLES).length} in all,
-            and your two strongest decide which one is yours. How much you watch and when don&apos;t count.
-          </Method>
+          <p>
+            {HABIT_TOTALS.counts
+              ? t_rich("cards.method_scroll_title_compared", {
+                  strong,
+                  people: HABIT_TOTALS.people,
+                  titles: TITLE_IDS.length,
+                })
+              : t_rich("cards.method_scroll_title", {
+                  strong,
+                  phrase: t("story.koala_phrase"),
+                  titles: TITLE_IDS.length,
+                })}
+          </p>
         )}
-        <Method title="Scroll animal">It belongs to what stands out most in your file.</Method>
+        <p>{t_rich("cards.method_scroll_animal", { strong })}</p>
       </div>
     </details>
   );
 }
 
-function Method({ title, children }: { title: string; children: ReactNode }) {
+function strong(children: ReactNode) {
+  return <strong>{children}</strong>;
+}
+
+function render_study_link(children: ReactNode) {
   return (
-    <p>
-      <strong>{title}.</strong> {children}
-    </p>
+    <a
+      href={USAGE_STUDY.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-medium underline underline-offset-4"
+    >
+      {children}
+    </a>
   );
 }

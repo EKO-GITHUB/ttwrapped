@@ -1,0 +1,15 @@
+{
+  "title": "Senin TikTok Wrapped'in",
+  "slide_position": "{number}. slayt, toplam {total}.",
+  "keys": "Duraklatmak için boşluk tuşuna, ilerlemek veya geri gitmek için ok tuşlarına bas.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Bu slaytı paylaş",
+  "pause": "Slayt gösterisini duraklat",
+  "resume": "Slayt gösterisini sürdür",
+  "close": "Slayt gösterisini kapat",
+  "previous_slide": "Önceki slayt",
+  "next_slide": "Sonraki slayt",
+  "search_term": "{term}, {count, plural, one {# günde} other {# günde}}",
+  "see_cards": "Kartlarımı gör",
+  "card_animal": "{animal}: {habits}"
+}

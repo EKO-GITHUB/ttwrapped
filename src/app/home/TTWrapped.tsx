@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import {
   type ComponentType,
   type ReactElement,
+  type ReactNode,
   createElement,
   useEffect,
   useLayoutEffect,
@@ -12,11 +13,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import Error_Display from "@/app/home/error/Error_Display";
-import { Disclaimer } from "@/app/home/sections/Disclaimer";
-import { Seo_Info_Section } from "@/app/home/sections/Seo_Info_Section";
 import Demo_Button from "@/components/custom/Demo_Button";
 import File_Upload from "@/components/custom/File_Upload";
-import Friend_Bar from "@/components/custom/Friend_Bar";
 import { In_App_Browser_Hint } from "@/components/custom/In_App_Browser_Hint";
 import Request_Bar from "@/components/custom/Request_Bar";
 import Resume_Bar from "@/components/custom/Resume_Bar";
@@ -24,14 +22,14 @@ import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { useBack_Button } from "@/hooks/useBack_Button";
 import { useExport_Period } from "@/hooks/useExport_Period";
-import { load_complete, load_dashboard, load_slideshow, preload_app } from "@/lib/preload_app";
+import { useTexts } from "@/i18n/Texts_Provider";
+import { load_complete, load_dashboard, load_friend_bar, load_slideshow, preload_app } from "@/lib/preload_app";
 import { cn, page_container } from "@/lib/utils";
+import { is_connection_error } from "@/stores/load_error";
 import { read_friend_hash } from "@/stores/story/friend_numbers";
 import { useData_store } from "@/stores/useData_store";
 import Header from "./Header";
 import Instructions_Section from "./sections/Instructions_Section";
-import Open_Source_Section from "./sections/Open_Source_Section";
-import Privacy_Section from "./sections/Privacy_Section";
 
 const view_container = cn(page_container, "grid grid-cols-1 gap-4 py-8");
 
@@ -42,7 +40,13 @@ const PRIVACY_CARD = "privacy";
 
 type Card_Choice = { hash: string; value: string };
 
-export default function TTWrapped() {
+type TTWrapped_Props = {
+  /** What the server writes: cards in the accordion (privacy, open source), and the texts below it. */
+  info_cards: ReactNode;
+  about: ReactNode;
+};
+
+export default function TTWrapped({ info_cards, about }: TTWrapped_Props) {
   const error = useData_store((state) => state.error);
   const view_state = useData_store((state) => state.view_state);
   const is_loading = useData_store((state) => state.is_loading);
@@ -116,7 +120,7 @@ export default function TTWrapped() {
       <section className="grid gap-6">
         <Header variant="hero" />
         <In_App_Browser_Hint />
-        <Friend_Bar />
+        <Friend_Link />
         <Resume_Bar />
         <Request_Bar />
         <File_Upload />
@@ -133,13 +137,10 @@ export default function TTWrapped() {
           onValueChange={(value) => set_card_choice({ hash: location_hash, value })}
           className="space-y-4"
         >
-          <Privacy_Section />
-          <Open_Source_Section />
+          {info_cards}
         </Accordion>
 
-        <Seo_Info_Section />
-
-        <Disclaimer />
+        {about}
       </div>
     </div>
   );
@@ -170,6 +171,26 @@ function useView(load: () => Promise<{ default: ComponentType }>, is_shown: bool
   return view;
 }
 
+function Friend_Link() {
+  const friend = useData_store((state) => state.friend);
+  const is_link_damaged = useData_store((state) => state.is_friend_link_damaged);
+  const has_link = friend !== null || is_link_damaged;
+  const friend_bar = useView(load_friend_bar_if_online, has_link, false);
+
+  if (!has_link) return null;
+  return friend_bar ?? <div className={friend ? "h-93.5 sm:h-50.5" : "h-20.5 sm:h-14.5"} />;
+}
+
+/** The page works without it, so a failed connection isn't a reason for an error page. */
+async function load_friend_bar_if_online(): Promise<{ default: ComponentType }> {
+  try {
+    return await load_friend_bar();
+  } catch (error) {
+    if (!is_connection_error(error)) throw error;
+    return { default: () => null };
+  }
+}
+
 function Story_Placeholder() {
   return (
     <div className="h-[100dvh]">
@@ -184,6 +205,7 @@ function Finish_Placeholder() {
 
 /** Reads the period here and not in TTWrapped, because it goes through every date of the export. */
 function Dashboard_Header() {
+  const { t } = useTexts();
   const export_period = useExport_Period();
   const go_to_results = useData_store((state) => state.go_to_results);
 
@@ -193,15 +215,18 @@ function Dashboard_Header() {
         variant="ghost"
         size="sm"
         onClick={go_to_results}
-        className="-ml-2 text-muted-foreground pointer-coarse:h-11"
+        className="-ms-2 text-muted-foreground pointer-coarse:h-11"
       >
-        <ArrowLeft aria-hidden />
-        Your cards and story
+        <ArrowLeft
+          aria-hidden
+          className="rtl:-scale-x-100"
+        />
+        {t("page.dashboard_back")}
       </Button>
       <Header
         variant="compact"
-        title="Your dashboard"
-        description={export_period ? `Everything in your file, ${export_period}` : undefined}
+        title={t("page.dashboard_title")}
+        description={export_period ? t("page.dashboard_period", { period: export_period }) : undefined}
       />
     </div>
   );

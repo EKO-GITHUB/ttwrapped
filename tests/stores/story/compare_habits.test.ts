@@ -9,14 +9,8 @@ import {
   get_step,
   map_scales,
 } from "@/lib/habit_counts/scales";
-import {
-  HABIT_TOTALS,
-  describe_bars,
-  describe_comparison,
-  get_compared_score,
-  get_share_below,
-} from "@/stores/story/compare_habits";
-import { like, scroll, tell_story } from "./made_up_people";
+import { HABIT_TOTALS, get_compared_score, get_share_below } from "@/stores/story/compare_habits";
+import { like, scroll, tell_story, with_habit_counts } from "./made_up_people";
 
 const views = scroll({ days: 30, per_day: 10 });
 const tell = (likes: number) => tell_story({ views, likes: like(views, likes) }).stats;
@@ -67,12 +61,11 @@ describe("comparing habits with other people", () => {
     assert.equal(get_compared_score({ scale: "likes", end: "more" }, { ...stats, likes: null }, count_crowd()), null);
   });
 
-  test("the texts say what the bars mean", () => {
-    const totals = { people: 1234, counts: count_crowd() };
-    assert.match(describe_bars({ people: 0, counts: null }), /^Three bars stand out/);
-    assert.match(describe_bars(totals), /top quarter/);
-    assert.match(describe_comparison({ people: 0, counts: null }), /not whether others go further/);
-    assert.match(describe_comparison(totals), /1,234 people/);
+  test("the slide says what the bars mean", () => {
+    const get_note = () => tell_story({ views, likes: like(views, 60) }).copy("title").note ?? "";
+    assert.match(with_habit_counts(null, get_note), /Three bars stand out/);
+    const crowd = map_scales((id) => [...SCALES[id].edges.map(() => 100), 100]);
+    assert.match(with_habit_counts(crowd, get_note), /three bars are the top quarter/);
   });
 });
 

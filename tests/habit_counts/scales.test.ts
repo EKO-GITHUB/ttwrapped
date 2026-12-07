@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
-import { Habit_Share_Schema, SCALES, SCALE_IDS, describe_step, get_step } from "@/lib/habit_counts/scales";
+import { afterEach, describe, test } from "node:test";
+import { LANGUAGE_CODES } from "@/i18n/languages";
+import { describe_step } from "@/lib/habit_counts/describe_step";
+import { Habit_Share_Schema, SCALES, SCALE_IDS, get_step } from "@/lib/habit_counts/scales";
+import { tidy } from "../stores/story/made_up_people";
+import { use_language } from "../use_language";
+
+afterEach(() => use_language("en"));
 
 describe("the scales for habits", () => {
   test("a number becomes the range it is in", () => {
-    const tell = (id: keyof typeof SCALES, value: number) => describe_step(id, get_step(id, value));
+    const tell = (id: keyof typeof SCALES, value: number) => tidy(describe_step(id, get_step(id, value)));
     assert.equal(tell("likes", 1 / 9), "1 in 8 to 12 videos");
     assert.equal(tell("likes", 1 / 8), "1 in 5 to 8 videos");
     assert.equal(tell("likes", 0), "none");
@@ -12,6 +18,8 @@ describe("the scales for habits", () => {
     assert.equal(tell("likes", 0.9), "1 in 2 videos or more");
     assert.equal(tell("pace", 7.2), "6 to 8 seconds");
     assert.equal(tell("new_videos", 33), "30 to 40%");
+    assert.equal(tell("received", 200), "160 a week or more");
+    assert.equal(tell("searches", 2.5), "2 to 3 on a day with TikTok");
     assert.equal(tell("posts", 0), "none");
     assert.equal(tell("posts", 0.1), "less than 0.2 a month");
     assert.equal(tell("old_videos", 0), "less than 1%");
@@ -24,9 +32,12 @@ describe("the scales for habits", () => {
         edges,
         [...edges].sort((a, b) => a - b),
       );
-      const texts = [0, ...edges].map((value) => describe_step(id, get_step(id, value)));
-      assert.equal(new Set(texts).size, edges.length + 1);
-      assert.doesNotMatch(texts.join(), /NaN|undefined|Infinity/);
+      for (const language of LANGUAGE_CODES) {
+        use_language(language);
+        const texts: string[] = [0, ...edges].map((value) => describe_step(id, get_step(id, value)));
+        assert.equal(new Set(texts).size, edges.length + 1, `${language} ${id}`);
+        assert.doesNotMatch(texts.join(), /NaN|undefined|∞/);
+      }
     }
   });
 

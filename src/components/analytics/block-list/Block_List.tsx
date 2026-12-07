@@ -5,7 +5,7 @@ import { Section_Body, Subsection } from "@/components/analytics/shared/Subsecti
 import Activity_Map from "@/components/custom/Activity_Map";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
-import { pluralize } from "@/lib/format";
+import { t } from "@/i18n/texts";
 import { useData_store } from "@/stores/useData_store";
 import Analytics_Section from "./components/Analytics_Section";
 import Block_List_Table from "./components/Block_List_Table";
@@ -26,24 +26,23 @@ export default function Block_List() {
   return (
     <Data_Section_Card
       value="block-list"
-      title="Block List"
-      description="Users you've blocked and blocking activity patterns"
+      title={t("account.blocks_title")}
+      description={t("account.blocks_description")}
       icon={<UserX className="h-6 w-6" />}
-      badge={pluralize(blocked_users.length, "blocked account", "blocked accounts")}
+      badge={t("account.blocks_badge", { count: blocked_users.length })}
     >
       <Section_Body>
         <Analytics_Section blocked_users={blocked_users} />
 
         <Subsection
           icon={CalendarDays}
-          title="Blocks per day"
+          title={t("account.blocks_per_day_title")}
         >
           <Activity_Map
             data={blocked_users}
             date_field="Date"
-            title="Blocks per day"
-            singular_label="block"
-            plural_label="blocks"
+            title={t("account.blocks_per_day_title")}
+            describe_count={(count) => t("account.blocks_count", { count })}
           />
         </Subsection>
 
@@ -57,15 +56,15 @@ function No_Blocked_Users() {
   return (
     <Data_Section_Card
       value="block-list"
-      title="Block List"
-      description="Users you've blocked and blocking activity patterns"
+      title={t("account.blocks_title")}
+      description={t("account.blocks_description")}
       icon={<UserX className="h-6 w-6" />}
     >
       <Empty_State
         variant="no_items"
         icon={UserX}
-        title="No blocked users"
-        description="You haven't blocked any users, or they were not included in your TikTok data export."
+        title={t("account.blocks_empty_title")}
+        description={t("account.blocks_empty_text")}
       />
     </Data_Section_Card>
   );

@@ -1,39 +1,42 @@
 import type { Metadata } from "next";
+import { get_texts } from "@/i18n/get_texts";
+import { LANGUAGES, LANGUAGE_CODES, Language, localize_path } from "@/i18n/languages";
+import { SITE_URL } from "@/lib/site_url";
 
-export const SITE_URL = "https://ttwrapped.com";
-export const HOME_TITLE = "TTWrapped - Your TikTok Year in Review";
-export const HOME_DESCRIPTION =
-  "See your TikTok data export as an illustrated, Spotify Wrapped-style story with a scroll title for your habits and a full dashboard, all processed privately in your browser.";
+const PATHS = { home: "/", terms: "/terms", usage: "/usage" } as const;
 
-const OG_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: "TTWrapped - TikTok Analytics" };
+export type Page_Name = keyof typeof PATHS;
 
-export function page_metadata({
-  title,
-  description,
-  path,
-}: {
-  title: string;
-  description: string;
-  path: string;
-}): Metadata {
+export const PAGE_NAMES = Object.keys(PATHS) as Page_Name[];
+
+export const SITE_METADATA: Metadata = { metadataBase: new URL(SITE_URL) };
+
+export async function page_metadata(language: Language, page: Page_Name): Promise<Metadata> {
+  const { t } = await get_texts(language);
+  const title = t(`page.${page}_title`);
+  const description = t(`page.${page}_description`);
+  const image = { url: "/og-image.png", width: 1200, height: 630, alt: t("page.preview_image") };
+  const url = localize_path(language, PATHS[page]);
+
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: url, languages: list_translations(page) },
     openGraph: {
       title,
       description,
-      url: path,
+      url,
       siteName: "TTWrapped",
       type: "website",
-      locale: "en_US",
-      images: [OG_IMAGE],
+      locale: new Intl.Locale(LANGUAGES[language].locale).baseName.replace("-", "_"),
+      images: [image],
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [OG_IMAGE.url],
-    },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
+}
+
+/** The address of a page in every language, for search engines. "x-default" is for visitors of any other language. */
+export function list_translations(page: Page_Name, site = ""): Record<string, string> {
+  const addresses = LANGUAGE_CODES.map((language) => [language, `${site}${localize_path(language, PATHS[page])}`]);
+  return { ...Object.fromEntries(addresses), "x-default": `${site}${PATHS[page]}` };
 }

@@ -4,6 +4,7 @@ import { User } from "lucide-react";
 import { Section_Body } from "@/components/analytics/shared/Subsection_Heading";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
+import { t } from "@/i18n/texts";
 import { useData_store } from "@/stores/useData_store";
 import AI_Profile from "./components/AI_Profile";
 import Connected_Accounts from "./components/Connected_Accounts";
@@ -18,7 +19,7 @@ export default function Profile_Overview() {
     return (
       <Data_Section_Card
         value="profile"
-        title="Profile"
+        title={t("account.profile_title")}
         icon={<User className="h-6 w-6" />}
         has_error
       >
@@ -33,8 +34,8 @@ export default function Profile_Overview() {
   return (
     <Data_Section_Card
       value="profile"
-      title="Profile"
-      description="Your TikTok profile information"
+      title={t("account.profile_title")}
+      description={t("account.profile_description")}
       icon={<User className="h-6 w-6" />}
     >
       <Section_Body>

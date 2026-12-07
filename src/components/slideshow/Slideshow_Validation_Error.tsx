@@ -1,6 +1,7 @@
 import { Story_Button } from "@/components/slideshow/Story_Button";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
-import { pluralize } from "@/lib/format";
+import { Text_Key } from "@/i18n/messages";
+import { t } from "@/i18n/texts";
 import { Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
 
@@ -26,41 +27,35 @@ export function Slideshow_Validation_Error({ stats, affected_areas, empty_areas 
     >
       <div className="grid w-full max-w-lg justify-items-start gap-5">
         <h1 className="text-4xl leading-none font-black text-balance font-stretch-condensed sm:text-5xl">
-          {is_too_small ? "There isn't enough in this file for a story" : "This file can't be turned into a story"}
+          {is_too_small ? t("cards.no_story_heading_too_small") : t("cards.no_story_heading")}
         </h1>
 
         {is_too_small ? (
           <>
-            <Area_List
-              title="Here is what it has:"
-              areas={counts}
+            <Item_List
+              title={t("cards.no_story_counts")}
+              items={counts}
             />
-            <p>If you expected more, request a new file from TikTok.</p>
+            <p>{t("cards.no_story_request_again")}</p>
           </>
         ) : (
           <>
             {has_unreadable && (
               <>
-                <Area_List
-                  title="Missing or in an unexpected format:"
-                  areas={affected_areas}
+                <Item_List
+                  title={t("cards.no_story_unreadable")}
+                  items={affected_areas.map(to_item)}
                 />
-                <p>
-                  This usually means TikTok changed its export format, or the file was modified or is not a TikTok data
-                  export.
-                </p>
+                <p>{t("cards.no_story_unreadable_text")}</p>
               </>
             )}
             {empty_areas.length > 0 && (
               <>
-                <Area_List
-                  title="Empty in your export:"
-                  areas={empty_areas}
+                <Item_List
+                  title={t("cards.no_story_empty")}
+                  items={empty_areas.map(to_item)}
                 />
-                <p>
-                  TikTok leaves a part empty when it has nothing to export for it. If you expected data there, request a
-                  new export from TikTok.
-                </p>
+                <p>{t("cards.no_story_empty_text")}</p>
               </>
             )}
           </>
@@ -70,25 +65,27 @@ export function Slideshow_Validation_Error({ stats, affected_areas, empty_areas 
           variant="ink"
           onClick={go_to_dashboard}
         >
-          Open the dashboard
+          {t("cards.open_dashboard")}
         </Story_Button>
-        <p className="text-sm">The dashboard still shows every part of your export that could be read.</p>
+        <p className="text-sm">{t("cards.no_story_dashboard")}</p>
       </div>
     </div>
   );
 }
 
-function Area_List({ title, areas }: { title: string; areas: string[] }) {
+type Item = { id: string; text: string };
+
+function Item_List({ title, items }: { title: string; items: Item[] }) {
   return (
     <div className="grid w-full gap-2">
       <p className="font-medium">{title}</p>
       <ul className="flex flex-wrap gap-2">
-        {areas.map((area) => (
+        {items.map(({ id, text }) => (
           <li
-            key={area}
+            key={id}
             className="rounded-full border-2 border-black bg-white px-3 py-1 font-semibold"
           >
-            {area}
+            <bdi>{text}</bdi>
           </li>
         ))}
       </ul>
@@ -96,15 +93,19 @@ function Area_List({ title, areas }: { title: string; areas: string[] }) {
   );
 }
 
-function get_counts({ watch, likes, comments, searches, chats, saves, posts }: Story_Stats) {
-  const counts: [number | null | undefined, string, string][] = [
-    [watch?.count, "video", "videos"],
-    [likes?.count, "like", "likes"],
-    [comments?.count, "comment", "comments"],
-    [searches?.count, "search", "searches"],
-    [chats?.messages, "message", "messages"],
-    [saves, "saved video", "saved videos"],
-    [posts, "post", "posts"],
+function to_item(area: string): Item {
+  return { id: area, text: area };
+}
+
+function get_counts({ watch, likes, comments, searches, chats, saves, posts }: Story_Stats): Item[] {
+  const counts: [Text_Key, number | null | undefined][] = [
+    ["cards.no_story_count_videos", watch?.count],
+    ["cards.no_story_count_likes", likes?.count],
+    ["cards.no_story_count_comments", comments?.count],
+    ["cards.no_story_count_searches", searches?.count],
+    ["cards.no_story_count_messages", chats?.messages],
+    ["cards.no_story_count_saves", saves],
+    ["cards.no_story_count_posts", posts],
   ];
-  return counts.flatMap(([count, one, many]) => (count ? [pluralize(count, one, many)] : []));
+  return counts.flatMap(([key, count]) => (count ? [{ id: key, text: t(key, { count }) }] : []));
 }

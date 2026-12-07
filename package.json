@@ -11,7 +11,7 @@
     "schema:check": "tsx scripts/check_schema.ts",
     "schema:generate": "tsx scripts/generate_schema.ts",
     "habits:update": "tsx --tsconfig tests/tsconfig.json scripts/update_habit_totals.ts",
-    "test": "tsx --tsconfig tests/tsconfig.json --test \"tests/**/*.test.ts\""
+    "test": "tsx --tsconfig tests/tsconfig.json --import ./tests/start_in_english.ts --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",

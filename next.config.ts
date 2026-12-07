@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
     ],
   },
   reactCompiler: true,
+  experimental: {
+    /** There is a root layout for English and one for the other languages, so a 404 page needs its own document. */
+    globalNotFound: true,
+  },
   /** Lets the browser keep the images the app shows, so it still has them without a connection (see preload_app.ts). */
   headers: async () =>
     ["/logo.svg", "/animals/:path*"].map((source) => ({

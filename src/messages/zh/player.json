@@ -1,0 +1,15 @@
+{
+  "title": "你的 TikTok Wrapped",
+  "slide_position": "第 {number} 页，共 {total} 页。",
+  "keys": "按空格键暂停，按方向键翻页。",
+  "question": "{kicker}。{question}",
+  "share_slide": "分享这一页",
+  "pause": "暂停播放",
+  "resume": "继续播放",
+  "close": "关闭故事",
+  "previous_slide": "上一页",
+  "next_slide": "下一页",
+  "search_term": "{term}，搜过 {count, plural, other {# 天}}",
+  "see_cards": "看看我的卡片",
+  "card_animal": "{animal}：{habits}"
+}

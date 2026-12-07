@@ -2,6 +2,8 @@ import { AlertCircle, FileWarning, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { localize_path } from "@/i18n/languages";
+import { get_language, t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import { type TikTok_Data, TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 
@@ -24,8 +26,8 @@ export default function Empty_State(props: Empty_State_Props) {
     return (
       <Empty_State_Frame
         icon={FileWarning}
-        title="This section couldn't be read"
-        description={`The "${props.section}" part of your export is missing or in a format TTWrapped doesn't recognize yet, usually because TikTok changed its export.`}
+        title={t("shared.unreadable_title")}
+        description={t("shared.unreadable_description", { section: props.section })}
         action={props.action ?? <Troubleshooting_Link />}
         className={props.className}
       >
@@ -76,21 +78,24 @@ function Empty_State_Frame({
 
 function Export_Section_List({ failing_section }: { failing_section: Export_Section }) {
   return (
-    <div className="mt-4 w-fit max-w-full text-start font-mono text-xs">
+    <div
+      dir="ltr"
+      className="mt-4 w-fit max-w-full text-start font-mono text-xs"
+    >
       <p
         aria-hidden
         className="text-muted-foreground"
       >
         {"{"}
       </p>
-      <ul aria-label="Top-level parts of your export">
+      <ul aria-label={t("shared.unreadable_parts_label")}>
         {EXPORT_SECTIONS.map((section) => {
           const is_failing = section === failing_section;
           return (
             <li
               key={section}
               className={cn(
-                "flex flex-wrap items-center gap-x-2 pl-4",
+                "flex flex-wrap items-center gap-x-2 ps-4",
                 is_failing ? "font-semibold text-destructive" : "text-muted-foreground",
               )}
             >
@@ -101,7 +106,7 @@ function Export_Section_List({ failing_section }: { failing_section: Export_Sect
                     aria-hidden
                     className="size-3.5 shrink-0"
                   />
-                  could not be read
+                  {t("shared.unreadable_part_mark")}
                 </span>
               )}
             </li>
@@ -125,7 +130,7 @@ function Troubleshooting_Link() {
       variant="outline"
       size="sm"
     >
-      <Link href="/usage#troubleshooting">Troubleshooting tips</Link>
+      <Link href={localize_path(get_language(), "/usage#troubleshooting")}>{t("shared.unreadable_tips_link")}</Link>
     </Button>
   );
 }

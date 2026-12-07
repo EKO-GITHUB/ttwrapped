@@ -3,7 +3,8 @@
 import { Video } from "lucide-react";
 import Data_Table from "@/components/analytics/shared/Data_Table";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
-import { format_count, format_date_time } from "@/lib/format";
+import { t, t_rich } from "@/i18n/texts";
+import { format_date_time } from "@/lib/format";
 import type { Live_Stream } from "@/types/App_Data_Schema";
 import { live_streams_csv_columns, live_streams_table_columns } from "./Live_Streams_Table_Columns";
 
@@ -11,18 +12,18 @@ export default function Live_Streams_Table({ live_streams }: { live_streams: Liv
   return (
     <Subsection
       icon={Video}
-      title="LIVE streams watched"
+      title={t("account.live_table_title")}
       count={live_streams.length}
     >
       <Data_Table
         columns={live_streams_table_columns}
         rows={live_streams}
-        caption="LIVE streams watched"
+        caption={t("account.live_table_title")}
         initial_sort={{ id: "watch_time", direction: "desc" }}
         csv={{ file_name: "tiktok_live_streams", columns: live_streams_csv_columns }}
         row_details={{
           has_details: (stream) => stream.Comments.length > 0,
-          label: (stream) => `Comments on the stream watched ${format_date_time(stream.WatchTime)}`,
+          label: (stream) => t("account.live_show_comments", { date: format_date_time(stream.WatchTime) }),
           render: (stream) => <Stream_Comments comments={stream.Comments} />,
         }}
       />
@@ -34,8 +35,10 @@ function Stream_Comments({ comments }: { comments: Live_Stream["Comments"] }) {
   return (
     <div className="space-y-2">
       <h4 className="text-sm font-semibold text-foreground">
-        Comments{" "}
-        <span className="font-normal text-muted-foreground tabular-nums">({format_count(comments.length)})</span>
+        {t_rich("account.live_comments_title", {
+          count: comments.length,
+          quiet: (children) => <span className="font-normal text-muted-foreground tabular-nums">{children}</span>,
+        })}
       </h4>
       <div className="space-y-3">
         {comments.map((comment, index) => {
@@ -48,9 +51,7 @@ function Stream_Comments({ comments }: { comments: Live_Stream["Comments"] }) {
                 key={index}
                 className="rounded-lg bg-warning-subtle p-3"
               >
-                <div className="text-sm text-warning-subtle-foreground italic">
-                  Comment / Live View deleted. TikTok preserves this entry as a placeholder in your data export
-                </div>
+                <div className="text-sm text-warning-subtle-foreground italic">{t("account.live_comment_deleted")}</div>
               </div>
             );
           }
@@ -63,7 +64,9 @@ function Stream_Comments({ comments }: { comments: Live_Stream["Comments"] }) {
               <div className="mb-1 text-xs text-muted-foreground tabular-nums">
                 {format_date_time(comment.CommentTime)}
               </div>
-              <div className="text-sm break-words text-foreground">{comment.CommentContent}</div>
+              <div className="text-sm break-words text-foreground">
+                <bdi>{comment.CommentContent}</bdi>
+              </div>
             </div>
           );
         })}

@@ -8,7 +8,7 @@ TTWrapped is a Next.js 16 application that allows users to upload and analyze th
 files). The app provides a "Spotify Wrapped"-style story with pictures drawn from the user's own numbers, followed by a
 comprehensive analytics dashboard. All parsing and analysis of the export happens client-side for privacy. The app
 adds two server routes, both opt-in: `/api/schema-report` for format reports and `/api/habit-counts` for how far people go
-with each habit (see Data Privacy).
+with each habit (see Data Privacy). The site is in 20 languages (see Languages).
 
 ## Development Commands
 
@@ -81,8 +81,9 @@ pnpm schema:generate               # infer one merged Zod schema from all export
 pnpm test
 ```
 
-- Runs `tsx --tsconfig tests/tsconfig.json --test "tests/**/*.test.ts"`: Node's built-in test runner (`node:test`,
-  `node:assert/strict`) through tsx, with no test framework dependency.
+- Runs Node's built-in test runner (`node:test`, `node:assert/strict`) through tsx, with no test framework dependency.
+- Tests start with the English texts (`tests/start_in_english.ts`). `use_language` changes the language; change it back
+  afterwards.
 - Tests (`*.test.ts`) live in `tests/`, one folder per area. `tests/tsconfig.json` maps `@/*` to `src/*` and
   `server-only` to `tests/server_only_stub.ts`, so server modules can be imported outside Next.
 - `tests/formats/` has a made-up export for every known TikTok format (see Data Validation), TXT ones in
@@ -135,6 +136,47 @@ keeps the file, where `Resume_Bar` leads back to the results.
 
 `src/lib/file_request.ts` remembers in `localStorage` for two weeks that somebody went to TikTok's download page, so
 `Request_Bar` can ask on a later visit whether the file is ready. It is the only thing the app stores.
+
+### Languages
+
+**Location**: `src/messages/<language>/*.json` (texts), `src/i18n/` (code and `notes/` for translators)
+
+English is at `/`, the other 19 languages of `src/i18n/languages.ts` at `/de`, `/de/terms` and so on. Nobody is sent to
+another language: `Language_Bar` offers the one of the browser. `src/app/(english)/` and `src/app/[language]/` only pass the
+language on to the same components in `src/components/pages/`. Links inside the site go through `localize_path`.
+
+No text that visitors see is in the code, except on `global-error.tsx` and `global-not-found.tsx`, the lines of a format report
+and everything only developers see. How to get one depends on where the code runs:
+
+- `t` and `t_rich` from `src/i18n/texts.ts`: whatever only runs in the browser (store, story, pictures, dashboard). The texts
+  of the results are loaded with the first view that needs them, so don't call `t` outside a function in a module the first
+  page loads. The slides are chosen before that: what decides whether a slide exists must not use `t`
+- `useTexts()`: client components the server renders too. They only have `page.json`, which is sent with every page, so keep it
+  small
+- `await get_texts(language)`: server components and metadata, with `page.json` and `long.json`
+
+To add or change a text:
+
+1. Put it into `src/messages/en/<file>.json` (`src/i18n/messages.ts` says what each file is for), and a note into
+   `src/i18n/notes/<file>.json` when the text alone doesn't say where it stands, what its values look like or how long it can be
+2. Put it into the other 19 languages, at the same place in the file. A change of meaning in English needs one in all of them
+3. Run the tests: they compare keys, values and plural forms, and find texts nothing uses
+
+A message is a whole sentence or label. Never join sentences from pieces or add an "s": other languages have another order and
+other plurals. `src/i18n/format_message.ts` knows `{name}`, `{count, plural, one {# video} other {# videos}}`,
+`{kind, select, a {...} other {...}}` and `<link>text</link>`. Numbers are formatted by the message; dates, times, lists and
+percentages by `src/lib/format.ts`. Don't use `Intl` for them elsewhere: Chrome doesn't know Hausa (`hausa_dates.ts`), and some
+of its French, Marathi and Telugu dates are wrong (`fix_date`).
+
+Arabic and Urdu run from right to left. Use `ms-`, `pe-`, `start-` and `text-start` instead of left and right, `rtl:` for icons
+that point somewhere, `follow_reading_direction` for pictures that are read from one side to the other, and
+`follow_page_direction` for two values in a row ("47% / 53%").
+
+To add a language, add it to `LANGUAGES`, give it a font in `src/lib/fonts.ts` if TikTok Sans lacks its letters, and write its ten
+files.
+
+The fonts for Chinese and Japanese (`src/fonts/`) only have the letters of our own messages. Run `scripts/subset_fonts.py` when
+those change.
 
 ### State Management (Zustand)
 
@@ -231,8 +273,8 @@ The pieces, in the order data goes through them:
 2. `generate_slides.ts`: which slides there is enough data for. `slide_sources.ts` says which subsections each slide
    reads; it must not import components because the report server uses it too. Without a slide between the cover and the
    animal, `Slideshow_Validation_Error` is shown instead
-3. `slide_copy.ts`: everything a slide says, as data. The slide, its picture, its time on screen, screen readers and the
-   tests use the same strings
+3. `slide_copy.ts`: everything a slide says, as data, from the messages in `story.json`. The slide, its picture, its time on
+   screen, screen readers and the tests use the same strings
 4. `slide_registry.ts`: colors, layout and the `draw_*` function of each slide (`pictures/`)
 
 To add a slide, add it to `slide_sources.ts`; TypeScript then asks for the other three.
@@ -264,7 +306,8 @@ unless they choose that.
 
 **Scroll title** (`scroll_title.ts`): the same scores as bars from 1 to 5, and a title for the two strongest habits, like
 "Secret Admirer" for lots of hearts and few comments. Every two habits that can go together have one, 73 in all, so a new
-habit needs a title with each of the others (a test checks this). When and how much somebody watches never counts.
+habit needs a title with each of the others (a test checks this). Other languages can have other titles, but no title twice.
+When and how much somebody watches never counts.
 The limits are fixed until there are counts to compare with (see Comparing Habits).
 
 **Pictures** (`pictures/draw_*.ts`): plain canvas functions. `t` goes from 0 to 1 once; after that nothing is drawn until
@@ -276,7 +319,8 @@ something changes. The same function draws the slide, the tile in the finish vie
 
 - Each slide lasts by its words (`count_words`). It stops while paused, while the tab is hidden, while a dialog is open
   at a question and on the last slide
-- Pointer: left third (previous), center (pause), right third (next), press and hold (stops until released). Keyboard: Left/Right arrows, Space, Escape
+- Pointer: left third (previous), center (pause), right third (next), press and hold (stops until released). Keyboard:
+  Left/Right arrows, Space, Escape. In Arabic and Urdu, the left third and the left arrow are next, the right ones previous
 - The story is a modal `role="dialog"`: it takes focus on open, keeps Tab inside, and reads each slide's `read_aloud`
   through an `aria-live` region. Dialogs without a trigger need `useReturn_Focus`
 - On screens at least 768 px wide and 640 px tall (the `story-frame` variant) the story is a centered 9:16 frame. A phone
@@ -338,11 +382,12 @@ TanStack Table's `useReactTable` made the React Compiler skip every component th
 
 ### SEO and Metadata
 
-- Each page exports `metadata = page_metadata({ title, description, path })` (`src/lib/page_metadata.ts`), which sets
-  the canonical URL, Open Graph and Twitter tags. `layout.tsx` sets `metadataBase` (`https://ttwrapped.com`)
-- Add new public pages to `src/app/sitemap.ts`; `robots.ts` keeps `/api/` out of crawlers
+- Each page exports `generateMetadata` with `page_metadata(language, page)` (`src/lib/page_metadata.ts`), which sets the
+  canonical URL, the addresses in other languages, Open Graph and Twitter tags
+- Add new public pages to `PATHS` there, with `<page>_title` and `<page>_description` in `page.json`. The sitemap follows;
+  `robots.ts` keeps `/api/` out of crawlers
 
-### Translated Pages
+### Pages Translated by the Browser
 
 Browsers that translate a page replace its text nodes, which makes React throw when it removes or adds nodes next to them.
 `src/instrumentation-client.ts` calls `survive_translation` (`src/lib/survive_translation.ts`) before React starts.
@@ -353,16 +398,18 @@ Browsers that translate a page replace its text nodes, which makes React throw w
 idle, unless the browser asks to save data, so upload, story, image export and dashboard work when the connection drops.
 
 - Add a new `import()` to its `PARTS` (a test checks this), and new story images to `src/lib/story_images.ts` and to the
-  Cache-Control headers in `next.config.ts`
+  Cache-Control headers in `next.config.ts`. Left out on purpose: the demo, which is large, and `Friend_Bar`, which is only
+  needed at once or never
 - Code that can't be loaded throws a `ChunkLoadError`. Check for it with `is_connection_error` and blame the connection,
   not the file
 - `TTWrapped.tsx` loads its views with `useView` instead of `next/dynamic`, which never tries again after a failure
 
 ### Error Pages
 
-- `src/app/error.tsx`: errors inside a page. "Try again" re-renders; "Start over" also resets the store
-- `src/app/global-error.tsx`: errors in the root layout; must render its own `<html>` and `<body>`
-- `src/app/not-found.tsx`: 404
+- `src/components/pages/Error_Page.tsx` (in an `error.tsx` for English and one for the other languages): errors inside a page.
+  "Try again" re-renders; "Start over" also resets the store
+- `src/app/global-error.tsx`: errors in a root layout; must render its own `<html>` and `<body>`
+- `src/app/global-not-found.tsx`: 404, also with its own document, because there are two root layouts
 
 ### Schema Drift Reports (`/api/schema-report`)
 
@@ -432,11 +479,11 @@ Environment variables (values belong in Vercel or an untracked `.env.local`, nev
 Opt-in "Do others go further?" in the finish view. It collects what is needed to say how far somebody goes compared with
 others, without collecting anybody's numbers.
 
-- **Scales** (`src/lib/habit_counts/scales.ts`): ten, with fixed steps. People share the step they are on, never the
-  number. "None" is a step of its own (`ANY`), because the people without any would blur the comparison of those who do
-  something rarely. The edges of a scale never change (a test checks this); one with other edges gets another name and
-  starts at 0, and the rest counts on. Send nothing else: a username, a date, an ID or the scroll title would let
-  somebody's steps be put together again
+- **Scales** (`src/lib/habit_counts/scales.ts`, in words in `describe_step.ts`): ten, with fixed steps. People share the
+  step they are on, never the number. "None" is a step of its own (`ANY`), because the people without any would blur the
+  comparison of those who do something rarely. The edges of a scale never change (a test checks this); one with other
+  edges gets another name and starts at 0, and the rest counts on. Send nothing else: a username, a date, an ID or the
+  scroll title would let somebody's steps be put together again
 - **When TikTok changes its file**: a wrong count can't be taken back, so `get_habit_steps` (`habit_steps.ts`) is
   stricter than the story. It leaves a habit out when its list was only read in part, has a date in a form that isn't
   known, stops long before or starts long after the watch history, or (videos from friends) when chats should have
@@ -500,6 +547,7 @@ example right after a length check). Data from the export or from HTTP input alw
 
 - **custom/**: Generic reusable components (File_Upload, Empty_State)
 - **layout/**: Layout primitives (Data_Section_Card, Footer)
+- **pages/**: What the routes of every language show
 - **analytics/**: Dashboard sections, one folder per data section; shared table pieces in `analytics/shared/`
 - **slideshow/**: The story, its pictures and the finish view
 - **ui/**: shadcn/ui component wrappers
@@ -557,8 +605,8 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
   `next/image` without `unoptimized`: the optimizer would fetch and cache it. The privacy copy promises this
 - Never call `@vercel/analytics` `track()` with anything derived from the export, a format report or habits: the privacy copy
   promises analytics is never connected to TikTok data
-- Privacy claims live in `Privacy_Section.tsx`, `Seo_Info_Section.tsx`, `terms/page.tsx`,
-  `usage/page.tsx` and `README.md`; keep them in sync when data flows change
+- Privacy claims live in `long.json` (`privacy_*`, `terms_*`, `usage_*`, `about_*`), `page.json`, the dialogs' texts in
+  `reports.json` and `cards.json` (`share_habits_*`), and `README.md`. When data flows change, change them in every language
 - Pictures to share are made in the browser and contain no search terms, other people's names or text the person wrote,
   apart from the emoji they use most. Their own username is on a card only when they switch it on
 - Addresses from the export go through `Export_Image` and `get_web_address`, which only let http(s) ones through
@@ -570,6 +618,7 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 - **Names and places TikTok has used**: `src/stores/constants.ts`
 - **Reading files**: `src/stores/parse_file.ts`, `parse_txt_export.ts` and `load_error.ts` (messages)
 - **State management**: `src/stores/useData_store.ts`
+- **Texts**: `src/messages/en/` and `src/i18n/notes/`; languages in `src/i18n/languages.ts`
 - **Story**: `src/stores/story/` (numbers, words, characters), `src/components/slideshow/Story_Slideshow.tsx` (controller)
   and `slide_registry.ts`
 - **Dashboard tables and charts**: `src/components/analytics/shared/Data_Table.tsx` and `Column_Chart.tsx`

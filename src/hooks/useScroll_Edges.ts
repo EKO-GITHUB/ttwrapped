@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { is_rtl } from "@/i18n/texts";
 
 type Scroll_Edges = { can_scroll_start: boolean; can_scroll_end: boolean };
 
@@ -20,10 +21,9 @@ export function useScroll_Edges({ start_at_end = false }: { start_at_end?: boole
 
       const update = () => {
         const max_scroll = element.scrollWidth - element.clientWidth;
-        const next = {
-          can_scroll_start: element.scrollLeft > 1,
-          can_scroll_end: element.scrollLeft < max_scroll - 1,
-        };
+        // From right to left, `scrollLeft` counts down from 0.
+        const scrolled = Math.abs(element.scrollLeft);
+        const next = { can_scroll_start: scrolled > 1, can_scroll_end: scrolled < max_scroll - 1 };
         set_edges((previous) =>
           previous.can_scroll_start === next.can_scroll_start && previous.can_scroll_end === next.can_scroll_end
             ? previous
@@ -31,7 +31,7 @@ export function useScroll_Edges({ start_at_end = false }: { start_at_end?: boole
         );
       };
 
-      if (start_at_end) element.scrollLeft = element.scrollWidth;
+      if (start_at_end) element.scrollLeft = is_rtl() ? -element.scrollWidth : element.scrollWidth;
 
       const observer = new ResizeObserver(update);
       observer.observe(element);

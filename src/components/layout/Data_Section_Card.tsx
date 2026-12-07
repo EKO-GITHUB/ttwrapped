@@ -4,13 +4,15 @@ import { AlertTriangle } from "lucide-react";
 import React from "react";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/i18n/texts";
 import { format_count } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /**
  * A collapsible section card, used for the dashboard sections and the home page info sections. The title is the
  * section's h2; `badge` is the number of records the section lists (a number, or a phrase such as "2,997 messages"),
- * and `has_error` marks a section of the export that could not be read. `id` makes the card a link target.
+ * and `has_error` marks a section of the export that could not be read. `id` makes the card a link target. The server
+ * renders the home page's cards, so only those with results may use `t`, through `badge` and `has_error`.
  */
 export default function Data_Section_Card({
   title,
@@ -31,7 +33,7 @@ export default function Data_Section_Card({
   badge?: number | string;
   has_error?: boolean;
 }) {
-  const shown_description = has_error ? "Couldn't read this section of your export" : description;
+  const shown_description = has_error ? t("shared.section_error_description") : description;
 
   return (
     <AccordionItem
@@ -55,13 +57,14 @@ export default function Data_Section_Card({
               {has_error ? (
                 <Badge variant="destructive">
                   <AlertTriangle />
-                  Error
+                  {t("shared.section_error_badge")}
                 </Badge>
               ) : (
                 badge !== undefined && (
                   <Badge
                     variant="secondary"
                     shape="count"
+                    className="shrink whitespace-normal"
                   >
                     {typeof badge === "number" ? format_count(badge) : badge}
                   </Badge>

@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import Data_Table from "@/components/analytics/shared/Data_Table";
 import Filter_Bar, { Filter_Select } from "@/components/analytics/shared/Filter_Bar";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
-import { format_count } from "@/lib/format";
+import { get_locale, t } from "@/i18n/texts";
 import { Login_History_Item } from "@/types/App_Data_Schema";
 import { login_history_csv_columns, login_history_table_columns } from "./table-columns";
 
@@ -38,7 +38,7 @@ export default function Login_Table({ login_history }: { login_history: Login_Hi
   return (
     <Subsection
       icon={History}
-      title="Login events"
+      title={t("account.logins_table_title")}
       count={login_history.length}
     >
       <Filter_Bar
@@ -46,27 +46,27 @@ export default function Login_Table({ login_history }: { login_history: Login_Hi
         on_clear_filters={clear_all_filters}
       >
         <Filter_Select
-          label="Device"
+          label={t("account.logins_table_device")}
           value={selected_device}
           on_change={set_selected_device}
           options={available_devices}
-          all_label="All devices"
+          all_label={t("account.logins_filter_all_devices")}
         />
         <Filter_Select
-          label="Network"
+          label={t("account.logins_table_network")}
           value={selected_network}
           on_change={set_selected_network}
           options={available_networks}
-          all_label="All networks"
+          all_label={t("account.logins_filter_all_networks")}
         />
       </Filter_Bar>
 
       <Data_Table
         columns={login_history_table_columns}
         rows={filtered_logins}
-        caption="Login events"
+        caption={t("account.logins_table_title")}
         initial_sort={{ id: "date", direction: "desc" }}
-        summary={has_active_filters ? `(filtered from ${format_count(login_history.length)})` : undefined}
+        summary={has_active_filters ? t("shared.table_filtered_from", { total: login_history.length }) : undefined}
         sticky_first_column
         csv={{ file_name: "tiktok_logins", columns: login_history_csv_columns }}
       />
@@ -85,7 +85,7 @@ function calculate_available_devices(login_history: Login_History_Item[], select
       .map((login) => `${login.DeviceModel} (${login.DeviceSystem})`)
       .filter((device) => device && device.trim() !== " ()" && device.trim() !== ""),
   );
-  return Array.from(devices).sort();
+  return Array.from(devices).sort((a, b) => a.localeCompare(b, get_locale()));
 }
 
 function calculate_available_networks(login_history: Login_History_Item[], selected_device: string) {
@@ -97,7 +97,7 @@ function calculate_available_networks(login_history: Login_History_Item[], selec
   const networks = new Set(
     filtered_logins.map((login) => login.NetworkType).filter((network) => network && network.trim() !== ""),
   );
-  return Array.from(networks).sort();
+  return Array.from(networks).sort((a, b) => a.localeCompare(b, get_locale()));
 }
 
 function apply_filters(login_history: Login_History_Item[], selected_device: string, selected_network: string) {

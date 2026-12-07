@@ -9,6 +9,11 @@ export function to_day(date: Date): number {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
 }
 
+/** "2026-09-12" */
+export function day_to_iso(day: number): string {
+  return new Date(day * DAY_MS).toISOString().slice(0, 10);
+}
+
 /** The date of a numbered day, as its midnight in the visitor's time zone. */
 export function day_to_date(day: number): Date {
   const utc = new Date(day * DAY_MS);

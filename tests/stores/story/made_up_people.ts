@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import type { create_random } from "@/demo_data_generator/create_random";
 import { format_timestamp } from "@/demo_data_generator/format_timestamp";
+import { Habit_Counts, MIN_PEOPLE } from "@/lib/habit_counts/scales";
 import { generate_slides } from "@/stores/generate_slides";
 import { Slide_Id } from "@/stores/slide_sources";
 import { calculate_story_stats } from "@/stores/story/calculate_story_stats";
@@ -12,6 +14,7 @@ import {
   get_image_footer,
 } from "@/stores/story/card_facts";
 import { Character_Id, get_character_copy, get_characters } from "@/stores/story/characters";
+import { HABIT_TOTALS } from "@/stores/story/compare_habits";
 import { round_minutes } from "@/stores/story/number_text";
 import { get_scroll_title } from "@/stores/story/scroll_title";
 import { get_private_texts, get_slide_copy } from "@/stores/story/slide_copy";
@@ -35,7 +38,8 @@ export type Person = {
   views?: Video[];
   likes?: Video[];
   saves?: (number | Video)[];
-  shares?: number[];
+  /** With `by`, the way TikTok has for it, like "whatsapp". */
+  shares?: (number | { time: number; by: string })[];
   posts?: number[];
   searches?: { time: number; term: string }[];
   /** `on` is whose video the comment is on. */
@@ -120,7 +124,12 @@ export function create_export(person: Person) {
         ItemFavoriteList: likes.map(({ time, link }) => ({ date: format_timestamp(time), link })),
       },
       "Favorite Videos": saves && { FavoriteVideoList: list_videos(saves) },
-      "Share History": shares && { ShareHistoryList: list_videos(shares) },
+      "Share History": shares && {
+        ShareHistoryList: shares.map((share) => {
+          const { time, by } = typeof share === "number" ? { time: share, by: undefined } : share;
+          return { Date: format_timestamp(time), Link: "", Method: by, SharedContent: by && "video" };
+        }),
+      },
       Searches: searches && {
         SearchList: searches.map(({ time, term }) => ({ Date: format_timestamp(time), SearchTerm: term })),
       },
@@ -148,6 +157,60 @@ export function create_export(person: Person) {
     Profile: { "Profile Info": username !== undefined && { ProfileMap: { userName: username } } },
   };
   return JSON.parse(JSON.stringify(parts)) as Record<string, Record<string, unknown>>;
+}
+
+/** Someone with odd amounts of some things: none, one, many, all at once, very old, without links. */
+export function invent_person(random: ReturnType<typeof create_random>): Person {
+  const pick = <T>(...options: T[]) => random.pick(options)!;
+  const maybe = <T>(create: () => T) => (random.next() < 0.25 ? undefined : create());
+
+  const days = pick(1, 2, 3, 7, 30, 62, 63, 180, 400);
+  const seconds = pick(0, 1, 5, 20, 150, 400, 700);
+  const age = pick(0, HOUR, 20 * HOUR, 3 * DAY, 40 * DAY, 1500 * DAY);
+  const per_day = Math.ceil(pick(1, 12, 20, 99, 100, 300, 2000) / days);
+  const days_off = pick(0, 0, 0.1, 0.6);
+  const is_day_off = times(days, () => random.next() < days_off);
+  const views = [
+    ...scroll({ days, per_day, hour: pick(1, 5, 12, 20, 23), seconds, age }).filter(
+      (_, index) => !is_day_off[Math.floor(index / per_day)],
+    ),
+    ...repeat(create_link(at(2026, 10, 1)), pick([20], [20, 22, 23], [1, 2, 3, 4])),
+  ];
+  const moments = () => times(pick(0, 1, 3, 5, 10, 20, 50, 400), () => random.pick(views)!.time + 3 * SECOND);
+  const hearts = pick(0.001, 0.02, 0.3, 1);
+
+  return {
+    username: maybe(() => pick("mia.k", "")),
+    views: random.next() < 0.8 ? views : undefined,
+    likes: like(views, Math.ceil(views.length * hearts), pick(0, 1, 9)),
+    saves: maybe(moments),
+    shares: maybe(() => {
+      const way = pick("chat_head", "whatsapp", "copy", "sms", "email");
+      const has_others = random.next() < 0.5;
+      return moments().map((time) => ({ time, by: has_others ? pick(way, way, "telegram") : way }));
+    }),
+    posts: maybe(moments),
+    searches: maybe(() => moments().map((time) => ({ time, term: pick("pasta", "Pasta ", "") }))),
+    comments: maybe(() =>
+      moments().map((time) => ({
+        time,
+        text: pick("ok", "💀", "❤️", "🇩🇪 👍🏽", ""),
+        on: pick("some.one", "mia.k", undefined),
+      })),
+    ),
+    chats: maybe(() =>
+      Object.fromEntries(
+        times(pick(0, 1, 3), (index) => [
+          `friend${index}`,
+          moments().map((time) => ({
+            time,
+            from: pick(`friend${index}`, "mia.k"),
+            content: random.next() < 0.3 ? create_link(time) : "ok",
+          })),
+        ]),
+      ),
+    ),
+  };
 }
 
 export function read_stats(person: Person, now = NOW) {
@@ -240,7 +303,18 @@ export function with_locale<T>(locale: "en-US" | "en-GB", tell: () => T): T {
   }
 }
 
+/** Runs `tell` as if these people had shared their habits. */
+export function with_habit_counts<T>(counts: Habit_Counts | null, tell: () => T): T {
+  const original = { ...HABIT_TOTALS };
+  Object.assign(HABIT_TOTALS, { people: counts ? MIN_PEOPLE : 0, counts });
+  try {
+    return tell();
+  } finally {
+    Object.assign(HABIT_TOTALS, original);
+  }
+}
+
 /** Spaces that only keep a line together are like any other. */
-function tidy(text: string) {
+export function tidy(text: string) {
   return text.replace(/[\u00A0\u202F]/g, " ");
 }

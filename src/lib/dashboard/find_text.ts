@@ -59,13 +59,25 @@ export function split_at_matches(text: string, query: string): string[] {
     .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
     .replaceAll("'", "['‘’]")
     .replaceAll('"', '["“”]')
+    .replaceAll("i", "[iıİ]")
     .replaceAll(" ", "\\s+");
   return needle ? text.normalize().split(new RegExp(`(${needle})`, "iu")) : [text];
 }
 
-/** Phones write curly quotes, which nobody types into a search box, and some write "é" as two characters. */
+/**
+ * Phones write curly quotes, which nobody types into a search box, and some write "é" as two characters. Turkish has an
+ * "i" with a dot and one without, also as capitals, and people type either.
+ */
 export function to_search_text(text: string) {
-  return text.normalize().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().toLowerCase();
+  return text
+    .normalize()
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, " ")
+    .trim()
+    .replaceAll("İ", "i")
+    .toLowerCase()
+    .replaceAll("ı", "i");
 }
 
 function to_findable(kind: Found_Kind, time: number | null, text: string): Findable_Text {

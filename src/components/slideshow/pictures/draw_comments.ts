@@ -1,6 +1,6 @@
 import { has_favorite_emoji } from "@/stores/story/slide_copy";
 import { Comment_Facts } from "@/stores/story/story_types";
-import { FULL_TURN, draw_emoji, ease_out, get_outline_width, paint } from "./draw_helpers";
+import { FULL_TURN, draw_emoji, ease_out, follow_reading_direction, get_outline_width, paint } from "./draw_helpers";
 import { PALETTE } from "./palette";
 import { Box, Draw_Picture } from "./picture_types";
 
@@ -25,7 +25,7 @@ export const draw_comments: Draw_Picture = (ctx, input) => {
 };
 
 /** One bubble for each comment, as wide as the comment is long, with the latest at the bottom. */
-const draw_latest_comments: Draw_Picture = (ctx, { box, stats, t }) => {
+const draw_latest_comments = follow_reading_direction((ctx, { box, stats, t }) => {
   const lengths = stats.comments?.latest_lengths ?? [];
   const row = Math.min(box.h / lengths.length, box.w * 0.15);
   const height = row * 0.66;
@@ -42,7 +42,7 @@ const draw_latest_comments: Draw_Picture = (ctx, { box, stats, t }) => {
     trace_comment(ctx, x, y, Math.max(height, (box.w - outline * 2) * share * growth), height);
     paint(ctx, COMMENT_COLORS[index % COMMENT_COLORS.length]!, outline);
   }
-};
+});
 
 function trace_comment(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
   const radius = height * 0.45;

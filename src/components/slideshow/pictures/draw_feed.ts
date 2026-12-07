@@ -1,14 +1,21 @@
 import { get_block_unit, get_landmark } from "@/stores/story/number_text";
-import { clamp, ease_out, get_outline_width, paint, trace_round_rect } from "./draw_helpers";
+import {
+  clamp,
+  ease_out,
+  follow_reading_direction,
+  get_outline_width,
+  paint,
+  trace_round_rect,
+  turn_back,
+} from "./draw_helpers";
 import { DRAW_LANDMARK } from "./landmarks";
 import { PALETTE } from "./palette";
-import { Draw_Picture } from "./picture_types";
 
 const BLOCK_COLORS = [PALETTE.paper, PALETTE.yellow, PALETTE.pink, PALETTE.blue, PALETTE.lime];
 const START_ZOOM = 60;
 
 /** All videos stacked as phone screens, next to a landmark at the same scale. The camera pulls back once. */
-export const draw_feed: Draw_Picture = (ctx, { frame, box, stats, t }) => {
+export const draw_feed = follow_reading_direction((ctx, { frame, box, stats, t }) => {
   const count = stats.watch?.count ?? 0;
   if (count === 0) return;
 
@@ -25,6 +32,7 @@ export const draw_feed: Draw_Picture = (ctx, { frame, box, stats, t }) => {
   const landmark_height = Math.max(frame.w * 0.036, box.h * landmark.share_of_stack * zoom);
   ctx.save();
   ctx.translate(frame.w * 0.33, ground);
+  turn_back(ctx);
   DRAW_LANDMARK[landmark.id](ctx, landmark_height, clamp(landmark_height * 0.016, 1.2, outline));
   ctx.restore();
 
@@ -41,7 +49,7 @@ export const draw_feed: Draw_Picture = (ctx, { frame, box, stats, t }) => {
 
   ctx.fillStyle = PALETTE.ink;
   ctx.fillRect(0, ground - outline / 2, frame.w, outline);
-};
+});
 
 type Stack = {
   x: number;

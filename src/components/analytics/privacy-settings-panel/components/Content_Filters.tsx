@@ -3,6 +3,7 @@
 import { Eye } from "lucide-react";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/i18n/texts";
 import { useData_store } from "@/stores/useData_store";
 
 export default function Content_Filters() {
@@ -16,13 +17,13 @@ export default function Content_Filters() {
     <>
       {following_feed_filters.length > 0 && (
         <Keyword_Filters
-          title="Keywords filtered from your Following feed"
+          title={t("account.settings_following_keywords_title")}
           keywords={following_feed_filters}
         />
       )}
       {for_you_feed_filters.length > 0 && (
         <Keyword_Filters
-          title="Keywords filtered from your For You feed"
+          title={t("account.settings_for_you_keywords_title")}
           keywords={for_you_feed_filters}
         />
       )}
@@ -41,7 +42,9 @@ function Keyword_Filters({ title, keywords }: { title: string; keywords: string[
       <ul className="flex flex-wrap gap-2">
         {keywords.map((keyword, index) => (
           <li key={index}>
-            <Badge variant="secondary">{keyword}</Badge>
+            <Badge variant="secondary">
+              <bdi>{keyword}</bdi>
+            </Badge>
           </li>
         ))}
       </ul>

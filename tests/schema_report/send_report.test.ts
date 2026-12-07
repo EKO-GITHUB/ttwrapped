@@ -188,7 +188,11 @@ describe("read_report_response", () => {
     for (const [outcome, message] of messages) assert.equal(get_outcome_message(outcome), message);
     assert.equal(
       get_outcome_message({ kind: "filed", issues: [], unfiled: 3 }),
-      "Thanks, your report was sent, but 3 of its lines couldn't be filed right now. They'll be filed when someone reports them again.",
+      "Thanks, your report was sent, but 3 of its lines couldn't be filed right now. They'll be filed when someone reports them again.",
+    );
+    assert.equal(
+      get_outcome_message({ kind: "filed", issues: [], unfiled: 1 }),
+      "Thanks, your report was sent, but 1 of its lines couldn't be filed right now. It'll be filed when someone reports it again.",
     );
 
     assert.deepEqual(

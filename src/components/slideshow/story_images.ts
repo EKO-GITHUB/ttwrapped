@@ -1,4 +1,5 @@
 import { load_character_art, render_card_image, render_slide_image } from "@/components/slideshow/render_image";
+import { t } from "@/i18n/texts";
 import { Slide_Id } from "@/stores/slide_sources";
 import {
   Card_Fact_Id,
@@ -54,7 +55,10 @@ export async function render_story_image(target: Image_Target, context: Image_Co
 export function describe_story_image(target: Image_Target, context: Image_Context) {
   const { stats, character } = context;
   if (target.type === "slide") {
-    return `${get_image_copy(target.id, context).read_aloud} ${get_image_footer(stats, context.is_demo_mode)}.`;
+    return t("cards.image_description", {
+      text: get_image_copy(target.id, context).read_aloud,
+      footer: get_image_footer(stats, context.is_demo_mode),
+    });
   }
   return get_card_description(
     get_scroll_title(stats),

@@ -6,7 +6,9 @@ import List_Footer, { get_page_count } from "@/components/analytics/shared/List_
 import Save_Csv_Button from "@/components/analytics/shared/Save_Csv_Button";
 import { Button } from "@/components/ui/button";
 import { useScroll_Edges } from "@/hooks/useScroll_Edges";
+import { t } from "@/i18n/texts";
 import type { Csv_File } from "@/lib/dashboard/csv";
+import { get_locales } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export type Sort_Direction = "asc" | "desc";
@@ -119,7 +121,7 @@ export default function Data_Table<Row>({
                     scope="col"
                     className="w-px px-3 py-3"
                   >
-                    <span className="sr-only">Details</span>
+                    <span className="sr-only">{t("shared.table_details_header")}</span>
                   </th>
                 )}
                 {columns.map((column, index) => {
@@ -131,7 +133,7 @@ export default function Data_Table<Row>({
                       aria-sort={direction === "asc" ? "ascending" : direction === "desc" ? "descending" : undefined}
                       className={cn(
                         "px-3 py-3 text-xs font-semibold tracking-wider text-foreground/80 uppercase sm:px-4",
-                        column.align === "end" ? "text-right" : "text-left",
+                        column.align === "end" ? "text-end" : "text-start",
                         column.fit && "w-px whitespace-nowrap",
                         index === sticky_index && sticky_cell_class(can_scroll_start, "bg-muted"),
                       )}
@@ -160,7 +162,7 @@ export default function Data_Table<Row>({
                     colSpan={column_count}
                     className="px-4 py-8 text-center text-sm text-muted-foreground"
                   >
-                    No results
+                    {t("shared.table_no_results")}
                   </td>
                 </tr>
               )}
@@ -187,7 +189,7 @@ export default function Data_Table<Row>({
                               {is_expanded ? (
                                 <ChevronDown className="text-muted-foreground" />
                               ) : (
-                                <ChevronRight className="text-muted-foreground" />
+                                <ChevronRight className="text-muted-foreground rtl:-scale-x-100" />
                               )}
                             </Button>
                           )}
@@ -199,7 +201,7 @@ export default function Data_Table<Row>({
                           className={cn(
                             "px-3 py-3 align-top sm:px-4",
                             cell_class_name,
-                            column.align === "end" && "text-right tabular-nums",
+                            column.align === "end" && "text-end tabular-nums",
                             column.fit && "w-px whitespace-nowrap",
                             column_index === sticky_index &&
                               sticky_cell_class(can_scroll_start, "bg-card group-hover:bg-muted"),
@@ -229,7 +231,7 @@ export default function Data_Table<Row>({
         {can_scroll_end && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-card"
+            className="pointer-events-none absolute inset-y-0 end-0 w-8 bg-linear-to-l from-card rtl:bg-linear-to-r"
           />
         )}
       </div>
@@ -262,7 +264,11 @@ function Sort_Icon({ direction }: { direction: Sort_Direction | null }) {
 }
 
 function sticky_cell_class(is_scrolled: boolean, background: string) {
-  return cn("sticky left-0 z-10", background, is_scrolled && "shadow-[inset_-1px_0_0_var(--color-border)]");
+  return cn(
+    "sticky start-0 z-10",
+    background,
+    is_scrolled && "shadow-[inset_-1px_0_0_var(--color-border)] rtl:shadow-[inset_1px_0_0_var(--color-border)]",
+  );
 }
 
 /**
@@ -276,7 +282,8 @@ function get_row_order<Row>(rows: Row[], columns: Data_Table_Column<Row>[], sort
 
   const values = rows.map(sort_value);
   const factor = sort.direction === "asc" ? 1 : -1;
-  const compare = (a: number, b: number) => factor * compare_values(values[a] ?? "", values[b] ?? "");
+  const collator = new Intl.Collator(get_locales(), { numeric: true, sensitivity: "base" });
+  const compare = (a: number, b: number) => factor * compare_values(values[a] ?? "", values[b] ?? "", collator);
   const is_sorted = order.every((index) => index === 0 || compare(index - 1, index) <= 0);
   return is_sorted ? order : order.sort(compare);
 }
@@ -288,7 +295,7 @@ function pick_rows<Row>(rows: Row[], order: number[]) {
   });
 }
 
-function compare_values(a: string | number, b: string | number) {
+function compare_values(a: string | number, b: string | number, collator: Intl.Collator) {
   if (typeof a === "number" && typeof b === "number") return a - b;
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
+  return collator.compare(String(a), String(b));
 }

@@ -3,6 +3,7 @@
 import { BarChart3, type LucideIcon, Table2 } from "lucide-react";
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { is_rtl, t } from "@/i18n/texts";
 import { get_axis_ticks } from "@/lib/dashboard/axis_ticks";
 import { format_count } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ export type Chart_Column = {
   detail: string;
   /** Short label under the axis; leave it out where labels would touch. */
   tick?: string;
-  /** Second line of the label (the year). */
+  /** Second line of the label: the year, or the label itself where every other one is a line lower to have room. */
   tick_note?: string;
   /** Drawn lighter, for a value that rests on little data. `light_note` explains it. */
   is_light?: boolean;
@@ -59,8 +60,9 @@ export default function Column_Chart({
   const Toggle_Icon = is_table ? BarChart3 : Table2;
 
   const handle_pointer_move = (event: PointerEvent<HTMLDivElement>) => {
-    const { left, width } = event.currentTarget.getBoundingClientRect();
-    const index = Math.floor(((event.clientX - left) / width) * columns.length);
+    const { left, right, width } = event.currentTarget.getBoundingClientRect();
+    const distance = is_rtl() ? right - event.clientX : event.clientX - left;
+    const index = Math.floor((distance / width) * columns.length);
     set_hovered(Math.min(columns.length - 1, Math.max(0, index)));
   };
 
@@ -94,11 +96,11 @@ export default function Column_Chart({
           variant="ghost"
           size="sm"
           onClick={() => set_is_table(!is_table)}
-          aria-label={is_table ? `Chart: ${title}` : `Table: ${title}`}
-          className="-mr-2 text-muted-foreground pointer-coarse:h-11"
+          aria-label={t(is_table ? "shared.chart_show_chart_label" : "shared.chart_show_table_label", { title })}
+          className="-me-2 text-muted-foreground pointer-coarse:h-11"
         >
           <Toggle_Icon aria-hidden />
-          {is_table ? "Chart" : "Table"}
+          {t(is_table ? "shared.chart_show_chart" : "shared.chart_show_table")}
         </Button>
       </div>
 
@@ -117,7 +119,7 @@ export default function Column_Chart({
             <p className="col-span-2 mb-1.5 text-xs text-muted-foreground">{axis_label}</p>
             <div
               aria-hidden
-              className="flex h-32 flex-col-reverse justify-between text-right text-xs leading-none text-muted-foreground tabular-nums"
+              className="flex h-32 flex-col-reverse justify-between text-end text-xs leading-none text-muted-foreground tabular-nums"
             >
               {ticks.map((tick) => (
                 <span
@@ -157,7 +159,7 @@ export default function Column_Chart({
                     tabIndex={index === chosen ? 0 : -1}
                     onClick={() => set_selected(index)}
                     onFocus={() => set_selected(index)}
-                    aria-label={`${column.name}: ${column.detail}`}
+                    aria-label={t("shared.chart_column_label", { name: column.name, detail: column.detail })}
                     className="flex min-w-0 flex-1 items-end justify-center px-px focus-visible:outline-offset-0"
                   >
                     <span
@@ -183,7 +185,7 @@ export default function Column_Chart({
                   key={column.id}
                   className="flex min-w-0 flex-1 flex-col items-center"
                 >
-                  <span className={cn(columns.length > 7 && "whitespace-nowrap")}>{column.tick}</span>
+                  <span className={cn("min-h-lh", columns.length > 7 && "whitespace-nowrap")}>{column.tick}</span>
                   <span className="whitespace-nowrap">{column.tick_note}</span>
                 </span>
               ))}
@@ -205,8 +207,8 @@ function find_highest(columns: Chart_Column[]) {
 }
 
 function get_next_index(key: string, index: number, count: number) {
-  if (key === "ArrowRight") return Math.min(count - 1, index + 1);
-  if (key === "ArrowLeft") return Math.max(0, index - 1);
+  if (key === (is_rtl() ? "ArrowLeft" : "ArrowRight")) return Math.min(count - 1, index + 1);
+  if (key === (is_rtl() ? "ArrowRight" : "ArrowLeft")) return Math.max(0, index - 1);
   if (key === "Home") return 0;
   if (key === "End") return count - 1;
   return null;

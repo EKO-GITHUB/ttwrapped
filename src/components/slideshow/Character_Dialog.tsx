@@ -3,6 +3,7 @@
 import { PALETTE } from "@/components/slideshow/pictures/palette";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useReturn_Focus } from "@/hooks/useReturn_Focus";
+import { t } from "@/i18n/texts";
 import { Character_Id, get_art_url, get_character_copy } from "@/stores/story/characters";
 import { Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
@@ -34,9 +35,9 @@ export function Character_Dialog({ is_open, characters, character, stats, on_clo
         overlayClassName="z-[70]"
         className="z-[70] max-h-[calc(100dvh-2rem)] overflow-y-auto"
       >
-        <DialogHeader className="pr-8 text-left">
-          <DialogTitle>Which one is you?</DialogTitle>
-          <DialogDescription>All of these fit your file.</DialogDescription>
+        <DialogHeader className="pe-8 text-start">
+          <DialogTitle>{t("cards.animal_title")}</DialogTitle>
+          <DialogDescription>{t("cards.animal_text")}</DialogDescription>
         </DialogHeader>
         <ul className="grid gap-3">
           {characters.map((id) => {
@@ -47,7 +48,7 @@ export function Character_Dialog({ is_open, characters, character, stats, on_clo
                   type="button"
                   aria-pressed={id === character}
                   onClick={() => handle_pick(id)}
-                  className="flex w-full cursor-pointer items-center gap-4 rounded-xl border-2 border-border p-3 text-left outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-black aria-pressed:bg-[#DDF7E6]"
+                  className="flex w-full cursor-pointer items-center gap-4 rounded-xl border-2 border-border p-3 text-start outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-black aria-pressed:bg-[#DDF7E6]"
                 >
                   <img
                     src={get_art_url(id)}

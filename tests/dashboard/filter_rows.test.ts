@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
 import { date_column } from "@/components/analytics/shared/date_column";
 import { filter_rows } from "@/components/analytics/shared/filter_rows";
 import { video_column } from "@/components/analytics/shared/video_columns";
 import { type Watch_View, get_watch_views } from "@/lib/dashboard/watch_views";
+import { use_language } from "../use_language";
 
 process.env.TZ = "America/New_York";
 
@@ -17,6 +18,8 @@ const columns = [
   video_column<Row>({ get_link: (row) => row.link, get_date: (row) => row.date }),
 ];
 
+afterEach(() => use_language("en"));
+
 test("finds a day in the visitor's time zone, not the export's", () => {
   assert.deepEqual(filter_rows(rows, columns, "Sep 12, 2026"), [late_evening]);
   assert.deepEqual(filter_rows(rows, columns, "2026-09-13"), [next_day]);
@@ -28,6 +31,12 @@ test("finds a video by any link to it", () => {
     next_day,
   ]);
   assert.deepEqual(filter_rows(rows, columns, "no such thing"), []);
+});
+
+test("a date with slashes isn't a link", () => {
+  use_language("ja");
+  const linked = { date: "2025-01-01 12:00:00", link: "https://example.com/2026/09/12" };
+  assert.deepEqual(filter_rows([linked, ...rows], columns, "2026/09/12"), [late_evening]);
 });
 
 test("an empty search keeps the list itself", () => {

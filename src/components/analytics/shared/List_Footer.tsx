@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { format_count } from "@/lib/format";
+import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 
 /** Below a paged list: the visible range, an optional action (saving the list) and the page buttons. */
@@ -32,7 +32,7 @@ export default function List_Footer({
     <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", className)}>
       <p
         aria-live="polite"
-        className="mr-auto py-1.5 text-sm text-muted-foreground tabular-nums"
+        className="me-auto py-1.5 text-sm text-muted-foreground tabular-nums"
       >
         <span className="whitespace-nowrap">{get_range_text(total, page, page_size)}</span>
         {summary && <span className="whitespace-nowrap"> {summary}</span>}
@@ -43,26 +43,26 @@ export default function List_Footer({
       {last_page > 0 && (
         <div className="flex items-center gap-1">
           <Page_Button
-            label="First page"
+            label={t("shared.page_first")}
             icon={ChevronsLeft}
             disabled={page === 0}
             on_click={() => on_page_change(0)}
             className="hidden sm:inline-flex"
           />
           <Page_Button
-            label="Previous page"
+            label={t("shared.page_previous")}
             icon={ChevronLeft}
             disabled={page === 0}
             on_click={() => on_page_change(page - 1)}
           />
           <Page_Button
-            label="Next page"
+            label={t("shared.page_next")}
             icon={ChevronRight}
             disabled={page >= last_page}
             on_click={() => on_page_change(page + 1)}
           />
           <Page_Button
-            label="Last page"
+            label={t("shared.page_last")}
             icon={ChevronsRight}
             disabled={page >= last_page}
             on_click={() => on_page_change(last_page)}
@@ -101,14 +101,16 @@ function Page_Button({
       aria-label={label}
       className={cn("pointer-coarse:size-11", className)}
     >
-      <Icon className="size-5" />
+      <Icon className="size-5 rtl:-scale-x-100" />
     </Button>
   );
 }
 
 function get_range_text(total: number, page: number, page_size: number) {
-  if (total === 0) return "0 results";
-  const start = page * page_size + 1;
-  const end = Math.min(total, (page + 1) * page_size);
-  return `${format_count(start)}–${format_count(end)} of ${format_count(total)}`;
+  if (total === 0) return t("shared.list_range_empty");
+  return t("shared.list_range", {
+    first: page * page_size + 1,
+    last: Math.min(total, (page + 1) * page_size),
+    total,
+  });
 }

@@ -21,8 +21,9 @@ import {
 } from "@/components/slideshow/story_images";
 import { useCharacter_Art } from "@/components/slideshow/useCharacter_Art";
 import { useImage_Context, useStory_Image } from "@/components/slideshow/useStory_Image";
+import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
-import { CARD_NAMES, Card_Kind } from "@/stores/story/card_facts";
+import { Card_Kind, get_card_name } from "@/stores/story/card_facts";
 import { Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
 
@@ -68,7 +69,7 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
             >
               {get_heading(is_demo_mode, was_story_closed, card_kinds.length)}
             </h1>
-            <p className="font-medium">Made on this device. A card goes only where you send it.</p>
+            <p className="font-medium">{t("cards.finish_text")}</p>
           </div>
 
           <ul
@@ -96,7 +97,7 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
                 onClick={reset}
               >
                 <Upload aria-hidden="true" />
-                Use your own file
+                {t("cards.use_own_file")}
               </Story_Button>
             )}
             <Story_Button
@@ -104,12 +105,12 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
               onClick={go_to_dashboard}
             >
               <BarChart3 aria-hidden="true" />
-              Open the dashboard
+              {t("cards.open_dashboard")}
             </Story_Button>
             {characters.length > 1 && (
               <Story_Button onClick={() => set_is_choosing(true)}>
                 <Users aria-hidden="true" />
-                Choose another animal
+                {t("cards.choose_animal")}
               </Story_Button>
             )}
           </div>
@@ -133,12 +134,12 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
         <div className="flex flex-wrap gap-3">
           <Story_Button onClick={go_to_slideshow}>
             <RotateCcw aria-hidden="true" />
-            Watch again
+            {t("cards.watch_again")}
           </Story_Button>
           {!is_demo_mode && (
             <Story_Button onClick={reset}>
               <Upload aria-hidden="true" />
-              Use another file
+              {t("cards.use_another_file")}
             </Story_Button>
           )}
         </div>
@@ -186,7 +187,7 @@ function Share_Card({
     if (!image || !is_current) return;
     const file_name = get_image_name(target);
     const result = can_share ? await share_image(image.blob, file_name) : save_image(image.blob, file_name);
-    set_message(result === "failed" ? "That didn't work. Tap the card to save it instead." : SHARE_MESSAGES[result]);
+    set_message(result === "failed" ? t("cards.card_share_failed") : SHARE_MESSAGES[result]);
   };
 
   return (
@@ -209,7 +210,7 @@ function Share_Card({
           )}
         </span>
         <span className="inline-flex items-center justify-center gap-1.5 font-bold">
-          {has_name ? CARD_NAMES[kind] : "Change it"}
+          {has_name ? get_card_name(kind) : t("cards.card_change")}
           <SlidersHorizontal
             aria-hidden="true"
             className="size-4 shrink-0"
@@ -222,31 +223,33 @@ function Share_Card({
           onClick={retry}
         >
           <RotateCcw aria-hidden="true" />
-          Try again
+          {t("cards.try_again")}
         </Story_Button>
       ) : (
         <Story_Button
           variant="ink"
           aria-disabled={!is_current}
-          aria-label={`${can_share ? "Share" : "Save"} the card${has_name ? ` ${CARD_NAMES[kind].toLowerCase()}` : ""}`}
+          aria-label={t(can_share ? "cards.share_card_label" : "cards.save_card_label", {
+            kind: has_name ? kind : "only",
+          })}
           onClick={() => void handle_send()}
         >
           {can_share ? <Share aria-hidden="true" /> : <Download aria-hidden="true" />}
-          {can_share ? "Share" : "Save"}
+          {can_share ? t("cards.share") : t("cards.save")}
         </Story_Button>
       )}
       <p
         role="status"
         className="text-sm font-medium empty:hidden"
       >
-        {did_fail ? "The card couldn't be drawn." : message}
+        {did_fail ? t("cards.card_not_drawn") : message}
       </p>
     </div>
   );
 }
 
 function get_heading(is_demo_mode: boolean, was_story_closed: boolean, card_count: number) {
-  if (is_demo_mode) return "These are demo cards";
-  if (was_story_closed) return "Your results";
-  return card_count > 1 ? "Pick a card" : "Here's your card";
+  if (is_demo_mode) return t("cards.finish_heading_demo");
+  if (was_story_closed) return t("cards.finish_heading_closed");
+  return card_count > 1 ? t("cards.finish_heading_pick") : t("cards.finish_heading_one_card");
 }

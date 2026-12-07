@@ -1,32 +1,26 @@
 import { z } from "zod";
-import { format_count } from "@/lib/format";
 
 /** The edge between none and anything at all. Nobody could tell how many of a lowest step have none, which is often most. */
-const ANY = Number.MIN_VALUE;
-
-type Scale = {
-  label: string;
-  /** Where one step ends and the next begins, ascending. The first step starts at 0, the last has no end. */
-  edges: readonly number[];
-  describe: (from: number, to: number) => string;
-};
+export const ANY = Number.MIN_VALUE;
 
 /**
- * What people can share about their habits: a step on each of these, never the number itself. The edges of a scale never
- * change, because the people counted so far would be on other steps. Give a scale with other edges another name.
+ * What people can share about their habits: a step on each of these, never the number itself. The edges say where one step
+ * ends and the next begins; the first step starts at 0, the last has no end. They never change, because the people counted so
+ * far would be on other steps: give a scale with other edges another name. The words are in `describe_step.ts`, because the
+ * server has no use for them.
  */
 export const SCALES = {
-  likes: one_in("Hearts", [1000, 500, 200, 100, 50, 30, 20, 12, 8, 5, 3, 2]),
-  pace: amount("A typical video", [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 45], " seconds"),
-  comments: one_in("Comments", [50_000, 20_000, 10_000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10]),
-  sent: one_in("Sent to friends", [5000, 1000, 500, 200, 100, 50, 30, 20, 12, 8, 5]),
-  received: amount("Videos from friends", [ANY, 0.2, 0.5, 1, 2, 5, 10, 20, 40, 80, 160], " a week"),
-  saves: one_in("Saved", [5000, 2000, 1000, 500, 200, 100, 50, 25, 12, 6]),
-  new_videos: amount("Videos under a day old", [5, 10, 15, 20, 25, 30, 40, 50, 60, 75], "%"),
-  old_videos: amount("Videos over a year old", [1, 2, 4, 6, 10, 15, 20, 30, 50], "%"),
-  searches: amount("Searches", [ANY, 0.1, 0.2, 0.5, 1, 2, 3, 5, 8, 12, 20, 40], " on a day with TikTok"),
-  posts: amount("Posts", [ANY, 0.2, 0.5, 1, 2, 4, 8, 15, 30, 60], " a month"),
-} as const satisfies Record<string, Scale>;
+  likes: { unit: "videos", edges: one_in(1000, 500, 200, 100, 50, 30, 20, 12, 8, 5, 3, 2) },
+  pace: { unit: "seconds", edges: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 45] },
+  comments: { unit: "videos", edges: one_in(50_000, 20_000, 10_000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10) },
+  sent: { unit: "videos", edges: one_in(5000, 1000, 500, 200, 100, 50, 30, 20, 12, 8, 5) },
+  received: { unit: "week", edges: [ANY, 0.2, 0.5, 1, 2, 5, 10, 20, 40, 80, 160] },
+  saves: { unit: "videos", edges: one_in(5000, 2000, 1000, 500, 200, 100, 50, 25, 12, 6) },
+  new_videos: { unit: "percent", edges: [5, 10, 15, 20, 25, 30, 40, 50, 60, 75] },
+  old_videos: { unit: "percent", edges: [1, 2, 4, 6, 10, 15, 20, 30, 50] },
+  searches: { unit: "day", edges: [ANY, 0.1, 0.2, 0.5, 1, 2, 3, 5, 8, 12, 20, 40] },
+  posts: { unit: "month", edges: [ANY, 0.2, 0.5, 1, 2, 4, 8, 15, 30, 60] },
+} as const satisfies Record<string, { unit: string; edges: readonly number[] }>;
 
 export type Scale_Id = keyof typeof SCALES;
 export type Habit_Steps = Partial<Record<Scale_Id, number>>;
@@ -60,36 +54,10 @@ export function get_step_range(id: Scale_Id, step: number): { from: number; to: 
   return { from: from === ANY ? 0 : from, to: edges[step] ?? Infinity };
 }
 
-/** "none", "1 in 8 to 12 videos", "less than 1 a week". */
-export function describe_step(id: Scale_Id, step: number) {
-  const { from, to } = get_step_range(id, step);
-  return to === ANY ? "none" : SCALES[id].describe(from, to);
-}
-
 export function map_scales<Value>(get_value: (id: Scale_Id) => Value) {
   return Object.fromEntries(SCALE_IDS.map((id) => [id, get_value(id)])) as Record<Scale_Id, Value>;
 }
 
-function one_in(label: string, videos: number[]): Scale {
-  const format = (rate: number) => format_count(Math.round(1 / rate));
-  return {
-    label,
-    edges: [ANY, ...videos.map((count) => 1 / count)],
-    describe: (from, to) => {
-      if (from === 0) return `fewer than 1 in ${format(to)} videos`;
-      if (to === Infinity) return `1 in ${format(from)} videos or more`;
-      return `1 in ${format(to)} to ${format(from)} videos`;
-    },
-  };
-}
-
-function amount(label: string, edges: number[], unit: string): Scale {
-  return {
-    label,
-    edges,
-    describe: (from, to) => {
-      if (from === 0) return `less than ${to}${unit}`;
-      return to === Infinity ? `${from}${unit} or more` : `${from} to ${to}${unit}`;
-    },
-  };
+function one_in(...videos: number[]): readonly number[] {
+  return [ANY, ...videos.map((count) => 1 / count)];
 }

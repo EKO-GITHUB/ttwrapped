@@ -4,6 +4,7 @@ import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 import Schema_Report_Button, { useOffered_Report } from "@/components/custom/Schema_Report_Button";
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import { get_areas_with_loss } from "@/stores/schema_drift";
 import type { Loaded_Format } from "@/stores/types";
@@ -29,11 +30,8 @@ export default function Schema_Drift_Notice({ asks_about_new_content = false, cl
         className={cn("border-border bg-card text-foreground", className)}
         icon_class_name="text-muted-foreground"
       >
-        <p className="font-medium">TikTok changed something in its export</p>
-        <p className="text-muted-foreground">
-          Your Wrapped isn&apos;t affected, but parts of your export differ from the format TTWrapped knows. A format
-          report helps it keep up with TikTok.
-        </p>
+        <p className="font-medium">{t("reports.notice_new_title")}</p>
+        <p className="text-muted-foreground">{t("reports.notice_new_text")}</p>
         <Schema_Report_Button className="border-border" />
       </Notice_Frame>
     );
@@ -45,21 +43,19 @@ export default function Schema_Drift_Notice({ asks_about_new_content = false, cl
       icon_class_name="text-warning"
     >
       <p className="font-medium">
-        {left_out.length > 0
-          ? "Some parts of your export couldn't be read"
-          : "Some parts of your export were only read in part"}
+        {left_out.length > 0 ? t("reports.notice_unreadable_title") : t("reports.notice_in_part_title")}
       </p>
-      <p>{REASONS[export_format]} Everything else is shown as usual.</p>
+      <p>{REASONS[export_format]}</p>
 
       {left_out.length > 0 && (
         <Area_List
-          label="Left out of your Wrapped, and missing, empty or zero on the dashboard:"
+          label={t("reports.notice_unreadable_list")}
           areas={left_out}
         />
       )}
       {read_in_part.length > 0 && (
         <Area_List
-          label="Read in part, so some entries or details are missing:"
+          label={t("reports.notice_in_part_list")}
           areas={read_in_part}
         />
       )}
@@ -70,10 +66,9 @@ export default function Schema_Drift_Notice({ asks_about_new_content = false, cl
 }
 
 const REASONS: Record<Loaded_Format, string> = {
-  json: "This is probably because TikTok changed its export format.",
-  txt: "TikTok's TXT files are harder to read than its JSON file. To see these parts too, request your data again in JSON format.",
-  mixed:
-    "Either TikTok changed its export format, or they are from a TXT file, which is harder to read than a JSON file.",
+  json: t("reports.notice_reason_json"),
+  txt: t("reports.notice_reason_txt"),
+  mixed: t("reports.notice_reason_mixed"),
 };
 
 function Notice_Frame({
@@ -112,7 +107,7 @@ function Area_List({ label, areas }: { label: string; areas: string[] }) {
               variant="outline"
               className="max-w-full border-warning/40 bg-card whitespace-normal text-warning-subtle-foreground"
             >
-              {area}
+              <bdi>{area}</bdi>
             </Badge>
           </li>
         ))}

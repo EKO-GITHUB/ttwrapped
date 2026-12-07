@@ -1,0 +1,15 @@
+{
+  "title": "మీ TikTok Wrapped",
+  "slide_position": "స్లైడ్ {number}, మొత్తం {total}.",
+  "keys": "ఆపడానికి Space నొక్కండి, ముందుకు వెనక్కి వెళ్లడానికి యారో కీలు వాడండి.",
+  "question": "{kicker}. {question}",
+  "share_slide": "ఈ స్లైడ్‌ను షేర్ చేయండి",
+  "pause": "స్లైడ్‌షోను పాజ్ చేయండి",
+  "resume": "స్లైడ్‌షోను కొనసాగించండి",
+  "close": "స్లైడ్‌షోను మూసేయండి",
+  "previous_slide": "మునుపటి స్లైడ్",
+  "next_slide": "తర్వాతి స్లైడ్",
+  "search_term": "{term}, {count, plural, one {# రోజు} other {# రోజులు}}",
+  "see_cards": "నా కార్డ్‌లు చూపించండి",
+  "card_animal": "{animal}: {habits}"
+}

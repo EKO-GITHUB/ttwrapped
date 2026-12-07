@@ -4,11 +4,14 @@ import { AlertCircle, FileUp, Sparkles } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { useTexts } from "@/i18n/Texts_Provider";
+import { localize_path } from "@/i18n/languages";
 import { list_input_files } from "@/lib/chosen_files";
 import type { Load_Error } from "@/stores/load_error";
 import { useData_store } from "@/stores/useData_store";
 
 export default function Error_Display({ error }: { error: Load_Error }) {
+  const { language, t } = useTexts();
   const handle_file_load = useData_store((state) => state.handle_file_load);
   const load_demo_data = useData_store((state) => state.load_demo_data);
   const heading_ref = useRef<HTMLHeadingElement>(null);
@@ -52,9 +55,14 @@ export default function Error_Display({ error }: { error: Load_Error }) {
           {error.details && (
             <details className="text-sm">
               <summary className="w-fit cursor-pointer rounded-sm font-medium text-foreground pointer-coarse:py-2.5">
-                Technical details
+                {t("page.error_details")}
               </summary>
-              <p className="mt-2 font-mono break-words text-muted-foreground">{error.details}</p>
+              <p
+                dir="auto"
+                className="mt-2 font-mono break-words text-muted-foreground"
+              >
+                {error.details}
+              </p>
             </details>
           )}
 
@@ -64,7 +72,7 @@ export default function Error_Display({ error }: { error: Load_Error }) {
               className="pointer-coarse:h-11"
             >
               <FileUp aria-hidden />
-              Choose a file
+              {t("page.choose_file")}
             </Button>
             <Button
               variant="outline"
@@ -72,13 +80,13 @@ export default function Error_Display({ error }: { error: Load_Error }) {
               className="pointer-coarse:h-11"
             >
               <Sparkles aria-hidden />
-              Try the demo
+              {t("page.error_try_demo")}
             </Button>
             <Link
-              href="/usage#troubleshooting"
+              href={localize_path(language, "/usage#troubleshooting")}
               className="inline-flex min-h-9 items-center rounded-sm text-sm font-medium text-primary underline underline-offset-4 pointer-coarse:min-h-11"
             >
-              Troubleshooting tips
+              {t("page.error_tips")}
             </Link>
           </div>
 

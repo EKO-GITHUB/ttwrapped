@@ -2,18 +2,28 @@ import { draw_character_fan, fit_rays, has_rays } from "@/components/slideshow/p
 import {
   IMAGE_EDGE,
   clamp,
+  draw_in_reading_direction,
+  draw_text,
   get_outline_width,
   paint,
   trace_ground,
   trace_round_rect,
 } from "@/components/slideshow/pictures/draw_helpers";
+import { split_at_line_breaks } from "@/components/slideshow/pictures/line_breaks";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
-import { get_headline_font, get_text_font, load_story_fonts } from "@/components/slideshow/pictures/picture_fonts";
+import {
+  get_headline_font,
+  get_line_heights,
+  get_line_stretch,
+  get_text_font,
+  load_story_fonts,
+} from "@/components/slideshow/pictures/picture_fonts";
 import { Box } from "@/components/slideshow/pictures/picture_types";
 import { SLIDE_REGISTRY } from "@/components/slideshow/slide_registry";
+import { is_rtl, t } from "@/i18n/texts";
+import { format_list } from "@/lib/format";
 import { Slide_Id } from "@/stores/slide_sources";
 import { CHARACTERS, Character_Id, get_art_url } from "@/stores/story/characters";
-import { keep_numbers_together } from "@/stores/story/story_text";
 import { Card_Fact, Character_Copy, Scroll_Title_Copy, Slide_Copy, Story_Stats } from "@/stores/story/story_types";
 
 export const IMAGE_WIDTH = 1080;
@@ -31,11 +41,10 @@ const FOOTER_BASELINE = 1520;
 const TEXT_SIZE = 56;
 const NOTE_SIZE = 40;
 const FOOTER_SIZE = 34;
-const LINE_HEIGHT = 1.28;
 
 const COVER_BAR_BOTTOM = 230;
 const PICTURE_GAP = 12 * UNIT;
-/** Below the layers of `age`: the rock with the fossil and the text to its right. */
+/** Below the layers of `age`: the rock with the fossil and the text beside it. */
 const ROCK_HEIGHT = 104 * UNIT;
 const FOSSIL_ROOM = 56 * UNIT;
 
@@ -46,7 +55,7 @@ export type Slide_Image = {
   stats: Story_Stats;
   /** The character's picture; only the last slide needs it. */
   art?: CanvasImageSource;
-  /** The line at the lower left. */
+  /** The line at the bottom, across from the address. */
   footer: string;
 };
 
@@ -112,6 +121,7 @@ export function draw_slide_image(ctx: CanvasRenderingContext2D, { id, copy, stat
   const text_width = definition.layout === "overlay" ? IMAGE_WIDTH * 0.66 - IMAGE_EDGE : COLUMN_WIDTH;
 
   const headline_size = fit_headline(ctx, copy.headline, text_width, definition.max_headline * UNIT);
+  const headline_height = get_line_heights().headline;
   const upper: Line[] = [
     ...(copy.kicker ? wrap_text(ctx, copy.kicker, { size: TEXT_SIZE, color, width: text_width }) : []),
     {
@@ -119,8 +129,8 @@ export function draw_slide_image(ctx: CanvasRenderingContext2D, { id, copy, stat
       font: get_headline_font(headline_size),
       color,
       x: IMAGE_EDGE,
-      height: headline_size * 1.08,
-      baseline: headline_size * 0.84,
+      height: headline_size * (headline_height + 0.02),
+      baseline: headline_size * (headline_height / 2 + 0.31),
     },
     ...copy.sentences.flatMap((text) => wrap_text(ctx, text, { size: TEXT_SIZE, color, width: text_width })),
   ];
@@ -171,9 +181,11 @@ export function draw_slide_image(ctx: CanvasRenderingContext2D, { id, copy, stat
     variant: "image",
     art,
   });
-  draw_lines(ctx, upper, upper_top);
-  draw_lines(ctx, lower, lower_top);
-  draw_footer(ctx, footer, PALETTE[definition.footer], FOOTER_BASELINE);
+  draw_in_reading_direction(ctx, IMAGE_WIDTH, () => {
+    draw_lines(ctx, upper, upper_top);
+    draw_lines(ctx, lower, lower_top);
+    draw_footer(ctx, footer, PALETTE[definition.footer], FOOTER_BASELINE);
+  });
 }
 
 const CARD_FACT_COLORS = [PALETTE.yellow, PALETTE.sky, PALETTE.blush, PALETTE.lilac];
@@ -182,8 +194,11 @@ const EMOJI_FACT_COLOR = PALETTE.lilac;
 const CARD_FOOTER_BASELINE = 1606;
 const CARD_FACT_HEIGHT = 158;
 const CARD_FACT_GAP = 20;
+/** Of the large text in a fact, from its highest to its lowest mark. */
+const MAX_VALUE_HEIGHT = 100;
 const CARD_EDGE = 60;
 const CARD_TEXT_SIZE = 48;
+const CARD_LINE_HEIGHT = 60;
 /** Layers below the footer, where Instagram cuts the picture or covers it with buttons. */
 const CARD_GROUND_COLORS = [PALETTE.blue, PALETTE.aqua, PALETTE.yellow, PALETTE.teal];
 const CARD_GROUND_TOP = 1672;
@@ -196,17 +211,22 @@ export function draw_card_image(
   { stats, scroll_title, character, show_fact, facts, art, footer }: Card_Image,
 ) {
   const rows = to_fact_rows(facts);
-  const facts_height = rows.length * (CARD_FACT_HEIGHT + CARD_FACT_GAP);
+  const fact_height = CARD_FACT_HEIGHT * get_line_stretch();
+  const facts_height = rows.length * (fact_height + CARD_FACT_GAP);
   const floor = CARD_FOOTER_BASELINE - 76 - facts_height - (rows.length > 0 ? 24 : 0);
   const headline = scroll_title?.title ?? character.name;
   const bold_lines = [
-    ...(scroll_title ? [`${character.name}: ${scroll_title.habits.join(", ")}`] : []),
+    ...(scroll_title
+      ? [t("player.card_animal", { animal: character.name, habits: format_list(scroll_title.habits) })]
+      : []),
     ...(show_fact ? split_long_line(ctx, character.fact, CARD_TEXT_SIZE) : []),
   ];
   const text_lines = [...bold_lines, character.line];
-  const text_height = 22 + 60 * text_lines.length;
+  const line_height = CARD_LINE_HEIGHT * get_line_stretch();
   const name_size = fit_headline(ctx, headline, COLUMN_WIDTH, 176);
-  const name_baseline = floor - 44 - text_height;
+  const name = measure_text(ctx, headline, get_headline_font(name_size));
+  const first_baseline = Math.max(86, name.below + CARD_TEXT_SIZE * get_line_stretch());
+  const name_baseline = floor - 40 - first_baseline - line_height * (text_lines.length - 1);
 
   ctx.fillStyle = PALETTE.pink;
   ctx.fillRect(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
@@ -217,7 +237,7 @@ export function draw_card_image(
     paint(ctx, color, get_outline_width(IMAGE_WIDTH));
   }
 
-  const disc_bottom = name_baseline - name_size * 0.74 - 34;
+  const disc_bottom = name_baseline - Math.max(name_size * 0.74, name.above) - 34;
   const disc_radius = clamp((disc_bottom - FACE_TOP) / 2, 200, has_rays(stats.buckets) ? 350 : 430);
   const disc_y = disc_bottom - disc_radius;
   draw_character_fan(ctx, {
@@ -236,24 +256,26 @@ export function draw_card_image(
     draw_centered(
       ctx,
       text,
-      name_baseline + 86 + index * 60,
+      name_baseline + first_baseline + index * line_height,
       get_text_font(size, index < bold_lines.length ? 600 : 500),
     );
   }
 
   const first_top = floor + 44;
-  for (const [row_index, row] of rows.entries()) {
-    const width = (IMAGE_WIDTH - CARD_EDGE * 2 - CARD_FACT_GAP * (row.length - 1)) / row.length;
-    for (const [column, { fact, color }] of row.entries()) {
-      draw_card_fact(ctx, fact, color, {
-        x: CARD_EDGE + column * (width + CARD_FACT_GAP),
-        y: first_top + row_index * (CARD_FACT_HEIGHT + CARD_FACT_GAP),
-        w: width,
-        h: CARD_FACT_HEIGHT,
-      });
+  draw_in_reading_direction(ctx, IMAGE_WIDTH, () => {
+    for (const [row_index, row] of rows.entries()) {
+      const width = (IMAGE_WIDTH - CARD_EDGE * 2 - CARD_FACT_GAP * (row.length - 1)) / row.length;
+      for (const [column, { fact, color }] of row.entries()) {
+        draw_card_fact(ctx, fact, color, {
+          x: CARD_EDGE + column * (width + CARD_FACT_GAP),
+          y: first_top + row_index * (fact_height + CARD_FACT_GAP),
+          w: width,
+          h: fact_height,
+        });
+      }
     }
-  }
-  draw_footer(ctx, footer, PALETTE.paper, CARD_FOOTER_BASELINE);
+    draw_footer(ctx, footer, PALETTE.paper, CARD_FOOTER_BASELINE);
+  });
 }
 
 /** A slide's picture without text, for the overview after the story. */
@@ -292,6 +314,7 @@ async function to_png(draw: (ctx: CanvasRenderingContext2D) => void): Promise<Bl
   return blob;
 }
 
+/** `x` counts from the side where reading starts. */
 type Line = { text: string; font: string; color: string; x: number; height: number; baseline: number };
 
 type Text_Style = { size: number; color: string; width?: number; x?: number };
@@ -306,17 +329,25 @@ function wrap_text(
 
   const lines: string[] = [];
   let line = "";
-  for (const word of keep_numbers_together(text).split(" ")) {
-    const longer = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(longer).width > width) {
+  for (const piece of split_at_line_breaks(text)) {
+    if (line && ctx.measureText((line + piece).trimEnd()).width > width) {
       lines.push(line);
-      line = word;
+      line = piece;
     } else {
-      line = longer;
+      line += piece;
     }
   }
   lines.push(line);
-  return lines.map((part) => ({ text: part, font, color, x, height: size * LINE_HEIGHT, baseline: size * 0.98 }));
+
+  const line_height = get_line_heights().text;
+  return lines.map((part) => ({
+    text: part.trimEnd(),
+    font,
+    color,
+    x,
+    height: size * line_height,
+    baseline: size * (line_height / 2 + 0.34),
+  }));
 }
 
 /** Two lines of about the same length for what would have to be much smaller to fit on one. */
@@ -336,13 +367,12 @@ function get_height(lines: Line[]) {
 }
 
 function draw_lines(ctx: CanvasRenderingContext2D, lines: Line[], top: number) {
-  ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   let y = top;
   for (const line of lines) {
     ctx.font = line.font;
     ctx.fillStyle = line.color;
-    ctx.fillText(line.text, line.x, y + line.baseline);
+    draw_text(ctx, line.text, line.x, y + line.baseline);
     y += line.height;
   }
 }
@@ -350,9 +380,8 @@ function draw_lines(ctx: CanvasRenderingContext2D, lines: Line[], top: number) {
 function draw_centered(ctx: CanvasRenderingContext2D, text: string, baseline: number, font: string) {
   ctx.font = font;
   ctx.fillStyle = PALETTE.ink;
-  ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.fillText(text, IMAGE_WIDTH / 2, baseline);
+  draw_text(ctx, text, IMAGE_WIDTH / 2, baseline, "center");
 }
 
 function draw_footer(ctx: CanvasRenderingContext2D, text: string, color: string, baseline: number) {
@@ -361,11 +390,9 @@ function draw_footer(ctx: CanvasRenderingContext2D, text: string, color: string,
   ctx.font = get_text_font(fit_text(ctx, text, room, FOOTER_SIZE), 600);
   ctx.fillStyle = color;
   ctx.textBaseline = "alphabetic";
-  ctx.textAlign = "left";
-  ctx.fillText(text, IMAGE_EDGE, baseline);
+  draw_text(ctx, text, IMAGE_EDGE, baseline);
   ctx.font = get_text_font(FOOTER_SIZE, 600);
-  ctx.textAlign = "right";
-  ctx.fillText(SITE, IMAGE_WIDTH - IMAGE_EDGE, baseline);
+  draw_text(ctx, SITE, IMAGE_WIDTH - IMAGE_EDGE, baseline, "end");
 }
 
 /** Two facts in a row; one alone gets the whole width. */
@@ -383,14 +410,36 @@ function draw_card_fact(ctx: CanvasRenderingContext2D, { value, label }: Card_Fa
   trace_round_rect(ctx, box.x, box.y, box.w, box.h, 26);
   paint(ctx, color);
 
+  const label_font = get_text_font(fit_text(ctx, label, box.w - padding * 2, 35), 600);
+  const label_baseline = box.y + 134 * get_line_stretch();
+  const label_top = label_baseline - measure_text(ctx, label, label_font).above;
+
+  const largest = fit_headline(ctx, value, box.w - padding * 2, 92);
+  const { above, below } = measure_text(ctx, value, get_headline_font(largest));
+  const value_font = get_headline_font(largest * Math.min(1, MAX_VALUE_HEIGHT / (above + below)));
+  const measured = measure_text(ctx, value, value_font);
+  const value_baseline = Math.min(box.y + 88 * get_line_stretch(), label_top - measured.below);
+
   ctx.fillStyle = PALETTE.ink;
+  ctx.textBaseline = "alphabetic";
+  ctx.font = value_font;
+  // Emoji have wide empty sides, so what is visible lines up with the label, not the start of the glyph.
+  draw_text(ctx, value, box.x + padding - measured.empty_start, value_baseline);
+  ctx.font = label_font;
+  draw_text(ctx, label, box.x + padding, label_baseline);
+}
+
+/** What the letters really cover, since marks above and below them reach further in some scripts than in others. */
+function measure_text(ctx: CanvasRenderingContext2D, text: string, font: string) {
+  ctx.font = font;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  ctx.font = get_headline_font(fit_headline(ctx, value, box.w - padding * 2, 92));
-  // Emoji have wide empty sides, so what is visible lines up with the label, not the start of the glyph.
-  ctx.fillText(value, box.x + padding + ctx.measureText(value).actualBoundingBoxLeft, box.y + 88);
-  ctx.font = get_text_font(fit_text(ctx, label, box.w - padding * 2, 35), 600);
-  ctx.fillText(label, box.x + padding, box.y + 134);
+  const measured = ctx.measureText(text);
+  return {
+    above: measured.actualBoundingBoxAscent,
+    below: measured.actualBoundingBoxDescent,
+    empty_start: is_rtl() ? measured.width - measured.actualBoundingBoxRight : -measured.actualBoundingBoxLeft,
+  };
 }
 
 function fit_headline(ctx: CanvasRenderingContext2D, text: string, width: number, max_size: number) {

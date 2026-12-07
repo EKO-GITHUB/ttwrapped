@@ -1,0 +1,15 @@
+{
+  "title": "TikTok Wrapped",
+  "slide_position": "{total}枚中{number}枚目のスライド。",
+  "keys": "スペースキーで一時停止、矢印キーで移動できます。",
+  "question": "{kicker}。{question}",
+  "share_slide": "このスライドをシェア",
+  "pause": "スライドショーを一時停止",
+  "resume": "スライドショーを再開",
+  "close": "スライドショーを閉じる",
+  "previous_slide": "前のスライド",
+  "next_slide": "次のスライド",
+  "search_term": "{term}、{count, plural, other {計#日}}",
+  "see_cards": "カードを見る",
+  "card_animal": "{animal}：{habits}"
+}

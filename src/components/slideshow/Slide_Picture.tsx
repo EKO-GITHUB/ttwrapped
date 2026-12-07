@@ -66,7 +66,7 @@ export function Slide_Picture({
     <canvas
       ref={canvas_ref}
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 right-0"
+      className="pointer-events-none absolute end-0 top-0"
       style={{ width: frame.w, height: frame.h }}
     />
   );

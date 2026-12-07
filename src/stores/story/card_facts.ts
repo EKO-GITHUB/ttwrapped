@@ -1,8 +1,15 @@
-import { format_count, pluralize } from "@/lib/format";
+import { t } from "@/i18n/texts";
+import { format_count, format_minutes } from "@/lib/format";
 import { Slide_Id } from "@/stores/slide_sources";
-import { format_age, format_minutes, format_ratio, round_hours, round_minutes } from "@/stores/story/number_text";
+import { format_age, format_ratio, round_hours, round_minutes } from "@/stores/story/number_text";
 import { get_chat_view } from "@/stores/story/slide_copy";
-import { DAY_PART_NAMES, format_day, format_story_period, with_year } from "@/stores/story/story_text";
+import {
+  format_day,
+  format_story_period,
+  get_day_part_name,
+  join_sentences,
+  with_year,
+} from "@/stores/story/story_text";
 import { Card_Fact, Character_Copy, Comment_Facts, Scroll_Title_Copy, Story_Stats } from "@/stores/story/story_types";
 import { USAGE_STUDY, get_study_fact, get_study_place } from "@/stores/story/usage_study";
 
@@ -52,10 +59,14 @@ const MAX_RATIO = 1000;
 /** Flags and religious symbols say more about a person than they may want on a card. */
 const SENSITIVE_EMOJI = /\p{Regional_Indicator}|[🛐🕉✡☸☯✝☦☪☮🕎🔯🪯📿🕌⛪🕍🛕🕋🏴🏳]/u;
 
-export const CARD_NAMES: Record<Card_Kind, string> = {
-  with_totals: "With my totals",
-  without_totals: "Without my totals",
-};
+export function get_card_name(kind: Card_Kind) {
+  return t(`story.card_name_${kind}`);
+}
+
+/** What the switches on the share dialog call a fact. */
+export function get_card_fact_label(id: Card_Fact_Id) {
+  return t(`story.card_${id}_switch`);
+}
 
 /** The facts a card can show, in order. Each needs its slide in the story, so a card never says more than the story. */
 export function get_card_fact_ids(kind: Card_Kind, stats: Story_Stats, slide_ids: Slide_Id[]): Card_Fact_Id[] {
@@ -71,90 +82,68 @@ export function get_default_card_facts(kind: Card_Kind, stats: Story_Stats, slid
 }
 
 export function get_card_fact(id: Card_Fact_Id, stats: Story_Stats, slide_ids: Slide_Id[]): Card_Fact | null {
+  const shown = get_shown_value(id, stats, slide_ids);
+  if (shown === null) return null;
+  // The label says what was counted, so its words can depend on the number above it.
+  const count = typeof shown === "number" ? shown : 0;
+  const value = typeof shown === "number" ? format_count(shown) : shown;
+  return {
+    value,
+    label: t(`story.card_${id}_label`, { count, people: USAGE_STUDY.people }),
+    described: t(`story.card_${id}_described`, { value, people: USAGE_STUDY.people }),
+  };
+}
+
+function get_shown_value(id: Card_Fact_Id, stats: Story_Stats, slide_ids: Slide_Id[]): number | string | null {
   const { watch, likes, chats, searches, saves, comments, period } = stats;
   const has_slide = (slide: Slide_Id) => slide_ids.includes(slide);
 
   switch (id) {
     case "videos":
-      return watch && has_slide("feed") ? { value: format_count(watch.count), label: "videos in my feed" } : null;
-    case "hours": {
-      if (!watch || !has_slide("time")) return null;
-      const hours = pluralize(round_hours(watch.total_hours), "hour", "hours");
-      return { value: `about ${hours}`, label: "on TikTok, estimated" };
-    }
+      return watch && has_slide("feed") ? watch.count : null;
+    case "hours":
+      return watch && has_slide("time") ? t("story.card_hours_value", { hours: round_hours(watch.total_hours) }) : null;
     case "day": {
       if (!watch || !has_slide("day")) return null;
       const { day } = watch.busiest_day;
-      const value = format_day(day, { weekday: "short", month: "short", day: "numeric", ...with_year(day, period) });
-      return { value, label: "my busiest day" };
+      return format_day(day, { weekday: "short", month: "short", day: "numeric", ...with_year(day, period) });
     }
     case "hearts":
-      return likes && !watch && has_slide("likes") ? { value: format_count(likes.count), label: "hearts given" } : null;
+      return likes && !watch && has_slide("likes") ? likes.count : null;
     case "chats": {
       const view = chats && has_slide("chats") ? get_chat_view(chats) : null;
-      return view?.has_videos ? { value: format_count(view.count), label: "videos in my chats" } : null;
+      return view?.has_videos ? view.count : null;
     }
     case "searches":
-      return searches && has_slide("searches")
-        ? { value: format_count(searches.count), label: "TikTok searches" }
-        : null;
+      return searches && has_slide("searches") ? searches.count : null;
     case "saves":
-      return saves !== null && saves >= MIN_SAVES
-        ? { value: format_count(saves), label: "videos saved for later" }
+      return saves !== null && saves >= MIN_SAVES ? saves : null;
+    case "minutes":
+      return watch && has_slide("time")
+        ? t("story.card_minutes_value", { duration: format_minutes(round_minutes(watch.minutes_per_day)) })
         : null;
-    case "minutes": {
-      if (!watch || !has_slide("time")) return null;
-      return { value: `about ${format_minutes(round_minutes(watch.minutes_per_day))}`, label: "on a day with TikTok" };
-    }
-    case "part": {
-      const name = watch && watch.winner !== null && has_slide("hours") ? DAY_PART_NAMES[watch.winner] : null;
-      return name ? { value: name, label: "my TikTok hours" } : null;
-    }
+    case "part":
+      return watch && watch.winner !== null && has_slide("hours") ? get_day_part_name(watch.winner) : null;
     case "crowd": {
       const place = has_slide("crowd") ? get_study_place(stats) : null;
-      return place ? { value: get_study_fact(place), label: `of ${USAGE_STUDY.people} people, by videos a day` } : null;
+      return place && get_study_fact(place);
     }
-    case "emoji": {
-      const emoji = has_slide("comments") && comments?.emoji.find(is_for_everyone);
-      return emoji ? { value: emoji.glyph, label: "an emoji I use a lot" } : null;
-    }
+    case "emoji":
+      return (has_slide("comments") && comments?.emoji.find(is_for_everyone)?.glyph) || null;
     case "ratio":
-      return likes?.ratio && likes.ratio <= MAX_RATIO && has_slide("likes")
-        ? { value: format_ratio(likes.ratio), label: "videos I gave a heart" }
-        : null;
+      return likes?.ratio && likes.ratio <= MAX_RATIO && has_slide("likes") ? format_ratio(likes.ratio) : null;
     case "age":
-      return watch && has_slide("age")
-        ? { value: format_age(watch.age.median), label: "a typical video in my feed" }
+      return watch && has_slide("age") ? format_age(watch.age.median) : null;
+    case "pace":
+      return watch && watch.seconds_per_video !== null && has_slide("feed")
+        ? t("story.card_pace_value", { seconds: Math.max(1, Math.round(watch.seconds_per_video)) })
         : null;
-    case "pace": {
-      if (!watch || watch.seconds_per_video === null || !has_slide("feed")) return null;
-      const seconds = Math.max(1, Math.round(watch.seconds_per_video));
-      return { value: pluralize(seconds, "second", "seconds"), label: "before I typically swipe" };
-    }
   }
 }
 
 function is_for_everyone({ glyph, comments }: Comment_Facts["emoji"][number]) {
   return comments >= MIN_EMOJI_COMMENTS && !SENSITIVE_EMOJI.test(glyph);
 }
-
-/** What the switches on the share dialog call a fact. */
-export const CARD_FACT_LABELS: Record<Card_Fact_Id, string> = {
-  videos: "Videos in my feed",
-  hours: "Hours in all",
-  day: "My busiest day",
-  hearts: "Hearts given",
-  chats: "Videos in my chats",
-  searches: "Number of searches",
-  saves: "Videos saved for later",
-  minutes: "Time on a day with TikTok",
-  part: "My TikTok hours",
-  crowd: "Me and the people in a study",
-  emoji: "An emoji I use a lot",
-  ratio: "How often I give a heart",
-  age: "How old a typical video was",
-  pace: "Seconds before I swipe",
-};
 
 export function get_card_description(
   scroll_title: Scroll_Title_Copy | null,
@@ -163,18 +152,23 @@ export function get_card_description(
   does_show_fact: boolean,
   footer: string,
 ) {
-  const sentences = [
-    ...(scroll_title ? [`My scroll title: ${scroll_title.title}, for ${scroll_title.habits.join(" and ")}.`] : []),
-    `My scroll animal: ${character.name}.`,
-    ...(does_show_fact ? [character.fact] : []),
+  return join_sentences([
+    scroll_title &&
+      t("story.title_read_aloud_me", {
+        title: scroll_title.title,
+        first: scroll_title.habits[0],
+        second: scroll_title.habits[1],
+      }),
+    t("story.card_described_animal", { name: character.name }),
+    does_show_fact && character.fact,
     character.line,
-    ...facts.map(({ value, label }) => `${label.charAt(0).toUpperCase()}${label.slice(1)}: ${value}.`),
-    `${footer}.`,
-  ];
-  return sentences.join(" ");
+    ...facts.map(({ described }) => described),
+    t("story.footer_described", { footer }),
+  ]);
 }
 
 export function get_image_footer(stats: Story_Stats, is_demo: boolean, username: string | null = null) {
-  if (is_demo) return "Demo data, not a real person";
-  return `${username ? `@${username} on TikTok` : "TikTok"}, ${format_story_period(stats)}`;
+  if (is_demo) return t("story.footer_demo");
+  const period = format_story_period(stats);
+  return username ? t("story.footer_username", { username: `@${username}`, period }) : t("story.footer", { period });
 }

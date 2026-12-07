@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
-import { format_date, format_decimal, format_period_of, pluralize, to_date } from "@/lib/format";
+import { t } from "@/i18n/texts";
+import { format_date, format_duration, format_hour, format_period_of, format_weekday, to_date } from "@/lib/format";
 import { Login_History_Item } from "@/types/App_Data_Schema";
 
 export default function Analytics_Section({ login_history }: { login_history: Login_History_Item[] }) {
@@ -8,63 +9,65 @@ export default function Analytics_Section({ login_history }: { login_history: Lo
     const unique_counts = calculate_unique_counts(login_history);
     const logins_by_day = group_logins_by_day(login_history);
     const daily_stats = calculate_daily_stats(login_history, logins_by_day);
-    const most_common_hour = calculate_most_common_hour(login_history);
-    const most_common_day_of_week = calculate_most_common_day_of_week(login_history);
-    const avg_time_between_logins = calculate_avg_time_between_logins(login_history);
 
     return {
       total_logins: login_history.length,
       ...unique_counts,
       ...daily_stats,
-      most_common_hour,
-      most_common_day_of_week,
-      avg_time_between_logins,
+      usual_hour: find_most_common(login_history, (date) => date.getHours()),
+      usual_weekday: find_most_common(login_history, (date) => date.getDay()),
+      time_between_logins: calculate_avg_time_between_logins(login_history),
     };
   }, [login_history]);
+  const { usual_hour, usual_weekday, time_between_logins } = analytics;
 
   return (
     <div className="grid gap-4">
       <Stat_Grid period={format_period_of(login_history.map((login) => login.Date))}>
         <Stat_Tile
           size="lg"
-          label="Logins"
+          label={t("account.logins_total")}
           value={analytics.total_logins}
-          detail={`${format_decimal(analytics.avg_logins_per_day)} per active day on average`}
+          detail={t("account.logins_total_detail", { average: analytics.avg_logins_per_day })}
         />
         <Stat_Tile
           size="lg"
-          label="Devices"
+          label={t("account.logins_devices")}
           value={analytics.unique_devices}
-          detail={pluralize(analytics.unique_ips, "IP address", "IP addresses")}
+          detail={t("account.logins_devices_detail", { count: analytics.unique_ips })}
         />
         <Stat_Tile
           size="lg"
-          label="Busiest day"
-          value={analytics.max_day.date ? format_date(analytics.max_day.date) : "None"}
-          detail={analytics.max_day.date ? pluralize(analytics.max_day.count, "login", "logins") : undefined}
+          label={t("account.logins_busiest_day")}
+          value={analytics.max_day.date ? format_date(analytics.max_day.date) : t("account.no_value")}
+          detail={analytics.max_day.date ? t("account.logins_count", { count: analytics.max_day.count }) : undefined}
         />
         <Stat_Tile
           size="lg"
-          label="Usual login time"
-          value={analytics.total_logins > 0 ? analytics.most_common_hour.formatted : "None"}
-          detail={analytics.total_logins > 0 ? `Mostly on ${analytics.most_common_day_of_week.day}s` : undefined}
+          label={t("account.logins_usual_time")}
+          value={usual_hour === null ? t("account.no_value") : format_hour(usual_hour)}
+          detail={
+            usual_weekday === null
+              ? undefined
+              : t("account.logins_usual_time_detail", { weekday: format_weekday(usual_weekday) })
+          }
         />
       </Stat_Grid>
 
       <Stat_List
         items={[
           {
-            label: "Time between logins",
-            value: analytics.avg_time_between_logins,
-            detail: "on the same day, on average",
+            label: t("account.logins_time_between"),
+            value: time_between_logins === null ? t("account.no_value") : format_duration(time_between_logins),
+            detail: t("account.logins_time_between_detail"),
           },
           {
-            label: "Quietest day",
-            value: analytics.min_day.date ? format_date(analytics.min_day.date) : "None",
-            detail: analytics.min_day.date ? pluralize(analytics.min_day.count, "login", "logins") : undefined,
+            label: t("account.logins_quietest_day"),
+            value: analytics.min_day.date ? format_date(analytics.min_day.date) : t("account.no_value"),
+            detail: analytics.min_day.date ? t("account.logins_count", { count: analytics.min_day.count }) : undefined,
           },
-          { label: "Network types", value: analytics.unique_networks },
-          { label: "Carriers", value: analytics.unique_carriers },
+          { label: t("account.logins_network_types"), value: analytics.unique_networks },
+          { label: t("account.logins_carriers"), value: analytics.unique_carriers },
         ]}
       />
     </div>
@@ -119,51 +122,20 @@ function calculate_daily_stats(login_history: Login_History_Item[], logins_by_da
   };
 }
 
-function calculate_most_common_hour(login_history: Login_History_Item[]) {
-  const hour_counts = new Map<number, number>();
+function find_most_common(login_history: Login_History_Item[], get_part: (date: Date) => number) {
+  const counts = new Map<number, number>();
   login_history.forEach((login) => {
     const date = to_date(login.Date);
     if (!date) return;
-    const hour = date.getHours();
-    hour_counts.set(hour, (hour_counts.get(hour) || 0) + 1);
+    const part = get_part(date);
+    counts.set(part, (counts.get(part) || 0) + 1);
   });
 
-  let most_common_hour = { hour: 0, count: 0 };
-  hour_counts.forEach((count, hour) => {
-    if (count > most_common_hour.count) {
-      most_common_hour = { hour, count };
-    }
-  });
-
-  return {
-    hour: most_common_hour.hour,
-    formatted: `${most_common_hour.hour % 12 || 12} ${most_common_hour.hour >= 12 ? "PM" : "AM"}`,
-    count: most_common_hour.count,
-  };
-}
-
-function calculate_most_common_day_of_week(login_history: Login_History_Item[]) {
-  const day_of_week_counts = new Map<number, number>();
-  const day_names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-  login_history.forEach((login) => {
-    const date = to_date(login.Date);
-    if (!date) return;
-    const day = date.getDay();
-    day_of_week_counts.set(day, (day_of_week_counts.get(day) || 0) + 1);
-  });
-
-  let most_common_day_of_week = { day: 0, count: 0 };
-  day_of_week_counts.forEach((count, day) => {
-    if (count > most_common_day_of_week.count) {
-      most_common_day_of_week = { day, count };
-    }
-  });
-
-  return {
-    day: day_names[most_common_day_of_week.day] ?? "",
-    count: most_common_day_of_week.count,
-  };
+  let most_common: { part: number; count: number } | null = null;
+  for (const [part, count] of counts) {
+    if (!most_common || count > most_common.count) most_common = { part, count };
+  }
+  return most_common?.part ?? null;
 }
 
 function calculate_avg_time_between_logins(login_history: Login_History_Item[]) {
@@ -192,13 +164,7 @@ function calculate_avg_time_between_logins(login_history: Login_History_Item[]) 
     }
   });
 
-  const avg_time_ms = time_diffs.length > 0 ? time_diffs.reduce((sum, diff) => sum + diff, 0) / time_diffs.length : 0;
-
-  if (time_diffs.length === 0) return "None";
-  const hours = avg_time_ms / (1000 * 60 * 60);
-  if (hours < 1) return pluralize(Math.round(avg_time_ms / (1000 * 60)), "minute", "minutes");
-  const rounded_hours = format_decimal(hours);
-  return `${rounded_hours} ${rounded_hours === "1" ? "hour" : "hours"}`;
+  return time_diffs.length > 0 ? time_diffs.reduce((sum, diff) => sum + diff, 0) / time_diffs.length : null;
 }
 
 function local_day_key(date: Date) {

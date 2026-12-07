@@ -1,8 +1,9 @@
 "use client";
 
-import { CHARACTERS } from "@/stores/story/characters";
+import { t } from "@/i18n/texts";
+import { get_character_name } from "@/stores/story/characters";
 import { list_numbers } from "@/stores/story/friend_numbers";
-import { SCROLL_TITLES } from "@/stores/story/scroll_title";
+import { get_title_text } from "@/stores/story/scroll_title";
 import { useData_store } from "@/stores/useData_store";
 
 /** On the home page for somebody who opened a link from a friend. */
@@ -13,11 +14,16 @@ export default function Friend_Bar() {
   if (is_link_damaged) {
     return (
       <p className="rounded-xl border border-border bg-card p-4 font-medium text-foreground">
-        This link from a friend is incomplete. Ask them to send it again.
+        {t("cards.friend_bar_damaged")}
       </p>
     );
   }
   if (!friend) return null;
+
+  const numbers = [
+    { id: "character", label: t("cards.friend_scroll_animal"), mine: get_character_name(friend.character) },
+    ...list_numbers(friend),
+  ];
 
   return (
     <section
@@ -30,27 +36,21 @@ export default function Friend_Bar() {
           className="text-lg font-semibold text-foreground"
         >
           {friend.title
-            ? `Your friend's scroll title: ${SCROLL_TITLES[friend.title]}.`
-            : "A friend sent you their numbers."}{" "}
-          And yours?
+            ? t("cards.friend_bar_heading_title", { title: get_title_text(friend.title) })
+            : t("cards.friend_bar_heading")}
         </h2>
-        <p className="text-sm text-muted-foreground">
-          Open your own file to see both side by side. If you have to get it from TikTok first, open your friend&apos;s
-          link again when you have it.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("cards.friend_bar_text")}</p>
       </div>
       <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-        {[{ label: "Scroll animal", mine: CHARACTERS[friend.character].name }, ...list_numbers(friend)].map(
-          ({ label, mine }) => (
-            <div
-              key={label}
-              className="flex flex-wrap justify-between gap-x-3 text-sm"
-            >
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="font-medium text-foreground">{mine}</dd>
-            </div>
-          ),
-        )}
+        {numbers.map(({ id, label, mine }) => (
+          <div
+            key={id}
+            className="flex flex-wrap justify-between gap-x-3 text-sm"
+          >
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="font-medium text-foreground">{mine}</dd>
+          </div>
+        ))}
       </dl>
     </section>
   );

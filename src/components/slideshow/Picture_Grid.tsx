@@ -11,8 +11,10 @@ import {
   get_image_name,
   render_story_image,
 } from "@/components/slideshow/story_images";
+import { t } from "@/i18n/texts";
 import { save_file } from "@/lib/save_file";
-import { STAT_SLIDE_SOURCES, Slide_Id } from "@/stores/slide_sources";
+import { Slide_Id } from "@/stores/slide_sources";
+import { get_slide_label } from "@/stores/story/slide_copy";
 import { Story_Stats } from "@/stores/story/story_types";
 
 type Picture_Grid_Props = { context: Image_Context; art?: HTMLImageElement; on_open: (target: Image_Target) => void };
@@ -31,7 +33,7 @@ export function Picture_Grid({ context, art, on_open }: Picture_Grid_Props) {
         id="pictures-heading"
         className="text-xl font-extrabold"
       >
-        All your pictures
+        {t("cards.pictures_heading")}
       </h2>
       <ul className="grid grid-cols-3 gap-3 min-[900px]:grid-cols-6 sm:grid-cols-4">
         {context.slide_ids.map((id) => (
@@ -131,20 +133,16 @@ function Download_All({ context }: { context: Image_Context }) {
         ) : (
           <Package aria-hidden="true" />
         )}
-        Download all as a ZIP
+        {t("cards.pictures_download")}
       </Story_Button>
       <p
         role="status"
         className="font-medium"
       >
-        {state.status === "running" && `Drawing ${state.drawn} of ${state.total}`}
-        {state.status === "saved" && "Your download has started."}
-        {state.status === "failed" && "That didn't work. Try again, or save single pictures."}
+        {state.status === "running" && t("cards.pictures_drawing", { number: state.drawn, total: state.total })}
+        {state.status === "saved" && t("cards.download_started")}
+        {state.status === "failed" && t("cards.pictures_failed")}
       </p>
     </div>
   );
-}
-
-function get_slide_label(id: Slide_Id) {
-  return STAT_SLIDE_SOURCES.find((slide) => slide.id === id)?.label ?? "Cover";
 }

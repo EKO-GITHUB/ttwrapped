@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { t } from "@/i18n/texts";
 
 /**
  * A row of labelled filters above a table. It wraps instead of scrolling, so every filter stays visible on phones,
@@ -30,7 +31,7 @@ export default function Filter_Bar({
           className="h-10 md:h-9"
         >
           <X aria-hidden />
-          Clear filters
+          {t("shared.filters_clear")}
         </Button>
       )}
     </div>
@@ -83,7 +84,7 @@ export function Filter_Select({
               key={option}
               value={option}
             >
-              {format_option ? format_option(option) : option}
+              <bdi>{format_option ? format_option(option) : option}</bdi>
             </SelectItem>
           ))}
         </SelectContent>

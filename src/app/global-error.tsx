@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { tiktok_sans } from "@/lib/fonts";
+import { get_font_class } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -14,7 +14,7 @@ export default function Global_Error({ error, reset }: { error: Error & { digest
   return (
     <html
       lang="en"
-      className={cn(tiktok_sans.variable, "scheme-light")}
+      className={cn(get_font_class("en"), "scheme-light")}
     >
       <body className="flex min-h-dvh flex-col font-sans">
         <main className="flex grow flex-col items-center justify-center px-4 py-16 text-center">

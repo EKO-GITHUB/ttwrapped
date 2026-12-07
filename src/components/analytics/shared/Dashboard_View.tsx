@@ -1,8 +1,7 @@
 "use client";
 
 import { type ReactNode, type RefObject, createContext, useContext, useEffect, useRef, useState } from "react";
-import { day_to_date } from "@/lib/dashboard/calendar_day";
-import { format_date } from "@/lib/format";
+import { format_day_query } from "@/lib/dashboard/day_search";
 
 export const WATCH_HISTORY_SECTION = "watch-history";
 export const DIRECT_MESSAGE_SECTION = "direct-message";
@@ -49,7 +48,7 @@ export function Dashboard_View_Provider({ children }: { children: ReactNode }) {
 
   const show_watched_videos = (day: number) => {
     open_section(WATCH_HISTORY_SECTION);
-    set_watched_query(format_date(day_to_date(day)));
+    set_watched_query(format_day_query(day));
     set_jump({ target: "watched_videos" });
   };
 

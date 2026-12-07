@@ -5,11 +5,11 @@ import { load_story_fonts } from "@/components/slideshow/pictures/picture_fonts"
 import { Box } from "@/components/slideshow/pictures/picture_types";
 
 export type Story_Layout = {
-  /** Where the picture is drawn: the whole frame, or its right half when `is_sideways`. */
+  /** Where the picture is drawn: the whole frame, or half of it when `is_sideways`. */
   frame: { w: number; h: number };
   box: Box;
   unit: number;
-  /** A phone on its side: text in the left half, picture in the right half. */
+  /** A phone on its side: text in the half where reading starts, picture in the other. */
   is_sideways: boolean;
   /** The text needs more than the frame, for example because the browser's text size is large. */
   has_to_scroll: boolean;

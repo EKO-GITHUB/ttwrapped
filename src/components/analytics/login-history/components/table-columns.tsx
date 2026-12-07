@@ -1,60 +1,68 @@
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
-import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
+import { date_column } from "@/components/analytics/shared/date_column";
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/i18n/texts";
 import type { Csv_Column } from "@/lib/dashboard/csv";
 import { Login_History_Item } from "@/types/App_Data_Schema";
 
 export const login_history_table_columns: Data_Table_Column<Login_History_Item>[] = [
-  {
-    id: "date",
-    header: "Date & Time",
-    cell: (row) => <Date_Cell date={row.Date} />,
-    sort_value: (row) => date_sort_value(row.Date),
-  },
+  date_column((row) => row.Date),
   {
     id: "ip",
-    header: "IP Address",
+    header: t("account.logins_table_ip"),
     fit: true,
-    cell: (row) => (
-      <span className="font-mono text-sm text-foreground tabular-nums">{row.IP || <Empty_Value label="No IP" />}</span>
-    ),
+    cell: (row) =>
+      row.IP ? (
+        <bdi className="font-mono text-sm text-foreground tabular-nums">{row.IP}</bdi>
+      ) : (
+        <Empty_Value
+          label={t("account.logins_no_ip")}
+          className="text-sm"
+        />
+      ),
   },
   {
     id: "device",
-    header: "Device",
+    header: t("account.logins_table_device"),
     cell: (row) => (
       <div className="flex min-w-32 flex-col">
         <span className="text-sm font-medium wrap-anywhere text-foreground">
-          {row.DeviceModel || <Empty_Value label="Unknown" />}
+          {row.DeviceModel ? <bdi>{row.DeviceModel}</bdi> : <Empty_Value label={t("account.logins_unknown_device")} />}
         </span>
-        {row.DeviceSystem && <span className="text-xs text-muted-foreground">{row.DeviceSystem}</span>}
+        {row.DeviceSystem && (
+          <span className="text-xs text-muted-foreground">
+            <bdi>{row.DeviceSystem}</bdi>
+          </span>
+        )}
       </div>
     ),
   },
   {
     id: "network",
-    header: "Network",
+    header: t("account.logins_table_network"),
     fit: true,
     cell: (row) =>
       row.NetworkType ? (
-        <Badge variant="secondary">{row.NetworkType}</Badge>
+        <Badge variant="secondary">
+          <bdi>{row.NetworkType}</bdi>
+        </Badge>
       ) : (
         <Empty_Value
-          label="Unknown"
+          label={t("account.logins_unknown_network")}
           className="text-xs"
         />
       ),
   },
   {
     id: "carrier",
-    header: "Carrier",
+    header: t("account.logins_table_carrier"),
     cell: (row) =>
       row.Carrier ? (
-        <span className="text-sm wrap-anywhere text-muted-foreground">{row.Carrier}</span>
+        <bdi className="text-sm wrap-anywhere text-muted-foreground">{row.Carrier}</bdi>
       ) : (
         <Empty_Value
-          label="None"
+          label={t("account.logins_no_carrier")}
           className="text-sm"
         />
       ),
@@ -62,10 +70,10 @@ export const login_history_table_columns: Data_Table_Column<Login_History_Item>[
 ];
 
 export const login_history_csv_columns: Csv_Column<Login_History_Item>[] = [
-  { header: "Login", date: (row) => row.Date },
-  { header: "IP address", value: (row) => row.IP },
-  { header: "Device", value: (row) => row.DeviceModel },
-  { header: "System", value: (row) => row.DeviceSystem },
-  { header: "Network", value: (row) => row.NetworkType },
-  { header: "Carrier", value: (row) => row.Carrier },
+  { header: t("account.logins_csv_date"), date: (row) => row.Date },
+  { header: t("account.logins_table_ip"), value: (row) => row.IP },
+  { header: t("account.logins_table_device"), value: (row) => row.DeviceModel },
+  { header: t("account.logins_csv_system"), value: (row) => row.DeviceSystem },
+  { header: t("account.logins_table_network"), value: (row) => row.NetworkType },
+  { header: t("account.logins_table_carrier"), value: (row) => row.Carrier },
 ];

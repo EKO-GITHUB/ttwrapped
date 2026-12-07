@@ -3,6 +3,7 @@ import Empty_Value from "@/components/analytics/shared/Empty_Value";
 import Text_Cell from "@/components/analytics/shared/Text_Cell";
 import { date_column } from "@/components/analytics/shared/date_column";
 import { External_Link } from "@/components/analytics/shared/video_columns";
+import { t } from "@/i18n/texts";
 import type { Csv_Column } from "@/lib/dashboard/csv";
 import { get_web_address } from "@/lib/given_text";
 import { Comment_Item } from "@/types/App_Data_Schema";
@@ -10,7 +11,7 @@ import { Comment_Item } from "@/types/App_Data_Schema";
 export const comments_table_columns: Data_Table_Column<Comment_Item>[] = [
   {
     id: "comment",
-    header: "Comment",
+    header: t("activity.comments_table_comment"),
     cell: (row) => {
       const link = get_post_link(row);
       return (
@@ -22,11 +23,11 @@ export const comments_table_columns: Data_Table_Column<Comment_Item>[] = [
             />
           ) : (
             <Empty_Value
-              label="No text"
+              label={t("activity.no_text")}
               className="text-sm"
             />
           )}
-          {link && <External_Link href={link}>Open post</External_Link>}
+          {link && <External_Link href={link}>{t("activity.comments_table_open_post")}</External_Link>}
         </>
       );
     },
@@ -36,9 +37,9 @@ export const comments_table_columns: Data_Table_Column<Comment_Item>[] = [
 ];
 
 export const comments_csv_columns: Csv_Column<Comment_Item>[] = [
-  { header: "Commented", date: (row) => row.date },
-  { header: "Comment", value: (row) => row.comment },
-  { header: "Post", value: get_post_link },
+  { header: t("activity.comments_csv_date"), date: (row) => row.date },
+  { header: t("activity.comments_table_comment"), value: (row) => row.comment },
+  { header: t("activity.comments_csv_post"), value: get_post_link },
 ];
 
 /** The post somebody commented on. Not every export has it, and it goes by three names. */

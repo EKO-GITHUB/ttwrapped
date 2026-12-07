@@ -1,0 +1,15 @@
+{
+  "title": "Ang TikTok Wrapped mo",
+  "slide_position": "Slide {number} sa {total}.",
+  "keys": "Pindutin ang Space para mag-pause, at ang mga arrow key para lumipat.",
+  "question": "{kicker}. {question}",
+  "share_slide": "I-share ang slide na ito",
+  "pause": "I-pause ang slideshow",
+  "resume": "Ituloy ang slideshow",
+  "close": "Isara ang slideshow",
+  "previous_slide": "Nakaraang slide",
+  "next_slide": "Susunod na slide",
+  "search_term": "{term}, sa {count, plural, one {# araw} other {# na araw}}",
+  "see_cards": "Mga card ko",
+  "card_animal": "{animal}: {habits}"
+}

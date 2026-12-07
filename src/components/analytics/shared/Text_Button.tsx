@@ -10,7 +10,7 @@ export default function Text_Button({ className, ...props }: ComponentProps<"but
     <button
       type="button"
       className={cn(
-        "relative inline-block rounded-sm text-left text-sm font-medium text-primary before:absolute before:inset-x-0 before:-inset-y-0.5 hover:underline pointer-coarse:before:-inset-y-3",
+        "relative inline-block rounded-sm text-start text-sm font-medium text-primary before:absolute before:inset-x-0 before:-inset-y-0.5 hover:underline pointer-coarse:before:-inset-y-3",
         className,
       )}
       {...props}

@@ -1,0 +1,68 @@
+{
+  "duration_under_a_minute": "chini ya dk 1",
+  "duration_minutes": "dk {minutes}",
+  "duration_hours": "saa {hours}",
+  "duration_hours_and_minutes": "saa {hours} dk {minutes}",
+
+  "section_error_badge": "Hitilafu",
+  "section_error_description": "Sehemu hii ya faili yako haikuweza kusomwa",
+  "unreadable_title": "Sehemu hii haikuweza kusomwa",
+  "unreadable_description": "Sehemu ya “{section}” ya faili yako haipo au iko katika muundo ambao TTWrapped bado haiutambui, mara nyingi kwa sababu TikTok imebadilisha faili zake za data.",
+  "unreadable_parts_label": "Sehemu kuu za faili yako",
+  "unreadable_part_mark": "haikuweza kusomwa",
+  "unreadable_tips_link": "Vidokezo vya kutatua matatizo",
+
+  "stat_period": "<label>Kipindi:</label> {period}",
+
+  "search_placeholder": "Tafuta...",
+  "search_table_label": "Tafuta: {title}",
+  "filters_clear": "Ondoa vichujio",
+
+  "table_details_header": "Maelezo",
+  "table_no_results": "Hakuna matokeo",
+  "table_filtered_from": "(yamechujwa kutoka {total})",
+  "date_header": "Tarehe na saa",
+  "date_missing": "Hakuna tarehe",
+  "video_header": "Video",
+  "video_open": "Fungua video",
+  "video_posted": "Ilichapishwa {date}",
+  "link_missing": "Hakuna kiungo",
+  "text_show_more": "Onyesha zaidi",
+  "text_show_less": "Onyesha kidogo",
+
+  "list_range": "{first}–{last} kati ya {total}",
+  "list_range_empty": "Matokeo 0",
+  "page_first": "Ukurasa wa kwanza",
+  "page_previous": "Ukurasa uliotangulia",
+  "page_next": "Ukurasa unaofuata",
+  "page_last": "Ukurasa wa mwisho",
+
+  "csv_save": "Hifadhi kama CSV",
+  "csv_save_short": "CSV",
+  "csv_save_label": "Hifadhi kama CSV: {list}",
+  "csv_link": "Kiungo",
+  "csv_posted": "Ilichapishwa",
+
+  "chart_show_chart": "Chati",
+  "chart_show_table": "Jedwali",
+  "chart_show_chart_label": "Chati: {title}",
+  "chart_show_table_label": "Jedwali: {title}",
+  "chart_column_label": "{name}: {detail}",
+
+  "calendar_day": "{date}: {amount}",
+  "calendar_day_no_data": "{date}: hakuna data",
+  "calendar_day_close": "Funga",
+  "calendar_active_days": "{days, plural, one {siku # yenye shughuli} other {siku # zenye shughuli}}",
+  "calendar_busiest_day": "Siku ya kilele: {date}, {amount}",
+  "calendar_shades_label": "Vivuli vya rangi: {title}",
+  "calendar_shade_no_data": "Hakuna data",
+  "calendar_shade_range": "{lowest}–{highest}",
+  "calendar_shades_note": "Kila kivuli cha rangi kinawakilisha takriban robo ya siku zako zenye shughuli.",
+
+  "setting_on": "Imewashwa",
+  "setting_off": "Imezimwa",
+  "setting_not_set": "Haijawekwa",
+
+  "watch_gaps": "Hakuna faili yako yoyote yenye historia ya kutazama kati ya tarehe hizi, kwa hiyo siku hizo hazihesabiwi: {dates}.",
+  "watch_gaps_list": "{dates}; {more_dates}"
+}

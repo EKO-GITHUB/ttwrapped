@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { format_count, pluralize } from "@/lib/format";
+import { t } from "@/i18n/texts";
+import { format_count, format_minutes } from "@/lib/format";
 import { CHARACTERS, Character_Id } from "@/stores/story/characters";
-import { format_age, format_minutes, format_ratio, round_minutes } from "@/stores/story/number_text";
-import { SCROLL_TITLES, Title_Id, get_scroll_title } from "@/stores/story/scroll_title";
+import { format_age, format_ratio, round_minutes } from "@/stores/story/number_text";
+import { TITLE_IDS, find_scroll_title } from "@/stores/story/scroll_title";
 import { Story_Stats } from "@/stores/story/story_types";
 
 const FRIEND_HASH = "#friend?";
@@ -16,7 +17,7 @@ const amount = (most: number) => z.coerce.number().min(0).max(most).optional();
  */
 const Friend_Numbers_Schema = z.object({
   character: z.enum(Object.keys(CHARACTERS) as [Character_Id, ...Character_Id[]]),
-  title: z.enum(Object.keys(SCROLL_TITLES) as [Title_Id, ...Title_Id[]]).optional(),
+  title: z.enum(TITLE_IDS).optional(),
   /** Videos on a day with TikTok. */
   videos: amount(20_000),
   /** Estimated minutes on such a day. */
@@ -37,20 +38,20 @@ type Number_Key = Exclude<keyof Friend_Numbers, "character" | "title">;
 
 const HOW_MUCH: readonly Number_Key[] = ["videos", "minutes", "days"];
 
-const ROWS: { key: Number_Key; label: string; format: (value: number) => string }[] = [
-  { key: "videos", label: "Videos on a day with TikTok", format: format_count },
-  { key: "minutes", label: "Time on such a day, estimated", format: (minutes) => `about ${format_minutes(minutes)}` },
-  { key: "days", label: "Days with TikTok", format: (days) => `${days} of every 100` },
-  { key: "hearts", label: "Videos that got a heart", format: format_ratio },
-  { key: "age", label: "A typical video was", format: (hours) => format_age(hours * HOUR) },
-  { key: "seconds", label: "Half the feed was gone within", format: (value) => pluralize(value, "second", "seconds") },
+const ROWS: { id: Number_Key; format: (value: number) => string }[] = [
+  { id: "videos", format: format_count },
+  { id: "minutes", format: (minutes) => t("story.friend_minutes_value", { duration: format_minutes(minutes) }) },
+  { id: "days", format: (days) => t("story.friend_days_value", { days }) },
+  { id: "hearts", format: format_ratio },
+  { id: "age", format: (hours) => format_age(hours * HOUR) },
+  { id: "seconds", format: (seconds) => t("story.friend_seconds_value", { seconds }) },
 ];
 
 export function get_friend_numbers(stats: Story_Stats, character: Character_Id, has_how_much: boolean): Friend_Numbers {
   const { watch, likes, period } = stats;
   const numbers: Friend_Numbers = {
     character,
-    title: get_scroll_title(stats)?.id,
+    title: find_scroll_title(stats)?.id,
     videos: watch ? Math.round(watch.count / watch.days_opened) : undefined,
     minutes: watch ? round_minutes(watch.minutes_per_day) : undefined,
     days: watch ? Math.round((100 * watch.days_opened) / period.days) : undefined,
@@ -64,19 +65,20 @@ export function get_friend_numbers(stats: Story_Stats, character: Character_Id, 
 
 /** Only what somebody has and, with `friend`, what both have. */
 export function list_numbers(own: Friend_Numbers, friend?: Friend_Numbers) {
-  return ROWS.flatMap(({ key, label, format }) => {
-    const [mine, theirs] = [own[key], friend?.[key]];
+  return ROWS.flatMap(({ id, format }) => {
+    const [mine, theirs] = [own[id], friend?.[id]];
     if (mine === undefined || (friend && theirs === undefined)) return [];
-    return [{ label, mine: format(mine), theirs: theirs === undefined ? "" : format(theirs) }];
+    const label = t(`story.friend_${id}_label`);
+    return [{ id, label, mine: format(mine), theirs: theirs === undefined ? "" : format(theirs) }];
   });
 }
 
 /** After the "#", which browsers never send to a server, and readable, so everybody can see what a link says. */
-export function create_friend_link(site: string, numbers: Friend_Numbers) {
+export function create_friend_hash(numbers: Friend_Numbers) {
   const entries = Object.entries(numbers).flatMap(([key, value]) =>
     value === undefined ? [] : [[key, String(value)]],
   );
-  return `${site}/${FRIEND_HASH}${new URLSearchParams(entries).toString()}`;
+  return `${FRIEND_HASH}${new URLSearchParams(entries).toString()}`;
 }
 
 /** undefined when the hash is for something else, null when the link is damaged. */

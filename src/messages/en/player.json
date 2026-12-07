@@ -1,0 +1,15 @@
+{
+  "title": "Your TikTok Wrapped",
+  "slide_position": "Slide {number} of {total}.",
+  "keys": "Press Space to pause, and the arrow keys to move.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Share this slide",
+  "pause": "Pause slideshow",
+  "resume": "Resume slideshow",
+  "close": "Close slideshow",
+  "previous_slide": "Previous slide",
+  "next_slide": "Next slide",
+  "search_term": "{term}, on {count, plural, one {# day} other {# days}}",
+  "see_cards": "See my cards",
+  "card_animal": "{animal}: {habits}"
+}

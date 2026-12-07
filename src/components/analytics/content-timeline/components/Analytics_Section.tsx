@@ -1,15 +1,7 @@
 import { useMemo } from "react";
 import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
-import {
-  format_count,
-  format_date,
-  format_decimal,
-  format_month,
-  format_period_of,
-  format_relative,
-  pluralize,
-  to_date,
-} from "@/lib/format";
+import { t } from "@/i18n/texts";
+import { format_date, format_month, format_percent, format_period_of, format_relative, to_date } from "@/lib/format";
 import { Post_Item } from "@/types/App_Data_Schema";
 import { is_allowed } from "./Posts_Table_Columns";
 
@@ -20,9 +12,9 @@ export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
     const avg_likes = total_posts > 0 ? total_likes / total_posts : 0;
     const most_liked = get_most_liked_post(posts);
 
-    const comments_enabled_pct = calculate_engagement_percentage(posts, "AllowComments");
-    const duets_enabled_pct = calculate_engagement_percentage(posts, "AllowDuets");
-    const stitches_enabled_pct = calculate_engagement_percentage(posts, "AllowStitches");
+    const comments_allowed = calculate_allowed_share(posts, "AllowComments");
+    const duets_allowed = calculate_allowed_share(posts, "AllowDuets");
+    const stitches_allowed = calculate_allowed_share(posts, "AllowStitches");
 
     const posts_by_month = group_posts_by_month(posts);
     const avg_posts_per_month = total_posts / count_months([...posts_by_month.keys()]);
@@ -35,9 +27,9 @@ export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
       avg_likes,
       total_likes,
       most_liked,
-      comments_enabled_pct,
-      duets_enabled_pct,
-      stitches_enabled_pct,
+      comments_allowed,
+      duets_allowed,
+      stitches_allowed,
       avg_posts_per_month,
       most_recent_post,
       most_active_month,
@@ -50,26 +42,26 @@ export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
       <Stat_Grid period={format_period_of(posts.map((post) => post.Date))}>
         <Stat_Tile
           size="lg"
-          label="Posts"
+          label={t("activity.posts_all")}
           value={analytics.total_posts}
-          detail={`${format_decimal(analytics.avg_posts_per_month)} a month on average`}
+          detail={t("activity.posts_average_per_month", { count: analytics.avg_posts_per_month })}
         />
         <Stat_Tile
           size="lg"
-          label="Likes received"
+          label={t("activity.posts_likes_received")}
           value={analytics.total_likes}
-          detail={`${format_decimal(analytics.avg_likes)} per post on average`}
+          detail={t("activity.posts_average_likes", { count: analytics.avg_likes })}
         />
         <Stat_Tile
           size="lg"
-          label="Most liked post"
-          value={pluralize(analytics.most_liked.likes, "like", "likes")}
+          label={t("activity.posts_most_liked")}
+          value={t("activity.posts_most_liked_value", { count: analytics.most_liked.likes })}
           detail={analytics.most_liked.date ? format_date(analytics.most_liked.date) : undefined}
         />
         <Stat_Tile
           size="lg"
-          label="Most recent"
-          value={analytics.most_recent_post ? format_date(analytics.most_recent_post) : "None"}
+          label={t("activity.posts_most_recent")}
+          value={analytics.most_recent_post ? format_date(analytics.most_recent_post) : t("activity.no_value")}
           detail={analytics.most_recent_post ? format_relative(analytics.most_recent_post) : undefined}
         />
       </Stat_Grid>
@@ -77,22 +69,25 @@ export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
       <Stat_List
         items={[
           {
-            label: "Most active month",
+            label: t("activity.most_active_month"),
             value: analytics.most_active_month.month,
-            detail: pluralize(analytics.most_active_month.count, "post", "posts"),
+            detail: t("activity.posts_count", { count: analytics.most_active_month.count }),
           },
           ...(analytics.visibility
             ? [
                 {
-                  label: "Who can view",
+                  label: t("activity.posts_who_can_view"),
                   value: analytics.visibility.value,
-                  detail: `${format_count(analytics.visibility.count)} of ${pluralize(analytics.total_posts, "post", "posts")}`,
+                  detail: t("activity.posts_who_can_view_count", {
+                    count: analytics.visibility.count,
+                    total: analytics.total_posts,
+                  }),
                 },
               ]
             : []),
-          { label: "Comments allowed", value: `${analytics.comments_enabled_pct}%`, detail: "of posts" },
-          { label: "Duets allowed", value: `${analytics.duets_enabled_pct}%`, detail: "of posts" },
-          { label: "Stitches allowed", value: `${analytics.stitches_enabled_pct}%`, detail: "of posts" },
+          { label: t("activity.posts_comments_allowed"), value: describe_share_of_posts(analytics.comments_allowed) },
+          { label: t("activity.posts_duets_allowed"), value: describe_share_of_posts(analytics.duets_allowed) },
+          { label: t("activity.posts_stitches_allowed"), value: describe_share_of_posts(analytics.stitches_allowed) },
         ]}
       />
     </div>
@@ -120,12 +115,14 @@ function get_most_liked_post(posts: Post_Item[]) {
   return { likes: parseInt(most_liked.Likes, 10) || 0, date: to_date(most_liked.Date) };
 }
 
-function calculate_engagement_percentage(posts: Post_Item[], field: "AllowComments" | "AllowDuets" | "AllowStitches") {
+function describe_share_of_posts(share: number) {
+  return t("activity.posts_share_of_posts", { percent: format_percent(share) });
+}
+
+function calculate_allowed_share(posts: Post_Item[], field: "AllowComments" | "AllowDuets" | "AllowStitches") {
   if (posts.length === 0) return 0;
 
-  const enabled_count = posts.filter((post) => is_allowed(post[field])).length;
-
-  return Math.round((enabled_count / posts.length) * 100);
+  return posts.filter((post) => is_allowed(post[field])).length / posts.length;
 }
 
 function group_posts_by_month(posts: Post_Item[]) {
@@ -161,7 +158,7 @@ function get_most_recent_post(posts: Post_Item[]) {
 
 function get_most_active_month(posts_by_month: Map<string, number>) {
   if (posts_by_month.size === 0) {
-    return { month: "None", count: 0 };
+    return { month: t("activity.no_value"), count: 0 };
   }
 
   let most_active = { month: "", count: 0 };

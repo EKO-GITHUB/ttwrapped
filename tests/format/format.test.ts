@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { afterEach, describe, test } from "node:test";
+import { LANGUAGE_CODES } from "@/i18n/languages";
 import {
   does_clock_have_12_hours,
+  fix_date,
   format_count,
   format_date,
   format_date_time,
@@ -16,10 +18,15 @@ import {
   format_relative,
   format_time,
   format_time_range,
+  format_weekday,
   format_weekday_date,
-  pluralize,
+  get_date_format,
+  split_date_time,
   to_date,
 } from "@/lib/format";
+import { use_language } from "../use_language";
+
+afterEach(() => use_language("en"));
 
 describe("format_count", () => {
   test("adds thousands separators", () => {
@@ -48,14 +55,6 @@ describe("format_decimal", () => {
     assert.equal(format_decimal(2), "2");
     assert.equal(format_decimal(2.04), "2");
     assert.equal(format_decimal("499.5"), "499.5");
-  });
-});
-
-describe("pluralize", () => {
-  test("uses the singular only for exactly one", () => {
-    assert.equal(pluralize(1, "post", "posts"), "1 post");
-    assert.equal(pluralize(0, "post", "posts"), "0 posts");
-    assert.equal(pluralize(2997, "login", "logins"), "2,997 logins");
   });
 });
 
@@ -102,6 +101,47 @@ describe("date formats", () => {
     assert.equal(format_date_time("2026-12-04 13:30:00"), format_date_time(new Date(Date.UTC(2026, 11, 4, 13, 30))));
   });
 
+  test("split_date_time gives the date and the time, in the order of the language", () => {
+    for (const language of LANGUAGE_CODES) {
+      use_language(language);
+      const [first, second] = split_date_time(date);
+      assert.equal(normalize_spaces(`${first} ${second}`), normalize_spaces(format_date_time(date)));
+      const [date_text, time_text] = language === "vi" ? [second, first] : [first, second];
+      assert.match(date_text, /2026/, language);
+      assert.match(time_text, /0?1.09/, language);
+    }
+  });
+
+  test("split_date_time leaves the comma with the date", () => {
+    assert.equal(split_date_time(date)[0], "Dec 4, 2026,");
+  });
+
+  test("the first of a month is written as French needs it, other days and languages as they are", () => {
+    use_language("fr");
+    assert.equal(normalize_spaces(format_date("2026-05-01", "long")), "1er mai 2026");
+    assert.equal(normalize_spaces(format_date("2026-05-11", "long")), "11 mai 2026");
+    assert.match(normalize_spaces(format_weekday_date("2026-05-01")), /^ven\. 1er mai 2026$/);
+    assert.match(normalize_spaces(split_date_time(new Date(2026, 4, 1, 1, 9))[0]), /^1er mai 2026/);
+    use_language("es");
+    assert.match(format_date("2026-05-01", "long"), /^1 de mayo/);
+  });
+
+  test("Telugu and Marathi dates have their comma before the year", () => {
+    use_language("te");
+    assert.equal(fix_date("7, జూన్ 2026"), "7 జూన్, 2026");
+    assert.equal(fix_date("7 జూన్"), "7 జూన్");
+    use_language("mr");
+    assert.equal(normalize_spaces(format_weekday_date("2026-10-11")), "रवि, 11 ऑक्टो, 2026");
+  });
+
+  test("format_weekday counts from Sunday", () => {
+    assert.deepEqual(
+      [0, 1, 6].map((weekday) => format_weekday(weekday)),
+      ["Sunday", "Monday", "Saturday"],
+    );
+    assert.equal(format_weekday(3, "short"), "Wed");
+  });
+
   test("format_month", () => {
     assert.equal(format_month(date), "December 2026");
   });
@@ -136,6 +176,33 @@ describe("days, hours and lengths of time", () => {
     assert.equal(format_day_range(new Date(2026, 5, 8), new Date(2026, 5, 8, 12)), "Jun 8, 2026");
   });
 
+  test("format_day_range has both months in every language", () => {
+    const [start, end] = [new Date(2026, 5, 8), new Date(2026, 11, 6)];
+    for (const language of LANGUAGE_CODES) {
+      use_language(language);
+      const months = [start, end].map((date) =>
+        get_date_format({ dateStyle: "medium" })
+          .formatToParts(date)
+          .find(({ type }) => type === "month")
+          ?.value.replace(/^0/, ""),
+      );
+      const range = format_day_range(start, end);
+      for (const month of months) assert.ok(month && range.includes(month), `${language}: ${range}`);
+    }
+    use_language("sw");
+    assert.equal(normalize_spaces(format_day_range(start, end)), "8 Jun – 6 Des 2026");
+  });
+
+  test("a range of times runs like the page", () => {
+    const write = (end: number) => format_time_range(new Date(2026, 8, 12, 20, 30), new Date(2026, 8, 12, end, 5));
+    for (const language of ["ar", "ur"] as const) {
+      use_language(language);
+      for (const range of [write(23), write(25)]) {
+        assert.match(range, /^\u2067\u2068[^\u2069]+\u2069 – \u2068[^\u2069]+\u2069\u2069$/);
+      }
+    }
+  });
+
   test("format_time_range names the half of the day once when both ends share it", () => {
     const range = (start: number, end: number) =>
       normalize_spaces(format_time_range(new Date(2026, 8, 12, start, 30), new Date(2026, 8, 12, end, 5)));
@@ -147,7 +214,18 @@ describe("days, hours and lengths of time", () => {
     const hours = does_clock_have_12_hours()
       ? ["12 AM", "9 AM", "12 PM", "9 PM"]
       : ["00:00", "09:00", "12:00", "21:00"];
-    assert.deepEqual([0, 9, 12, 21].map(format_hour), hours);
+    assert.deepEqual(
+      [0, 9, 12, 21].map((hour) => normalize_spaces(format_hour(hour))),
+      hours,
+    );
+  });
+
+  test("a time keeps its order on a page that runs from right to left", () => {
+    use_language("ur");
+    const time = new Date(2026, 8, 12, 20, 5);
+    for (const text of [format_hour(20), format_time(time), format_date_time(time), split_date_time(time)[1]]) {
+      assert.match(text, /\u2068[^\u2068\u2069]+\u2069$/);
+    }
   });
 
   test("format_duration", () => {

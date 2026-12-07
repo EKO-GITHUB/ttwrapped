@@ -2,12 +2,12 @@
 
 import { RefObject, useEffect, useRef, useState } from "react";
 import { Slide_Picture } from "@/components/slideshow/Slide_Picture";
-import { Slide_Text_Layer, Spaced_Slot } from "@/components/slideshow/Story_Slide";
+import { Slide_Text_Layer, Slide_Words, Spaced_Slot } from "@/components/slideshow/Story_Slide";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
 import { SLIDE_REGISTRY } from "@/components/slideshow/slide_registry";
 import { useStory_Layout } from "@/components/slideshow/useStory_Layout";
 import { cn } from "@/lib/utils";
-import { TIME_QUESTION } from "@/stores/story/slide_copy";
+import { get_time_question } from "@/stores/story/slide_copy";
 import { Story_Stats, Time_Guess } from "@/stores/story/story_types";
 
 type Time_Question_Props = {
@@ -32,6 +32,7 @@ export function Time_Question({ options, stats, frame_ref, on_answer }: Time_Que
   const [takes_taps, set_takes_taps] = useState(false);
   const { layout, has_room_for_picture } = useStory_Layout(frame_ref, text_ref, slot_ref, box_padding);
   const is_sideways = layout?.is_sideways ?? false;
+  const { kicker, question, skip, format_option } = get_time_question();
 
   useEffect(() => {
     const timeout = setTimeout(() => set_takes_taps(true), IGNORE_TAPS_FOR);
@@ -73,12 +74,12 @@ export function Time_Question({ options, stats, frame_ref, on_answer }: Time_Que
           )}
         >
           <div>
-            <p>{TIME_QUESTION.kicker}</p>
+            <p>{kicker}</p>
             <h2
               className="leading-tight font-extrabold text-balance"
               style={{ fontSize: "calc(1.75 * var(--rem) * var(--unit))" }}
             >
-              {TIME_QUESTION.question}
+              <Slide_Words text={question} />
             </h2>
           </div>
           <div className={cn("grid gap-2", !takes_taps && "*:pointer-events-none")}>
@@ -90,7 +91,7 @@ export function Time_Question({ options, stats, frame_ref, on_answer }: Time_Que
                 className={cn("min-h-12 w-full border-3 px-4 font-bold", focus_class)}
                 style={{ backgroundColor: PALETTE.paper, borderColor: PALETTE.ink }}
               >
-                {TIME_QUESTION.format_option(minutes)}
+                {format_option(minutes)}
               </button>
             ))}
             <button
@@ -101,7 +102,7 @@ export function Time_Question({ options, stats, frame_ref, on_answer }: Time_Que
                 focus_class,
               )}
             >
-              {TIME_QUESTION.skip}
+              {skip}
             </button>
           </div>
         </div>

@@ -2,27 +2,61 @@ import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { GitHub_Icon } from "@/components/custom/Brand_Icons";
+import Language_Links from "@/components/layout/Language_Links";
+import { get_texts } from "@/i18n/get_texts";
+import { Language, localize_path } from "@/i18n/languages";
 import { cn, page_container } from "@/lib/utils";
 
-const FEATURES = ["100% open source", "Privacy-first", "Client-side processing"];
+const FEATURES = ["page.footer_open_source", "page.footer_privacy", "page.footer_client_side"] as const;
 
 const legal_link_class = "inline-flex min-h-11 items-center underline transition-colors hover:text-foreground/80";
 
-export default function Footer() {
-  const current_year = new Date().getFullYear();
+export default async function Footer({ language }: { language: Language }) {
+  const { t } = await get_texts(language);
 
   return (
     <footer className="mt-16 border-t border-border">
       <div className={cn(page_container, "flex flex-col gap-6 py-8 md:flex-row md:items-center md:justify-between")}>
         <div className="flex flex-col gap-3">
           <Logo />
-          <Features />
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {FEATURES.map((feature) => (
+              <li
+                key={feature}
+                className="flex items-center gap-1.5"
+              >
+                <Check
+                  aria-hidden
+                  className="size-4 shrink-0"
+                />
+                {t(feature)}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="flex flex-col items-start gap-3 md:items-end">
-          <Author_Link />
-          <Legal_Links />
-          <p className="text-xs text-muted-foreground">© {current_year} TTWrapped. All rights reserved.</p>
+          <Author_Link photo_text={t("page.footer_author")} />
+          <div className="flex flex-wrap items-center gap-x-4 text-sm text-foreground">
+            <Link
+              href={localize_path(language, "/terms")}
+              className={legal_link_class}
+            >
+              {t("page.footer_terms")}
+            </Link>
+            <Link
+              href={localize_path(language, "/usage")}
+              className={legal_link_class}
+            >
+              {t("page.footer_usage")}
+            </Link>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {t("page.footer_rights", { year: String(new Date().getFullYear()) })}
+          </p>
         </div>
+      </div>
+      <div className={cn(page_container, "pb-8")}>
+        <Language_Links />
       </div>
     </footer>
   );
@@ -35,33 +69,14 @@ function Logo() {
         src="/logo.svg"
         width={28}
         height={28}
-        alt="ttwrapped logo"
+        alt=""
       />
       <span className="text-lg font-semibold text-foreground/80">TTWrapped</span>
     </div>
   );
 }
 
-function Features() {
-  return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-      {FEATURES.map((feature) => (
-        <li
-          key={feature}
-          className="flex items-center gap-1.5"
-        >
-          <Check
-            aria-hidden
-            className="size-4 shrink-0"
-          />
-          {feature}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Author_Link() {
+function Author_Link({ photo_text }: { photo_text: string }) {
   return (
     <Link
       className="flex items-center gap-3 rounded-xl bg-muted/50 p-2.5 transition-colors duration-150 hover:bg-muted"
@@ -74,32 +89,15 @@ function Author_Link() {
         width={28}
         height={28}
         src="https://avatars.githubusercontent.com/u/25434461?v=4"
-        alt="Murad Tochiev profile"
+        alt={photo_text}
       />
-      <div className="hidden text-left md:block">
+      <div className="hidden text-start md:block">
         <div className="text-sm font-semibold">Murad Tochiev</div>
-        <div className="text-xs text-muted-foreground">@EKO-GITHUB</div>
+        <div className="text-xs text-muted-foreground">
+          <span dir="ltr">@EKO-GITHUB</span>
+        </div>
       </div>
       <GitHub_Icon className="size-4.5 text-foreground/80" />
     </Link>
-  );
-}
-
-function Legal_Links() {
-  return (
-    <div className="flex items-center gap-4 text-sm text-foreground">
-      <Link
-        href="/terms"
-        className={legal_link_class}
-      >
-        Terms of Service
-      </Link>
-      <Link
-        href="/usage"
-        className={legal_link_class}
-      >
-        Usage Guidelines
-      </Link>
-    </div>
   );
 }

@@ -1,40 +1,44 @@
-import { does_clock_have_12_hours, format_count, pluralize } from "@/lib/format";
+import { Message_Values } from "@/i18n/format_message";
+import { get_locale, is_rtl, t } from "@/i18n/texts";
+import { format_hour, format_minutes, format_time, get_locales, keep_together } from "@/lib/format";
 import { Slide_Id } from "@/stores/slide_sources";
 import { DAY, get_story_day } from "@/stores/story/calculate_story_stats";
 import { CHARACTERS, Character_Id, get_character_copy } from "@/stores/story/characters";
-import { describe_bars } from "@/stores/story/compare_habits";
+import { HABIT_TOTALS } from "@/stores/story/compare_habits";
 import {
   format_age,
-  format_minutes,
-  format_ratio,
   get_block_unit,
   get_landmark,
   get_pile_unit,
+  get_ratio_values,
   get_tenths,
   get_tile_unit,
   round_hours,
   round_minutes,
   round_ratio,
 } from "@/stores/story/number_text";
-import { get_habits, get_scroll_title } from "@/stores/story/scroll_title";
+import { get_habit_phrase, get_habits, get_scroll_title } from "@/stores/story/scroll_title";
 import {
-  DAY_PART_NAMES,
-  format_clock,
   format_day,
-  format_hour_span,
   format_moment,
-  format_part_span,
   format_start,
+  format_story_date,
   format_story_period,
   format_weekday,
+  get_day_part_name,
+  get_day_part_remark,
+  get_hour_span,
   get_months,
-  possessive,
-  subject,
+  get_part_span,
+  join_sentences,
   with_year,
 } from "@/stores/story/story_text";
 import {
   Chat_Facts,
   Comment_Facts,
+  Outside_Shares,
+  Share_App,
+  Share_Way,
   Slide_Copy,
   Story_Stats,
   Time_Guess,
@@ -67,14 +71,25 @@ const MAX_COMMENT_FACTS = 2;
 
 const MANY_SEARCH_DAYS = 5;
 
-const DAY_PART_REMARKS = [
-  "The early bird gets the videos.",
-  "Somewhere between lunch and dinner.",
-  "Prime time, then.",
-  "The feed never sleeps.",
-];
+const AGE_LAYERS = ["day", "week", "month", "year", "older"] as const;
 
 const FULL_DATE = { month: "long", day: "numeric", year: "numeric" } as const;
+
+const APP_NAMES: Record<Share_App, string> = {
+  whatsapp: "WhatsApp",
+  messenger: "Messenger",
+  facebook: "Facebook",
+  instagram: "Instagram",
+  snapchat: "Snapchat",
+  telegram: "Telegram",
+  x: "X",
+  discord: "Discord",
+};
+
+const NOTHING: Slide_Copy = { headline: "", sentences: [], read_aloud: "" };
+
+/** Stands for a name until the sentence around it is cut in two. */
+const NAME_MARK = "\uE000";
 
 /**
  * Everything the slides and their images say. Entries of a watch history are videos that were shown, so they "came up"
@@ -82,15 +97,29 @@ const FULL_DATE = { month: "long", day: "numeric", year: "numeric" } as const;
  */
 export function get_slide_copy(id: Slide_Id, stats: Story_Stats, options: Copy_Options): Slide_Copy {
   const copy = WRITERS[id](stats, options);
-  return keep_units_together(options.voice === "me" ? { ...copy, actions: undefined } : copy);
+  return {
+    ...copy,
+    // A language can have nothing to say above or below the headline.
+    kicker: copy.kicker || undefined,
+    sentences: copy.sentences.filter(Boolean),
+    actions: options.voice === "me" ? undefined : copy.actions,
+  };
 }
 
-export const TIME_QUESTION = {
-  kicker: "Take a guess",
-  question: "How long are you on TikTok, on a day you open it?",
-  skip: "Just show me",
-  format_option: (minutes: number) => `About ${format_minutes(minutes)}`.replaceAll(" ", "\u00A0"),
-};
+/** The short name of a slide, under its picture. */
+export function get_slide_label(id: Slide_Id) {
+  return t(`story.slide_label_${id}`);
+}
+
+export function get_time_question() {
+  return {
+    kicker: t("story.time_question_kicker"),
+    question: t("story.time_question"),
+    skip: t("story.time_question_skip"),
+    format_option: (minutes: number) =>
+      keep_together(t("story.time_question_option", { duration: format_minutes(minutes) })),
+  };
+}
 
 export function is_short_story({ count, days_opened }: Watch_Facts) {
   return count < SHORT_STORY_VIDEOS || days_opened < SHORT_STORY_DAYS;
@@ -108,29 +137,37 @@ export function has_favorite_emoji({ count, with_emoji, emoji }: Comment_Facts) 
 
 /**
  * At most two. People are often surprised by what they wrote years ago, but the oldest comment of the period itself would
- * only be another date.
+ * only be another date. Each is a function that writes it, because the store counts them before the texts are loaded.
  */
 export function get_comment_facts({ creator, oldest, repeated }: Comment_Facts, period: Story_Stats["period"]) {
-  const facts: string[] = [];
-  if (creator) facts.push(`You commented on @${creator.username} the most, ${format_count(creator.comments)} times.`);
-  if (oldest && is_from_before(oldest.time, period)) {
-    facts.push(`Your oldest comment, from ${format_moment(oldest.time, FULL_DATE)}: “${shorten(oldest.text)}”`);
+  const facts: (() => string)[] = [];
+  if (creator) {
+    facts.push(() => t("story.comments_creator", { username: `@${creator.username}`, count: creator.comments }));
   }
-  if (repeated) facts.push(`You wrote “${shorten(repeated.text)}” ${format_count(repeated.count)} times.`);
+  if (oldest && is_from_before(oldest.time, period)) {
+    facts.push(() =>
+      t("story.comments_oldest", { date: format_moment(oldest.time, FULL_DATE), text: shorten(oldest.text) }),
+    );
+  }
+  if (repeated) {
+    facts.push(() => t("story.comments_repeated", { text: shorten(repeated.text), count: repeated.count }));
+  }
   return facts.slice(0, MAX_COMMENT_FACTS);
 }
 
 export function get_search_ends_sentence({ searches }: Story_Stats) {
   const { first = null, latest = null } = searches ?? {};
   if (!first || !latest || first === latest) return null;
-  return `The first in this time was “${shorten(first)}”, the latest “${shorten(latest)}”.`;
+  return t("story.searches_ends", { first: shorten(first), latest: shorten(latest) });
 }
 
+/** In three parts, because the name is set in bold. */
 export function get_top_chat_sentence({ chats }: Story_Stats) {
   const top = chats?.top;
-  return top
-    ? { before: "Your top chat: ", username: top.username, after: `, ${format_count(top.messages)} messages.` }
-    : null;
+  if (!top) return null;
+  const sentence = t("story.chats_top", { username: NAME_MARK, count: top.messages });
+  const [before = "", after = ""] = sentence.split(NAME_MARK);
+  return { before, username: top.username, after };
 }
 
 /** Messages when hardly any videos were sent; two piles only when neither side would look bad. */
@@ -145,7 +182,9 @@ export function get_chat_view({ videos_received, videos_sent, messages }: Chat_F
 
 /** What the slide shows once the person chose to see it. */
 export function get_private_texts(id: Slide_Id, stats: Story_Stats): string[] {
-  if (id === "comments") return stats.comments ? get_comment_facts(stats.comments, stats.period) : [];
+  if (id === "comments") {
+    return stats.comments ? get_comment_facts(stats.comments, stats.period).map((write) => write()) : [];
+  }
   if (id === "searches")
     return [...(stats.searches?.top.map(({ term }) => term) ?? []), get_search_ends_sentence(stats) ?? ""];
   const chat = id === "chats" ? get_top_chat_sentence(stats) : null;
@@ -154,165 +193,180 @@ export function get_private_texts(id: Slide_Id, stats: Story_Stats): string[] {
 
 /** The words on screen, for the time a slide stays. Notes explain the drawing and aren't counted. */
 export function count_words({ kicker, headline, sentences, below }: Slide_Copy, more: string[] = []) {
-  return [kicker, headline, ...sentences, ...(below ?? []), ...more].filter(Boolean).join(" ").split(/\s+/).length;
+  const text = [kicker, headline, ...sentences, ...(below ?? []), ...more].filter(Boolean).join(" ");
+  if (typeof Intl.Segmenter !== "function") return text.split(/\s+/).length;
+  const pieces = new Intl.Segmenter(get_locales(), { granularity: "word" }).segment(text);
+  return Array.from(pieces).filter((piece) => piece.isWordLike).length;
 }
 
 const WRITERS: Record<Slide_Id, Write_Slide> = {
   cover: (stats, { voice }) => {
     const { buckets, period, username, watch } = stats;
     const dates = format_story_period(stats);
-    const busiest = buckets.busiest === null ? undefined : buckets.items[buckets.busiest];
-    const busiest_date = busiest && format_day(busiest.start_day, { month: "long", day: "numeric" });
-    const has_busiest = busiest !== undefined && buckets.items.length > 1;
-    const is_mine = voice === "me";
+    const busiest = buckets.busiest === null || buckets.items.length < 2 ? undefined : buckets.items[buckets.busiest];
+    const date = busiest ? format_day(busiest.start_day, { month: "long", day: "numeric" }) : "";
+    const values = { unit: buckets.unit, date };
 
     const sentences = [dates];
-    if (!is_mine && !watch) sentences.push("This one goes without your watch history.");
-    if (!is_mine && watch && is_short_story(watch)) {
-      const size = `${pluralize(watch.count, "video", "videos")} on ${pluralize(watch.days_opened, "day", "days")}`;
-      sentences.push(`This file has ${size}, so this is a short one.`);
+    if (voice === "you" && !watch) sentences.push(t("story.cover_without_watch_history"));
+    if (voice === "you" && watch && is_short_story(watch)) {
+      sentences.push(t("story.cover_short", { videos: watch.count, days: watch.days_opened }));
     }
 
-    const streamer = `One streamer is one ${buckets.unit}`;
-    const red = is_mine
-      ? " Red was my busiest."
-      : ` Red was your busiest, ${buckets.unit === "week" ? "from " : ""}${busiest_date}.`;
+    let note = t("story.cover_note", values);
+    if (period.source === "other") note = t("story.cover_note_activity", values);
+    else if (busiest) note = t(`story.cover_note_busiest_${voice}`, values);
     return {
-      kicker: is_mine || !username ? undefined : `@${username}`,
-      headline: is_mine ? "Me, on TikTok" : "You, on TikTok",
+      kicker: voice === "you" && username ? write_username(username) : undefined,
+      headline: t(`story.cover_headline_${voice}`),
       sentences,
-      note:
-        period.source === "other"
-          ? `${streamer} of likes, saves, comments and messages.`
-          : `${streamer}.${has_busiest ? red : ""}`,
-      read_aloud:
-        `${is_mine ? "My" : "Your"} TikTok story, ${dates}.` +
-        (has_busiest
-          ? ` The busiest ${buckets.unit} ${buckets.unit === "week" ? "began on" : "was"} ${busiest_date}.`
-          : ""),
+      note,
+      read_aloud: join_sentences([
+        t(`story.cover_read_aloud_${voice}`, { period: dates }),
+        busiest && t("story.cover_read_aloud_busiest", values),
+      ]),
     };
   },
 
   feed: with_watch((watch, stats, { voice, characters }) => {
-    const count = format_count(watch.count);
-    const landmark = get_landmark(watch.count).text;
+    const values = { count: watch.count, start: format_start(stats) };
+    const { kicker, headline, text } = tell("feed", voice, values);
+    const landmark = get_landmark(watch.count);
+    const stack = t(`story.feed_stack_${landmark.id}`, { count: landmark.times });
     const seconds = watch.seconds_per_video === null ? null : Math.max(1, Math.ceil(watch.seconds_per_video));
     const is_pace_told_later = characters[0] !== undefined && CHARACTERS[characters[0]].axis === "pace";
-    const start = format_start(stats);
     return {
-      kicker: `Since ${start}`,
-      headline: count,
-      sentences: [`videos came up in ${possessive(voice)} feed.`],
+      kicker,
+      headline,
+      sentences: [text],
       below: [
-        `Stacked up, one phone screen each, they're as tall as ${landmark}.`,
-        ...(voice === "you" && seconds !== null && !is_pace_told_later
-          ? [`Half of them were gone within ${pluralize(seconds, "second", "seconds")}.`]
-          : []),
+        stack,
+        ...(voice === "you" && seconds !== null && !is_pace_told_later ? [t("story.feed_pace", { seconds })] : []),
       ],
-      note: `One block is ${format_count(get_block_unit(watch.count))} videos.`,
-      read_aloud: `${count} videos came up in ${possessive(voice)} feed since ${start}. Stacked up, they're as tall as ${landmark}.`,
+      note: t("story.feed_note", { count: get_block_unit(watch.count) }),
+      read_aloud: join_sentences([t(`story.feed_read_aloud_${voice}`, values), stack]),
     };
   }),
 
   age: with_watch(({ age }, { period }, { voice }) => {
-    const is_mine = voice === "me";
-    const typical = format_age(age.median);
-    const oldest = age.oldest && format_moment(age.oldest.time, is_mine ? { year: "numeric" } : FULL_DATE);
-    const whom = is_mine ? "me" : "you";
-    const says_something = age.oldest !== null && is_oldest_told(age.oldest.time, period, voice);
-    const is_fossil = age.oldest !== null && period.end_day - age.oldest.time / DAY > FOSSIL_DAYS;
+    const { oldest } = age;
+    const values = { age: format_age(age.median) };
+    const { kicker, headline, text } = tell("age", voice, values);
+    const date = oldest && format_moment(oldest.time, voice === "me" ? { year: "numeric" } : FULL_DATE);
+    const told_date = oldest && is_oldest_told(oldest.time, period, voice) ? date : null;
+    const is_fossil = oldest !== null && period.end_day - oldest.time / DAY > FOSSIL_DAYS;
     return {
-      kicker: `A typical video in ${possessive(voice)} feed was`,
-      headline: typical,
-      sentences: [`when it reached ${whom}.`],
-      below: says_something
-        ? [`The oldest one ${is_mine ? "I" : "you"} stayed on is ${is_fossil ? "a fossil " : ""}from ${oldest}.`]
+      kicker,
+      headline,
+      sentences: [text],
+      below: told_date
+        ? [t(is_fossil ? `story.age_fossil_${voice}` : `story.age_oldest_${voice}`, { date: told_date })]
         : undefined,
-      labels: ["under a day", "up to a week", "up to a month", "up to a year", "older"],
-      actions: age.oldest ? { open: "Watch it on TikTok" } : undefined,
-      read_aloud:
-        `Videos in ${possessive(voice)} feed were typically ${typical}.` +
-        (says_something ? ` The oldest one ${is_mine ? "I" : "you"} stayed on is from ${oldest}.` : ""),
+      labels: AGE_LAYERS.map((layer) => t(`story.age_layer_${layer}`)),
+      actions: oldest ? { open: t("story.age_open") } : undefined,
+      read_aloud: join_sentences([
+        t(`story.age_read_aloud_${voice}`, values),
+        told_date && t(`story.age_oldest_${voice}`, { date: told_date }),
+      ]),
     };
   }),
 
   comments: (stats, { voice }) => {
     const { comments, period, watch } = stats;
-    if (!comments) return { headline: "", sentences: [], read_aloud: "" };
+    if (!comments) return NOTHING;
     const has_facts = get_comment_facts(comments, period).length > 0;
     const actions = has_facts
-      ? { private: { show: "Show what I wrote", keep: "Keep covered", hide: "Cover it" } }
+      ? {
+          private: {
+            show: t("story.comments_show"),
+            keep: t("story.comments_keep_covered"),
+            hide: t("story.comments_cover"),
+          },
+        }
       : undefined;
+    const start = format_start(stats);
     if (!has_favorite_emoji(comments)) {
-      const left = pluralize(comments.count, "comment", "comments");
+      const values = { count: comments.count, start };
+      const { kicker, headline, text } = tell("comments", voice, values);
       const ratio = watch ? watch.different / comments.count : 0;
-      const rate = ratio >= 2 ? ` One for every ${format_count(round_ratio(ratio))} videos.` : "";
+      const rate = ratio >= 2 && t("story.comments_rate", { count: round_ratio(ratio) });
       return {
-        kicker: `${subject(voice)} left`,
-        headline: left,
-        sentences: [`since ${format_start(stats)}.${rate}`],
+        kicker,
+        headline,
+        sentences: [join_sentences([text, rate])],
         actions,
-        note: `The latest ${comments.latest_lengths.length}, by length.`,
-        read_aloud: `${subject(voice)} left ${left} since ${format_start(stats)}.${rate}`,
+        note: t("story.comments_note", { count: comments.latest_lengths.length }),
+        read_aloud: join_sentences([t(`story.comments_read_aloud_${voice}`, values), rate]),
       };
     }
 
     const [first, second] = comments.emoji;
-    const count = format_count(comments.count);
-    const in_comments = pluralize(first?.comments ?? 0, "comment", "comments");
+    const values = { emoji: first?.glyph ?? "", count: first?.comments ?? 0, total: comments.count, start };
+    const { kicker, headline, text } = tell("comments_emoji", voice, values);
     const runner_up =
-      voice === "you" && second ? ` ${second.glyph} came second, in ${format_count(second.comments)}.` : "";
-    const whose = voice === "me" ? "My" : "Your";
+      voice === "you" && second && t("story.comments_emoji_second", { emoji: second.glyph, count: second.comments });
     return {
-      kicker: `${whose} most used emoji, ${first?.glyph}, is in`,
-      headline: in_comments,
-      sentences: [`out of ${count} since ${format_start(stats)}.${runner_up}`],
+      kicker,
+      headline,
+      sentences: [join_sentences([text, runner_up])],
       actions,
-      read_aloud: `${whose} most used emoji is ${first?.glyph}, in ${format_count(first?.comments ?? 0)} of ${count} comments.`,
+      read_aloud: t(`story.comments_emoji_read_aloud_${voice}`, values),
     };
   },
 
   time: with_watch((watch, { period }, { voice, guess }) => {
     const minutes = round_minutes(watch.minutes_per_day);
-    const per_day = format_minutes(minutes);
-    const total = pluralize(round_hours(watch.total_hours), "hour", "hours");
-    const sentences = ["went to videos."];
-    if (voice === "you" && typeof guess === "number") {
-      sentences[0] += guess === minutes ? " Just what you said." : ` You said ${format_minutes(guess)}.`;
-    }
-    sentences.push(`That's about ${total} in all.`);
+    const values = { duration: format_minutes(minutes), hours: round_hours(watch.total_hours) };
+    const answer =
+      voice === "you" &&
+      typeof guess === "number" &&
+      (guess === minutes
+        ? t("story.time_guess_right")
+        : t("story.time_guess_other", { duration: format_minutes(guess) }));
     const sitting = Math.floor(watch.longest_sitting.minutes);
-    if (voice === "you" && sitting >= MIN_SITTING) {
-      const date = format_date(get_story_day(watch.longest_sitting.start), period);
-      sentences.push(`The longest sitting was ${format_minutes(sitting)}, on ${date}.`);
-    }
+    const longest =
+      voice === "you" && sitting >= MIN_SITTING
+        ? t("story.time_sitting", {
+            duration: format_minutes(sitting),
+            date: format_story_date(get_story_day(watch.longest_sitting.start), period),
+          })
+        : "";
     return {
-      kicker: "On a day with TikTok, about",
-      headline: per_day,
-      sentences,
-      note: "Estimated from the gaps between videos.",
-      read_aloud: `On a day with TikTok, about ${per_day} went to videos. That's about ${total} in all, estimated.`,
+      kicker: t("story.time_kicker", values),
+      headline: t("story.time_headline", values),
+      sentences: [join_sentences([t("story.time_text", values), answer]), t("story.time_total", values), longest],
+      note: t("story.time_note"),
+      read_aloud: t("story.time_read_aloud", values),
     };
   }),
 
   searches: (stats, { voice }) => {
-    const { searches } = stats;
-    const count = searches?.count ?? 0;
-    const top = searches?.top ?? [];
-    const most_days = top[0]?.days ?? 0;
-    const is_tied = top[1]?.days === most_days;
-    const remark = most_days >= MANY_SEARCH_DAYS && !is_tied ? " It must be important." : "";
-    const which = is_tied ? "Some searches" : "One search";
-    const returning = `since ${format_start(stats)}. ${which} came back on ${most_days} different days.${remark}`;
-    const is_mine = voice === "me";
+    const { count = 0, top = [] } = stats.searches ?? {};
+    const values = { count, start: format_start(stats) };
+    const { kicker, headline, text } = tell("searches", voice, values);
+    const days = top[0]?.days ?? 0;
+    const is_tied = top[1]?.days === days;
+    const returning =
+      voice === "you"
+        ? [
+            t(is_tied ? "story.searches_back_several" : "story.searches_back_one", { days }),
+            days >= MANY_SEARCH_DAYS && !is_tied && t("story.searches_back_remark"),
+          ]
+        : [];
     return {
-      kicker: `${subject(voice)} searched TikTok`,
-      headline: pluralize(count, "time", "times"),
-      sentences: [is_mine ? "No, you can't see for what." : returning],
-      note: is_mine ? undefined : "The longer the bar, the more days.",
-      labels: top.map(({ days }) => pluralize(days, "day", "days")),
-      actions: { private: { show: "Show my searches", keep: "Keep covered", hide: "Cover them" } },
-      read_aloud: `${subject(voice)} searched TikTok ${pluralize(count, "time", "times")}${is_mine ? "." : ` ${returning}`}`,
+      kicker,
+      headline,
+      sentences: [join_sentences([text, ...returning])],
+      note: voice === "you" ? t("story.searches_note") : undefined,
+      labels: top.map((search) => t("story.searches_days", { days: search.days })),
+      actions: {
+        private: {
+          show: t("story.searches_show"),
+          keep: t("story.searches_keep_covered"),
+          hide: t("story.searches_cover"),
+        },
+      },
+      read_aloud: join_sentences([t(`story.searches_read_aloud_${voice}`, values), ...returning]),
     };
   },
 
@@ -322,258 +376,319 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
     const ratio = likes?.ratio ?? null;
     const oldest = likes?.oldest && is_from_before(likes.oldest.time, stats.period) ? likes.oldest : null;
     const below =
-      oldest && voice === "you" ? [`Your oldest heart is from ${format_moment(oldest.time, FULL_DATE)}.`] : undefined;
-    const actions = oldest ? { open: "See it on TikTok" } : undefined;
+      oldest && voice === "you"
+        ? [t("story.likes_oldest", { date: format_moment(oldest.time, FULL_DATE) })]
+        : undefined;
+    const actions = oldest ? { open: t("story.likes_open") } : undefined;
 
     if (ratio === null) {
+      const values = { count, start: format_start(stats) };
+      const { kicker, headline, text } = tell("likes_total", voice, values);
       const unit = get_pile_unit(count);
-      const hearts = pluralize(count, "heart", "hearts");
       return {
-        kicker: `${subject(voice)} gave out`,
-        headline: hearts,
-        sentences: [`since ${format_start(stats)}.`],
+        kicker,
+        headline,
+        sentences: [text],
         below,
-        note: unit > 1 ? `One tile is ${format_count(unit)} hearts.` : undefined,
+        note: unit > 1 ? t("story.likes_total_note", { count: unit }) : undefined,
         actions,
-        read_aloud: `${subject(voice)} gave out ${hearts} since ${format_start(stats)}.`,
+        read_aloud: t(`story.likes_total_read_aloud_${voice}`, values),
       };
     }
 
+    const values = get_ratio_values(ratio);
+    const { kicker, headline, text } = tell("likes", voice, values);
     const unit = get_tenths(ratio) === null ? get_tile_unit(round_ratio(ratio)) : 1;
-    const seconds = likes?.seconds == null ? null : Math.max(1, Math.round(likes.seconds));
-    const delay = seconds === null ? "" : ` A typical heart came after ${pluralize(seconds, "second", "seconds")}.`;
+    const delay = likes?.seconds != null && t("story.likes_delay", { seconds: Math.max(1, Math.round(likes.seconds)) });
     return {
-      kicker: `${subject(voice)} liked`,
-      headline: format_ratio(ratio),
-      sentences: [`videos. ${get_like_remark(ratio)}${delay}`],
+      kicker,
+      headline,
+      sentences: [join_sentences([text, get_like_remark(ratio), delay])],
       below,
-      note: unit > 1 ? `One tile is ${format_count(unit)} videos.` : undefined,
+      note: unit > 1 ? t("story.likes_note", { count: unit }) : undefined,
       actions,
-      read_aloud: `${subject(voice)} liked ${format_ratio(ratio)} videos.${delay}`,
+      read_aloud: join_sentences([t(`story.likes_read_aloud_${voice}`, values), delay]),
     };
   },
 
   again: with_watch(({ comeback }, { period }, { voice }) => {
-    const is_mine = voice === "me";
-    const days = pluralize(comeback?.days ?? 0, "day", "days");
-    const video = `One video ${is_mine ? "I" : "you"} ${comeback?.is_liked ? "liked" : "saved"}`;
-    const [first, last] = [comeback?.first ?? 0, comeback?.last ?? 0].map((time) =>
-      format_date(get_story_day(time), period),
+    if (!comeback) return NOTHING;
+    const values = { how: comeback.is_liked ? "liked" : "saved", days: comeback.days };
+    const [first, latest] = [comeback.first, comeback.last].map((time) =>
+      format_story_date(get_story_day(time), period),
     );
     return {
-      kicker: `${video} came up on`,
-      headline: days,
+      kicker: t(`story.again_kicker_${voice}`, values),
+      headline: t("story.again_headline", values),
       sentences: [
-        ...(comeback && !is_mine ? [`The first was ${first}, the latest ${last}.`] : []),
-        "Some videos never get old.",
+        voice === "you" ? t("story.again_dates", { first: first!, latest: latest! }) : "",
+        t("story.again_remark"),
       ],
-      note: "One card is one day.",
-      actions: { open: "Watch it again on TikTok" },
-      read_aloud: `${video} came up on ${days}.`,
+      note: t("story.again_note"),
+      actions: { open: t("story.again_open") },
+      read_aloud: t(`story.again_read_aloud_${voice}`, values),
     };
   }),
 
   days: with_watch((watch, { period }, { voice }) => {
-    const { days_opened, longest_run, top_month, quiet_month } = watch;
-    const is_mine = voice === "me";
-    const opened = `${format_count(days_opened)} of ${format_count(period.days)}`;
-    const run_end = longest_run.first_day + longest_run.days - 1;
-    const is_every_day = days_opened === period.days;
-    const run_when =
-      longest_run.times > 1 ? `${format_count(longest_run.times)} times` : `until ${format_date(run_end, period)}`;
-    const run = longest_run.days >= 2 ? ` Your longest run was ${longest_run.days} in a row, ${run_when}.` : "";
+    const values = { opened: watch.days_opened, days: period.days };
+    const { kicker, headline, text } = tell("days", voice, values);
     const { top, never } = watch.weekdays;
+    const run =
+      watch.days_opened === period.days
+        ? t("story.days_every")
+        : voice === "you" && write_longest_run(watch.longest_run, period);
 
-    const sentences = [is_every_day ? "days. Not one missed." : `days.${is_mine ? "" : run}`];
-    if (top_month) {
-      const format_month = (day: number) => format_day(day, { month: "long", ...with_year(day, period) });
-      const count = is_mine ? "" : `, with ${pluralize(top_month.count, "video", "videos")}`;
-      const quietest =
-        quiet_month && !is_mine && quiet_month.count <= QUIET_MONTH * top_month.count
-          ? ` ${format_month(quiet_month.day)} had ${quiet_month.count > 0 ? `the fewest, ${format_count(quiet_month.count)}` : "none"}.`
-          : "";
-      sentences.push(`${format_month(top_month.day)} was ${is_mine ? "my" : "your"} month${count}.${quietest}`);
+    const sentences = [join_sentences([text, run]), write_months(watch, period, voice)];
+    if (voice === "you" && never !== null) {
+      sentences.push(t("story.days_never_weekday", { weekday: format_weekday(never) }));
+    } else if (voice === "you" && top !== null) {
+      sentences.push(t("story.days_top_weekday", { weekday: format_weekday(top) }));
     }
-    if (never !== null && !is_mine) sentences.push(`Never on a ${format_weekday(never)}.`);
-    else if (top !== null && !is_mine) sentences.push(`No weekday beats ${format_weekday(top)}.`);
     return {
-      kicker: `${subject(voice)} ${is_mine ? "was" : "were"} on TikTok on`,
-      headline: opened,
+      kicker,
+      headline,
       sentences,
-      note: `One bar is one day, taller with more videos.${watch.busiest_day.is_tied ? "" : " Red was the busiest."}`,
+      note: join_sentences([t("story.days_note"), !watch.busiest_day.is_tied && t("story.days_note_busiest")]),
       labels: get_months(period).map((month) => format_day(month, { month: "short" })),
-      read_aloud: `${subject(voice)} ${is_mine ? "was" : "were"} on TikTok on ${opened} ${sentences[0]}`,
+      read_aloud: join_sentences([t(`story.days_read_aloud_${voice}`, values), run]),
     };
   }),
 
   hours: with_watch((watch, { period }, { voice }) => {
-    const { winner, day_parts, part_windows, window_count, windows, peak_hour } = watch;
-    const nights = write_nights(watch, period);
-    const whose = voice === "me" ? "My" : "Your";
+    const { winner, window_count, windows, peak_hour } = watch;
     const has_peak = window_count === 100 && peak_hour !== null && windows[peak_hour]! >= MIN_PEAK;
     const details =
       voice === "you"
-        ? [...(has_peak ? [`The busiest hour was ${format_hour_span(peak_hour)}.`] : []), ...(nights ? [nights] : [])]
+        ? [has_peak ? t("story.hours_peak", get_hour_span(peak_hour, 1)) : "", write_nights(watch, period)].filter(
+            Boolean,
+          )
         : [];
     const shared = {
-      kicker: `${whose} TikTok hours`,
-      note: `One window is ${window_count < 100 ? "one video" : "1 of every 100 videos"}.`,
-      labels: does_clock_have_12_hours() ? ["5 AM", "11 AM", "5 PM", "11 PM"] : ["05:00", "11:00", "17:00", "23:00"],
+      kicker: t(`story.hours_kicker_${voice}`),
+      note: t(window_count < 100 ? "story.hours_note_few" : "story.hours_note"),
+      labels: [5, 11, 17, 23].map(format_hour),
     };
     if (winner === null) {
       return {
         ...shared,
-        headline: "All day long",
+        headline: t("story.hours_even_headline"),
         sentences: [
-          "No part of the day stands out.",
-          ...(details.length < 2 ? ["The sun never sets on this feed."] : []),
+          t("story.hours_even_text"),
+          ...(details.length < 2 ? [t("story.hours_even_remark")] : []),
           ...details,
         ],
-        read_aloud: `No part of the day stands out in ${possessive(voice)} TikTok hours.`,
+        read_aloud: t(`story.hours_even_read_aloud_${voice}`),
       };
     }
-    const is_rounded_to_all = part_windows[winner] === window_count;
-    const part = `${part_windows[winner]} of ${window_count < 100 ? window_count : "every 100"}`;
-    const amount = day_parts[winner] === watch.count ? "All" : is_rounded_to_all ? "Nearly all" : part;
-    const share = `${amount} videos came up between ${format_part_span(winner)}.`;
+    const part = get_day_part_name(winner);
+    const share = write_part_share(watch, winner);
     return {
       ...shared,
-      headline: DAY_PART_NAMES[winner]!,
-      sentences: [share, ...(details.length < 2 ? [DAY_PART_REMARKS[winner]!] : []), ...details],
-      read_aloud: `${DAY_PART_NAMES[winner]}: ${share}`,
+      headline: part,
+      sentences: [share, ...(details.length < 2 ? [get_day_part_remark(winner)] : []), ...details],
+      read_aloud: t("story.hours_read_aloud", { part, share }),
     };
   }),
 
   crowd: with_watch((watch, stats, { voice }) => {
-    const place = get_study_place(stats) ?? { lowest: 0, highest: 3 };
-    const videos = pluralize(Math.round(watch.count / watch.days_opened), "video", "videos");
-    const kicker = "On a day with TikTok";
-    const average = `came up in ${possessive(voice)} feed on average.`;
+    const place = get_study_place(stats);
+    if (!place) return NOTHING;
+    const values = { count: Math.round(watch.count / watch.days_opened) };
+    const { kicker, headline, text } = tell("crowd", voice, values);
     const comparison = describe_study_place(place);
     return {
       kicker,
-      headline: videos,
-      sentences: [average, comparison],
-      note: "One figure is one of them. They don't stand for everybody.",
-      labels: ["fewer videos", "more videos", voice === "me" ? "me" : "you"],
-      actions: { open: "See the study" },
-      read_aloud: `${kicker}, ${videos} ${average} ${comparison}`,
+      headline,
+      sentences: [text, comparison],
+      note: t("story.crowd_note"),
+      labels: [t("story.crowd_label_fewer"), t("story.crowd_label_more"), t(`story.crowd_label_${voice}`)],
+      actions: { open: t("story.crowd_open") },
+      read_aloud: join_sentences([t(`story.crowd_read_aloud_${voice}`, values), comparison]),
     };
   }),
 
   day: with_watch(({ busiest_day }, { period }, { voice }) => {
     const { day, times } = busiest_day;
-    const is_mine = voice === "me";
-    const videos = pluralize(times.length, "video", "videos");
-    const [first, last] = [format_clock(times[0] ?? 0), format_clock(times.at(-1) ?? 0)];
-    const is_past_midnight = new Date(times.at(-1) ?? 0).getDate() !== new Date(times[0] ?? 0).getDate();
-    const span =
-      first === last
-        ? `all at ${first}`
-        : `the first at ${first}, the last at ${last}${is_past_midnight ? " that night" : ""}`;
-    const spoken_day = format_day(day, { weekday: "long", month: "long", day: "numeric", ...with_year(day, period) });
+    const [first, last] = [times[0] ?? 0, times.at(-1) ?? 0];
+    const count = times.length;
+    // Pictures never say at what time somebody was on TikTok that day.
+    const values: Message_Values =
+      voice === "me" ? { count } : { count, first: format_time(first), last: format_time(last) };
+    // "10月11日(日)": the long one would be written without a space or brackets, right after the date.
+    const weekday = get_locale() === "ja" ? "short" : "long";
+    const format_busiest = (month: "long" | "short") =>
+      format_day(day, { weekday, month, day: "numeric", ...with_year(day, period) });
     return {
-      kicker: `${is_mine ? "My" : "Your"} busiest day`,
-      headline: format_day(day, { weekday: "long", month: "short", day: "numeric", ...with_year(day, period) }),
-      sentences: is_mine ? [`${videos} came up.`] : [`${videos} came up, ${span}.`, "Remember what was on?"],
-      note: "One piece is one video. Long ones stayed longer.",
-      actions: { open: "Watch the first one on TikTok" },
-      read_aloud: `${is_mine ? "My" : "Your"} busiest day was ${spoken_day}, with ${videos}.`,
+      kicker: t(`story.day_kicker_${voice}`, values),
+      headline: format_busiest("short"),
+      sentences:
+        voice === "me"
+          ? [t("story.day_text_me", values)]
+          : [t(`story.day_text_${get_day_span(first, last)}`, values), t("story.day_remark")],
+      note: t("story.day_note"),
+      actions: { open: t("story.day_open") },
+      read_aloud: t(`story.day_read_aloud_${voice}`, { date: format_busiest("long"), count }),
     };
   }),
 
   chats: (stats, { voice }) => {
     const { chats, shares, period } = stats;
-    if (!chats) return { headline: "", sentences: [], read_aloud: "" };
+    if (!chats) return NOTHING;
     const { has_videos, is_split, count, unit } = get_chat_view(chats);
-    const is_mine = voice === "me";
     const what = has_videos ? "videos" : "messages";
-    const total = `${format_count(count)} ${what}`;
-    const split = `${format_count(chats.videos_received)} to you, ${format_count(chats.videos_sent)} from you`;
-    const went_around = is_split
-      ? `went around since ${format_start(stats)}: ${split}.`
-      : `went around since ${format_start(stats)}, in ${pluralize(has_videos ? chats.chats_with_videos : chats.chats, "chat", "chats")}.`;
+    const values = {
+      what,
+      count,
+      start: format_start(stats),
+      chats: has_videos ? chats.chats_with_videos : chats.chats,
+      received: chats.videos_received,
+      sent: chats.videos_sent,
+    };
+    const version = voice === "you" && is_split ? "split" : voice;
     const { most_sent: top_day } = chats;
     const is_day_special = top_day && top_day.count >= MIN_SENT_IN_A_DAY && top_day.count < chats.videos_sent;
-    const most_sent = !is_mine && has_videos && is_day_special ? top_day : null;
-    const outside = shares?.outside;
-    const sent_outside =
-      !is_mine && outside?.top && outside.count >= MIN_OUTSIDE_SHARES
-        ? [
-            `You sent ${pluralize(outside.count, "video", "videos")} outside TikTok${
-              outside.top.count === outside.count ? "" : `, ${format_count(outside.top.count)}`
-            } ${outside.top.way}.`,
-          ]
-        : undefined;
+    const most_sent = voice === "you" && has_videos && is_day_special ? top_day : null;
+    const sent_outside = voice === "you" && shares ? write_outside_shares(shares.outside) : null;
     return {
-      kicker: `In ${possessive(voice)} chats`,
-      headline: total,
+      kicker: t(`story.chats_kicker_${voice}`, values),
+      headline: t(`story.chats_headline_${what}`, values),
       sentences: [
-        is_mine ? "went around." : went_around,
-        ...(most_sent
-          ? [`You sent ${format_count(most_sent.count)} on ${format_date(most_sent.day, period)} alone.`]
-          : []),
-        ...(has_videos && !sent_outside && !most_sent ? ["Each one a “you have to see this”."] : []),
+        t(`story.chats_text_${version}`, values),
+        most_sent
+          ? t("story.chats_most_sent", { count: most_sent.count, date: format_story_date(most_sent.day, period) })
+          : "",
+        has_videos && !sent_outside && !most_sent ? t("story.chats_remark") : "",
       ],
-      below: sent_outside,
-      note: unit > 1 ? `One bubble is ${format_count(unit)} ${what}.` : undefined,
-      labels: is_split ? (is_mine ? ["to me", "from me"] : ["to you", "from you"]) : [],
+      below: sent_outside ? [sent_outside] : undefined,
+      note: unit > 1 ? t(`story.chats_note_${what}`, { count: unit }) : undefined,
+      labels: is_split ? [t(`story.chats_label_to_${voice}`), t(`story.chats_label_from_${voice}`)] : [],
       actions: chats.top
-        ? { private: { show: "Show my top chat", keep: "Keep covered", hide: "Cover it" } }
+        ? {
+            private: {
+              show: t("story.chats_show"),
+              keep: t("story.chats_keep_covered"),
+              hide: t("story.chats_cover"),
+            },
+          }
         : undefined,
-      read_aloud: `In ${possessive(voice)} chats, ${total} ${is_mine ? "went around." : went_around}`,
+      read_aloud: t(
+        version === "split" ? "story.chats_read_aloud_split" : `story.chats_read_aloud_${what}_${version}`,
+        values,
+      ),
     };
   },
 
   title: (stats, { voice }) => {
-    const { title, habits } = get_scroll_title(stats) ?? { title: "", habits: [] };
-    const kicker = `${voice === "me" ? "My" : "Your"} scroll title`;
+    const scroll_title = get_scroll_title(stats);
+    if (!scroll_title) return NOTHING;
+    const { title, habits } = scroll_title;
+    const [first, second] = habits;
     return {
-      kicker,
+      kicker: t(`story.title_kicker_${voice}`),
       headline: title,
-      sentences: [`The title for ${habits.join(" and ")}.`],
-      note: voice === "you" ? `The two in color make the title. ${describe_bars()}` : undefined,
-      labels: get_habits(stats).map(({ phrase }) => phrase),
-      read_aloud: `${kicker}: ${title}, for ${habits.join(" and ")}.`,
+      sentences: [t("story.title_text", { first, second })],
+      note: voice === "you" ? t(HABIT_TOTALS.counts ? "story.title_note_compared" : "story.title_note") : undefined,
+      labels: get_habits(stats).map(get_habit_phrase),
+      read_aloud: t(`story.title_read_aloud_${voice}`, { title, first, second }),
     };
   },
 
   character: (stats, { voice, characters, character }) => {
+    const { buckets } = stats;
     const { name, fact, line } = get_character_copy(character, stats, voice);
     const others = characters.length - 1;
-    const has_rays = stats.buckets.items.filter((item) => item.count > 0).length >= 4;
-    const kicker = `${voice === "me" ? "My" : "Your"} scroll animal`;
+    const has_rays = buckets.items.filter((item) => item.count > 0).length >= 4;
+    const note = buckets.busiest === null ? "story.character_note" : "story.character_note_busiest";
     return {
-      kicker,
+      kicker: t(`story.character_kicker_${voice}`),
       headline: name,
       sentences: [fact, line],
-      note:
-        voice === "you" && has_rays
-          ? `One ray is one ${stats.buckets.unit}${stats.buckets.busiest === null ? "" : ", red the busiest"}.`
-          : undefined,
-      actions: others > 0 ? { others: `Not you? See ${pluralize(others, "other", "others")}` } : undefined,
-      read_aloud: `${kicker}: ${name}. ${fact} ${line}`,
+      note: voice === "you" && has_rays ? t(note, { unit: buckets.unit }) : undefined,
+      actions: others > 0 ? { others: t("story.character_others", { count: others }) } : undefined,
+      read_aloud: join_sentences([t(`story.character_read_aloud_${voice}`, { name }), fact, line]),
     };
   },
 };
 
-function format_date(day: number, period: Story_Stats["period"]) {
-  return format_day(day, { month: "long", day: "numeric", ...with_year(day, period) });
+type Told_In_Three =
+  "feed" | "age" | "comments" | "comments_emoji" | "searches" | "likes" | "likes_total" | "days" | "crowd";
+
+/**
+ * One sentence over three lines, with the number in the large one. Each line gets every value, so a language can put them
+ * where its grammar wants them.
+ */
+function tell(id: Told_In_Three, voice: Voice, values: Message_Values) {
+  return {
+    kicker: t(`story.${id}_kicker_${voice}`, values),
+    headline: t(`story.${id}_headline`, values),
+    text: t(`story.${id}_text_${voice}`, values),
+  };
+}
+
+/** Alone in a right-to-left line, "@name" would turn into "name@". */
+function write_username(username: string) {
+  return is_rtl() ? `\u2068@${username}\u2069` : `@${username}`;
 }
 
 function get_like_remark(ratio: number) {
-  if (ratio < 10) return "Hearts for everyone!";
-  return ratio < 40 ? "Picky, but fair." : "Every heart is earned.";
+  if (ratio < 10) return t("story.likes_remark_many");
+  return t(ratio < 40 ? "story.likes_remark_some" : "story.likes_remark_few");
+}
+
+function write_longest_run({ first_day, days, times }: Watch_Facts["longest_run"], period: Story_Stats["period"]) {
+  if (days < 2) return "";
+  if (times > 1) return t("story.days_run_times", { days, times });
+  return t("story.days_run_until", { days, date: format_story_date(first_day + days - 1, period) });
+}
+
+function write_months({ top_month, quiet_month }: Watch_Facts, period: Story_Stats["period"], voice: Voice) {
+  if (!top_month) return "";
+  const format_month = (day: number) => format_day(day, { month: "long", ...with_year(day, period) });
+  const top = t(`story.days_month_${voice}`, { month: format_month(top_month.day), count: top_month.count });
+  if (voice === "me" || !quiet_month || quiet_month.count > QUIET_MONTH * top_month.count) return top;
+  const quiet = { month: format_month(quiet_month.day), count: quiet_month.count };
+  return join_sentences([top, t(quiet.count > 0 ? "story.days_month_quiet" : "story.days_month_empty", quiet)]);
+}
+
+function write_part_share({ day_parts, part_windows, window_count, count }: Watch_Facts, part: number) {
+  const span = get_part_span(part);
+  const share = part_windows[part]!;
+  if (day_parts[part] === count) return t("story.hours_share_all", span);
+  if (share === window_count) return t("story.hours_share_nearly_all", span);
+  return window_count < 100
+    ? t("story.hours_share_few", { ...span, share, count: window_count })
+    : t("story.hours_share", { ...span, share });
 }
 
 function write_nights({ nights, latest_night }: Watch_Facts, period: Story_Stats["period"]) {
-  const past_midnight = nights > 1 ? `${format_count(nights)} nights went on past midnight` : null;
-  if (latest_night === null) return past_midnight && `${past_midnight}.`;
-  const date = format_date(get_story_day(latest_night), period);
-  const until = format_clock(latest_night);
-  return past_midnight
-    ? `${past_midnight}, the latest until ${until} on ${date}.`
-    : `The latest night, ${date}, went on until ${until}.`;
+  const has_several = nights > 1;
+  if (latest_night === null) return has_several ? t("story.hours_nights", { count: nights }) : "";
+  const latest = {
+    date: format_story_date(get_story_day(latest_night), period),
+    time: format_time(latest_night),
+  };
+  return has_several
+    ? t("story.hours_nights_until", { count: nights, ...latest })
+    : t("story.hours_latest_night", latest);
+}
+
+function get_day_span(first: number, last: number) {
+  if (format_time(first) === format_time(last)) return "at_once";
+  return new Date(last).getDate() === new Date(first).getDate() ? "span" : "night";
+}
+
+function write_outside_shares({ count, top }: Outside_Shares) {
+  if (!top || count < MIN_OUTSIDE_SHARES) return null;
+  const { way } = top;
+  const share = top.count === count ? "all" : "most";
+  return is_app(way)
+    ? t(`story.chats_outside_${share}_app`, { count, top: top.count, app: APP_NAMES[way] })
+    : t(`story.chats_outside_${share}_${way}`, { count, top: top.count });
+}
+
+function is_app(way: Share_Way): way is Share_App {
+  return way in APP_NAMES;
 }
 
 /** The oldest of something is only worth a sentence when the rest of the story doesn't reach back that far. */
@@ -590,27 +705,12 @@ function shorten(text: string) {
 /** Emoji made of several characters stay whole where the browser can tell. */
 function split_characters(text: string) {
   if (typeof Intl.Segmenter !== "function") return Array.from(text);
-  return Array.from(new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text), ({ segment }) => segment);
+  return Array.from(
+    new Intl.Segmenter(get_locales(), { granularity: "grapheme" }).segment(text),
+    ({ segment }) => segment,
+  );
 }
 
 function with_watch(write: (watch: Watch_Facts, stats: Story_Stats, options: Copy_Options) => Slide_Copy): Write_Slide {
-  return (stats, options) =>
-    stats.watch ? write(stats.watch, stats, options) : { headline: "", sentences: [], read_aloud: "" };
-}
-
-/** A number and its unit never end up on two lines. */
-function keep_units_together(copy: Slide_Copy): Slide_Copy {
-  const keep = (text: string) =>
-    text.replace(
-      /(\d) (h|min|AM|PM|in|times?|videos?|comments?|hearts?|messages|hours?|days?|weeks?|months?|years?|seconds?)\b/g,
-      "$1\u00A0$2",
-    );
-  return {
-    ...copy,
-    kicker: copy.kicker && keep(copy.kicker),
-    headline: keep(copy.headline),
-    sentences: copy.sentences.map(keep),
-    below: copy.below?.map(keep),
-    note: copy.note && keep(copy.note),
-  };
+  return (stats, options) => (stats.watch ? write(stats.watch, stats, options) : NOTHING);
 }

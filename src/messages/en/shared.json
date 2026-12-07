@@ -1,0 +1,68 @@
+{
+  "duration_under_a_minute": "under 1 min",
+  "duration_minutes": "{minutes} min",
+  "duration_hours": "{hours} h",
+  "duration_hours_and_minutes": "{hours} h {minutes} min",
+
+  "section_error_badge": "Error",
+  "section_error_description": "Couldn't read this section of your export",
+  "unreadable_title": "This section couldn't be read",
+  "unreadable_description": "The \"{section}\" part of your export is missing or in a format TTWrapped doesn't recognize yet, usually because TikTok changed its export.",
+  "unreadable_parts_label": "Top-level parts of your export",
+  "unreadable_part_mark": "could not be read",
+  "unreadable_tips_link": "Troubleshooting tips",
+
+  "stat_period": "<label>Period:</label> {period}",
+
+  "search_placeholder": "Search...",
+  "search_table_label": "Search: {title}",
+  "filters_clear": "Clear filters",
+
+  "table_details_header": "Details",
+  "table_no_results": "No results",
+  "table_filtered_from": "(filtered from {total})",
+  "date_header": "Date & Time",
+  "date_missing": "No date",
+  "video_header": "Video",
+  "video_open": "Open video",
+  "video_posted": "Posted {date}",
+  "link_missing": "No link",
+  "text_show_more": "Show more",
+  "text_show_less": "Show less",
+
+  "list_range": "{first}–{last} of {total}",
+  "list_range_empty": "0 results",
+  "page_first": "First page",
+  "page_previous": "Previous page",
+  "page_next": "Next page",
+  "page_last": "Last page",
+
+  "csv_save": "Save as CSV",
+  "csv_save_short": "CSV",
+  "csv_save_label": "Save as CSV: {list}",
+  "csv_link": "Link",
+  "csv_posted": "Posted",
+
+  "chart_show_chart": "Chart",
+  "chart_show_table": "Table",
+  "chart_show_chart_label": "Chart: {title}",
+  "chart_show_table_label": "Table: {title}",
+  "chart_column_label": "{name}: {detail}",
+
+  "calendar_day": "{date}: {amount}",
+  "calendar_day_no_data": "{date}: no data",
+  "calendar_day_close": "Close",
+  "calendar_active_days": "{days, plural, one {# active day} other {# active days}}",
+  "calendar_busiest_day": "Busiest day: {date}, {amount}",
+  "calendar_shades_label": "Shades: {title}",
+  "calendar_shade_no_data": "No data",
+  "calendar_shade_range": "{lowest}–{highest}",
+  "calendar_shades_note": "Each shade covers about a quarter of your active days.",
+
+  "setting_on": "On",
+  "setting_off": "Off",
+  "setting_not_set": "Not set",
+
+  "watch_gaps": "None of your files has the watch history between these dates, so the days aren't counted: {dates}.",
+  "watch_gaps_list": "{dates}; {more_dates}"
+}

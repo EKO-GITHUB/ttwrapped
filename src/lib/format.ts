@@ -1,32 +1,18 @@
+import { FALLBACK_LOCALE } from "@/i18n/languages";
+import { get_locale, is_rtl, t } from "@/i18n/texts";
 import { is_plausible_time, parse_export_date } from "@/lib/export_date";
+import { Date_Format, create_date_format, format_relative_time } from "@/lib/hausa_dates";
 
 /**
- * The app's number and date formats. Every count, decimal, date and relative time shown in the dashboard goes through
- * these helpers, so the same value reads the same way everywhere (en-US, tabular-friendly output).
+ * The app's number and date formats. Every count, decimal, date and relative time goes through these helpers, so the same
+ * value reads the same way everywhere, in the language of the page.
  */
 
-const count_formatter = new Intl.NumberFormat("en-US");
-const decimal_formatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-const date_formatters = {
-  medium: new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }),
-  long: new Intl.DateTimeFormat("en-US", { dateStyle: "long" }),
-};
-const hour_cycle = does_clock_have_12_hours() ? "h12" : "h23";
-const time_formatter = new Intl.DateTimeFormat("en-US", { timeStyle: "short", hourCycle: hour_cycle });
-const date_time_formatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  hourCycle: hour_cycle,
-});
-const month_formatter = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
-const period_formatter = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" });
-const weekday_date_formatter = new Intl.DateTimeFormat("en-US", {
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
-const relative_formatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const date_formats = new Map<string, Date_Format>();
+const number_formats = new Map<string, Intl.NumberFormat>();
+
+const TIME_PARTS = new Set(["hour", "minute", "dayPeriod"]);
+const DATE_STYLES = { medium: { dateStyle: "medium" }, long: { dateStyle: "long" } } as const;
 
 const MONTH_ABBREVIATIONS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const SECOND = 1000;
@@ -35,26 +21,50 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 export type Date_Input = Date | string | number;
 
-/** Dates and numbers are in English like the rest of the site; only the clock follows the visitor's settings. */
+/** For `Intl`. */
+export function get_locales(): string[] {
+  return [get_locale(), FALLBACK_LOCALE];
+}
+
+/** Dates and numbers are in the language of the page; only the clock follows the visitor's settings. */
 export function does_clock_have_12_hours() {
   return new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12 ?? true;
+}
+
+export function get_date_format(options: Intl.DateTimeFormatOptions): Date_Format {
+  const key = get_locale() + JSON.stringify(options);
+  let format = date_formats.get(key);
+  if (!format) date_formats.set(key, (format = create_date_format(get_locales(), options)));
+  return format;
+}
+
+export function get_number_format(options: Intl.NumberFormatOptions = {}): Intl.NumberFormat {
+  const key = get_locale() + JSON.stringify(options);
+  let format = number_formats.get(key);
+  if (!format) number_formats.set(key, (format = new Intl.NumberFormat(get_locales(), options)));
+  return format;
+}
+
+/** `Intl` writes "1 mai" in French, which has to be "1er mai", and some Marathi and Telugu dates with the comma after the day. */
+export function fix_date(date: string) {
+  if (get_locale().startsWith("fr")) return date.replace(/(?<!\S)1(?=\s\p{L})/gu, "1er");
+  return /^(mr|te)/.test(get_locale()) ? date.replace(/(\d+), (\S+) (\d{4})$/, "$1 $2, $3") : date;
+}
+
+function get_clock_format(options: Intl.DateTimeFormatOptions = {}) {
+  return get_date_format({ ...options, timeStyle: "short", hourCycle: does_clock_have_12_hours() ? "h12" : "h23" });
 }
 
 /** A whole count with thousands separators: 2997 → "2,997". Numeric strings are accepted; other strings pass through. */
 export function format_count(value: number | string): string {
   const number = to_number(value);
-  return number === null ? String(value) : count_formatter.format(number);
+  return number === null ? String(value) : get_number_format().format(number);
 }
 
 /** At most one decimal: 1012.63 → "1,012.6", 2 → "2". */
 export function format_decimal(value: number | string): string {
   const number = to_number(value);
-  return number === null ? String(value) : decimal_formatter.format(number);
-}
-
-/** A formatted count with the noun that fits it: (1, "post", "posts") → "1 post", (2997, ...) → "2,997 posts". */
-export function pluralize(count: number, one: string, many: string): string {
-  return `${format_count(count)} ${count === 1 ? one : many}`;
+  return number === null ? String(value) : get_number_format({ maximumFractionDigits: 1 }).format(number);
 }
 
 /**
@@ -69,59 +79,123 @@ export function to_date(value: Date_Input): Date | null {
 /** "Dec 4, 2026" (or "December 4, 2026" with `style: "long"`); unreadable input is returned as it came. */
 export function format_date(value: Date_Input, style: "medium" | "long" = "medium"): string {
   const date = to_date(value);
-  return date ? date_formatters[style].format(date) : String(value);
+  return date ? fix_date(get_date_format(DATE_STYLES[style]).format(date)) : String(value);
 }
 
-/** "1:09 AM"; unreadable input is returned as it came. */
+/** "1:09 AM", on one line; unreadable input is returned as it came. */
 export function format_time(value: Date_Input): string {
   const date = to_date(value);
-  return date ? time_formatter.format(date) : String(value);
+  return date ? tidy_clock(get_clock_format().format(date)) : String(value);
 }
 
 /** "Dec 4, 2026, 1:09 AM"; unreadable input is returned as it came. */
 export function format_date_time(value: Date_Input): string {
   const date = to_date(value);
-  return date ? date_time_formatter.format(date) : String(value);
+  return date ? split_date_time(date).join(" ") : String(value);
+}
+
+/**
+ * The same in two pieces, so that a line can break between the date and the time: "Dec 4, 2026," and "1:09 AM".
+ * Vietnamese puts the time first.
+ */
+export function split_date_time(date: Date): [string, string] {
+  const parts = get_clock_format({ dateStyle: "medium" }).formatToParts(date);
+  const is_time_first = TIME_PARTS.has(parts.find(({ type }) => type !== "literal")?.type ?? "");
+  const split_at = parts.findIndex(({ type }) => type !== "literal" && TIME_PARTS.has(type) !== is_time_first);
+  const join = (pieces: Intl.DateTimeFormatPart[]) =>
+    pieces
+      .map(({ value }) => value)
+      .join("")
+      .trim();
+  const pieces = [join(parts.slice(0, split_at)), join(parts.slice(split_at))] as const;
+  return is_time_first ? [tidy_clock(pieces[0]), pieces[1]] : [fix_date(pieces[0]), tidy_clock(pieces[1])];
 }
 
 /** "Sat, Sep 12, 2026". */
 export function format_weekday_date(value: Date_Input): string {
   const date = to_date(value);
-  return date ? weekday_date_formatter.format(date) : String(value);
+  return date
+    ? fix_date(get_date_format({ weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(date))
+    : String(value);
 }
 
 /** The days a range spans: "Jun 8 – Dec 3, 2026", or one date when both ends are on the same day. */
 export function format_day_range(start: Date_Input, end: Date_Input): string {
   const start_date = to_date(start);
   const end_date = to_date(end);
-  return start_date && end_date ? date_formatters.medium.formatRange(start_date, end_date) : "";
+  if (!start_date || !end_date) return "";
+  const is_one_year = start_date.getFullYear() === end_date.getFullYear();
+  // `Intl` leaves out the first month in Swahili: "8 – 6 Des 2026".
+  if (get_locale().startsWith("sw") && is_one_year && start_date.getMonth() !== end_date.getMonth()) {
+    return `${get_date_format({ month: "short", day: "numeric" }).format(start_date)} – ${format_date(end_date)}`;
+  }
+  return fix_date(get_date_format(DATE_STYLES.medium).formatRange(start_date, end_date));
 }
 
-/** "8:30 – 11:49 PM", "11:20 PM – 1:05 AM" when the half of the day differs, or "20:30 – 23:49". */
+/** "8:30 – 11:49 PM", "11:20 PM – 1:05 AM" or "20:30 – 23:49". */
 export function format_time_range(start: Date_Input, end: Date_Input): string {
-  const start_text = format_time(start);
-  const end_text = format_time(end);
-  const is_same_half = hour_cycle === "h12" && start_text.slice(-2) === end_text.slice(-2);
-  return `${is_same_half ? start_text.slice(0, -2).trim() : start_text} – ${end_text}`;
+  const start_date = to_date(start);
+  const end_date = to_date(end);
+  if (!start_date || !end_date) return "";
+  // formatRange adds the dates when the days differ.
+  const is_same_day = start_date.toDateString() === end_date.toDateString() && start_date <= end_date;
+  return is_same_day && !is_rtl()
+    ? tidy_clock(get_clock_format().formatRange(start_date, end_date))
+    : follow_page_direction(`${format_time(start_date)} – ${format_time(end_date)}`);
 }
 
-/** An hour of the day, 0 to 23: 21 → "9 PM" or "21:00". */
+/** An hour of the day, 0 to 23: 21 → "9 PM" or "21:00", on one line. */
 export function format_hour(hour: number): string {
-  if (hour_cycle === "h23") return `${String(hour).padStart(2, "0")}:00`;
-  return `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
+  const options: Intl.DateTimeFormatOptions = does_clock_have_12_hours()
+    ? { hour: "numeric", hourCycle: "h12" }
+    : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
+  return tidy_clock(get_date_format({ ...options, timeZone: "UTC" }).format(hour * HOUR));
+}
+
+/** Urdu writes "8 PM", which a page that runs from right to left would show as "PM 8". */
+function tidy_clock(time: string) {
+  const text = time.replace(/(?<!–) (?!–)/g, "\u00a0");
+  return is_rtl() ? `\u2068${text}\u2069` : text;
+}
+
+/** For two values in a row: without letters ("47% / 53%") or with Latin ones ("9 PM"), they would run from left to right. */
+export function follow_page_direction(text: string): string {
+  return is_rtl() ? `\u2067${text}\u2069` : text;
+}
+
+/** 0.42 → "42%". */
+export function format_percent(share: number): string {
+  return get_number_format({ style: "percent" }).format(share);
+}
+
+/** Names joined with commas: "Likes, Comments, Chats". */
+export function format_list(items: string[]): string {
+  return new Intl.ListFormat(get_locales(), { type: "conjunction", style: "narrow" }).format(items);
 }
 
 /**
- * A length of time in full minutes: "45 min", "2 h", "3 h 19 min"; from 10 hours on only the hours: "121 h". A number
- * and its unit stay on one line.
+ * A length of time in full minutes: "45 min", "2 h", "3 h 19 min"; from 10 hours on only the hours: "121 h". It stays on
+ * one line.
  */
 export function format_duration(milliseconds: number): string {
   const minutes = Math.floor(milliseconds / MINUTE);
-  if (minutes < 1) return "under 1 min";
-  if (minutes < 60) return `${minutes} min`;
-  if (minutes >= 600) return `${format_count(Math.round(milliseconds / HOUR))} h`;
-  const hours = `${Math.floor(minutes / 60)} h`;
-  return minutes % 60 === 0 ? hours : `${hours} ${minutes % 60} min`;
+  if (minutes < 1) return keep_together(t("shared.duration_under_a_minute"));
+  if (minutes < 600) return format_minutes(minutes);
+  return keep_together(t("shared.duration_hours", { hours: Math.round(milliseconds / HOUR) }));
+}
+
+/** "45 min", "2 h", "2 h 15 min". */
+export function format_minutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return keep_together(t("shared.duration_minutes", { minutes: rest }));
+  if (rest === 0) return keep_together(t("shared.duration_hours", { hours }));
+  return keep_together(t("shared.duration_hours_and_minutes", { hours, minutes: rest }));
+}
+
+/** Puts no-break spaces between the words of a short text, so it stays on one line. */
+export function keep_together(text: string): string {
+  return text.replaceAll(" ", "\u00a0");
 }
 
 /** Like `format_duration`, to the nearest minute: an estimate of 16.6 minutes is "17 min". */
@@ -129,10 +203,15 @@ export function format_estimate(milliseconds: number): string {
   return format_duration(milliseconds < MINUTE ? milliseconds : Math.round(milliseconds / MINUTE) * MINUTE);
 }
 
+/** 0 is Sunday: "Sunday" or "Sun". */
+export function format_weekday(weekday: number, style: "long" | "short" = "long"): string {
+  return get_date_format({ weekday: style, timeZone: "UTC" }).format(Date.UTC(2023, 0, 1 + weekday));
+}
+
 /** "December 2026". */
 export function format_month(value: Date_Input): string {
   const date = to_date(value);
-  return date ? month_formatter.format(date) : String(value);
+  return date ? get_date_format({ month: "long", year: "numeric" }).format(date) : String(value);
 }
 
 /** The months a range spans: "Nov 2025 – Nov 2026", or "Nov 2026" when both ends share a month. */
@@ -141,7 +220,7 @@ export function format_period(start: Date_Input, end: Date_Input): string {
   const end_date = to_date(end);
   if (!start_date || !end_date) return "";
   const [first, last] = start_date <= end_date ? [start_date, end_date] : [end_date, start_date];
-  return period_formatter.formatRange(first, last);
+  return get_date_format({ month: "short", year: "numeric" }).formatRange(first, last);
 }
 
 /**
@@ -163,22 +242,23 @@ export function format_period_of(values: Iterable<Date_Input>): string {
 
 /** "now", "5 minutes ago", "yesterday", "last week", "2 weeks ago", "last month", "3 years ago". */
 export function format_relative(value: Date_Input, now: Date = new Date()): string {
+  const locales = get_locales();
   const date = to_date(value);
   if (!date) return "";
 
   const difference = date.getTime() - now.getTime();
   const distance = Math.abs(difference);
-  if (distance < MINUTE) return relative_formatter.format(Math.trunc(difference / SECOND), "second");
-  if (distance < HOUR) return relative_formatter.format(Math.trunc(difference / MINUTE), "minute");
-  if (distance < DAY) return relative_formatter.format(Math.trunc(difference / HOUR), "hour");
+  if (distance < MINUTE) return format_relative_time(locales, Math.trunc(difference / SECOND), "second");
+  if (distance < HOUR) return format_relative_time(locales, Math.trunc(difference / MINUTE), "minute");
+  if (distance < DAY) return format_relative_time(locales, Math.trunc(difference / HOUR), "hour");
 
   const days = calendar_days_between(now, date);
   const sign = Math.sign(days);
   const whole_days = Math.abs(days);
-  if (whole_days < 7) return relative_formatter.format(days, "day");
-  if (whole_days < 30) return relative_formatter.format(sign * Math.floor(whole_days / 7), "week");
-  if (whole_days < 365) return relative_formatter.format(sign * Math.floor(whole_days / 30), "month");
-  return relative_formatter.format(sign * Math.floor(whole_days / 365), "year");
+  if (whole_days < 7) return format_relative_time(locales, days, "day");
+  if (whole_days < 30) return format_relative_time(locales, sign * Math.floor(whole_days / 7), "week");
+  if (whole_days < 365) return format_relative_time(locales, sign * Math.floor(whole_days / 30), "month");
+  return format_relative_time(locales, sign * Math.floor(whole_days / 365), "year");
 }
 
 function to_number(value: number | string) {

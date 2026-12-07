@@ -1,0 +1,15 @@
+{
+  "title": "Only read aloud by screen readers: the name of the story, a slideshow of up to 15 slides about the visitor's TikTok data. \"Wrapped\" is the kind of yearly review Spotify made known; leave the word as it is.",
+  "slide_position": "Only read aloud, before the text of the slide: \"Slide 3 of 14.\" It is a sentence of its own, so end it the way sentences end in your language.",
+  "keys": "Only read aloud, after the text of the first slide. Space is the space bar, the arrow keys are the ones that point left and right.",
+  "question": "Only read aloud. Joins two texts of the slide that asks for a guess: {kicker} is \"Take a guess\", {question} is \"How long are you on TikTok, on a day you open it?\". Change only the punctuation between them.",
+  "share_slide": "Only read aloud: a button with an icon that opens a picture of the slide to send or save.",
+  "pause": "Only read aloud: a button with an icon. The story goes on by itself, this stops it.",
+  "resume": "Only read aloud: the same button once the story is stopped. Lets it go on from where it is.",
+  "close": "Only read aloud: a button with an X that leaves the story.",
+  "previous_slide": "Only read aloud: the side of the screen that goes back when tapped.",
+  "next_slide": "Only read aloud: the side of the screen that goes on when tapped.",
+  "search_term": "An entry in the list of what the visitor searched for most often, read aloud: \"pasta recipe, on 12 days\". {term} is what they typed, in any language; {count} is the number of days they searched for it.",
+  "see_cards": "Button on the last slide, at most about 20 letters. Opens the page with the pictures (\"cards\") the visitor can share. It is the visitor who speaks: my cards.",
+  "card_animal": "A line on the card people share, below their scroll title: \"Koala: lots of hearts, few comments\". {animal} is the name of their animal, {habits} the two habits the title is for, already joined with a comma. Only change the sign between them if your language writes it in another way."
+}

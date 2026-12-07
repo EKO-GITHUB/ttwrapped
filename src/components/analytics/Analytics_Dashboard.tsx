@@ -23,6 +23,9 @@ import TikTok_Live from "@/components/analytics/tiktok-live/TikTok_Live";
 import Watch_History from "@/components/analytics/watch-history/Watch_History";
 import Schema_Drift_Notice from "@/components/custom/Schema_Drift_Notice";
 import { Accordion } from "@/components/ui/accordion";
+import type { Text_Key } from "@/i18n/messages";
+import { t } from "@/i18n/texts";
+import { format_list } from "@/lib/format";
 import { section_configs } from "@/stores/constants";
 import { Subsection_Ref, is_not_exported } from "@/stores/schema_drift";
 import type { App_State } from "@/stores/types";
@@ -40,7 +43,7 @@ export default function Analytics_Dashboard() {
   );
 }
 
-type Section = { name: string; Section: ComponentType; reads: readonly Subsection_Ref[] };
+type Section = { name: Text_Key<"watching">; Section: ComponentType; reads: readonly Subsection_Ref[] };
 
 const read_activity = (
   ...subsections: Extract<Subsection_Ref, { section: "Your Activity" }>["subsection"][]
@@ -48,16 +51,20 @@ const read_activity = (
 
 /** What somebody did on TikTok comes first, then what TikTok knows about the account. */
 const SECTIONS: Section[] = [
-  { name: "Watch history", Section: Watch_History, reads: read_activity("Watch History") },
-  { name: "Searches", Section: Searches, reads: read_activity("Searches") },
-  { name: "Comments", Section: Comment_History, reads: [{ section: "Comment", subsection: "Comments" }] },
+  { name: "watching.nothing_on_watch_history", Section: Watch_History, reads: read_activity("Watch History") },
+  { name: "watching.nothing_on_searches", Section: Searches, reads: read_activity("Searches") },
   {
-    name: "Direct messages",
+    name: "watching.nothing_on_comments",
+    Section: Comment_History,
+    reads: [{ section: "Comment", subsection: "Comments" }],
+  },
+  {
+    name: "watching.nothing_on_direct_messages",
     Section: Direct_Message,
     reads: [{ section: "Direct Message", subsection: "Direct Messages" }],
   },
   {
-    name: "Likes, favorites and shares",
+    name: "watching.nothing_on_likes",
     Section: Likes_And_Shares,
     reads: read_activity(
       "Like List",
@@ -68,9 +75,9 @@ const SECTIONS: Section[] = [
       "Favorite Collection",
     ),
   },
-  { name: "Followers and following", Section: Followers, reads: read_activity("Follower", "Following") },
+  { name: "watching.nothing_on_followers", Section: Followers, reads: read_activity("Follower", "Following") },
   {
-    name: "Posts",
+    name: "watching.nothing_on_posts",
     Section: Content_Timeline,
     reads: [
       { section: "Post", subsection: "Posts" },
@@ -78,7 +85,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    name: "TikTok LIVE",
+    name: "watching.nothing_on_live",
     Section: TikTok_Live,
     reads: [
       { section: "Tiktok Live", subsection: "Watch Live History" },
@@ -87,30 +94,38 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    name: "TikTok Shop",
+    name: "watching.nothing_on_shop",
     Section: Shopping,
     reads: [
       { section: "TikTok Shop", subsection: "Product Browsing History" },
       { section: "TikTok Shop", subsection: "Shopping Cart List" },
     ],
   },
-  { name: "Hashtags", Section: Hashtag_List, reads: read_activity("Hashtag", "Favorite Hashtags") },
-  { name: "Profile", Section: Profile_Overview, reads: [{ section: "Profile", subsection: "Profile Info" }] },
-  { name: "Logins", Section: Login_History, reads: read_activity("Login History") },
+  { name: "watching.nothing_on_hashtags", Section: Hashtag_List, reads: read_activity("Hashtag", "Favorite Hashtags") },
   {
-    name: "Privacy settings",
+    name: "watching.nothing_on_profile",
+    Section: Profile_Overview,
+    reads: [{ section: "Profile", subsection: "Profile Info" }],
+  },
+  { name: "watching.nothing_on_logins", Section: Login_History, reads: read_activity("Login History") },
+  {
+    name: "watching.nothing_on_privacy_settings",
     Section: Privacy_Settings_Panel,
     reads: [{ section: "App Settings", subsection: "Settings" }],
   },
   {
-    name: "Ads and tracking",
+    name: "watching.nothing_on_ads",
     Section: Ad_Tracking_Sections,
     reads: [
       { section: "Ads and data", subsection: "Off TikTok Activity" },
       { section: "Ads and data", subsection: "Ad Interests" },
     ],
   },
-  { name: "Blocked accounts", Section: Block_List, reads: [{ section: "App Settings", subsection: "Block List" }] },
+  {
+    name: "watching.nothing_on_blocked_accounts",
+    Section: Block_List,
+    reads: [{ section: "App Settings", subsection: "Block List" }],
+  },
 ];
 
 function Sections() {
@@ -129,7 +144,7 @@ function Sections() {
       </Accordion>
       {absent.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          Your file has nothing on: {absent.map(({ name }) => name).join(", ")}.
+          {t("watching.nothing_on", { sections: format_list(absent.map(({ name }) => t(name))) })}
         </p>
       )}
     </>

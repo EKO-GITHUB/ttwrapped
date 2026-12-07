@@ -5,7 +5,6 @@ import { Slide_Id } from "@/stores/slide_sources";
 import { get_search_ends_sentence, get_top_chat_sentence } from "@/stores/story/slide_copy";
 import {
   DAY,
-  HOUR,
   Person,
   SECOND,
   Video,
@@ -13,11 +12,13 @@ import {
   chat,
   create_export,
   create_link,
+  invent_person,
   like,
   repeat,
   scroll,
   tell_story,
   tell_story_of,
+  tidy,
   times,
   with_locale,
 } from "./made_up_people";
@@ -96,6 +97,20 @@ describe("details that only some people have", () => {
     );
   });
 
+  test("videos sent to people outside TikTok, and the most frequent way", () => {
+    const say = (...ways: string[]) => {
+      const shares = ways.map((by, index) => ({ time: at(2026, 12, 1, 12, index), by }));
+      const chats = { ann: chat("ann", "me", { messages: 60 }) };
+      return tell_story({ username: "me", views: videos, chats, shares }).say("chats");
+    };
+    const on_whatsapp = times(12, () => "whatsapp");
+    assert.match(say(...on_whatsapp, "copy", "more"), / You sent 13 videos outside TikTok, 12 on WhatsApp\.$/);
+    assert.match(say(...on_whatsapp), / You sent 12 videos outside TikTok on WhatsApp\.$/);
+    assert.match(say(...times(8, () => "copy"), "sms", "email"), / 10 videos outside TikTok, 8 by link\.$/);
+    assert.match(say(...times(10, () => "imessage")), / 10 videos outside TikTok by text message\.$/);
+    assert.doesNotMatch(say(...times(9, () => "whatsapp")), /outside/);
+  });
+
   test("searches that came back equally often", () => {
     const searches = times(12, (index) => ({
       time: at(2026, 11, 1 + Math.floor(index / 2), 12),
@@ -129,8 +144,8 @@ describe("what the slides say", () => {
     ],
     [
       "hours",
-      "Your TikTok hours Evenings 99 of every 100 videos came up between 5 and 11 PM. The busiest hour was 8 to 9 PM. The latest night, October 3, went on until 12:13 AM.",
-      "My TikTok hours Evenings 99 of every 100 videos came up between 5 and 11 PM. Prime time, then.",
+      "Your TikTok hours Evenings 99 of every 100 videos came up between 5 PM and 11 PM. The busiest hour was 8 PM to 9 PM. The latest night, October 3, went on until 12:13 AM.",
+      "My TikTok hours Evenings 99 of every 100 videos came up between 5 PM and 11 PM. Prime time, then.",
     ],
     [
       "days",
@@ -203,7 +218,9 @@ describe("what the slides say", () => {
       assert.match(story.say("day"), /the first at 20:00, the last at 00:13 that night\./);
       assert.deepEqual(story.copy("hours").labels, ["05:00", "11:00", "17:00", "23:00"]);
     });
-    with_locale("en-US", () => assert.deepEqual(story.copy("hours").labels, ["5 AM", "11 AM", "5 PM", "11 PM"]));
+    with_locale("en-US", () => {
+      assert.deepEqual(story.copy("hours").labels?.map(tidy), ["5 AM", "11 AM", "5 PM", "11 PM"]);
+    });
   });
 
   test("after a guess, on screen only", () => {
@@ -216,7 +233,8 @@ describe("what the slides say", () => {
   });
 
   test("notes say what one piece of the drawing is", () => {
-    assert.equal(story.copy("cover").note, "One streamer is one week. Red was your busiest, from September 28.");
+    const note = tidy(story.copy("cover").note ?? "");
+    assert.equal(note, "One streamer is one week. Red was your busiest, from September 28.");
     assert.equal(story.copy("cover", "me").note, "One streamer is one week. Red was my busiest.");
     assert.equal(story.copy("feed").note, "One block is 500\u00A0videos.");
     assert.equal(story.copy("chats").note, undefined);
@@ -231,7 +249,7 @@ describe("what the slides say", () => {
     assert.deepEqual(get_top_chat_sentence(story.stats), {
       before: "Your top chat: ",
       username: "tom_w",
-      after: ", 120 messages.",
+      after: ", 120 messages.",
     });
     assert.ok(!story.say("chats").includes("tom_w"));
   });
@@ -328,7 +346,7 @@ describe("what they say to others", () => {
         { time: at(2026, 12, 3, 20, 1, 4), link: create_link(uploaded_at) },
       ];
       const next = { time: at(2026, 12, 3, 20, 1, 34), link: "" };
-      return tell_story({ views: [...views, next] }).copy("age").below?.[0];
+      return tidy(tell_story({ views: [...views, next] }).copy("age").below?.[0] ?? "");
     };
     assert.equal(get_below(at(2025, 3, 1)), "The oldest one you stayed on is from March 1, 2025.");
     assert.equal(get_below(at(2024, 3, 1)), "The oldest one you stayed on is a fossil from March 1, 2024.");
@@ -396,8 +414,8 @@ describe("sentences are true", () => {
     const new_one = { time: last + 3 * SECOND, link: create_link(last - DAY) };
     const next = { time: last + 33 * SECOND, link: create_link(last - 1400 * DAY) };
     const { read_aloud } = tell_story({ views: [...old_videos, new_one, next] }).copy("age");
-    assert.match(read_aloud, /4 years old/);
-    assert.doesNotMatch(read_aloud, /oldest one is from December 2, 2026\./);
+    assert.match(tidy(read_aloud), /4 years old/);
+    assert.doesNotMatch(tidy(read_aloud), /oldest one is from December 2, 2026\./);
   });
 
   test("videos went around only in the chats that have videos", () => {
@@ -428,7 +446,7 @@ describe("sentences are true", () => {
     const tuesday_in_september = scroll({ until: [2026, 9, 15], days: 1, per_day: 3 });
     const { copy, say } = tell_story({ views: [...weekend_in_june, ...once_in_july, ...tuesday_in_september] });
     assert.match(say("day"), /^Your busiest day Sunday, Jun 14 20 videos/);
-    assert.doesNotMatch(copy("cover").note ?? "", /Red was your busiest, from July 6\./);
+    assert.doesNotMatch(tidy(copy("cover").note ?? ""), /Red was your busiest, from July 6\./);
   });
 
   test("a month isn't anyone's month just because it is the only whole one", () => {
@@ -493,53 +511,3 @@ test("read-aloud sentences have 6 to 28 words, so they end before the slide does
     assert.ok(words >= 6 && words <= 28, `${words} words: ${read_aloud}`);
   }
 });
-
-/** Someone with odd amounts of some things: none, one, many, all at once, very old, without links. */
-function invent_person(random: ReturnType<typeof create_random>): Person {
-  const pick = <T>(...options: T[]) => random.pick(options)!;
-  const maybe = <T>(create: () => T) => (random.next() < 0.25 ? undefined : create());
-
-  const days = pick(1, 2, 3, 7, 30, 62, 63, 180, 400);
-  const seconds = pick(0, 1, 5, 20, 150, 400, 700);
-  const age = pick(0, HOUR, 20 * HOUR, 3 * DAY, 40 * DAY, 1500 * DAY);
-  const per_day = Math.ceil(pick(1, 12, 20, 99, 100, 300, 2000) / days);
-  const days_off = pick(0, 0, 0.1, 0.6);
-  const is_day_off = times(days, () => random.next() < days_off);
-  const views = [
-    ...scroll({ days, per_day, hour: pick(1, 5, 12, 20, 23), seconds, age }).filter(
-      (_, index) => !is_day_off[Math.floor(index / per_day)],
-    ),
-    ...repeat(create_link(at(2026, 10, 1)), pick([20], [20, 22, 23], [1, 2, 3, 4])),
-  ];
-  const moments = () => times(pick(0, 1, 3, 5, 10, 20, 50, 400), () => random.pick(views)!.time + 3 * SECOND);
-  const hearts = pick(0.001, 0.02, 0.3, 1);
-
-  return {
-    username: maybe(() => pick("mia.k", "")),
-    views: random.next() < 0.8 ? views : undefined,
-    likes: like(views, Math.ceil(views.length * hearts), pick(0, 1, 9)),
-    saves: maybe(moments),
-    shares: maybe(moments),
-    posts: maybe(moments),
-    searches: maybe(() => moments().map((time) => ({ time, term: pick("pasta", "Pasta ", "") }))),
-    comments: maybe(() =>
-      moments().map((time) => ({
-        time,
-        text: pick("ok", "💀", "❤️", "🇩🇪 👍🏽", ""),
-        on: pick("some.one", "mia.k", undefined),
-      })),
-    ),
-    chats: maybe(() =>
-      Object.fromEntries(
-        times(pick(0, 1, 3), (index) => [
-          `friend${index}`,
-          moments().map((time) => ({
-            time,
-            from: pick(`friend${index}`, "mia.k"),
-            content: random.next() < 0.3 ? create_link(time) : "ok",
-          })),
-        ]),
-      ),
-    ),
-  };
-}

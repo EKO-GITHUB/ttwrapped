@@ -3,6 +3,7 @@
 import { Heart, UserCheck, Users } from "lucide-react";
 import Stat_Grid, { Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
 import Export_Image from "@/components/custom/Export_Image";
+import { t } from "@/i18n/texts";
 import { get_given_text } from "@/lib/given_text";
 import { useData_store } from "@/stores/useData_store";
 
@@ -27,32 +28,42 @@ export default function Profile_Header() {
       <div className="min-w-0 flex-1 space-y-3">
         <div>
           {display_name && (
-            <p className="text-2xl font-bold text-balance wrap-anywhere text-foreground">{display_name}</p>
+            <p className="text-2xl font-bold text-balance wrap-anywhere text-foreground">
+              <bdi>{display_name}</bdi>
+            </p>
           )}
-          {username && <p className="text-lg wrap-anywhere text-muted-foreground">@{username}</p>}
+          {username && (
+            <p className="text-lg wrap-anywhere text-muted-foreground">
+              <bdi>@{username}</bdi>
+            </p>
+          )}
         </div>
 
-        {biodescription && <p className="text-sm wrap-break-word text-foreground/80">{biodescription}</p>}
+        {biodescription && (
+          <p className="text-sm wrap-break-word text-foreground/80">
+            <bdi>{biodescription}</bdi>
+          </p>
+        )}
 
         <Stat_Grid className="grid-cols-3 sm:grid-cols-3">
           {follower_count !== undefined && (
             <Stat_Tile
               icon={Users}
-              label="Followers"
+              label={t("account.profile_followers")}
               value={follower_count}
             />
           )}
           {following_count !== undefined && (
             <Stat_Tile
               icon={UserCheck}
-              label="Following"
+              label={t("account.profile_following")}
               value={following_count}
             />
           )}
           {likes_received !== "" && (
             <Stat_Tile
               icon={Heart}
-              label="Likes received"
+              label={t("account.profile_likes_received")}
               value={likes_received}
             />
           )}

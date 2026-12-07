@@ -6,7 +6,7 @@ import Data_Table, { type Data_Table_Column } from "@/components/analytics/share
 import Search_Input from "@/components/analytics/shared/Search_Input";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { filter_rows } from "@/components/analytics/shared/filter_rows";
-import { format_count } from "@/lib/format";
+import { t } from "@/i18n/texts";
 
 type Activity_Table_Props<Row> = Pick<
   ComponentProps<typeof Data_Table<Row>>,
@@ -57,7 +57,7 @@ export default function Activity_Table<Row>({
           <Search_Input
             query={query}
             on_query_change={on_query_change ?? set_own_query}
-            label={`Search ${title}`}
+            label={t("shared.search_table_label", { title })}
             placeholder={search_hint}
             className="sm:w-64"
           />
@@ -71,7 +71,7 @@ export default function Activity_Table<Row>({
         rows={visible_rows}
         caption={title}
         cell_class_name="text-sm text-muted-foreground"
-        summary={is_filtered ? `(filtered from ${format_count(rows.length)})` : undefined}
+        summary={is_filtered ? t("shared.table_filtered_from", { total: rows.length }) : undefined}
       />
     </Subsection>
   );

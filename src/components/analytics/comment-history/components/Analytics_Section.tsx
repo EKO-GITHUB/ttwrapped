@@ -1,15 +1,7 @@
 import { useMemo } from "react";
 import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
-import {
-  format_count,
-  format_date,
-  format_decimal,
-  format_month,
-  format_period_of,
-  format_relative,
-  pluralize,
-  to_date,
-} from "@/lib/format";
+import { t } from "@/i18n/texts";
+import { format_date, format_month, format_percent, format_period_of, format_relative, to_date } from "@/lib/format";
 import { create_emoji_finder } from "@/stores/story/calculate_story_stats";
 import { Comment_Item } from "@/types/App_Data_Schema";
 
@@ -55,57 +47,69 @@ export default function Analytics_Section({ comments }: { comments: Comment_Item
       <Stat_Grid period={format_period_of(comments.map((comment) => comment.date))}>
         <Stat_Tile
           size="lg"
-          label="Comments"
+          label={t("activity.comments_all")}
           value={analytics.total_comments}
-          detail={`${format_decimal(analytics.avg_per_month)} a month on average`}
+          detail={t("activity.comments_average_per_month", { count: analytics.avg_per_month })}
         />
         <Stat_Tile
           size="lg"
-          label="This year"
-          value={pluralize(analytics.comments_this_year, "comment", "comments")}
-          detail={`${format_count(analytics.comments_this_month)} this month`}
+          label={t("activity.comments_this_year")}
+          value={analytics.comments_this_year}
+          detail={t("activity.comments_this_month", { count: analytics.comments_this_month })}
         />
         <Stat_Tile
           size="lg"
-          label="Most active month"
+          label={t("activity.most_active_month")}
           value={analytics.most_active_month.month}
-          detail={pluralize(analytics.most_active_month.count, "comment", "comments")}
+          detail={t("activity.comments_count", { count: analytics.most_active_month.count })}
         />
         <Stat_Tile
           size="lg"
-          label="Most recent"
-          value={analytics.most_recent ? format_date(analytics.most_recent) : "None"}
+          label={t("activity.comments_most_recent")}
+          value={analytics.most_recent ? format_date(analytics.most_recent) : t("activity.no_value")}
           detail={analytics.most_recent ? format_relative(analytics.most_recent) : undefined}
         />
       </Stat_Grid>
 
       <Stat_List
         items={[
-          { label: "Average length", value: `${format_decimal(analytics.avg_length)} characters` },
-          { label: "Median length", value: pluralize(analytics.median, "character", "characters") },
-          { label: "Longest comment", value: pluralize(analytics.longest, "character", "characters") },
-          { label: "Shortest comment", value: pluralize(analytics.shortest, "character", "characters") },
           {
-            label: "Most used emoji",
-            value: analytics.emoji_stats.most_used?.glyph ?? "None",
+            label: t("activity.average_length"),
+            value: t("activity.characters_count", { count: analytics.avg_length }),
+          },
+          {
+            label: t("activity.comments_median_length"),
+            value: t("activity.characters_count", { count: analytics.median }),
+          },
+          {
+            label: t("activity.comments_longest"),
+            value: t("activity.characters_count", { count: analytics.longest }),
+          },
+          {
+            label: t("activity.comments_shortest"),
+            value: t("activity.characters_count", { count: analytics.shortest }),
+          },
+          {
+            label: t("activity.comments_top_emoji"),
+            value: analytics.emoji_stats.most_used?.glyph ?? t("activity.no_value"),
             detail:
               analytics.emoji_stats.most_used &&
-              `in ${pluralize(analytics.emoji_stats.most_used.count, "comment", "comments")}`,
+              t("activity.comments_top_emoji_count", { count: analytics.emoji_stats.most_used.count }),
           },
           {
-            label: "With emojis",
-            value: `${analytics.emoji_stats.percentage}%`,
-            detail: pluralize(analytics.emoji_stats.count, "comment", "comments"),
+            label: t("activity.with_emojis"),
+            value: format_percent(analytics.emoji_stats.share),
+            detail: t("activity.comments_count", { count: analytics.emoji_stats.count }),
           },
           {
-            label: "With mentions",
-            value: `${analytics.mention_stats.percentage}%`,
-            detail: pluralize(analytics.mention_stats.count, "comment", "comments"),
+            label: t("activity.with_mentions"),
+            value: format_percent(analytics.mention_stats.share),
+            detail: t("activity.comments_count", { count: analytics.mention_stats.count }),
           },
           {
-            label: "With hashtags",
-            value: `${analytics.hashtag_stats.percentage}%`,
-            detail: pluralize(analytics.hashtag_stats.count, "comment", "comments"),
+            label: t("activity.comments_with_hashtags"),
+            value: format_percent(analytics.hashtag_stats.share),
+            detail: t("activity.comments_count", { count: analytics.hashtag_stats.count }),
           },
         ]}
       />
@@ -149,21 +153,21 @@ function calculate_emoji_stats(comments: Comment_Item[]) {
     for (const [key, glyph] of in_comment) emoji.set(key, { glyph, count: (emoji.get(key)?.count ?? 0) + 1 });
   }
   const [most_used] = [...emoji.values()].sort((a, b) => b.count - a.count);
-  return { count, percentage: comments.length > 0 ? Math.round((count / comments.length) * 100) : 0, most_used };
+  return { count, share: comments.length > 0 ? count / comments.length : 0, most_used };
 }
 
 function calculate_mention_stats(comments: Comment_Item[]) {
-  if (comments.length === 0) return { count: 0, percentage: 0 };
-  const mention_regex = /@\w+/;
+  if (comments.length === 0) return { count: 0, share: 0 };
+  const mention_regex = /@[\p{L}\p{N}_]/u;
   const count = comments.filter((c) => mention_regex.test(c.comment)).length;
-  return { count, percentage: Math.round((count / comments.length) * 100) };
+  return { count, share: count / comments.length };
 }
 
 function calculate_hashtag_stats(comments: Comment_Item[]) {
-  if (comments.length === 0) return { count: 0, percentage: 0 };
-  const hashtag_regex = /#\w+/;
+  if (comments.length === 0) return { count: 0, share: 0 };
+  const hashtag_regex = /#[\p{L}\p{N}_]/u;
   const count = comments.filter((c) => hashtag_regex.test(c.comment)).length;
-  return { count, percentage: Math.round((count / comments.length) * 100) };
+  return { count, share: count / comments.length };
 }
 
 function group_comments_by_month(comments: Comment_Item[]) {
@@ -178,7 +182,7 @@ function group_comments_by_month(comments: Comment_Item[]) {
 }
 
 function get_most_active_month(comments_by_month: Map<string, number>) {
-  if (comments_by_month.size === 0) return { month: "None", count: 0 };
+  if (comments_by_month.size === 0) return { month: t("activity.no_value"), count: 0 };
 
   let most_active = { month: "", count: 0 };
   comments_by_month.forEach((count, month_key) => {

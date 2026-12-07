@@ -2,20 +2,22 @@ import { Hourglass } from "lucide-react";
 import Column_Chart from "@/components/analytics/shared/Column_Chart";
 import Data_Table, { type Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import { External_Link } from "@/components/analytics/shared/video_columns";
+import type { Text_Key } from "@/i18n/messages";
+import { t, t_rich } from "@/i18n/texts";
 import type { Csv_Column } from "@/lib/dashboard/csv";
 import { type Age_Group_Id, type Video_Ages, calculate_video_ages } from "@/lib/dashboard/video_age";
 import type { Watch_View } from "@/lib/dashboard/watch_views";
-import { format_count, format_date, pluralize } from "@/lib/format";
+import { format_count, format_date, format_percent } from "@/lib/format";
 import { format_age } from "@/stores/story/number_text";
 
 type Age_Row = { id: Age_Group_Id; videos: number; share: number };
 
-const GROUP_NAMES: Record<Age_Group_Id, { name: string; tick: string }> = {
-  day: { name: "Less than a day old", tick: "Under a day" },
-  week: { name: "1 to 7 days old", tick: "1 to 7 days" },
-  month: { name: "7 to 30 days old", tick: "7 to 30 days" },
-  year: { name: "1 to 12 months old", tick: "1 to 12 months" },
-  older: { name: "More than a year old", tick: "Over a year" },
+const GROUP_NAMES: Record<Age_Group_Id, { name: Text_Key; tick: Text_Key }> = {
+  day: { name: "watching.age_day", tick: "watching.age_day_short" },
+  week: { name: "watching.age_week", tick: "watching.age_week_short" },
+  month: { name: "watching.age_month", tick: "watching.age_month_short" },
+  year: { name: "watching.age_year", tick: "watching.age_year_short" },
+  older: { name: "watching.age_older", tick: "watching.age_older_short" },
 };
 
 export default function Video_Age_Chart({ views }: { views: Watch_View[] }) {
@@ -28,20 +30,20 @@ export default function Video_Age_Chart({ views }: { views: Watch_View[] }) {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
       <Column_Chart
         icon={Hourglass}
-        title="How old the videos were"
-        axis_label="Videos"
+        title={t("watching.age_title")}
+        axis_label={t("watching.axis_videos")}
         columns={rows.map((row) => ({
           id: row.id,
           value: row.videos,
-          name: GROUP_NAMES[row.id].name,
-          detail: `${pluralize(row.videos, "video", "videos")}, ${Math.round(row.share * 100)}%`,
-          tick: GROUP_NAMES[row.id].tick,
+          name: t(GROUP_NAMES[row.id].name),
+          detail: t("watching.age_detail", { videos: row.videos, share: format_percent(row.share) }),
+          tick: t(GROUP_NAMES[row.id].tick),
         }))}
         table={
           <Data_Table
             columns={AGE_TABLE_COLUMNS}
             rows={rows}
-            caption="How old the videos were when you watched them"
+            caption={t("watching.age_table")}
             cell_class_name="text-sm text-foreground"
             csv={{ file_name: "tiktok_video_ages", columns: AGE_CSV_COLUMNS }}
           />
@@ -56,29 +58,38 @@ function Age_Summary({ ages: { videos, different, median_ms, oldest } }: { ages:
   return (
     <div className="grid max-w-prose content-center gap-2 text-sm text-muted-foreground">
       <p>
-        A typical video was <strong className="font-semibold text-foreground">{format_age(median_ms)}</strong> when it
-        reached you: half were newer, half older.
-        {oldest &&
-          ` The oldest one you stayed on was posted on ${format_date(oldest.uploaded, "long")}, and you watched it on ${format_date(oldest.watched, "long")}.`}
+        {t_rich("watching.age_typical", {
+          age: format_age(median_ms),
+          strong: (children) => <strong className="font-semibold text-foreground">{children}</strong>,
+        })}
       </p>
-      {oldest && <External_Link href={oldest.link}>Open the oldest video</External_Link>}
+      {oldest && (
+        <>
+          <p>
+            {t("watching.age_oldest", {
+              posted: format_date(oldest.uploaded, "long"),
+              watched: format_date(oldest.watched, "long"),
+            })}
+          </p>
+          <External_Link href={oldest.link}>{t("watching.age_oldest_link")}</External_Link>
+        </>
+      )}
       <p className="text-xs">
-        The day a video was posted is part of its link
-        {videos < different &&
-          `, but could only be read for ${format_count(videos)} of ${format_count(different)} videos`}
-        . Each video counts once, when it first came up.
+        {videos < different
+          ? t("watching.age_note_partial", { known: videos, all: different })
+          : t("watching.age_note")}
       </p>
     </div>
   );
 }
 
 const AGE_TABLE_COLUMNS: Data_Table_Column<Age_Row>[] = [
-  { id: "age", header: "Age", cell: (row) => GROUP_NAMES[row.id].tick },
-  { id: "videos", header: "Videos", align: "end", cell: (row) => format_count(row.videos) },
-  { id: "share", header: "Share", align: "end", cell: (row) => `${Math.round(row.share * 100)}%` },
+  { id: "age", header: t("watching.age_table_age"), cell: (row) => t(GROUP_NAMES[row.id].tick) },
+  { id: "videos", header: t("watching.table_videos"), align: "end", cell: (row) => format_count(row.videos) },
+  { id: "share", header: t("watching.table_share"), align: "end", cell: (row) => format_percent(row.share) },
 ];
 
 const AGE_CSV_COLUMNS: Csv_Column<Age_Row>[] = [
-  { header: "Age when watched", value: (row) => GROUP_NAMES[row.id].name },
-  { header: "Videos", value: (row) => row.videos },
+  { header: t("watching.age_csv_age"), value: (row) => t(GROUP_NAMES[row.id].name) },
+  { header: t("watching.csv_videos"), value: (row) => row.videos },
 ];

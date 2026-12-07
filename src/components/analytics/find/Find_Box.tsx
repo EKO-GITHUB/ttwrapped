@@ -9,6 +9,8 @@ import Save_Csv_Button from "@/components/analytics/shared/Save_Csv_Button";
 import Text_Button from "@/components/analytics/shared/Text_Button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { Text_Key } from "@/i18n/messages";
+import { t, t_rich } from "@/i18n/texts";
 import { get_conversations } from "@/lib/dashboard/conversations";
 import type { Csv_Column } from "@/lib/dashboard/csv";
 import {
@@ -18,16 +20,16 @@ import {
   find_texts,
   list_findable_texts,
 } from "@/lib/dashboard/find_text";
-import { format_count, format_date_time, pluralize } from "@/lib/format";
+import { format_count, format_date_time } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
 
 const PAGE_SIZE = 6;
 const MOST_CHATS = 4;
 
-const KINDS: { kind: Found_Kind; one: string; many: string }[] = [
-  { kind: "search", one: "Search", many: "Searches" },
-  { kind: "comment", one: "Comment", many: "Comments" },
-  { kind: "message", one: "Message", many: "Messages" },
+const KINDS: { kind: Found_Kind; label: Text_Key }[] = [
+  { kind: "search", label: "watching.find_searches" },
+  { kind: "comment", label: "watching.find_comments" },
+  { kind: "message", label: "watching.find_messages" },
 ];
 
 /** One search box over everything that can be found by its words: searches, comments, messages and chat partners. */
@@ -46,14 +48,14 @@ export default function Find_Box() {
         htmlFor={id}
         className="text-sm font-medium text-foreground"
       >
-        Find a search, a comment, a message or a chat
+        {t("watching.find_label")}
       </label>
       <Input
         id={id}
         type="search"
         value={query}
         onChange={(event) => set_query(event.target.value)}
-        placeholder="A word or a username"
+        placeholder={t("watching.find_placeholder")}
         autoComplete="off"
         className="h-11 md:h-11 md:text-base"
       />
@@ -77,7 +79,7 @@ function Find_Results({ query }: { query: string }) {
         role="status"
         className="rounded-lg border border-border px-4 py-6 text-center text-sm wrap-anywhere text-muted-foreground"
       >
-        No search, comment, message or chat partner matches &ldquo;{query}&rdquo;.
+        {t("watching.find_nothing", { query })}
       </p>
     );
   }
@@ -86,7 +88,7 @@ function Find_Results({ query }: { query: string }) {
     <div className="overflow-hidden rounded-lg border border-border bg-card">
       {found.conversations.length > 0 && (
         <ul
-          aria-label="People"
+          aria-label={t("watching.find_people_label")}
           className="flex flex-wrap gap-2 border-b border-border p-3 last:border-b-0 sm:px-4"
         >
           {found.conversations.slice(0, MOST_CHATS).map((conversation) => (
@@ -101,12 +103,12 @@ function Find_Results({ query }: { query: string }) {
                 className="h-auto min-h-9 max-w-full whitespace-normal pointer-coarse:min-h-11"
               >
                 <MessageCircle aria-hidden />
-                <span className="min-w-0 text-left wrap-anywhere">
-                  Open chat with {conversation.name}
-                  <span className="font-normal text-muted-foreground">
-                    {" "}
-                    ({pluralize(conversation.messages.length, "message", "messages")})
-                  </span>
+                <span className="min-w-0 text-start wrap-anywhere">
+                  {t_rich("watching.find_open_chat_with", {
+                    name: conversation.name,
+                    messages: conversation.messages.length,
+                    count: (children) => <span className="font-normal text-muted-foreground">{children}</span>,
+                  })}
                 </span>
               </Button>
             </li>
@@ -119,11 +121,11 @@ function Find_Results({ query }: { query: string }) {
           {kinds_found.length > 1 && (
             <div
               role="group"
-              aria-label="Show"
+              aria-label={t("watching.find_kinds_label")}
               className="flex flex-wrap gap-1 border-b border-border px-2 py-2 sm:px-3"
             >
               <Kind_Button
-                label="All"
+                label={t("watching.find_all")}
                 count={found.texts.length}
                 is_chosen={kind === null}
                 on_click={() => set_chosen_kind(null)}
@@ -131,7 +133,7 @@ function Find_Results({ query }: { query: string }) {
               {kinds_found.map((option) => (
                 <Kind_Button
                   key={option.kind}
-                  label={option.many}
+                  label={t(option.label)}
                   count={found.counts[option.kind]}
                   is_chosen={kind === option.kind}
                   on_click={() => set_chosen_kind(option.kind)}
@@ -156,7 +158,7 @@ function Result_Pages({ texts, query }: { texts: Findable_Text[]; query: string 
   return (
     <>
       <ol
-        aria-label="Results"
+        aria-label={t("watching.find_results_label")}
         className="divide-y divide-border"
       >
         {texts.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((item, index) => (
@@ -175,7 +177,7 @@ function Result_Pages({ texts, query }: { texts: Findable_Text[]; query: string 
         action={
           <Save_Csv_Button
             file={{ file_name: `tiktok_found_${query}`, columns: FOUND_CSV_COLUMNS }}
-            list_name="Results"
+            list_name={t("watching.find_results_label")}
             get_rows={() => texts}
           />
         }
@@ -192,15 +194,23 @@ function Result_Item({ item, query }: { item: Findable_Text; query: string }) {
   return (
     <li className="flex items-start justify-between gap-4 px-4 py-2.5">
       <div className="min-w-0">
-        <p className="line-clamp-3 text-sm wrap-anywhere text-foreground">
+        <p
+          dir="auto"
+          className="line-clamp-3 w-fit max-w-full text-start text-sm wrap-anywhere text-foreground"
+        >
           <Marked_Text
             text={item.text}
             query={query}
           />
         </p>
         <p className="text-xs wrap-anywhere text-muted-foreground tabular-nums">
-          {describe_source(item)}
-          {item.time !== null && ` · ${format_date_time(item.time)}`}
+          <bdi>{describe_source(item)}</bdi>
+          {item.time !== null && (
+            <>
+              {" · "}
+              <bdi>{format_date_time(item.time)}</bdi>
+            </>
+          )}
         </p>
       </div>
       {message && (
@@ -208,7 +218,7 @@ function Result_Item({ item, query }: { item: Findable_Text; query: string }) {
           onClick={() => show_chat(message.conversation.name, message.index)}
           className="shrink-0"
         >
-          Open chat
+          {t("watching.find_open_chat")}
         </Text_Button>
       )}
     </li>
@@ -242,9 +252,9 @@ function Kind_Button({
 }
 
 const FOUND_CSV_COLUMNS: Csv_Column<Findable_Text>[] = [
-  { header: "Date", date: (row) => row.time },
-  { header: "Found in", value: (row) => describe_source(row) },
-  { header: "Text", value: (row) => row.text },
+  { header: t("watching.find_csv_date"), date: (row) => row.time },
+  { header: t("watching.find_csv_source"), value: (row) => describe_source(row) },
+  { header: t("watching.find_csv_text"), value: (row) => row.text },
 ];
 
 /** The React Compiler would make the list of texts again for every query, which takes longer than the search. */
@@ -267,9 +277,8 @@ function useFound_Texts(query: string): Found_Texts {
 }
 
 function describe_source({ kind, message }: Findable_Text) {
-  if (!message) return KINDS.find((option) => option.kind === kind)?.one ?? "";
-  const { conversation, index } = message;
-  return conversation.messages[index]?.is_sent
-    ? `Message to ${conversation.name}`
-    : `Message from ${conversation.name}`;
+  if (!message) return t(kind === "search" ? "watching.find_source_search" : "watching.find_source_comment");
+  const { name, messages } = message.conversation;
+  const is_sent = messages[message.index]?.is_sent;
+  return t(is_sent ? "watching.find_source_message_to" : "watching.find_source_message_from", { name });
 }

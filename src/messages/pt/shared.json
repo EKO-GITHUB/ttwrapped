@@ -1,0 +1,68 @@
+{
+  "duration_under_a_minute": "menos de 1 min",
+  "duration_minutes": "{minutes} min",
+  "duration_hours": "{hours} h",
+  "duration_hours_and_minutes": "{hours} h {minutes} min",
+
+  "section_error_badge": "Erro",
+  "section_error_description": "Não deu para ler esta seção da sua exportação",
+  "unreadable_title": "Não deu para ler esta seção",
+  "unreadable_description": "A parte “{section}” da sua exportação está faltando ou em um formato que o TTWrapped ainda não reconhece, em geral porque o TikTok mudou a exportação.",
+  "unreadable_parts_label": "Partes principais da sua exportação",
+  "unreadable_part_mark": "não pôde ser lida",
+  "unreadable_tips_link": "Dicas para resolver problemas",
+
+  "stat_period": "<label>Período:</label> {period}",
+
+  "search_placeholder": "Pesquisar...",
+  "search_table_label": "Pesquisar: {title}",
+  "filters_clear": "Limpar filtros",
+
+  "table_details_header": "Detalhes",
+  "table_no_results": "Nenhum resultado",
+  "table_filtered_from": "(filtrados de {total})",
+  "date_header": "Data e hora",
+  "date_missing": "Sem data",
+  "video_header": "Vídeo",
+  "video_open": "Abrir vídeo",
+  "video_posted": "Postado em {date}",
+  "link_missing": "Sem link",
+  "text_show_more": "Mostrar mais",
+  "text_show_less": "Mostrar menos",
+
+  "list_range": "{first}–{last} de {total}",
+  "list_range_empty": "0 resultados",
+  "page_first": "Primeira página",
+  "page_previous": "Página anterior",
+  "page_next": "Próxima página",
+  "page_last": "Última página",
+
+  "csv_save": "Salvar como CSV",
+  "csv_save_short": "CSV",
+  "csv_save_label": "Salvar como CSV: {list}",
+  "csv_link": "Link",
+  "csv_posted": "Postado em",
+
+  "chart_show_chart": "Gráfico",
+  "chart_show_table": "Tabela",
+  "chart_show_chart_label": "Gráfico: {title}",
+  "chart_show_table_label": "Tabela: {title}",
+  "chart_column_label": "{name}: {detail}",
+
+  "calendar_day": "{date}: {amount}",
+  "calendar_day_no_data": "{date}: sem dados",
+  "calendar_day_close": "Fechar",
+  "calendar_active_days": "{days, plural, one {# dia ativo} many {# de dias ativos} other {# dias ativos}}",
+  "calendar_busiest_day": "Dia mais agitado: {date}, {amount}",
+  "calendar_shades_label": "Tons: {title}",
+  "calendar_shade_no_data": "Sem dados",
+  "calendar_shade_range": "{lowest}–{highest}",
+  "calendar_shades_note": "Cada tom cobre cerca de um quarto dos seus dias ativos.",
+
+  "setting_on": "Ativado",
+  "setting_off": "Desativado",
+  "setting_not_set": "Não definido",
+
+  "watch_gaps": "Nenhum dos seus arquivos tem o histórico de vídeos entre estas datas, por isso esses dias não são contados: {dates}.",
+  "watch_gaps_list": "{dates}; {more_dates}"
+}

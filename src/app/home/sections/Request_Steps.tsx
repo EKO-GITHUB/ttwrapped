@@ -3,18 +3,23 @@
 import { CalendarPlus, ExternalLink } from "lucide-react";
 import { ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useTexts } from "@/i18n/Texts_Provider";
+import type { Text_Key } from "@/i18n/messages";
 import { Reminder_Wait, create_reminder } from "@/lib/create_reminder";
 import { DOWNLOAD_PAGE, remember_file_request } from "@/lib/file_request";
 import { save_file } from "@/lib/save_file";
+import { get_tiktok_names } from "@/lib/tiktok_names";
 
-const REMINDERS: { label: string; wait: Reminder_Wait }[] = [
-  { label: "In an hour", wait: { hours: 1 } },
-  { label: "Tomorrow", wait: { days: 1 } },
-  { label: "In 3 days", wait: { days: 3 } },
+const REMINDERS: { label: Text_Key<"page">; wait: Reminder_Wait }[] = [
+  { label: "page.remind_in_an_hour", wait: { hours: 1 } },
+  { label: "page.remind_tomorrow", wait: { days: 1 } },
+  { label: "page.remind_in_3_days", wait: { days: 3 } },
 ];
 
 /** The short way to the export, for everyone who doesn't need a picture of every screen. */
 export function Request_Steps() {
+  const { t } = useTexts();
+  const tiktok_names = get_tiktok_names(t);
   const [did_save, set_did_save] = useState(false);
 
   const handle_remind = (wait: Reminder_Wait) => {
@@ -27,12 +32,9 @@ export function Request_Steps() {
     <ol className="grid gap-6">
       <Step
         number={1}
-        title="Open TikTok's download page"
+        title={t("page.instructions_open_title")}
       >
-        <p>
-          On a phone, open the TikTok app: Profile, the menu, Settings and privacy, Account, Download your data. The
-          pictures below show every step. In a browser, log in to TikTok first, or its page won&apos;t open.
-        </p>
+        <p>{t("page.instructions_open_text", tiktok_names)}</p>
         <Button
           asChild
           className="h-auto min-h-11 max-w-full whitespace-normal"
@@ -43,35 +45,28 @@ export function Request_Steps() {
             rel="noopener noreferrer"
             onClick={() => remember_file_request()}
           >
-            Go to TikTok
+            {t("page.instructions_open_button")}
             <ExternalLink aria-hidden />
-            <span className="sr-only">(opens in a new tab)</span>
+            <span className="sr-only">{t("page.opens_in_new_tab")}</span>
           </a>
         </Button>
       </Step>
       <Step
         number={2}
-        title="Request all data as JSON"
+        title={t("page.instructions_request_title")}
       >
-        <p>
-          Choose all data, pick JSON as the file format and tap “Request data”. TXT works too, but only in English and
-          Dutch.
-        </p>
+        <p>{t("page.instructions_request_text", tiktok_names)}</p>
       </Step>
       <Step
         number={3}
-        title="Come back when it's ready"
+        title={t("page.instructions_return_title")}
       >
-        <p>
-          It often takes minutes, sometimes a few days. Download the file on the same page within 4 days, then choose it
-          here as it is. A phone puts it under Downloads: in the Files app on an iPhone, in Files or My Files on
-          Android.
-        </p>
+        <p>{t("page.instructions_return_text")}</p>
         <p
           role="status"
           className="font-medium text-foreground empty:hidden"
         >
-          {did_save && "Open the downloaded file to add it to your calendar."}
+          {did_save && t("page.remind_saved")}
         </p>
         <div
           role="group"
@@ -80,13 +75,13 @@ export function Request_Steps() {
         >
           <span
             id="remind-me"
-            className="mr-1 inline-flex items-center gap-2"
+            className="me-1 inline-flex items-center gap-2"
           >
             <CalendarPlus
               aria-hidden
               className="size-5 shrink-0"
             />
-            Remind me
+            {t("page.remind_me")}
           </span>
           {REMINDERS.map(({ label, wait }) => (
             <Button
@@ -95,19 +90,16 @@ export function Request_Steps() {
               onClick={() => handle_remind(wait)}
               className="h-11"
             >
-              {label}
+              {t(label)}
             </Button>
           ))}
         </div>
       </Step>
       <Step
         number={4}
-        title="Keep your old files"
+        title={t("page.instructions_keep_title")}
       >
-        <p>
-          TikTok often leaves out videos from more than half a year ago. If you have an older export, choose both files
-          together and TTWrapped joins them.
-        </p>
+        <p>{t("page.instructions_keep_text")}</p>
       </Step>
     </ol>
   );

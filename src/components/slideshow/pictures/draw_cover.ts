@@ -1,9 +1,8 @@
-import { clamp, ease_out, get_outline_width, paint, trace_round_rect } from "./draw_helpers";
+import { clamp, ease_out, follow_reading_direction, get_outline_width, paint, trace_round_rect } from "./draw_helpers";
 import { AMOUNT_RAMP, PALETTE } from "./palette";
-import { Draw_Picture } from "./picture_types";
 
 /** One streamer for each week or day, hanging from an ink bar. Length and colour show the videos a day. */
-export const draw_cover: Draw_Picture = (ctx, { frame, box, stats, t, variant }) => {
+export const draw_cover = follow_reading_direction((ctx, { frame, box, stats, t, variant }) => {
   const { items, busiest } = stats.buckets;
   const most = stats.buckets.most || 1;
   const pitch = frame.w / items.length;
@@ -21,7 +20,7 @@ export const draw_cover: Draw_Picture = (ctx, { frame, box, stats, t, variant })
   if (variant === "tile") return;
   ctx.fillStyle = PALETTE.ink;
   ctx.fillRect(0, 0, frame.w, box.y);
-};
+});
 
 function get_amount_color(share: number) {
   const index = clamp(Math.floor(share * AMOUNT_RAMP.length), 0, AMOUNT_RAMP.length - 1);

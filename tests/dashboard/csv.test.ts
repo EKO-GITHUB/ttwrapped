@@ -28,6 +28,7 @@ describe("build_csv", () => {
     assert.equal(cell_of("\r=1+1"), "\"'\r'=1+1\"");
     assert.equal(cell_of("\n=1+1"), "\"'\n'=1+1\"");
     assert.equal(cell_of("＝1+1"), "'＝1+1");
+    assert.equal(cell_of("⁨=1+1⁩"), "'=1+1");
     assert.equal(cell_of('=HYPERLINK("https://example.com","x")'), '"\'=HYPERLINK(""https://example.com"",""x"")"');
   });
 
@@ -70,6 +71,7 @@ describe("to_file_name", () => {
   test("keeps letters of any language and replaces what file systems refuse", () => {
     assert.equal(to_file_name('messages with a/b:"c"?'), "messages_with_a_b_c_");
     assert.equal(to_file_name("chat_müller.99"), "chat_müller.99");
+    assert.equal(to_file_name("tiktok_found_हिन्दी गाना"), "tiktok_found_हिन्दी_गाना");
   });
 });
 

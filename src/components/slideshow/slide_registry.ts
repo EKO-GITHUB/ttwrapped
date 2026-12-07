@@ -26,7 +26,7 @@ export type Slide_Definition = {
   controls: Text_Color;
   /** The line at the bottom of the image. */
   footer: Text_Color;
-  /** Text above the picture, below it, or on top of its left side. */
+  /** Text above the picture, below it, or on top of the side where reading starts. */
   layout: "top" | "bottom" | "overlay";
   /** In px on a 390 px phone. */
   max_headline: number;

@@ -2,6 +2,7 @@
 
 import { Calendar, Mail, Phone, User } from "lucide-react";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
+import { t } from "@/i18n/texts";
 import { format_date } from "@/lib/format";
 import { get_given_text } from "@/lib/given_text";
 import { useData_store } from "@/stores/useData_store";
@@ -19,34 +20,34 @@ export default function Personal_Information() {
   return (
     <Subsection
       icon={User}
-      title="Personal information"
+      title={t("account.profile_personal_title")}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         {birth_date && (
           <Info_Item
             icon={<Calendar className="h-4 w-4" />}
-            label="Birth date"
+            label={t("account.profile_birth_date")}
             value={format_date(birth_date, "long")}
           />
         )}
         {email_address && (
           <Info_Item
             icon={<Mail className="h-4 w-4" />}
-            label="Email"
+            label={t("account.profile_email")}
             value={email_address}
           />
         )}
         {telephone_number && (
           <Info_Item
             icon={<Phone className="h-4 w-4" />}
-            label="Phone"
+            label={t("account.profile_phone")}
             value={telephone_number}
           />
         )}
         {inferred_gender && (
           <Info_Item
             icon={<User className="h-4 w-4" />}
-            label="Inferred gender"
+            label={t("account.profile_inferred_gender")}
             value={inferred_gender}
           />
         )}

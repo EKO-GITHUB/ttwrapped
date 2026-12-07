@@ -1,4 +1,4 @@
-import { format_count, pluralize } from "@/lib/format";
+import { t } from "@/i18n/texts";
 import { Watch_Facts } from "@/stores/story/story_types";
 
 const HOUR = 3_600_000;
@@ -30,23 +30,20 @@ export function get_tenths(ratio: number) {
   return ratio <= 1 ? 10 : Math.min(9, Math.round(10 / ratio));
 }
 
-/** "1 in 15", or "6 in 10" when it is more than one in four. */
-export function format_ratio(ratio: number) {
+/** The {kind} and {count} of messages that say "1 in 15", or "6 in 10" when it is more than one in four. */
+export function get_ratio_values(ratio: number) {
   const tenths = get_tenths(ratio);
-  return tenths === null ? `1 in ${format_count(round_ratio(ratio))}` : `${tenths} in 10`;
+  return tenths === null ? { kind: "one_in", count: round_ratio(ratio) } : { kind: "tenths", count: tenths };
+}
+
+/** The ratio alone, as a value beside a label. */
+export function format_ratio(ratio: number) {
+  return t("story.ratio", get_ratio_values(ratio));
 }
 
 export function round_minutes(minutes: number) {
   const step = minutes < 60 ? 5 : minutes < 180 ? 15 : 30;
   return Math.round(minutes / step) * step;
-}
-
-/** "45 min", "2 h", "2 h 15 min". */
-export function format_minutes(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours === 0) return `${rest} min`;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
 export function round_hours(hours: number) {
@@ -57,33 +54,36 @@ export function round_hours(hours: number) {
 /** "minutes old", "6 days old", "3 years old". */
 export function format_age(age: number) {
   const days = age / DAY;
-  if (age < HOUR) return "minutes old";
-  if (age < 47.5 * HOUR) return `${pluralize(Math.round(age / HOUR), "hour", "hours")} old`;
-  if (days < 30.5) return `${pluralize(Math.round(days), "day", "days")} old`;
-  if (days < 84) return `${pluralize(Math.round(days / 7), "week", "weeks")} old`;
-  if (days < 730) return `${pluralize(Math.round(days / 30.4375), "month", "months")} old`;
-  return `${pluralize(Math.round(days / 365.25), "year", "years")} old`;
+  if (age < HOUR) return t("story.video_age_minutes");
+  if (age < 47.5 * HOUR) return t("story.video_age_hours", { count: Math.round(age / HOUR) });
+  if (days < 30.5) return t("story.video_age_days", { count: Math.round(days) });
+  if (days < 84) return t("story.video_age_weeks", { count: Math.round(days / 7) });
+  if (days < 730) return t("story.video_age_months", { count: Math.round(days / 30.4375) });
+  return t("story.video_age_years", { count: Math.round(days / 365.25) });
 }
 
 export type Landmark_Id = "door" | "giraffe" | "statue_of_liberty" | "eiffel_tower" | "mount_everest";
 
 const PHONE_SCREEN_HEIGHT = 0.14;
 
-const LANDMARKS: { id: Landmark_Id; plural: string; height: number }[] = [
-  { id: "door", plural: "doors", height: 2 },
-  { id: "giraffe", plural: "giraffes", height: 5 },
-  { id: "statue_of_liberty", plural: "Statues of Liberty", height: 93 },
-  { id: "eiffel_tower", plural: "Eiffel Towers", height: 330 },
-  { id: "mount_everest", plural: "Mount Everests", height: 8849 },
+const LANDMARKS: { id: Landmark_Id; height: number }[] = [
+  { id: "door", height: 2 },
+  { id: "giraffe", height: 5 },
+  { id: "statue_of_liberty", height: 93 },
+  { id: "eiffel_tower", height: 330 },
+  { id: "mount_everest", height: 8849 },
 ];
 
-/** The tallest landmark that still leaves the stack of phone screens clearly taller. */
+/** The tallest landmark that still leaves the stack of phone screens clearly taller, and how many of it the stack is. */
 export function get_landmark(video_count: number) {
   const stack_height = video_count * PHONE_SCREEN_HEIGHT;
-  const landmark = LANDMARKS.findLast(({ height }) => height <= 0.82 * stack_height) ?? LANDMARKS[0]!;
-  const times = stack_height / landmark.height;
-  const times_text = times >= 10 ? format_count(Math.round(times)) : String(Math.round(times * 10) / 10);
-  return { id: landmark.id, share_of_stack: landmark.height / stack_height, text: `${times_text} ${landmark.plural}` };
+  const { id, height } = LANDMARKS.findLast((landmark) => landmark.height <= 0.82 * stack_height) ?? LANDMARKS[0]!;
+  const times = stack_height / height;
+  return {
+    id,
+    share_of_stack: height / stack_height,
+    times: times >= 10 ? Math.round(times) : Math.round(times * 10) / 10,
+  };
 }
 
 /** Videos in one block of the feed's stack. */

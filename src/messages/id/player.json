@@ -1,0 +1,15 @@
+{
+  "title": "TikTok Wrapped kamu",
+  "slide_position": "Slide {number} dari {total}.",
+  "keys": "Tekan Spasi untuk menjeda, dan tombol panah untuk berpindah.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Bagikan slide ini",
+  "pause": "Jeda cerita",
+  "resume": "Lanjutkan cerita",
+  "close": "Tutup cerita",
+  "previous_slide": "Slide sebelumnya",
+  "next_slide": "Slide berikutnya",
+  "search_term": "{term}, di {count, plural, other {# hari}}",
+  "see_cards": "Lihat kartuku",
+  "card_animal": "{animal}: {habits}"
+}

@@ -1,0 +1,15 @@
+{
+  "title": "TikTok Wrapped بأرقامك",
+  "slide_position": "الشريحة {number} من {total}.",
+  "keys": "مفتاح المسافة للإيقاف المؤقت، ومفاتيح الأسهم للتنقل.",
+  "question": "{kicker} {question}",
+  "share_slide": "مشاركة هذه الشريحة",
+  "pause": "إيقاف العرض مؤقتًا",
+  "resume": "متابعة العرض",
+  "close": "إغلاق العرض",
+  "previous_slide": "الشريحة السابقة",
+  "next_slide": "الشريحة التالية",
+  "search_term": "{term}، في {count, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+  "see_cards": "عرض بطاقاتي",
+  "card_animal": "{animal}: {habits}"
+}

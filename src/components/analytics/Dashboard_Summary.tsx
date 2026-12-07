@@ -3,18 +3,17 @@
 import { Armchair, CalendarDays, Clock, Heart, History, MessageCircle, MessageSquare, Search } from "lucide-react";
 import { useDashboard_View } from "@/components/analytics/shared/Dashboard_View";
 import Stat_Grid, { Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
-import { day_to_date } from "@/lib/dashboard/calendar_day";
-import { type Watch_Patterns, get_watch_patterns } from "@/lib/dashboard/watch_patterns";
+import { t } from "@/i18n/texts";
+import { day_to_date, to_day } from "@/lib/dashboard/calendar_day";
+import { type Watch_Patterns, type Watch_Sitting, get_watch_patterns } from "@/lib/dashboard/watch_patterns";
 import { get_watch_views } from "@/lib/dashboard/watch_views";
 import {
-  format_count,
   format_day_range,
   format_duration,
   format_estimate,
   format_period_of,
   format_time_range,
   format_weekday_date,
-  pluralize,
 } from "@/lib/format";
 import { get_story_day } from "@/stores/story/calculate_story_stats";
 import { useData_store } from "@/stores/useData_store";
@@ -32,7 +31,7 @@ export default function Dashboard_Summary() {
         id="dashboard-summary-heading"
         className="sr-only"
       >
-        Highlights
+        {t("watching.summary_title")}
       </h2>
       {patterns ? <Watch_Tiles patterns={patterns} /> : <Count_Tiles />}
     </section>
@@ -59,26 +58,26 @@ function Watch_Tiles({ patterns }: { patterns: Watch_Patterns }) {
       <Stat_Tile
         size="lg"
         icon={History}
-        label="Videos in your watch history"
+        label={t("watching.summary_videos")}
         value={total.videos}
         detail={format_day_range(day_to_date(patterns.first_day), day_to_date(patterns.last_day))}
       />
       <Stat_Tile
         size="lg"
         icon={Clock}
-        label="Time watched, estimated"
-        value={`About ${format_estimate(total.estimated_ms)}`}
-        detail={`${format_estimate(total.estimated_ms / days.length)} on a day with videos`}
+        label={t("watching.summary_time")}
+        value={t("watching.summary_time_value", { time: format_estimate(total.estimated_ms) })}
+        detail={t("watching.summary_time_per_day", { time: format_estimate(total.estimated_ms / days.length) })}
       />
       {busiest && (
         <Stat_Tile
           size="lg"
           icon={CalendarDays}
-          label="Busiest day"
-          value={pluralize(busiest.videos, "video", "videos")}
-          detail={`${describe_ties(as_busy)}${format_weekday_date(day_to_date(busiest.day))}`}
+          label={t("watching.summary_busiest_day")}
+          value={t("watching.video_count", { count: busiest.videos })}
+          detail={describe_busiest_day(busiest.day, as_busy)}
           action={{
-            label: "See these videos",
+            label: t("watching.see_videos"),
             on_click: () => show_watched_videos(busiest.day),
           }}
         />
@@ -87,23 +86,32 @@ function Watch_Tiles({ patterns }: { patterns: Watch_Patterns }) {
         <Stat_Tile
           size="lg"
           icon={Armchair}
-          label="Longest sitting"
+          label={t("watching.summary_sitting")}
           value={format_duration(longest.end - longest.start)}
-          detail={`${describe_ties(as_long)}${describe_day(longest.start)}, ${format_time_range(longest.start, longest.end)}`}
+          detail={describe_sitting(longest, as_long)}
         />
       )}
     </Stat_Grid>
   );
 }
 
-function describe_ties(times: number) {
-  return times > 1 ? `${format_count(times)} times, the latest on ` : "";
+function describe_busiest_day(day: number, times: number) {
+  const date = format_weekday_date(day_to_date(day));
+  return times > 1 ? t("watching.summary_busiest_day_ties", { times, date }) : date;
 }
 
-/** After midnight, the day before: the same one as in the tile of the busiest day. */
-function describe_day(time: number) {
-  const day = format_weekday_date(day_to_date(get_story_day(time)));
-  return day === format_weekday_date(time) ? day : `Night of ${day}`;
+/** After midnight, the date is the day before: the same one as in the tile of the busiest day. */
+function describe_sitting({ start, end }: Watch_Sitting, times: number) {
+  const day = get_story_day(start);
+  const is_night = day !== to_day(new Date(start));
+  const values = { date: format_weekday_date(day_to_date(day)), hours: format_time_range(start, end) };
+  if (times > 1) {
+    return t(is_night ? "watching.summary_sitting_night_ties" : "watching.summary_sitting_day_ties", {
+      times,
+      ...values,
+    });
+  }
+  return t(is_night ? "watching.summary_sitting_night" : "watching.summary_sitting_day", values);
 }
 
 function Count_Tiles() {
@@ -113,14 +121,26 @@ function Count_Tiles() {
 
   const lists = [
     {
-      label: "Liked videos",
+      id: "likes",
+      label: t("watching.summary_likes"),
       icon: Heart,
       dates: your_activity?.["Like List"].ItemFavoriteList.map((item) => item.date),
     },
-    { label: "Searches", icon: Search, dates: your_activity?.Searches.SearchList.map((item) => item.Date) },
-    { label: "Comments", icon: MessageSquare, dates: comment?.Comments.CommentsList.map((item) => item.date) },
     {
-      label: "Messages",
+      id: "searches",
+      label: t("watching.summary_searches"),
+      icon: Search,
+      dates: your_activity?.Searches.SearchList.map((item) => item.Date),
+    },
+    {
+      id: "comments",
+      label: t("watching.summary_comments"),
+      icon: MessageSquare,
+      dates: comment?.Comments.CommentsList.map((item) => item.date),
+    },
+    {
+      id: "messages",
+      label: t("watching.summary_messages"),
       icon: MessageCircle,
       dates:
         direct_message &&
@@ -131,10 +151,10 @@ function Count_Tiles() {
   return (
     <Stat_Grid>
       {lists.map(
-        ({ label, icon, dates }) =>
+        ({ id, label, icon, dates }) =>
           dates && (
             <Stat_Tile
-              key={label}
+              key={id}
               size="lg"
               icon={icon}
               label={label}

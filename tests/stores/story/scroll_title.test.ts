@@ -1,12 +1,23 @@
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { afterEach, describe, test } from "node:test";
 import { create_random } from "@/demo_data_generator/create_random";
+import { LANGUAGE_CODES } from "@/i18n/languages";
 import { CHARACTERS } from "@/stores/story/characters";
-import { HABIT_IDS, SCROLL_TITLES, get_habits, get_scroll_title } from "@/stores/story/scroll_title";
+import {
+  HABIT_IDS,
+  TITLE_IDS,
+  find_scroll_title,
+  get_habits,
+  get_scroll_title,
+  get_title_text,
+} from "@/stores/story/scroll_title";
+import { use_language } from "../../use_language";
 import { DAY, HOUR, Person, at, like, scroll, tell_story, times } from "./made_up_people";
 
 const moments = (count: number) => times(count, (index) => at(2026, 12, 3 - (index % 30), 19, 0, index));
 const plain = scroll({ days: 30, per_day: 10 });
+
+afterEach(() => use_language("en"));
 
 describe("the scroll title", () => {
   test("is for the two strongest habits", () => {
@@ -21,8 +32,8 @@ describe("the scroll title", () => {
         ["cheetah", 1],
       ],
     );
+    assert.equal(find_scroll_title(stats)?.id, "koala_squirrel");
     assert.deepEqual(get_scroll_title(stats), {
-      id: "koala_squirrel",
       title: "Scrapbooker",
       habits: ["lots of hearts", "saved videos"],
     });
@@ -44,8 +55,16 @@ describe("the scroll title", () => {
         .filter((second) => CHARACTERS[first].axis !== CHARACTERS[second].axis)
         .map((second) => `${first}_${second}`),
     );
-    assert.deepEqual(Object.keys(SCROLL_TITLES), pairs);
-    assert.equal(new Set(Object.values(SCROLL_TITLES)).size, pairs.length);
+    assert.deepEqual([...TITLE_IDS], pairs);
+    for (const language of LANGUAGE_CODES) {
+      use_language(language);
+      const titles = TITLE_IDS.map(get_title_text);
+      assert.deepEqual(
+        titles.filter((title, index) => titles.indexOf(title) !== index),
+        [],
+        language,
+      );
+    }
   });
 
   test("a habit stands out from three bars and is full at five", () => {

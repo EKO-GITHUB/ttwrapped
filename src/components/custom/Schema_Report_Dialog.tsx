@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,6 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { get_language, t, t_rich } from "@/i18n/texts";
+import { format_list } from "@/lib/format";
 import { render_loss, render_row, render_shape_lines } from "@/lib/schema_report/render_rows";
 import { WORD_LIST_URL, section_from_slug } from "@/lib/schema_report/report_constants";
 import { type Report_Issue_Link, type Report_Request, get_envelope_key } from "@/lib/schema_report/report_wire_schema";
@@ -44,7 +46,7 @@ export default function Schema_Report_Dialog({
   const is_sending = status === "sending";
   const is_retry = status === "failed" && can_retry_report(result);
   const can_send = status === "idle" || is_retry;
-  const status_message = is_sending ? "Sending your report…" : result ? get_outcome_message(result) : "";
+  const status_message = is_sending ? t("reports.status_sending") : result ? get_outcome_message(result) : "";
 
   const handle_open_change = (next_open: boolean) => {
     if (!next_open && is_sending) return;
@@ -73,69 +75,48 @@ export default function Schema_Report_Dialog({
         onCloseAutoFocus={on_close_auto_focus}
       >
         <DialogHeader>
-          <DialogTitle>Send a format report?</DialogTitle>
-          <DialogDescription className="text-base/7">
-            Part of your export didn&apos;t match what TTWrapped expects, probably because TikTok changed its export
-            format. You can send the report below to the developer, so TTWrapped can be updated.
-          </DialogDescription>
+          <DialogTitle>{t("reports.dialog_title")}</DialogTitle>
+          <DialogDescription className="text-base/7">{t("reports.dialog_text")}</DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-3 text-base/7 text-muted-foreground">
-          <p>
-            <strong className="text-foreground">What&apos;s sent:</strong> the lines below: TikTok&apos;s section and
-            field names, data types such as text or number, whether TTWrapped could still show the part, and technical
-            details such as TTWrapped&apos;s schema version. For fields or sections that are new to TTWrapped, we send
-            their names, how many there are and the names and data types of the fields inside them. New names use only
-            words from a{" "}
-            <a
-              href={WORD_LIST_URL}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              fixed list of general terms
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>{" "}
-            and from the names of fields TTWrapped already knows; any other word is sent as &quot;?&quot;. If a part
-            TTWrapped knows turns up somewhere else, we send where (naming only places TTWrapped knows) and whether it
-            still has the expected format.
-          </p>
-          <p>
-            <strong className="text-foreground">Never sent:</strong> your messages, usernames, comments, dates, links,
-            numbers, file name or any other content of your export. A line can show that your export contains a kind of
-            data (for example, direct messages), but not what it contains.
-          </p>
-          <p>
-            <strong className="text-foreground">Where it goes:</strong> it&apos;s added to a public issue at
-            github.com/EKO-GITHUB/ttwrapped, where anyone can read it, and it stays there. It isn&apos;t linked to you,
-            so we can&apos;t find or delete your report later.
-          </p>
-          <p>
-            As with loading any page, our host Vercel receives your IP address and browser type, which its request logs
-            keep only briefly. We don&apos;t store them or pass them to GitHub.
-          </p>
+          <p>{t_rich("reports.dialog_sent", { strong: render_topic, link: render_word_list_link })}</p>
+          <p>{t_rich("reports.dialog_never_sent", { strong: render_topic })}</p>
+          <p>{t_rich("reports.dialog_where", { strong: render_topic })}</p>
+          <p>{t("reports.dialog_host")}</p>
         </div>
 
         <div className="grid gap-1.5">
+          {get_language() !== "en" && <p className="text-sm text-muted-foreground">{t("reports.dialog_in_english")}</p>}
           <ul
-            aria-label="Report lines"
+            aria-label={t("reports.dialog_lines_label")}
             className="grid gap-1 rounded-md bg-muted p-3 font-mono text-xs break-words whitespace-pre-wrap"
           >
             {report.items.map((item) => (
-              <li key={get_envelope_key(item)}>
+              <li
+                key={get_envelope_key(item)}
+                lang="en"
+                dir="ltr"
+              >
                 {[render_row(item) + render_loss(item), ...render_shape_lines(item)].join("\n")}
               </li>
             ))}
           </ul>
-          {omitted_count > 0 && <p className="text-sm text-muted-foreground">+{omitted_count} more not included</p>}
-          <p className="text-sm text-muted-foreground">The server adds the app version and the date.</p>
+          {omitted_count > 0 && (
+            <p className="text-sm text-muted-foreground">{t("reports.dialog_more_lines", { count: omitted_count })}</p>
+          )}
+          <p className="text-sm text-muted-foreground">{t("reports.dialog_server_adds")}</p>
         </div>
 
         <details className="text-sm">
           <summary className="w-fit cursor-pointer rounded-sm font-medium outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
-            Exact data that will be sent
+            {t("reports.dialog_exact_data")}
           </summary>
-          <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs">
+          <pre
+            lang="en"
+            dir="ltr"
+            className="mt-2 max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs"
+          >
             {JSON.stringify(report, null, 2)}
           </pre>
         </details>
@@ -157,7 +138,7 @@ export default function Schema_Report_Dialog({
                   variant="outline"
                   disabled={is_sending}
                 >
-                  Don&apos;t send
+                  {t("reports.dialog_dont_send")}
                 </Button>
               </DialogClose>
               <Button
@@ -165,12 +146,12 @@ export default function Schema_Report_Dialog({
                 disabled={is_sending}
                 onClick={handle_send}
               >
-                {is_retry ? "Try again" : "Send report"}
+                {is_retry ? t("reports.dialog_send_again") : t("reports.dialog_send")}
               </Button>
             </div>
           ) : (
             <DialogClose asChild>
-              <Button variant="outline">Close</Button>
+              <Button variant="outline">{t("reports.dialog_close")}</Button>
             </DialogClose>
           )}
         </div>
@@ -192,8 +173,8 @@ export function Report_Issue_Links({ issues }: { issues: Report_Issue_Link[] }) 
             rel="noreferrer noopener"
             className="font-medium underline underline-offset-4"
           >
-            GitHub issue: {get_issue_label(issue.sections)}
-            <span className="sr-only"> (opens in a new tab)</span>
+            {get_issue_label(issue.sections)}
+            <span className="sr-only"> {t("page.opens_in_new_tab")}</span>
           </a>
         </li>
       ))}
@@ -214,9 +195,16 @@ function Outcome_Details({ outcome }: { outcome: Report_Outcome }) {
           className="grid gap-1.5"
         >
           <p>
-            Would create the issue <strong>{would.title}</strong> with this text:
+            {t_rich("reports.dry_run_issue", {
+              title: would.title,
+              strong: (children) => <strong lang="en">{children}</strong>,
+            })}
           </p>
-          <pre className="max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs break-words whitespace-pre-wrap">
+          <pre
+            lang="en"
+            dir="ltr"
+            className="max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs break-words whitespace-pre-wrap"
+          >
             {would.body}
           </pre>
         </div>
@@ -225,9 +213,27 @@ function Outcome_Details({ outcome }: { outcome: Report_Outcome }) {
   );
 }
 
-/** "Profile", "Comment and Profile", "Ads and data, App Settings and 4 more". */
+function render_topic(children: ReactNode) {
+  return <strong className="text-foreground">{children}</strong>;
+}
+
+function render_word_list_link(children: ReactNode) {
+  return (
+    <a
+      href={WORD_LIST_URL}
+      target="_blank"
+      rel="noreferrer noopener"
+      className="underline underline-offset-4 hover:text-foreground"
+    >
+      {children}
+      <span className="sr-only"> {t("page.opens_in_new_tab")}</span>
+    </a>
+  );
+}
+
+/** "GitHub issue: Comment, Profile" or "GitHub issue: Ads and data, App Settings and 4 more". */
 function get_issue_label(slugs: string[]): string {
-  const names = slugs.map((slug, index) => section_from_slug(slug) ?? (index ? "export layout" : "Export layout"));
-  const shown = names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} more`] : names;
-  return shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}` : (shown[0] ?? "");
+  const names = slugs.map((slug) => section_from_slug(slug) ?? t("reports.issue_export_layout"));
+  if (names.length <= 3) return t("reports.issue_link", { sections: format_list(names) });
+  return t("reports.issue_link_more", { sections: format_list(names.slice(0, 2)), count: names.length - 2 });
 }

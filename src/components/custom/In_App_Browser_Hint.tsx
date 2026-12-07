@@ -3,16 +3,16 @@
 import { Check, Copy } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import { useTexts } from "@/i18n/Texts_Provider";
+import { localize_path } from "@/i18n/languages";
 import { is_in_app_browser } from "@/lib/is_in_app_browser";
-import { SITE_URL } from "@/lib/page_metadata";
+import { SITE_URL } from "@/lib/site_url";
 import { cn } from "@/lib/utils";
 
-const COPY_MESSAGES = {
-  copied: "Copied. Paste it into Safari or Chrome.",
-  failed: "This browser doesn't allow copying. Type ttwrapped.com into Safari or Chrome.",
-};
+const COPY_MESSAGES = { copied: "page.in_app_copied", failed: "page.in_app_copy_failed" } as const;
 
 export function In_App_Browser_Hint({ className }: { className?: string }) {
+  const { language, t } = useTexts();
   const is_in_app = useSyncExternalStore(
     () => () => undefined,
     is_in_app_browser,
@@ -23,7 +23,7 @@ export function In_App_Browser_Hint({ className }: { className?: string }) {
 
   const handle_copy = async () => {
     try {
-      await navigator.clipboard.writeText(SITE_URL);
+      await navigator.clipboard.writeText(SITE_URL + localize_path(language, "/"));
       set_copy_result("copied");
     } catch {
       set_copy_result("failed");
@@ -37,19 +37,16 @@ export function In_App_Browser_Hint({ className }: { className?: string }) {
         className,
       )}
     >
-      <p>
-        You&apos;re in an app&apos;s built-in browser, where choosing files and saving pictures may not work. Open
-        ttwrapped.com in Safari or Chrome instead.
-      </p>
+      <p>{t("page.in_app_hint")}</p>
       <Button
         variant="outline"
         onClick={() => void handle_copy()}
         className="h-11 text-foreground"
       >
         {copy_result === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
-        Copy the address
+        {t("page.in_app_copy")}
       </Button>
-      <p role="status">{copy_result && COPY_MESSAGES[copy_result]}</p>
+      <p role="status">{copy_result && t(COPY_MESSAGES[copy_result])}</p>
     </div>
   );
 }

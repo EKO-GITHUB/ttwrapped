@@ -1,11 +1,19 @@
 import { USAGE_STUDY, get_study_place } from "@/stores/story/usage_study";
-import { FULL_TURN, draw_label, ease_out, get_label_size, paint, trace_round_rect } from "./draw_helpers";
+import {
+  FULL_TURN,
+  draw_label,
+  ease_out,
+  fit_labels,
+  follow_reading_direction,
+  get_label_size,
+  paint,
+  trace_round_rect,
+} from "./draw_helpers";
 import { PALETTE } from "./palette";
 import { get_text_font } from "./picture_fonts";
-import { Draw_Picture } from "./picture_types";
 
-/** The people of the study, from the fewest videos on the left to the most. The quarters the person can be in stand out. */
-export const draw_crowd: Draw_Picture = (ctx, { box, stats, labels, t, variant, unit }) => {
+/** The people of the study, from the fewest videos to the most. The quarters the person can be in stand out. */
+export const draw_crowd = follow_reading_direction((ctx, { box, stats, labels, t, variant, unit }) => {
   const place = get_study_place(stats);
   if (!place) return;
 
@@ -36,15 +44,16 @@ export const draw_crowd: Draw_Picture = (ctx, { box, stats, labels, t, variant, 
 
   const [fewer = "", more = "", you = ""] = labels;
   const label_y = box.y + box.h - label_room * 0.35;
-  draw_label(ctx, fewer, left, label_y, { size: label_size, color: PALETTE.paper });
-  draw_label(ctx, more, left + cell * columns, label_y, { size: label_size, color: PALETTE.paper, align: "right" });
+  const size = fit_labels(ctx, [fewer, more], label_size, (cell * columns) / 2 - label_size * 0.5);
+  draw_label(ctx, fewer, left, label_y, { size, color: PALETTE.paper });
+  draw_label(ctx, more, left + cell * columns, label_y, { size, color: PALETTE.paper, align: "end" });
   if (t <= 0.6) return;
 
   const top = ground - rows * cell * 1.12;
   const from = left + lowest * cell * columns;
   const to = left + highest * cell * columns;
   draw_flag(ctx, { text: you, from, to, y: top - label_size * 0.55, size: label_size * 1.1 });
-};
+});
 
 /** Head and shoulders, standing on `y`. */
 function trace_person(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {

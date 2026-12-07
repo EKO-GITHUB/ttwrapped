@@ -1,6 +1,7 @@
+import { is_rtl } from "@/i18n/texts";
 import { PALETTE } from "./palette";
 import { get_text_font } from "./picture_fonts";
-import { Picture_Variant } from "./picture_types";
+import { Draw_Picture, Picture_Variant } from "./picture_types";
 
 const EMOJI_FONTS = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 
@@ -93,20 +94,77 @@ export function trace_heart(ctx: CanvasRenderingContext2D, x: number, y: number,
   ctx.closePath();
 }
 
-type Label_Options = { size: number; color?: string; align?: CanvasTextAlign };
+/**
+ * For everything with an order or a place beside the text: draws it mirrored where people read from right to left, so `x`
+ * always counts from the side where reading starts. `draw_text` and `turn_back` keep things readable in it.
+ */
+export function draw_in_reading_direction(ctx: CanvasRenderingContext2D, width: number, draw: () => void) {
+  ctx.save();
+  if (is_rtl()) {
+    ctx.translate(width, 0);
+    ctx.scale(-1, 1);
+  }
+  draw();
+  ctx.restore();
+}
+
+/** Works because boxes have the same space on both sides. */
+export function follow_reading_direction(draw: Draw_Picture): Draw_Picture {
+  return (ctx, input) => draw_in_reading_direction(ctx, input.frame.w, () => draw(ctx, input));
+}
+
+/** At the origin: what comes next is drawn the right way round, also in a mirrored picture. */
+export function turn_back(ctx: CanvasRenderingContext2D) {
+  if (ctx.getTransform().a < 0) ctx.scale(-1, 1);
+}
+
+/** Text only goes on a canvas through this: one that isn't in the page doesn't know the page's direction. */
+export function draw_text(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  align: "start" | "center" | "end" = "start",
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  turn_back(ctx);
+  ctx.direction = is_rtl() ? "rtl" : "ltr";
+  ctx.textAlign = align;
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+
+type Label_Options = { size: number; color?: string; align?: "start" | "center" | "end" };
 
 export function draw_label(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,
   y: number,
-  { size, color = PALETTE.ink, align = "left" }: Label_Options,
+  { size, color = PALETTE.ink, align }: Label_Options,
 ) {
   ctx.font = get_text_font(size, 600);
   ctx.fillStyle = color;
-  ctx.textAlign = align;
   ctx.textBaseline = "middle";
-  ctx.fillText(text, x, y);
+  draw_text(ctx, text, x, y, align);
+}
+
+export function measure_labels(ctx: CanvasRenderingContext2D, labels: string[], size: number) {
+  ctx.font = get_text_font(size, 600);
+  return Math.max(0, ...labels.map((label) => ctx.measureText(label).width));
+}
+
+/** From the highest to the lowest mark of all labels. */
+export function measure_label_height(ctx: CanvasRenderingContext2D, labels: string[], size: number) {
+  ctx.font = get_text_font(size, 600);
+  const { actualBoundingBoxAscent, actualBoundingBoxDescent } = ctx.measureText(labels.join(" "));
+  return actualBoundingBoxAscent + actualBoundingBoxDescent;
+}
+
+/** `size`, or smaller when the longest label needs it. */
+export function fit_labels(ctx: CanvasRenderingContext2D, labels: string[], size: number, max_width: number) {
+  return size * Math.min(1, max_width / Math.max(1, measure_labels(ctx, labels, size)));
 }
 
 export function cut_text(ctx: CanvasRenderingContext2D, text: string, max_width: number) {

@@ -12,6 +12,7 @@ import {
   like,
   scroll,
   tell_story,
+  tidy,
   times,
   with_locale,
 } from "./made_up_people";
@@ -77,8 +78,8 @@ describe("each character", () => {
       id: "rooster",
       fits: { views: by_parts(30, 24, 23, 23) },
       just_misses: { views: by_parts(29, 24, 24, 23) },
-      you: "30 of every 100 videos came up between 5 and 11 AM.",
-      me: "30 of every 100 videos came up between 5 and 11 AM.",
+      you: "30 of every 100 videos came up between 5 AM and 11 AM.",
+      me: "30 of every 100 videos came up between 5 AM and 11 AM.",
     },
     {
       id: "dolphin",
@@ -153,13 +154,13 @@ describe("each character", () => {
   ];
 
   for (const { id, fits, just_misses, you, me } of cases) {
-    test(CHARACTERS[id].name, () => {
+    test(id, () => {
       const { characters, stats } = tell_story(fits);
       assert.ok(characters.includes(id), `got ${characters}`);
       assert.ok(!tell_story(just_misses).characters.includes(id), "just misses it");
       with_locale("en-US", () => {
-        assert.equal(get_character_copy(id, stats, "you").fact, you);
-        assert.equal(get_character_copy(id, stats, "me").fact, me);
+        assert.equal(tidy(get_character_copy(id, stats, "you").fact), you);
+        assert.equal(tidy(get_character_copy(id, stats, "me").fact), me);
       });
     });
   }

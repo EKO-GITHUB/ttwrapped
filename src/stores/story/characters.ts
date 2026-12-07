@@ -1,4 +1,5 @@
-import { format_count, pluralize } from "@/lib/format";
+import { Message_Values } from "@/i18n/format_message";
+import { t } from "@/i18n/texts";
 import { Habit_Scale, get_compared_score } from "@/stores/story/compare_habits";
 import {
   MIN_VIDEOS,
@@ -8,28 +9,24 @@ import {
   get_searches_per_day,
   get_sent_per_video,
 } from "@/stores/story/habit_values";
-import { format_ratio, get_tenths, round_ratio } from "@/stores/story/number_text";
-import { format_part_span, format_share, format_start, possessive, subject } from "@/stores/story/story_text";
+import { get_ratio_values, get_tenths, round_ratio } from "@/stores/story/number_text";
+import { format_start, get_part_span } from "@/stores/story/story_text";
 import { Character_Copy, Story_Stats, Voice } from "@/stores/story/story_types";
 
 type Axis =
   "likes" | "pace" | "clock" | "days" | "comments" | "sending" | "saves" | "age" | "searches" | "posts" | "neutral";
 
-/** `word` is for sentences and lists, `phrase` stands beside the bars. */
-export type Habit_Words = { word: string; phrase: string };
-
+/** Its words are the messages that start with its id. */
 type Character = {
-  name: string;
   /** What counts for the scroll title. Animals about when somebody is on TikTok have none. */
-  habit?: Habit_Words & Habit_Scale;
+  habit?: Habit_Scale;
   axis: Axis;
   /** The trait, or null when the file says too little about it. */
   get_value: (stats: Story_Stats) => number | null;
   /** Where a trait starts to stand out, and where it couldn't be much stronger, unless it is compared with other people. */
   at: number;
   full: number;
-  fact: (stats: Story_Stats, voice: Voice) => string;
-  line: Record<Voice, string>;
+  get_fact: (stats: Story_Stats) => Message_Values;
 };
 
 const MIN_FREE_SPIRIT_DAYS = 30;
@@ -39,31 +36,24 @@ const MAX_CHARACTERS = 3;
 
 export const CHARACTERS = {
   koala: {
-    name: "Koala",
-    habit: { word: "lots of hearts", phrase: "Generous with hearts", scale: "likes", end: "more" },
+    habit: { scale: "likes", end: "more" },
     axis: "likes",
     get_value: (stats) => get_per_video(stats, stats.likes?.count, 20),
     at: 0.1,
     full: 0.4,
-    fact: (stats, voice) =>
-      stats.likes?.ratio
-        ? `${subject(voice)} liked ${format_ratio(stats.likes.ratio)} videos.`
-        : `${subject(voice)} liked ${format_count(stats.likes?.count ?? 0)} videos.`,
-    line: { you: "You hug what you like.", me: "I hug what I like." },
+    get_fact: ({ likes }) =>
+      likes?.ratio ? get_ratio_values(likes.ratio) : { kind: "total", count: likes?.count ?? 0 },
   },
   cat: {
-    name: "Cat",
-    habit: { word: "few hearts", phrase: "Picky with hearts", scale: "likes", end: "less" },
+    habit: { scale: "likes", end: "less" },
     axis: "likes",
     get_value: (stats) => invert(get_per_video(stats, stats.likes?.count, 5)),
     at: 33,
     full: 500,
-    fact: (stats, voice) => `${subject(voice)} liked ${format_ratio(stats.likes?.ratio ?? 0)} videos.`,
-    line: { you: "A heart from you means something.", me: "A heart from me means something." },
+    get_fact: ({ likes }) => ({ count: round_ratio(likes?.ratio ?? 0) }),
   },
   cheetah: {
-    name: "Cheetah",
-    habit: { word: "fast swipes", phrase: "Fast swiper", scale: "pace", end: "less" },
+    habit: { scale: "pace", end: "less" },
     axis: "pace",
     get_value: (stats) => {
       const seconds = get_pace(stats);
@@ -71,177 +61,124 @@ export const CHARACTERS = {
     },
     at: 1 / 5,
     full: 1 / 2,
-    fact: (stats, voice) => {
-      const seconds = pluralize(Math.max(1, Math.ceil(stats.watch?.seconds_per_video ?? 0)), "second", "seconds");
-      return `${subject(voice)} swiped past half ${possessive(voice)} feed within ${seconds}.`;
-    },
-    line: same("Blink, and it's the next one."),
+    get_fact: ({ watch }) => ({ seconds: Math.max(1, Math.ceil(watch?.seconds_per_video ?? 0)) }),
   },
   elephant: {
-    name: "Elephant",
-    habit: { word: "slow swipes", phrase: "Patient swiper", scale: "pace", end: "more" },
+    habit: { scale: "pace", end: "more" },
     axis: "pace",
     get_value: get_pace,
     at: 15,
     full: 45,
-    fact: (stats, voice) => {
-      const seconds = pluralize(Math.max(1, Math.floor(stats.watch?.seconds_per_video ?? 0)), "second", "seconds");
-      return `Half ${possessive(voice)} feed got ${seconds} or more.`;
-    },
-    line: { you: "You never rush a good video.", me: "I never rush a good video." },
+    get_fact: ({ watch }) => ({ seconds: Math.max(1, Math.floor(watch?.seconds_per_video ?? 0)) }),
   },
   hedgehog: {
-    name: "Hedgehog",
     axis: "clock",
     get_value: (stats) => get_part_share(stats, 3),
     at: 0.3,
     full: 0.6,
-    fact: (stats) => describe_part(stats, 3),
-    line: { you: "The quiet hours are yours.", me: "The quiet hours are mine." },
+    get_fact: (stats) => get_part_values(stats, 3),
   },
   rooster: {
-    name: "Rooster",
     axis: "clock",
     get_value: (stats) => get_part_share(stats, 0),
     at: 0.3,
     full: 0.6,
-    fact: (stats) => describe_part(stats, 0),
-    line: same("First light, first video."),
+    get_fact: (stats) => get_part_values(stats, 0),
   },
   dolphin: {
-    name: "Dolphin",
     axis: "days",
     get_value: ({ watch, period }) =>
       watch && period.days >= MIN_FREE_SPIRIT_DAYS ? period.days / watch.days_opened : null,
     at: 1.8,
     full: 6,
-    fact: ({ watch, period }, voice) =>
-      `${subject(voice)} opened TikTok on ${watch?.days_opened ?? 0} of ${period.days} days.`,
-    line: { you: "You come up when you feel like it.", me: "I come up when I feel like it." },
+    get_fact: ({ watch, period }) => ({ opened: watch?.days_opened ?? 0, days: period.days }),
   },
   parrot: {
-    name: "Parrot",
-    habit: { word: "many comments", phrase: "Chatty in the comments", scale: "comments", end: "more" },
+    habit: { scale: "comments", end: "more" },
     axis: "comments",
     get_value: (stats) => get_per_video(stats, stats.comments?.count, 10),
     at: 0.004,
     full: 0.05,
-    fact: (stats, voice) =>
-      stats.watch
-        ? describe_comment_rate(stats, voice)
-        : `${subject(voice)} left ${pluralize(stats.comments?.count ?? 0, "comment", "comments")}.`,
-    line: { you: "You talk back to the screen.", me: "I talk back to the screen." },
+    get_fact: get_comment_values,
   },
   rabbit: {
-    name: "Rabbit",
-    habit: { word: "few comments", phrase: "Quiet in the comments", scale: "comments", end: "less" },
+    habit: { scale: "comments", end: "less" },
     axis: "comments",
     get_value: (stats) => invert(get_per_video(stats, stats.comments?.count, 3)),
     at: 500,
     full: 10_000,
-    fact: describe_comment_rate,
-    line: same("All ears, not a word."),
+    get_fact: get_comment_values,
   },
   pigeon: {
-    name: "Carrier Pigeon",
-    habit: { word: "videos sent to friends", phrase: "Sends videos to friends", scale: "sent", end: "more" },
+    habit: { scale: "sent", end: "more" },
     axis: "sending",
     get_value: (stats) => get_sent_per_video(stats, 10),
     at: 0.015,
     full: 0.12,
-    fact: ({ shares }, voice) =>
-      `${subject(voice)} sent on ${format_ratio((shares?.videos ?? 0) / Math.max(1, shares?.count ?? 0))} videos.`,
-    line: {
-      you: "Good videos don't stay with you for long.",
-      me: "Good videos don't stay with me for long.",
-    },
+    get_fact: ({ shares }) => get_ratio_values((shares?.videos ?? 0) / Math.max(1, shares?.count ?? 0)),
   },
   octopus: {
-    name: "Octopus",
-    habit: { word: "videos from friends", phrase: "Gets videos from friends", scale: "received", end: "more" },
+    habit: { scale: "received", end: "more" },
     axis: "sending",
     get_value: ({ chats, period }) =>
       chats && chats.videos_received >= 20 ? chats.videos_received / (period.days / 7) : null,
     at: 2,
     full: 40,
-    fact: ({ chats }, voice) =>
-      `${format_count(chats?.videos_received ?? 0)} videos landed in ${possessive(voice)} inbox.`,
-    line: same("Eight arms would help."),
+    get_fact: ({ chats }) => ({ count: chats?.videos_received ?? 0 }),
   },
   squirrel: {
-    name: "Squirrel",
-    habit: { word: "saved videos", phrase: "Saves videos for later", scale: "saves", end: "more" },
+    habit: { scale: "saves", end: "more" },
     axis: "saves",
     get_value: (stats) => get_per_video(stats, stats.saves, 10),
     at: 0.008,
     full: 0.08,
-    fact: ({ saves }, voice) => `${subject(voice)} saved ${format_count(saves ?? 0)} videos for later.`,
-    line: same("Winter can come."),
+    get_fact: ({ saves }) => ({ count: saves ?? 0 }),
   },
   penguin: {
-    name: "Penguin",
-    habit: { word: "new videos", phrase: "Gets the newest videos", scale: "new_videos", end: "more" },
+    habit: { scale: "new_videos", end: "more" },
     axis: "age",
     get_value: (stats) => get_age_share(stats, 0),
     at: 0.25,
     full: 0.6,
-    fact: ({ watch }) =>
-      `${format_share(watch?.age.layers[0] ?? 0, watch?.age.dated ?? 1)} videos were less than a day old.`,
-    line: { you: "You like them fresh.", me: "I like them fresh." },
+    get_fact: (stats) => get_age_values(stats, 0),
   },
   dinosaur: {
-    name: "Dinosaur",
-    habit: { word: "old videos", phrase: "Gets the old classics", scale: "old_videos", end: "more" },
+    habit: { scale: "old_videos", end: "more" },
     axis: "age",
     get_value: (stats) => get_age_share(stats, 4),
     at: 0.06,
     full: 0.3,
-    fact: ({ watch }) =>
-      `${format_share(watch?.age.layers[4] ?? 0, watch?.age.dated ?? 1)} videos were over a year old.`,
-    line: same("The classics never died out."),
+    get_fact: (stats) => get_age_values(stats, 4),
   },
   raccoon: {
-    name: "Raccoon",
-    habit: { word: "many searches", phrase: "Searches a lot", scale: "searches", end: "more" },
+    habit: { scale: "searches", end: "more" },
     axis: "searches",
     get_value: (stats) => get_searches_per_day(stats, 20),
     at: 1.5,
     full: 20,
-    fact: ({ searches }, voice) => `${subject(voice)} searched ${format_count(searches?.count ?? 0)} times.`,
-    line: { you: "If it's out there, you'll find it.", me: "If it's out there, I'll find it." },
+    get_fact: ({ searches }) => ({ count: searches?.count ?? 0 }),
   },
   bee: {
-    name: "Bee",
-    habit: { word: "posting", phrase: "Posts videos", scale: "posts", end: "more" },
+    habit: { scale: "posts", end: "more" },
     axis: "posts",
     get_value: ({ posts }) => (posts !== null && posts >= 3 ? posts : null),
     at: 4,
     full: 60,
-    fact: (stats, voice) =>
-      `${subject(voice)} posted ${format_count(stats.posts ?? 0)} times since ${format_start(stats)}.`,
-    line: { you: "You make your own honey.", me: "I make my own honey." },
+    get_fact: (stats) => ({ count: stats.posts ?? 0, start: format_start(stats) }),
   },
   bear: {
-    name: "Bear",
     axis: "neutral",
     get_value: () => null,
     at: 1,
     full: 2,
-    fact: ({ watch }) =>
-      watch
-        ? `${pluralize(watch.count, "video", "videos")} on ${pluralize(watch.days_opened, "day", "days")}.`
-        : "Some of this, some of that.",
-    line: same("A bit of everything."),
+    get_fact: get_total_values,
   },
   hummingbird: {
-    name: "Hummingbird",
     axis: "neutral",
     get_value: () => null,
     at: 1,
     full: 2,
-    fact: ({ watch }) =>
-      `${pluralize(watch?.count ?? 0, "video", "videos")} on ${pluralize(watch?.days_opened ?? 0, "day", "days")}.`,
-    line: same("In, out, done."),
+    get_fact: get_total_values,
   },
 } satisfies Record<string, Character>;
 
@@ -285,9 +222,16 @@ export function get_art_url(id: Character_Id) {
   return `/animals/${id}.svg`;
 }
 
+export function get_character_name(id: Character_Id) {
+  return t(`story.${id}_name`);
+}
+
 export function get_character_copy(id: Character_Id, stats: Story_Stats, voice: Voice): Character_Copy {
-  const character: Character = CHARACTERS[id];
-  return { name: character.name, fact: character.fact(stats, voice), line: character.line[voice] };
+  return {
+    name: get_character_name(id),
+    fact: t(`story.${id}_fact_${voice}`, CHARACTERS[id].get_fact(stats)),
+    line: t(`story.${id}_line_${voice}`),
+  };
 }
 
 function find_traits(stats: Story_Stats): Character_Id[] {
@@ -351,17 +295,21 @@ function get_part_share({ watch }: Story_Stats, part: 0 | 3) {
   return watch.day_parts[part] / watch.count;
 }
 
-function describe_part({ watch }: Story_Stats, part: 0 | 3) {
-  return `${watch?.part_windows[part] ?? 0} of every 100 videos came up between ${format_part_span(part)}.`;
+function get_part_values({ watch }: Story_Stats, part: 0 | 3) {
+  return { share: watch?.part_windows[part] ?? 0, ...get_part_span(part) };
 }
 
-function describe_comment_rate({ watch, comments }: Story_Stats, voice: Voice) {
-  const ratio = (watch?.different ?? 0) / Math.max(1, comments?.count ?? 0);
-  const tenths = get_tenths(ratio);
-  if (tenths !== null) return `${subject(voice)} left ${format_count(comments?.count ?? 0)} comments.`;
-  return `${subject(voice)} left a comment for every ${format_count(round_ratio(ratio))} videos.`;
+function get_age_values({ watch }: Story_Stats, layer: 0 | 4) {
+  return { share: Math.round((100 * (watch?.age.layers[layer] ?? 0)) / (watch?.age.dated ?? 1)) };
 }
 
-function same(line: string): Record<Voice, string> {
-  return { you: line, me: line };
+/** The comments, or the videos for each when there were several. */
+function get_comment_values({ watch, comments }: Story_Stats) {
+  const count = comments?.count ?? 0;
+  const ratio = (watch?.different ?? 0) / Math.max(1, count);
+  return get_tenths(ratio) === null ? { kind: "rate", count: round_ratio(ratio) } : { kind: "total", count };
+}
+
+function get_total_values({ watch }: Story_Stats) {
+  return { kind: watch ? "total" : "none", videos: watch?.count ?? 0, days: watch?.days_opened ?? 0 };
 }

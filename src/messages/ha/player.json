@@ -1,0 +1,15 @@
+{
+  "title": "TikTok Wrapped ɗinku",
+  "slide_position": "Shafi na {number} cikin {total}.",
+  "keys": "Ku danna Space don dakatarwa, da maɓallan kibiya don matsawa.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Tura wannan shafi",
+  "pause": "Dakatar da labarin",
+  "resume": "Ci gaba da labarin",
+  "close": "Rufe labarin",
+  "previous_slide": "Shafin baya",
+  "next_slide": "Shafi na gaba",
+  "search_term": "{term}, {count, plural, one {a rana #} other {a ranaku #}}",
+  "see_cards": "Duba katunana",
+  "card_animal": "{animal}: {habits}"
+}

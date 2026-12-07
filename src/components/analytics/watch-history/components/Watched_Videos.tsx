@@ -4,7 +4,9 @@ import { useDashboard_View, useJump_Target } from "@/components/analytics/shared
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import { date_column } from "@/components/analytics/shared/date_column";
 import { video_column, video_csv_columns } from "@/components/analytics/shared/video_columns";
+import { t } from "@/i18n/texts";
 import type { Watch_View } from "@/lib/dashboard/watch_views";
+import { format_hour } from "@/lib/format";
 import type { Your_Activity } from "@/types/App_Data_Schema";
 
 const VIDEO = { get_link: (row: Watch_View) => row.link, get_date: (row: Watch_View) => row.time };
@@ -27,20 +29,20 @@ export default function Watched_Videos({
     video_column(VIDEO),
     {
       id: "status",
-      header: <span className="sr-only">Liked or favorited</span>,
+      header: <span className="sr-only">{t("watching.videos_table_status")}</span>,
       fit: true,
       cell: (row) => (
         <span className="flex items-center gap-1">
           {liked_links.has(row.link) && (
             <Status_Icon
               icon={Heart}
-              label="Liked"
+              label={t("watching.videos_liked")}
             />
           )}
           {favorite_links.has(row.link) && (
             <Status_Icon
               icon={Star}
-              label="Favorited"
+              label={t("watching.videos_favorited")}
             />
           )}
         </span>
@@ -52,11 +54,11 @@ export default function Watched_Videos({
     <Activity_Table
       rows={views}
       columns={columns}
-      title="Every video"
+      title={t("watching.videos_title")}
       icon={History}
       heading_ref={heading_ref}
-      search_hint="A date or a video link"
-      note="A day runs until 5 AM, so a late night counts as the evening before."
+      search_hint={t("watching.videos_search_hint")}
+      note={t("watching.videos_note", { hour: format_hour(5) })}
       query={watched_query}
       on_query_change={set_watched_query}
       initial_sort={{ id: "date", direction: "desc" }}
@@ -64,10 +66,16 @@ export default function Watched_Videos({
       csv={{
         file_name: "tiktok_watch_history",
         columns: [
-          { header: "Watched", date: (row) => row.time },
+          { header: t("watching.videos_csv_watched"), date: (row) => row.time },
           ...video_csv_columns(VIDEO),
-          { header: "Liked", value: (row) => (liked_links.has(row.link) ? "yes" : "") },
-          { header: "Favorited", value: (row) => (favorite_links.has(row.link) ? "yes" : "") },
+          {
+            header: t("watching.videos_csv_liked"),
+            value: (row) => (liked_links.has(row.link) ? t("watching.videos_csv_yes") : ""),
+          },
+          {
+            header: t("watching.videos_csv_favorited"),
+            value: (row) => (favorite_links.has(row.link) ? t("watching.videos_csv_yes") : ""),
+          },
         ],
       }}
     />

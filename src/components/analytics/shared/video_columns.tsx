@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
+import { t } from "@/i18n/texts";
 import type { Csv_Column } from "@/lib/dashboard/csv";
 import { get_posted_time, get_video_id } from "@/lib/dashboard/video_age";
 import { type Date_Input, format_date, to_date } from "@/lib/format";
@@ -11,15 +12,15 @@ type Video_Source<Row> = { get_link: (row: Row) => string; get_date: (row: Row) 
 export function video_column<Row>({ get_link, get_date }: Video_Source<Row>): Data_Table_Column<Row> {
   return {
     id: "link",
-    header: "Video",
+    header: t("shared.video_header"),
     cell: (row) => {
       const uploaded = get_uploaded(get_link(row), get_date(row));
       return (
         <span className="block">
-          <External_Link href={get_link(row)}>Open video</External_Link>
+          <External_Link href={get_link(row)}>{t("shared.video_open")}</External_Link>
           {uploaded !== null && (
             <span className="block text-xs whitespace-nowrap text-muted-foreground">
-              Posted {format_date(uploaded)}
+              {t("shared.video_posted", { date: format_date(uploaded) })}
             </span>
           )}
         </span>
@@ -31,14 +32,14 @@ export function video_column<Row>({ get_link, get_date }: Video_Source<Row>): Da
 
 export function video_csv_columns<Row>({ get_link, get_date }: Video_Source<Row>): Csv_Column<Row>[] {
   return [
-    { header: "Link", value: get_link },
-    { header: "Posted", date: (row) => get_uploaded(get_link(row), get_date(row)) },
+    { header: t("shared.csv_link"), value: get_link },
+    { header: t("shared.csv_posted"), date: (row) => get_uploaded(get_link(row), get_date(row)) },
   ];
 }
 
 /** A link from the export. Anything but a web address ("N/A", or a script) is shown as missing. */
 export function External_Link({ href, children }: { href: string; children: string }) {
-  if (!/^https?:\/\//i.test(href)) return <Empty_Value label="No link" />;
+  if (!/^https?:\/\//i.test(href)) return <Empty_Value label={t("shared.link_missing")} />;
 
   return (
     <a

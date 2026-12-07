@@ -1,14 +1,14 @@
 import { useMemo } from "react";
 import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
+import { t } from "@/i18n/texts";
 import {
-  format_count,
+  follow_page_direction,
   format_date,
-  format_decimal,
   format_hour,
   format_month,
+  format_percent,
   format_period_of,
   format_relative,
-  pluralize,
   to_date,
 } from "@/lib/format";
 import { create_emoji_finder } from "@/stores/story/calculate_story_stats";
@@ -63,26 +63,29 @@ export default function Analytics_Section({ messages }: { messages: Flat_Message
       <Stat_Grid period={format_period_of(messages.map((message) => message.date))}>
         <Stat_Tile
           size="lg"
-          label="Messages"
+          label={t("activity.messages_total")}
           value={analytics.total_messages}
-          detail={`${format_count(analytics.messages_sent)} sent · ${format_count(analytics.messages_received)} received`}
+          detail={t("activity.messages_sent_and_received", {
+            sent: analytics.messages_sent,
+            received: analytics.messages_received,
+          })}
         />
         <Stat_Tile
           size="lg"
-          label="Conversations"
+          label={t("activity.messages_conversations")}
           value={analytics.total_conversations}
-          detail={`${format_decimal(analytics.avg_per_conversation)} messages each on average`}
+          detail={t("activity.messages_average_per_conversation", { count: analytics.avg_per_conversation })}
         />
         <Stat_Tile
           size="lg"
-          label="This year"
-          value={pluralize(analytics.messages_this_year, "message", "messages")}
-          detail={`${format_count(analytics.messages_this_month)} this month`}
+          label={t("activity.messages_this_year")}
+          value={analytics.messages_this_year}
+          detail={t("activity.messages_this_month", { count: analytics.messages_this_month })}
         />
         <Stat_Tile
           size="lg"
-          label="Most recent"
-          value={analytics.most_recent ? format_date(analytics.most_recent) : "None"}
+          label={t("activity.messages_most_recent")}
+          value={analytics.most_recent ? format_date(analytics.most_recent) : t("activity.no_value")}
           detail={analytics.most_recent ? format_relative(analytics.most_recent) : undefined}
         />
       </Stat_Grid>
@@ -90,32 +93,38 @@ export default function Analytics_Section({ messages }: { messages: Flat_Message
       <Stat_List
         items={[
           {
-            label: "Most active conversation",
+            label: t("activity.messages_most_active_conversation"),
             value: analytics.most_active_conversation.username,
-            detail: pluralize(analytics.most_active_conversation.count, "message", "messages"),
+            detail: t("activity.messages_count", { count: analytics.most_active_conversation.count }),
           },
           {
-            label: "Most active month",
+            label: t("activity.most_active_month"),
             value: analytics.most_active_month.month,
-            detail: pluralize(analytics.most_active_month.count, "message", "messages"),
+            detail: t("activity.messages_count", { count: analytics.most_active_month.count }),
           },
-          { label: "Sent / received", value: analytics.sent_received_ratio.display },
+          { label: t("activity.messages_sent_received_label"), value: analytics.sent_received_ratio.display },
           {
-            label: "Busiest time of day",
+            label: t("activity.messages_busiest_time"),
             value: analytics.peak_period.period,
-            detail: pluralize(analytics.peak_period.count, "message", "messages"),
-          },
-          { label: "Average length", value: `${format_decimal(analytics.avg_length)} characters` },
-          { label: "Longest message", value: pluralize(analytics.longest.length, "character", "characters") },
-          {
-            label: "With emojis",
-            value: `${analytics.emoji_stats.percentage}%`,
-            detail: pluralize(analytics.emoji_stats.count, "message", "messages"),
+            detail: t("activity.messages_count", { count: analytics.peak_period.count }),
           },
           {
-            label: "With mentions",
-            value: `${analytics.mention_stats.percentage}%`,
-            detail: pluralize(analytics.mention_stats.count, "message", "messages"),
+            label: t("activity.average_length"),
+            value: t("activity.characters_count", { count: analytics.avg_length }),
+          },
+          {
+            label: t("activity.messages_longest"),
+            value: t("activity.characters_count", { count: analytics.longest.length }),
+          },
+          {
+            label: t("activity.with_emojis"),
+            value: format_percent(analytics.emoji_stats.share),
+            detail: t("activity.messages_count", { count: analytics.emoji_stats.count }),
+          },
+          {
+            label: t("activity.with_mentions"),
+            value: format_percent(analytics.mention_stats.share),
+            detail: t("activity.messages_count", { count: analytics.mention_stats.count }),
           },
         ]}
       />
@@ -164,7 +173,7 @@ function group_messages_by_month(messages: Flat_Message[]) {
 }
 
 function get_most_active_month(messages_by_month: Map<string, number>) {
-  if (messages_by_month.size === 0) return { month: "None", count: 0 };
+  if (messages_by_month.size === 0) return { month: t("activity.no_value"), count: 0 };
 
   let most_active = { month: "", count: 0 };
   messages_by_month.forEach((count, month_key) => {
@@ -178,7 +187,7 @@ function get_most_active_month(messages_by_month: Map<string, number>) {
 }
 
 function get_most_active_conversation(messages: Flat_Message[]) {
-  if (messages.length === 0) return { username: "None", count: 0 };
+  if (messages.length === 0) return { username: t("activity.no_value"), count: 0 };
 
   const conversation_counts = new Map<string, number>();
   messages.forEach((m) => {
@@ -203,7 +212,7 @@ function calculate_avg_per_conversation(messages: Flat_Message[]) {
 }
 
 function calculate_sent_received_ratio(messages: Flat_Message[]) {
-  if (messages.length === 0) return { sent: 0, received: 0, display: "None" };
+  if (messages.length === 0) return { sent: 0, received: 0, display: t("activity.no_value") };
 
   const sent_count = messages.filter((m) => m.is_sent).length;
   const received_count = messages.length - sent_count;
@@ -214,12 +223,17 @@ function calculate_sent_received_ratio(messages: Flat_Message[]) {
   return {
     sent: sent_count,
     received: received_count,
-    display: `${sent_pct}% / ${received_pct}%`,
+    display: follow_page_direction(
+      t("activity.messages_sent_received_value", {
+        sent: format_percent(sent_pct / 100),
+        received: format_percent(received_pct / 100),
+      }),
+    ),
   };
 }
 
 function get_peak_messaging_period(messages: Flat_Message[]) {
-  if (messages.length === 0) return { period: "None", count: 0 };
+  if (messages.length === 0) return { period: t("activity.no_value"), count: 0 };
 
   const hours_map = new Map<number, number>();
 
@@ -241,8 +255,11 @@ function get_peak_messaging_period(messages: Flat_Message[]) {
     }
   }
 
-  const period = `${format_hour(peak_start)}–${format_hour((peak_start + 2) % 24)}`;
-  return { period, count: max_count };
+  const period = t("activity.messages_busiest_time_value", {
+    start: format_hour(peak_start),
+    end: format_hour((peak_start + 2) % 24),
+  });
+  return { period: follow_page_direction(period), count: max_count };
 }
 
 function calculate_avg_message_length(messages: Flat_Message[]) {
@@ -258,15 +275,15 @@ function get_longest_message(messages: Flat_Message[]) {
 }
 
 function calculate_emoji_stats(messages: Flat_Message[]) {
-  if (messages.length === 0) return { count: 0, percentage: 0 };
+  if (messages.length === 0) return { count: 0, share: 0 };
   const find_emoji = create_emoji_finder();
   const count = messages.filter((m) => find_emoji(m.content).size > 0).length;
-  return { count, percentage: Math.round((count / messages.length) * 100) };
+  return { count, share: count / messages.length };
 }
 
 function calculate_mention_stats(messages: Flat_Message[]) {
-  if (messages.length === 0) return { count: 0, percentage: 0 };
-  const mention_regex = /@\w+/;
+  if (messages.length === 0) return { count: 0, share: 0 };
+  const mention_regex = /@[\p{L}\p{N}_]/u;
   const count = messages.filter((m) => mention_regex.test(m.content)).length;
-  return { count, percentage: Math.round((count / messages.length) * 100) };
+  return { count, share: count / messages.length };
 }

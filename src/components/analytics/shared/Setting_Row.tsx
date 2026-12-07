@@ -1,5 +1,6 @@
 import { Check, Minus } from "lucide-react";
 import type { ReactNode } from "react";
+import { t } from "@/i18n/texts";
 
 const ON_VALUES = new Set(["enabled", "on", "yes", "true"]);
 const OFF_VALUES = new Set(["disabled", "off", "no", "false"]);
@@ -10,7 +11,7 @@ export default function Setting_List({ children }: { children: ReactNode }) {
   return <dl className="max-w-3xl divide-y divide-border rounded-lg border border-border">{children}</dl>;
 }
 
-/** One setting: its label and its value in one spelling ("On", "Off", "Not set" or the value in sentence case). */
+/** One setting: its label and its value in one spelling ("On", "Off", "Not set" or TikTok's own word in sentence case). */
 export function Setting_Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4 px-4 py-3">
@@ -32,7 +33,7 @@ function Setting_Value({ value }: { value: string }) {
           aria-hidden
           className="size-4 self-center text-success"
         />
-        On
+        {t("shared.setting_on")}
       </span>
     );
   }
@@ -44,12 +45,14 @@ function Setting_Value({ value }: { value: string }) {
           aria-hidden
           className="size-4 self-center text-muted-foreground"
         />
-        Off
+        {t("shared.setting_off")}
       </span>
     );
   }
 
-  if (NOT_SET_VALUES.has(normalized)) return <span className="font-normal text-muted-foreground">Not set</span>;
+  if (NOT_SET_VALUES.has(normalized)) {
+    return <span className="font-normal text-muted-foreground">{t("shared.setting_not_set")}</span>;
+  }
 
   return format_setting_value(value);
 }

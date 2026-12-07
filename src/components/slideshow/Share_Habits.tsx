@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import { Story_Button } from "@/components/slideshow/Story_Button";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,20 +11,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { format_count } from "@/lib/format";
-import { Habit_Share, MIN_PEOPLE, SCALES, SCALE_IDS, describe_step } from "@/lib/habit_counts/scales";
+import { t, t_rich } from "@/i18n/texts";
+import { describe_step, get_scale_label } from "@/lib/habit_counts/describe_step";
+import { Habit_Share, MIN_PEOPLE, SCALE_IDS } from "@/lib/habit_counts/scales";
 import { Share_Outcome, is_shared, is_sharing_enabled } from "@/lib/habit_counts/share_habits";
 import { HABIT_TOTALS } from "@/stores/story/compare_habits";
 import { useData_store } from "@/stores/useData_store";
-
-const MESSAGES: Record<Share_Outcome | "sending", string> = {
-  sending: "Sharing…",
-  counted: "Thanks, you're counted.",
-  dry_run: "Test mode: nothing was saved.",
-  full: "Enough people shared today. Please try again tomorrow.",
-  unavailable: "Sharing doesn't work right now. Please try again later.",
-  network_error: "Couldn't reach the server (an ad blocker may be blocking it).",
-};
 
 /** Asks for the numbers the bars of the scroll title can be compared with. Nothing is sent before the dialog says what. */
 export function Share_Habits() {
@@ -45,7 +37,7 @@ export function Share_Habits() {
         id="habits-heading"
         className="text-xl font-extrabold"
       >
-        Do others go further?
+        {t("cards.share_habits_heading")}
       </h2>
       {is_shared(outcome) ? (
         <p
@@ -53,7 +45,7 @@ export function Share_Habits() {
           tabIndex={-1}
           className="font-medium outline-none"
         >
-          {outcome && MESSAGES[outcome]}
+          {describe_outcome(outcome)}
         </p>
       ) : (
         <div className="grid justify-items-start gap-4">
@@ -63,7 +55,7 @@ export function Share_Habits() {
             aria-haspopup="dialog"
             onClick={() => set_is_open(true)}
           >
-            See what I&apos;d share
+            {t("cards.share_habits_open")}
           </Story_Button>
         </div>
       )}
@@ -112,11 +104,9 @@ function Share_Dialog({ share, is_open, on_close, on_closed }: Share_Dialog_Prop
         onOpenAutoFocus={handle_open_focus}
         onCloseAutoFocus={handle_close_focus}
       >
-        <DialogHeader className="pr-8 text-left">
-          <DialogTitle>Share how far you go?</DialogTitle>
-          <DialogDescription className="text-base/7">
-            TTWrapped would count you once on each of these lines:
-          </DialogDescription>
+        <DialogHeader className="pe-8 text-start">
+          <DialogTitle>{t("cards.share_habits_title")}</DialogTitle>
+          <DialogDescription className="text-base/7">{t("cards.share_habits_lines")}</DialogDescription>
         </DialogHeader>
 
         <dl className="grid gap-1 rounded-md bg-muted p-3 text-sm">
@@ -128,7 +118,7 @@ function Share_Dialog({ share, is_open, on_close, on_closed }: Share_Dialog_Prop
                   key={id}
                   className="flex flex-wrap justify-between gap-x-4"
                 >
-                  <dt>{SCALES[id].label}</dt>
+                  <dt>{get_scale_label(id)}</dt>
                   <dd className="font-medium">{describe_step(id, step)}</dd>
                 </div>
               )
@@ -137,32 +127,22 @@ function Share_Dialog({ share, is_open, on_close, on_closed }: Share_Dialog_Prop
         </dl>
 
         <div className="grid gap-3 text-base/7 text-muted-foreground">
-          <p>
-            <strong className="text-foreground">Never sent:</strong> your exact numbers, your username, dates, videos,
-            search terms or anything you wrote.
-          </p>
-          <p>
-            <strong className="text-foreground">What&apos;s kept:</strong> how many people are in each range, by month.
-            Your lines arrive together, but they are counted one by one and never saved together. Once{" "}
-            {format_count(MIN_PEOPLE)} people are counted on every line, the totals are published with TTWrapped&apos;s
-            code. Nobody can tell which part of them is you, so we can&apos;t take you out again.
-          </p>
-          <p>
-            As with loading any page, our host Vercel receives your IP address and browser type, which its request logs
-            keep only briefly. We don&apos;t save them with the counts.
-          </p>
-          <p>
-            Please share only once, also when you open a newer file later. TTWrapped doesn&apos;t remember who has
-            shared.
-          </p>
+          <p>{t_rich("cards.share_habits_never_sent", { strong: render_topic })}</p>
+          <p>{t_rich("cards.share_habits_kept", { strong: render_topic, people: MIN_PEOPLE })}</p>
+          <p>{t("cards.share_habits_host")}</p>
+          <p>{t("cards.share_habits_once")}</p>
         </div>
 
         <details className="text-sm">
           <summary className="w-fit cursor-pointer rounded-sm font-medium outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
-            Exact data that will be sent
+            {t("reports.dialog_exact_data")}
           </summary>
-          <p className="mt-2 text-muted-foreground">Every number is the range you are in, counted from 0.</p>
-          <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
+          <p className="mt-2 text-muted-foreground">{t("cards.share_habits_exact_data")}</p>
+          <pre
+            lang="en"
+            dir="ltr"
+            className="mt-2 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs"
+          >
             {JSON.stringify(share, null, 2)}
           </pre>
         </details>
@@ -171,11 +151,11 @@ function Share_Dialog({ share, is_open, on_close, on_closed }: Share_Dialog_Prop
           role="status"
           className="font-medium empty:hidden"
         >
-          {outcome && MESSAGES[outcome]}
+          {describe_outcome(outcome)}
         </p>
         {is_shared(outcome) ? (
           <DialogClose asChild>
-            <Button variant="outline">Close</Button>
+            <Button variant="outline">{t("reports.dialog_close")}</Button>
           </DialogClose>
         ) : (
           <div className="grid grid-cols-2 gap-2">
@@ -184,7 +164,7 @@ function Share_Dialog({ share, is_open, on_close, on_closed }: Share_Dialog_Prop
                 variant="outline"
                 aria-disabled={is_sending}
               >
-                Don&apos;t share
+                {t("cards.share_habits_decline")}
               </Button>
             </DialogClose>
             <Button
@@ -192,7 +172,7 @@ function Share_Dialog({ share, is_open, on_close, on_closed }: Share_Dialog_Prop
               aria-disabled={is_sending}
               onClick={handle_share}
             >
-              Share
+              {t("cards.share_habits_confirm")}
             </Button>
           </div>
         )}
@@ -203,7 +183,14 @@ function Share_Dialog({ share, is_open, on_close, on_closed }: Share_Dialog_Prop
 
 function describe_request() {
   const { people, counts } = HABIT_TOTALS;
-  return counts
-    ? `The bars of the scroll title compare you with ${format_count(people)} people who shared how far they go with each habit. The more people share, the better it fits.`
-    : "TTWrapped can't tell yet. Once enough people have shared how far they go with each habit, as rough ranges and without their name, the bars of the scroll title can compare them.";
+  return counts ? t("cards.share_habits_text_compared", { people }) : t("cards.share_habits_text");
+}
+
+function describe_outcome(outcome: Share_Outcome | "sending" | null) {
+  if (!outcome) return null;
+  return outcome === "network_error" ? t("reports.status_network_error") : t(`cards.share_habits_${outcome}`);
+}
+
+function render_topic(children: ReactNode) {
+  return <strong className="text-foreground">{children}</strong>;
 }

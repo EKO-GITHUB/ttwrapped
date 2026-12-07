@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { loadEnvFile } from "node:process";
 import { parseArgs } from "node:util";
 import { format, resolveConfig } from "prettier";
-import { MIN_PEOPLE, SCALES, SCALE_IDS } from "@/lib/habit_counts/scales";
+import { MIN_PEOPLE, SCALE_IDS } from "@/lib/habit_counts/scales";
 import { Shift, add_up, count, count_people, find_shifts } from "@/lib/habit_counts/server/check_batches";
 import { get_counts_path } from "@/lib/habit_counts/server/counts_config";
 import { open_blob, parse_counts } from "@/lib/habit_counts/server/counts_file";
@@ -36,7 +36,7 @@ async function update_habit_totals() {
   for (const batch of batches) console.log(`From ${batch.from}: ${batch.people} people`);
 
   const missing = SCALE_IDS.filter((id) => count(counts[id]) < MIN_PEOPLE);
-  for (const id of missing) console.log(`${SCALES[id].label}: ${count(counts[id])} of ${MIN_PEOPLE} people`);
+  for (const id of missing) console.log(`${id}: ${count(counts[id])} of ${MIN_PEOPLE} people`);
 
   const shifts = find_shifts(batches);
   for (const shift of shifts) console.warn(describe_shift(shift));
@@ -53,6 +53,6 @@ async function update_habit_totals() {
 function describe_shift({ kind, from, scale, before, now }: Shift) {
   const [share_before, share_now] = [before, now].map((share) => `${Math.round(share * 100)}%`);
   return kind === "steps"
-    ? `${SCALES[scale].label}: people from ${from} are unlike those before, ${share_now} on the lowest step instead of ${share_before}.`
-    : `${SCALES[scale].label}: only ${share_now} of the people from ${from} could be counted, ${share_before} before.`;
+    ? `${scale}: people from ${from} are unlike those before, ${share_now} on the lowest step instead of ${share_before}.`
+    : `${scale}: only ${share_now} of the people from ${from} could be counted, ${share_before} before.`;
 }

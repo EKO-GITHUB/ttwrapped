@@ -10,18 +10,12 @@ import Search_Input from "@/components/analytics/shared/Search_Input";
 import Text_Button from "@/components/analytics/shared/Text_Button";
 import { External_Link } from "@/components/analytics/shared/video_columns";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n/texts";
 import type { Chat_Message, Conversation } from "@/lib/dashboard/conversations";
 import type { Csv_Column } from "@/lib/dashboard/csv";
 import { to_search_text } from "@/lib/dashboard/find_text";
 import { get_video_id } from "@/lib/dashboard/video_age";
-import {
-  format_count,
-  format_date_time,
-  format_day_range,
-  format_time,
-  format_weekday_date,
-  pluralize,
-} from "@/lib/format";
+import { format_date_time, format_day_range, format_time, format_weekday_date } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 30;
@@ -66,21 +60,24 @@ export default function Chat_View({
           variant="ghost"
           size="sm"
           onClick={close_chat}
-          className="-ml-2 justify-self-start text-muted-foreground pointer-coarse:h-11"
+          className="-ms-2 justify-self-start text-muted-foreground pointer-coarse:h-11"
         >
-          <ArrowLeft aria-hidden />
-          All chats
+          <ArrowLeft
+            aria-hidden
+            className="rtl:-scale-x-100"
+          />
+          {t("activity.chat_back")}
         </Button>
         <h3
           ref={heading_ref}
           tabIndex={-1}
           className="scroll-mt-12 rounded-sm text-lg font-semibold wrap-anywhere text-foreground pointer-coarse:scroll-mt-16"
         >
-          {name}
+          <bdi>{name}</bdi>
         </h3>
         <p className="text-sm text-muted-foreground tabular-nums">
-          {pluralize(messages.length, "message", "messages")}, {format_count(sent)} from you ·{" "}
-          {format_day_range(conversation.first_time, conversation.last_time)}
+          <bdi>{t("activity.chat_summary", { count: messages.length, sent })}</bdi> ·{" "}
+          <bdi>{format_day_range(conversation.first_time, conversation.last_time)}</bdi>
         </p>
       </div>
 
@@ -88,8 +85,8 @@ export default function Chat_View({
         <Search_Input
           query={query}
           on_query_change={handle_query_change}
-          label={`Search messages with ${name}`}
-          placeholder="A word from a message"
+          label={t("activity.chat_search_label", { name })}
+          placeholder={t("activity.chat_search_hint")}
           className="w-full sm:w-64"
         />
         {!is_search && last_page > 0 && (
@@ -98,13 +95,13 @@ export default function Chat_View({
               is_current={page === 0}
               on_click={() => set_chosen_page(0)}
             >
-              First messages
+              {t("activity.chat_first_messages")}
             </Page_Link>
             <Page_Link
               is_current={page === last_page}
               on_click={() => set_chosen_page(last_page)}
             >
-              Latest messages
+              {t("activity.chat_latest_messages")}
             </Page_Link>
           </>
         )}
@@ -112,7 +109,7 @@ export default function Chat_View({
 
       <div className="overflow-hidden rounded-lg border border-border">
         <ol
-          aria-label={`Messages with ${name}`}
+          aria-label={t("activity.chat_messages_with", { name })}
           className="grid grid-cols-1 gap-1.5 p-3 sm:p-4"
         >
           {page_messages.map(({ message, index }, position) => (
@@ -127,7 +124,7 @@ export default function Chat_View({
             />
           ))}
           {page_messages.length === 0 && (
-            <li className="py-6 text-center text-sm text-muted-foreground">No message has these words.</li>
+            <li className="py-6 text-center text-sm text-muted-foreground">{t("activity.chat_nothing_found")}</li>
           )}
         </ol>
         <List_Footer
@@ -135,11 +132,11 @@ export default function Chat_View({
           page={page}
           page_size={PAGE_SIZE}
           on_page_change={set_chosen_page}
-          summary={is_search ? `(filtered from ${format_count(messages.length)})` : undefined}
+          summary={is_search ? t("shared.table_filtered_from", { total: messages.length }) : undefined}
           action={
             <Save_Csv_Button
               file={{ file_name: `tiktok_messages_${name}`, columns: MESSAGE_CSV_COLUMNS }}
-              list_name={`Messages with ${name}`}
+              list_name={t("activity.chat_messages_with", { name })}
               get_rows={() => found.map(({ message }) => message)}
             />
           }
@@ -183,7 +180,9 @@ function Message_Item({
           is_target && "ring-2 ring-ring",
         )}
       >
-        <span className="sr-only">{message.is_sent ? "You" : partner}: </span>
+        <span className="sr-only">
+          {message.is_sent ? t("activity.chat_you_wrote") : t("activity.chat_partner_wrote", { name: partner })}{" "}
+        </span>
         <Message_Text
           content={message.content}
           query={query}
@@ -200,7 +199,7 @@ function Message_Item({
             onClick={on_show_in_chat}
             className="justify-self-start text-xs"
           >
-            Show in chat
+            {t("activity.chat_show_in_chat")}
           </Text_Button>
         )}
       </div>
@@ -210,11 +209,15 @@ function Message_Item({
 
 function Message_Text({ content, query }: { content: string; query: string }) {
   const text = content.trim();
-  if (!text) return <span className="text-sm text-muted-foreground italic">No text</span>;
-  if (get_video_id(text) && !/\s/.test(text)) return <External_Link href={text}>Shared a video</External_Link>;
+  if (!text) return <span className="text-sm text-muted-foreground italic">{t("activity.no_text")}</span>;
+  if (get_video_id(text) && !/\s/.test(text))
+    return <External_Link href={text}>{t("activity.chat_shared_video")}</External_Link>;
 
   return (
-    <span className="text-sm wrap-anywhere whitespace-pre-line text-foreground">
+    <span
+      dir="auto"
+      className="text-sm wrap-anywhere whitespace-pre-line text-foreground"
+    >
       <Marked_Text
         text={text}
         query={query}
@@ -247,9 +250,9 @@ function Page_Link({
 }
 
 const MESSAGE_CSV_COLUMNS: Csv_Column<Chat_Message>[] = [
-  { header: "Sent", date: (row) => row.time },
-  { header: "From", value: (row) => row.from },
-  { header: "Message", value: (row) => row.content },
+  { header: t("activity.chat_csv_date"), date: (row) => row.time },
+  { header: t("activity.chat_csv_from"), value: (row) => row.from },
+  { header: t("activity.chat_csv_message"), value: (row) => row.content },
 ];
 
 function find_messages(messages: Chat_Message[], query: string): Indexed_Message[] {

@@ -24,18 +24,19 @@ import { SLIDE_REGISTRY } from "@/components/slideshow/slide_registry";
 import { useCharacter_Art } from "@/components/slideshow/useCharacter_Art";
 import { useCharacter, useSlide_Copy } from "@/components/slideshow/useStory";
 import { useHeadline_Font } from "@/components/slideshow/useStory_Layout";
+import { is_rtl, t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import { get_areas_with_loss, get_empty_areas } from "@/stores/schema_drift";
 import { STAT_SLIDE_SUBSECTIONS, Slide_Id } from "@/stores/slide_sources";
 import { get_time_options } from "@/stores/story/number_text";
 import {
-  TIME_QUESTION,
   count_words,
   get_private_texts,
   get_search_ends_sentence,
+  get_time_question,
   get_top_chat_sentence,
 } from "@/stores/story/slide_copy";
-import { keep_numbers_together } from "@/stores/story/story_text";
+import { join_sentences } from "@/stores/story/story_text";
 import { Slide_Copy, Story_Stats, Time_Guess } from "@/stores/story/story_types";
 import { USAGE_STUDY } from "@/stores/story/usage_study";
 import { useData_store } from "@/stores/useData_store";
@@ -53,8 +54,6 @@ const TAKE_IN_TIME = 1000;
 const CHOICE_TIME = 8000;
 /** A press this long stops the story instead of moving it. */
 const LONG_PRESS = 250;
-
-const KEY_HINT = " Press Space to pause, and the arrow keys to move.";
 
 /** Two rings, so the focus is visible on every ground. */
 const focus_ring =
@@ -180,12 +179,10 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
     if (open_dialog !== null || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const is_on_control = event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement;
 
-    if (event.key === "ArrowRight") {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
-      go_next();
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      go_prev();
+      if ((event.key === "ArrowRight") !== is_rtl()) go_next();
+      else go_prev();
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       scroll_text(container_ref.current, event.key === "ArrowDown" ? 1 : -1);
     } else if (event.key === " " && !is_on_control) {
@@ -238,7 +235,11 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
     return () => cancelAnimationFrame(animation_frame);
   }, [current_index, is_last, is_stopped, duration]);
 
-  const announcement = is_question ? `${TIME_QUESTION.kicker}. ${TIME_QUESTION.question}` : copy.read_aloud;
+  const announcement = join_sentences([
+    t("player.slide_position", { number: current_index + 1, total: slide_ids.length }),
+    is_question ? read_question_aloud() : copy.read_aloud,
+    current_index === 0 && t("player.keys"),
+  ]);
   const shown_copy = is_revealed && id === "searches" ? { ...copy, note: undefined } : copy;
 
   return (
@@ -247,14 +248,14 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
         ref={container_ref}
         role="dialog"
         aria-modal="true"
-        aria-label="Your TikTok Wrapped"
+        aria-label={t("player.title")}
         aria-describedby={text_id}
         tabIndex={-1}
         className="fixed inset-0 z-[60] flex items-center justify-center gap-4 outline-none"
         style={{ backgroundColor: PALETTE.ink }}
       >
         <Side_Arrow
-          side="left"
+          leads_to="previous"
           is_hidden={current_index === 0}
           on_click={go_prev}
         />
@@ -269,7 +270,7 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
             aria-live="polite"
             aria-atomic="true"
           >
-            {`Slide ${current_index + 1} of ${slide_ids.length}. ${announcement}${current_index === 0 ? KEY_HINT : ""}`}
+            {announcement}
           </p>
 
           <div className="pointer-events-none absolute inset-x-0 top-0 z-20 grid gap-2 px-3 pt-3">
@@ -282,7 +283,7 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
             <div className="flex gap-2">
               {id !== "cover" && !is_question && (
                 <Control_Button
-                  label="Share this slide"
+                  label={t("player.share_slide")}
                   colors={colors}
                   on_click={() => {
                     hold();
@@ -292,10 +293,10 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
                   <Share className="size-5" />
                 </Control_Button>
               )}
-              <div className="ml-auto flex gap-2">
+              <div className="ms-auto flex gap-2">
                 {!is_waiting && (
                   <Control_Button
-                    label={is_paused ? "Resume slideshow" : "Pause slideshow"}
+                    label={is_paused ? t("player.resume") : t("player.pause")}
                     colors={colors}
                     on_click={toggle_pause}
                   >
@@ -303,7 +304,7 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
                   </Control_Button>
                 )}
                 <Control_Button
-                  label="Close slideshow"
+                  label={t("player.close")}
                   colors={colors}
                   on_click={close_story}
                 >
@@ -373,7 +374,7 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
           )}
         </div>
         <Side_Arrow
-          side="right"
+          leads_to="next"
           on_click={go_next}
         />
       </div>
@@ -467,7 +468,7 @@ function Slide_Action({
           text_color={text_color}
           on_use={on_finish}
         >
-          See my cards
+          {t("player.see_cards")}
         </Slide_Button>
         {actions.others && (
           <Slide_Button
@@ -489,12 +490,12 @@ function Revealed({ id, stats }: { id: Slide_Id; stats: Story_Stats }) {
   if (id === "comments") {
     return (
       <div role="status">
-        {get_private_texts(id, stats).map((text) => (
+        {get_private_texts(id, stats).map((text, index) => (
           <p
-            key={text}
+            key={index}
             className="text-pretty break-words"
           >
-            {keep_numbers_together(text)}
+            {text}
           </p>
         ))}
       </div>
@@ -521,9 +522,7 @@ function Revealed({ id, stats }: { id: Slide_Id; stats: Story_Stats }) {
         <p className="break-words">{get_search_ends_sentence(stats)}</p>
         <ol className="sr-only group-data-[has-picture=false]/slide:not-sr-only">
           {stats.searches?.top.map(({ term, days }) => (
-            <li key={term}>
-              {term}, on {days} {days === 1 ? "day" : "days"}
-            </li>
+            <li key={term}>{t("player.search_term", { term, count: days })}</li>
           ))}
         </ol>
       </>
@@ -587,7 +586,7 @@ function Progress_Bar({
             <div
               key={index === current_index ? "current" : "seen"}
               ref={index === current_index ? progress_ref : undefined}
-              className="h-full origin-left"
+              className="h-full origin-left rtl:origin-right"
               style={{ backgroundColor: color }}
             />
           )}
@@ -647,28 +646,28 @@ function Navigation_Zones({
     <>
       <button
         type="button"
-        aria-label="Previous slide"
+        aria-label={t("player.previous_slide")}
         {...press_handlers}
         onClick={unless_long(on_prev)}
-        className={cn(zone_class, "left-0")}
+        className={cn(zone_class, "start-0")}
       />
       {can_pause && (
         <button
           type="button"
           tabIndex={-1}
           aria-hidden="true"
-          aria-label={is_paused ? "Resume slideshow" : "Pause slideshow"}
+          aria-label={is_paused ? t("player.resume") : t("player.pause")}
           {...press_handlers}
           onClick={unless_long(on_toggle_pause)}
-          className={cn(zone_class, "left-1/3")}
+          className={cn(zone_class, "start-1/3")}
         />
       )}
       <button
         type="button"
-        aria-label="Next slide"
+        aria-label={t("player.next_slide")}
         {...press_handlers}
         onClick={unless_long(on_next)}
-        className={cn(zone_class, "right-0")}
+        className={cn(zone_class, "end-0")}
       />
     </>
   );
@@ -676,15 +675,15 @@ function Navigation_Zones({
 
 /** Beside the framed story on large screens. The tap zones do the same, so assistive technology skips these. */
 function Side_Arrow({
-  side,
+  leads_to,
   is_hidden = false,
   on_click,
 }: {
-  side: "left" | "right";
+  leads_to: "previous" | "next";
   is_hidden?: boolean;
   on_click: () => void;
 }) {
-  const Icon = side === "left" ? ChevronLeft : ChevronRight;
+  const Icon = leads_to === "previous" ? ChevronLeft : ChevronRight;
   return (
     <button
       type="button"
@@ -697,7 +696,7 @@ function Side_Arrow({
         is_hidden && "invisible",
       )}
     >
-      <Icon className="size-8" />
+      <Icon className="size-8 rtl:-scale-x-100" />
     </button>
   );
 }
@@ -718,6 +717,11 @@ function get_slide_link(id: Slide_Id, { watch, likes }: Story_Stats) {
   if (id === "likes") return get_tiktok_link(likes?.oldest?.link);
   if (id === "again") return get_tiktok_link(watch?.comeback?.link);
   return id === "day" ? get_tiktok_link(watch?.busiest_day.first_link) : null;
+}
+
+function read_question_aloud() {
+  const { kicker, question } = get_time_question();
+  return t("player.question", { kicker, question });
 }
 
 function get_duration(copy: Slide_Copy, private_texts: string[]) {

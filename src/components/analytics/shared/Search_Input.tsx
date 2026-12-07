@@ -2,13 +2,14 @@
 
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 
 export default function Search_Input({
   query,
   on_query_change,
   label,
-  placeholder = "Search...",
+  placeholder = t("shared.search_placeholder"),
   className,
 }: {
   query: string;
@@ -22,7 +23,7 @@ export default function Search_Input({
     <div className={cn("relative", className)}>
       <Search
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
       />
       <Input
         type="search"
@@ -31,7 +32,7 @@ export default function Search_Input({
         placeholder={placeholder}
         aria-label={label}
         autoComplete="off"
-        className="pl-9"
+        className="ps-9"
       />
     </div>
   );

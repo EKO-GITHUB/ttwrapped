@@ -14,60 +14,46 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { useTexts } from "@/i18n/Texts_Provider";
+import { LANGUAGES } from "@/i18n/languages";
+import { get_tiktok_names } from "@/lib/tiktok_names";
 import { Request_Steps } from "./Request_Steps";
 
-const steps = [
-  {
-    image: "/usage_guide/usage-guide-step-1.jpg",
-    description: "Open TikTok and tap Profile in the bottom right corner",
-  },
-  {
-    image: "/usage_guide/usage-guide-step-2.jpg",
-    description: "Tap the menu icon (three lines) in the top right corner",
-  },
-  { image: "/usage_guide/usage-guide-step-3.jpg", description: "Select 'Settings and privacy' from the menu" },
-  { image: "/usage_guide/usage-guide-step-4.jpg", description: "Tap on 'Account'" },
-  { image: "/usage_guide/usage-guide-step-5.jpg", description: "Tap on 'Download your data'" },
-  {
-    image: "/usage_guide/usage-guide-step-6.jpg",
-    description: "Change the file format if it's not already set to 'JSON'",
-  },
-  {
-    image: "/usage_guide/usage-guide-step-7.jpg",
-    description: "Choose 'JSON' as the file format. TXT works too, but only in English and Dutch",
-  },
-  { image: "/usage_guide/usage-guide-step-8.jpg", description: "Tap 'Request data' to confirm your request" },
-  {
-    image: "/usage_guide/usage-guide-step-9.jpg",
-    description: "TikTok may send you a confirmation email or text message with a code to verify your identity",
-  },
-  {
-    image: "/usage_guide/usage-guide-step-10.jpg",
-    description: "You'll see a confirmation that your request is being processed",
-  },
-  {
-    image: "/usage_guide/usage-guide-step-11.jpg",
-    description: "Wait for TikTok to prepare your data (often minutes, sometimes a few days)",
-  },
-  {
-    image: "/usage_guide/usage-guide-step-12.jpg",
-    description: "You'll receive a notification when your data is ready",
-  },
-  {
-    image: "/usage_guide/usage-guide-step-13.jpg",
-    description: "Go back to 'Download your data' and tap 'Download data'",
-  },
-  {
-    image: "/usage_guide/usage-guide-step-14.jpg",
-    description: "Your data is on your phone, under Downloads. Choose that ZIP file here, without unpacking it",
-  },
-];
+/** In the order of the pictures, usage-guide-step-1.jpg and so on. */
+const STEPS = [
+  "page.steps_open_profile",
+  "page.steps_open_menu",
+  "page.steps_open_settings",
+  "page.steps_open_account",
+  "page.steps_open_download_page",
+  "page.steps_change_format",
+  "page.steps_choose_json",
+  "page.steps_request",
+  "page.steps_verify",
+  "page.steps_requested",
+  "page.steps_wait",
+  "page.steps_ready",
+  "page.steps_download",
+  "page.steps_choose_file",
+] as const;
 
 export default function Instructions_Section() {
+  const { language, t } = useTexts();
   const [selected_step, set_selected_step] = useState<number | null>(null);
   const [carousel_api, set_carousel_api] = useState<CarouselApi>();
   const [current_step, set_current_step] = useState(1);
   const touch_start_x = useRef<number | null>(null);
+  const is_rtl = LANGUAGES[language].direction === "rtl";
+  const tiktok_names = get_tiktok_names(t);
+  const steps = STEPS.map((key, index) => {
+    const description = t(key, tiktok_names);
+    return {
+      key,
+      image: `/usage_guide/usage-guide-step-${index + 1}.jpg`,
+      description,
+      picture_text: t("page.steps_picture", { number: index + 1, description }),
+    };
+  });
   const selected = selected_step === null ? undefined : steps[selected_step];
 
   useEffect(() => {
@@ -94,8 +80,8 @@ export default function Instructions_Section() {
   };
 
   const handle_key_down = (event: React.KeyboardEvent) => {
-    if (event.key === "ArrowLeft") go_to_previous();
-    else if (event.key === "ArrowRight") go_to_next();
+    if (event.key === (is_rtl ? "ArrowRight" : "ArrowLeft")) go_to_previous();
+    else if (event.key === (is_rtl ? "ArrowLeft" : "ArrowRight")) go_to_next();
   };
 
   const handle_touch_start = (e: React.TouchEvent) => {
@@ -106,7 +92,7 @@ export default function Instructions_Section() {
     const touch_end_x = e.changedTouches[0]?.clientX;
     if (touch_start_x.current === null || touch_end_x === undefined) return;
 
-    const diff = touch_start_x.current - touch_end_x;
+    const diff = (touch_start_x.current - touch_end_x) * (is_rtl ? -1 : 1);
     const swipe_threshold = 50;
 
     if (diff > swipe_threshold) {
@@ -123,22 +109,23 @@ export default function Instructions_Section() {
       id="instructions"
       className="rounded-xl border border-border bg-card p-4 sm:p-6"
     >
-      <h2 className="mb-6 text-xl font-semibold text-foreground">How to Get Your TikTok Data</h2>
+      <h2 className="mb-6 text-xl font-semibold text-foreground">{t("page.instructions_title")}</h2>
 
       <Request_Steps />
 
-      <h3 className="mt-8 mb-4 border-t border-border pt-6 text-lg font-semibold text-foreground">
-        Every step in the app
-      </h3>
+      <div className="mt-8 mb-4 grid gap-1 border-t border-border pt-6">
+        <h3 className="text-lg font-semibold text-foreground">{t("page.steps_title")}</h3>
+        {language !== "en" && <p className="text-pretty text-muted-foreground">{t("page.steps_in_english")}</p>}
+      </div>
 
       <Carousel
         setApi={set_carousel_api}
-        aria-label="Steps to download your TikTok data"
+        aria-label={t("page.steps_label")}
         className="mx-auto w-full max-w-[220px] sm:max-w-sm"
       >
         <CarouselContent>
           {steps.map((step, index) => (
-            <CarouselItem key={index}>
+            <CarouselItem key={step.key}>
               <div className="flex flex-col items-center gap-2 p-1 sm:gap-4 sm:p-2">
                 <button
                   type="button"
@@ -148,7 +135,7 @@ export default function Instructions_Section() {
                   <Image
                     src={step.image}
                     preload={index === 0}
-                    alt={`Step ${index + 1}: ${step.description}`}
+                    alt={step.picture_text}
                     sizes="(min-width: 640px) 280px, 160px"
                     fill
                   />
@@ -161,8 +148,8 @@ export default function Instructions_Section() {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="-left-5 cursor-pointer sm:left-0" />
-        <CarouselNext className="-right-5 cursor-pointer sm:right-0" />
+        <CarouselPrevious className="-start-5 cursor-pointer sm:start-0" />
+        <CarouselNext className="-end-5 cursor-pointer sm:end-0" />
       </Carousel>
 
       <div className="mt-2 grid gap-1 text-center text-sm text-muted-foreground">
@@ -170,15 +157,14 @@ export default function Instructions_Section() {
           aria-live="polite"
           className="font-medium text-foreground tabular-nums"
         >
-          Step {current_step} of {steps.length}
+          {t("page.steps_position", { number: current_step, total: steps.length })}
         </p>
-        <p>Select a step to see it larger</p>
+        <p>{t("page.steps_enlarge")}</p>
       </div>
 
       <div className="mt-6 border-t border-border pt-4">
         <p className="mx-auto max-w-prose text-center text-sm text-pretty text-muted-foreground">
-          Note that this process can vary depending on your device, app version and future TikTok updates. We recommend
-          using careful judgment when following these steps.
+          {t("page.steps_note")}
         </p>
       </div>
 
@@ -192,11 +178,7 @@ export default function Instructions_Section() {
           showCloseButton={true}
         >
           <VisuallyHidden>
-            <DialogTitle>
-              {selected_step !== null && selected
-                ? `Step ${selected_step + 1}: ${selected.description}`
-                : "Image preview"}
-            </DialogTitle>
+            <DialogTitle>{selected?.picture_text}</DialogTitle>
           </VisuallyHidden>
           {selected_step !== null && selected && (
             <div
@@ -204,24 +186,25 @@ export default function Instructions_Section() {
               onTouchStart={handle_touch_start}
               onTouchEnd={handle_touch_end}
             >
+              {/* A button that gets `disabled` loses the focus, and the arrow keys would stop working. */}
               <Button
                 variant="secondary"
                 size="icon"
-                aria-label="Previous step"
+                aria-label={t("page.steps_previous")}
                 onClick={go_to_previous}
-                disabled={selected_step === 0}
-                className="absolute top-1/2 left-2 z-10 size-11 -translate-y-1/2 rounded-full bg-background/90 text-foreground shadow-sm hover:bg-background sm:left-4"
+                aria-disabled={selected_step === 0}
+                className="absolute start-2 top-1/2 z-10 size-11 -translate-y-1/2 rounded-full bg-background/90 text-foreground shadow-sm hover:bg-background aria-disabled:opacity-50 sm:start-4"
               >
                 <ChevronLeft
                   aria-hidden
-                  className="size-6"
+                  className="size-6 rtl:-scale-x-100"
                 />
               </Button>
 
               <div className="relative h-full w-full max-w-md">
                 <Image
                   src={selected.image}
-                  alt={`Step ${selected_step + 1}: ${selected.description}`}
+                  alt={selected.picture_text}
                   sizes="(min-width: 480px) 448px, 95vw"
                   fill
                   className="object-contain"
@@ -231,22 +214,22 @@ export default function Instructions_Section() {
               <Button
                 variant="secondary"
                 size="icon"
-                aria-label="Next step"
+                aria-label={t("page.steps_next")}
                 onClick={go_to_next}
-                disabled={selected_step === steps.length - 1}
-                className="absolute top-1/2 right-2 z-10 size-11 -translate-y-1/2 rounded-full bg-background/90 text-foreground shadow-sm hover:bg-background sm:right-4"
+                aria-disabled={selected_step === steps.length - 1}
+                className="absolute end-2 top-1/2 z-10 size-11 -translate-y-1/2 rounded-full bg-background/90 text-foreground shadow-sm hover:bg-background aria-disabled:opacity-50 sm:end-4"
               >
                 <ChevronRight
                   aria-hidden
-                  className="size-6"
+                  className="size-6 rtl:-scale-x-100"
                 />
               </Button>
 
-              <div className="left-0 grid w-full justify-center justify-items-center gap-2 rounded-md bg-background/60 p-1 text-center">
+              <div className="start-0 grid w-full justify-center justify-items-center gap-2 rounded-md bg-background/60 p-1 text-center">
                 <Step_Badge number={selected_step + 1} />
                 <p className="mt-2 px-4 text-sm text-foreground">{selected.description}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {selected_step + 1} / {steps.length}
+                  {t("page.steps_position", { number: selected_step + 1, total: steps.length })}
                 </p>
               </div>
             </div>

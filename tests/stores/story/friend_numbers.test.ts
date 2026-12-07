@@ -1,20 +1,20 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { create_friend_link, get_friend_numbers, list_numbers, read_friend_hash } from "@/stores/story/friend_numbers";
-import { like, scroll, tell_story } from "./made_up_people";
+import { create_friend_hash, get_friend_numbers, list_numbers, read_friend_hash } from "@/stores/story/friend_numbers";
+import { like, scroll, tell_story, tidy } from "./made_up_people";
 
-const SITE = "https://ttwrapped.com";
+const SITE = "https://ttwrapped.com/de";
 
 describe("a friend's link", () => {
   const views = scroll({ days: 60, per_day: 20 });
   const { stats, characters } = tell_story({ views, likes: like(views, 80), username: "mia.k" });
   const numbers = get_friend_numbers(stats, characters[0]!, true);
-  const link = create_friend_link(SITE, numbers);
+  const link = SITE + create_friend_hash(numbers);
 
   test("says the same when it is opened", () => {
     assert.deepEqual(read_friend_hash(new URL(link).hash), numbers);
     assert.deepEqual(
-      list_numbers(numbers).map(({ label, mine }) => `${label}: ${mine}`),
+      list_numbers(numbers).map(({ label, mine }) => tidy(`${label}: ${mine}`)),
       [
         "Videos on a day with TikTok: 20",
         "Time on such a day, estimated: about 5 min",
@@ -28,7 +28,7 @@ describe("a friend's link", () => {
 
   test("has nothing a server would get, and no name", () => {
     const { pathname, search } = new URL(link);
-    assert.deepEqual([pathname, search], ["/", ""]);
+    assert.deepEqual([pathname, search], ["/de", ""]);
     assert.ok(!link.includes("mia"));
   });
 

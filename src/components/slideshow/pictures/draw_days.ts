@@ -4,13 +4,15 @@ import {
   clamp,
   draw_label,
   ease_out,
+  follow_reading_direction,
   get_label_size,
   get_outline_width,
+  measure_label_height,
+  measure_labels,
   paint,
   trace_round_rect,
 } from "./draw_helpers";
 import { PALETTE } from "./palette";
-import { Draw_Picture } from "./picture_types";
 
 const DAYS_IN_ROW = 31;
 const MAX_ROW_HEIGHT = 2.6;
@@ -19,23 +21,28 @@ const MIN_BAR = 0.14;
 const COLORS = ["#6ED6E4", "#38B2DE", "#3D86E8", PALETTE.blue];
 
 /** A calendar with a row for each month and a bar for each day, higher and darker with more videos. */
-export const draw_days: Draw_Picture = (ctx, { box, stats, labels, t, variant, unit }) => {
+export const draw_days = follow_reading_direction((ctx, { box, stats, labels, t, variant, unit }) => {
   if (!stats.watch) return;
   const { per_day, busiest_day } = stats.watch;
   const { start_day, end_day } = stats.period;
   const months = get_months(stats.period);
   const label_size = get_label_size(unit);
-  const label_room = variant === "tile" ? 0 : label_size * 2.5;
+  const label_room =
+    variant === "tile" ? 0 : Math.max(label_size * 2.5, measure_labels(ctx, labels, label_size) + label_size * 0.4);
   const column = (box.w - label_room) / DAYS_IN_ROW;
   const row = Math.min(box.h / months.length, label_room > 0 ? label_size * MAX_ROW_HEIGHT * 1.2 : Infinity);
   const top = box.y + (box.h - row * months.length) / 2;
   const highest = Math.max(...per_day, 1);
+  // Marks above and below letters would run into the next month's name.
+  const labelled_rows = row < measure_label_height(ctx, labels, label_size) ? 2 : 1;
   const bar_width = column * 0.76;
   const bar_room = row * 0.82;
 
   for (const [index, month] of months.entries()) {
     const ground = top + (index + 1) * row - row * 0.09;
-    if (variant !== "tile") draw_label(ctx, labels[index] ?? "", box.x, ground - bar_room / 2, { size: label_size });
+    if (variant !== "tile" && index % labelled_rows === 0) {
+      draw_label(ctx, labels[index] ?? "", box.x, ground - bar_room / 2, { size: label_size });
+    }
 
     for (let day = month; new Date(day * DAY).getUTCMonth() === new Date(month * DAY).getUTCMonth(); day += 1) {
       if (day < start_day || day > end_day) continue;
@@ -58,4 +65,4 @@ export const draw_days: Draw_Picture = (ctx, { box, stats, labels, t, variant, u
       );
     }
   }
-};
+});

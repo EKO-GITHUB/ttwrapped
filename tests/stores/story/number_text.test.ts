@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { format_minutes } from "@/lib/format";
 import {
+  Landmark_Id,
   format_age,
-  format_minutes,
   format_ratio,
   get_block_unit,
   get_landmark,
@@ -14,7 +15,7 @@ import {
   share_out,
 } from "@/stores/story/number_text";
 import { Watch_Facts } from "@/stores/story/story_types";
-import { DAY, HOUR, MINUTE, times } from "./made_up_people";
+import { DAY, HOUR, MINUTE, tidy, times } from "./made_up_people";
 
 describe("number forms", () => {
   test("ratios", () => {
@@ -41,7 +42,7 @@ describe("number forms", () => {
       [179, "3 h"],
       [200, "3 h 30 min"],
     ];
-    for (const [minutes, text] of cases) assert.equal(format_minutes(round_minutes(minutes)), text);
+    for (const [minutes, text] of cases) assert.equal(tidy(format_minutes(round_minutes(minutes))), text);
   });
 
   test("hours in all", () => {
@@ -72,20 +73,23 @@ describe("number forms", () => {
       [730 * DAY, "2 years old"],
       [8 * 365.25 * DAY, "8 years old"],
     ];
-    for (const [age, text] of cases) assert.equal(format_age(age), text);
+    for (const [age, text] of cases) assert.equal(tidy(format_age(age)), text);
   });
 
   test("the stack is always clearly taller than its landmark", () => {
-    const cases: [number, string][] = [
-      [20, "1.4 doors"],
-      [44, "1.2 giraffes"],
-      [811, "1.2 Statues of Liberty"],
-      [2_876, "1.2 Eiffel Towers"],
-      [16_319, "6.9 Eiffel Towers"],
-      [77_083, "1.2 Mount Everests"],
-      [1_000_000, "16 Mount Everests"],
+    const cases: [number, number, Landmark_Id][] = [
+      [20, 1.4, "door"],
+      [44, 1.2, "giraffe"],
+      [811, 1.2, "statue_of_liberty"],
+      [2_876, 1.2, "eiffel_tower"],
+      [16_319, 6.9, "eiffel_tower"],
+      [77_083, 1.2, "mount_everest"],
+      [1_000_000, 16, "mount_everest"],
     ];
-    for (const [videos, text] of cases) assert.equal(get_landmark(videos).text, text);
+    for (const [videos, times, id] of cases) {
+      const landmark = get_landmark(videos);
+      assert.deepEqual([landmark.times, landmark.id], [times, id]);
+    }
     for (let videos = 20; videos < 500_000; videos = Math.ceil(videos * 1.01)) {
       assert.ok(get_landmark(videos).share_of_stack <= 0.82, `${videos} videos`);
     }

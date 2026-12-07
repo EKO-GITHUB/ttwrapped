@@ -1,0 +1,15 @@
+{
+  "title": "Tu TikTok Wrapped",
+  "slide_position": "Diapositiva {number} de {total}.",
+  "keys": "Usa la barra espaciadora para pausar y las flechas para avanzar o retroceder.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Compartir esta diapositiva",
+  "pause": "Pausar la historia",
+  "resume": "Reanudar la historia",
+  "close": "Cerrar la historia",
+  "previous_slide": "Diapositiva anterior",
+  "next_slide": "Diapositiva siguiente",
+  "search_term": "{term}, en {count, plural, one {# día} many {# de días} other {# días}}",
+  "see_cards": "Ver mis tarjetas",
+  "card_animal": "{animal}: {habits}"
+}

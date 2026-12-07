@@ -10,7 +10,7 @@ export default function Link_Button({
   show_icon = true,
 }: {
   href: string;
-  children?: React.ReactNode;
+  children: React.ReactNode;
   className?: string;
   show_icon?: boolean;
 }) {
@@ -21,7 +21,7 @@ export default function Link_Button({
       rel="noopener noreferrer"
       className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "min-h-11 sm:min-h-9", className)}
     >
-      {children || "View on TikTok"}
+      {children}
       {show_icon && <ExternalLink className="size-3.5" />}
     </a>
   );

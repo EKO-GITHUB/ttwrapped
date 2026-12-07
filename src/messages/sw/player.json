@@ -1,0 +1,15 @@
+{
+  "title": "TikTok Wrapped yako",
+  "slide_position": "Slaidi ya {number} kati ya {total}.",
+  "keys": "Bonyeza Space ili kusimamisha, na vitufe vya mishale ili kusogea.",
+  "question": "{kicker}. {question}",
+  "share_slide": "Shiriki slaidi hii",
+  "pause": "Simamisha hadithi",
+  "resume": "Endelea na hadithi",
+  "close": "Funga hadithi",
+  "previous_slide": "Slaidi iliyotangulia",
+  "next_slide": "Slaidi inayofuata",
+  "search_term": "{term}, siku {count}",
+  "see_cards": "Ona kadi zangu",
+  "card_animal": "{animal}: {habits}"
+}

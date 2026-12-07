@@ -3,6 +3,7 @@
 import { ExternalLink } from "lucide-react";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Export_Image from "@/components/custom/Export_Image";
+import { t } from "@/i18n/texts";
 import { get_given_text } from "@/lib/given_text";
 import { useData_store } from "@/stores/useData_store";
 
@@ -15,7 +16,7 @@ export default function Platform_Connections() {
   return (
     <Subsection
       icon={ExternalLink}
-      title="Platform connections"
+      title={t("account.profile_platforms_title")}
     >
       <ul className="divide-y divide-border">
         {platform_info.map((platform, index) => (
@@ -29,10 +30,16 @@ export default function Platform_Connections() {
               className="size-12 shrink-0 rounded-full object-cover"
             />
             <div className="min-w-0 flex-1">
-              <div className="font-medium wrap-anywhere text-foreground">{platform.Name}</div>
-              <div className="text-sm wrap-anywhere text-muted-foreground">{platform.Platform}</div>
+              <div className="font-medium wrap-anywhere text-foreground">
+                <bdi>{platform.Name}</bdi>
+              </div>
+              <div className="text-sm wrap-anywhere text-muted-foreground">
+                <bdi>{platform.Platform}</bdi>
+              </div>
               {get_given_text(platform.Description) && (
-                <div className="mt-1 text-sm wrap-break-word text-muted-foreground">{platform.Description}</div>
+                <div className="mt-1 text-sm wrap-break-word text-muted-foreground">
+                  <bdi>{platform.Description}</bdi>
+                </div>
               )}
             </div>
           </li>

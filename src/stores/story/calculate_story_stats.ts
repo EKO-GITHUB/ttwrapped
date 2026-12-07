@@ -1,4 +1,5 @@
 import { get_upload_time, is_plausible_time, parse_export_date } from "@/lib/export_date";
+import { get_locales } from "@/lib/format";
 import { Subsection_Ref, did_subsection_fall_back } from "@/stores/schema_drift";
 import { share_out } from "@/stores/story/number_text";
 import {
@@ -7,6 +8,7 @@ import {
   Like_Facts,
   Outside_Shares,
   Search_Facts,
+  Share_Way,
   Story_Bucket,
   Story_Period,
   Story_Stats,
@@ -20,7 +22,8 @@ const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 
-const DAY_STARTS_AT = 5;
+/** The hour at which a day of watching and the first part of the day begin. */
+export const DAY_STARTS_AT = 5;
 const MAX_PERIOD_DAYS = 365;
 const MAX_DAYS_DRAWN_AS_DAYS = 62;
 const MIN_DAYS_IN_WEEK = 4;
@@ -653,7 +656,8 @@ function calculate_comments(comments: Dated<Comment>[], own_name: string | null,
  * `Intl.Segmenter` nobody can tell where an emoji ends, so it finds none.
  */
 export function create_emoji_finder(): (text: string) => Map<string, string> {
-  const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
+  const segmenter =
+    typeof Intl.Segmenter === "function" ? new Intl.Segmenter(get_locales(), { granularity: "grapheme" }) : null;
   return (text) => {
     const found = new Map<string, string>();
     if (!segmenter || !HAS_EMOJI.test(text)) return found;
@@ -742,27 +746,27 @@ function find_top_day(days: number[]) {
 }
 
 /** In-app shares have names like "chat_head"; unknown ways are left out, since they could be either. */
-const OUTSIDE_WAYS: Record<string, string> = {
-  copy: "by link",
-  copy_link: "by link",
-  whatsapp: "on WhatsApp",
-  whatsapp_status: "on WhatsApp",
-  sms: "by text message",
-  imessage: "by text message",
-  messenger: "on Messenger",
-  facebook: "on Facebook",
-  instagram: "on Instagram",
-  instagram_direct: "on Instagram",
-  instagram_story: "on Instagram",
-  snapchat: "on Snapchat",
-  telegram: "on Telegram",
-  twitter: "on X",
-  discord: "on Discord",
-  email: "by email",
+const OUTSIDE_WAYS: Record<string, Share_Way> = {
+  copy: "link",
+  copy_link: "link",
+  whatsapp: "whatsapp",
+  whatsapp_status: "whatsapp",
+  sms: "sms",
+  imessage: "sms",
+  messenger: "messenger",
+  facebook: "facebook",
+  instagram: "instagram",
+  instagram_direct: "instagram",
+  instagram_story: "instagram",
+  snapchat: "snapchat",
+  telegram: "telegram",
+  twitter: "x",
+  discord: "discord",
+  email: "email",
 };
 
 function count_outside_shares(shares: Dated<Share>[]): Outside_Shares {
-  const ways = new Map<string, number>();
+  const ways = new Map<Share_Way, number>();
   let count = 0;
   for (const { item } of shares) {
     const way = OUTSIDE_WAYS[item.Method.trim().toLowerCase()];

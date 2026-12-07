@@ -18,6 +18,7 @@ import { useImage_Context, useStory_Image } from "@/components/slideshow/useStor
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useReturn_Focus } from "@/hooks/useReturn_Focus";
+import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import { Story_Stats } from "@/stores/story/story_types";
 
@@ -26,10 +27,10 @@ type Image_Dialog_Props = { target: Image_Target | null; stats: Story_Stats; on_
 export const SHARE_MESSAGES: Record<Share_Result, string> = {
   shared: "",
   cancelled: "",
-  copied: "Copied. Paste it into a chat.",
-  saved: "Your download has started.",
-  maybe_saved: "If no picture was saved, open ttwrapped.com in Safari or Chrome. This app may not allow it.",
-  failed: "That didn't work. Try Save image instead.",
+  copied: t("cards.copied"),
+  saved: t("cards.download_started"),
+  maybe_saved: t("cards.image_maybe_saved"),
+  failed: t("cards.image_share_failed"),
 };
 
 /** Shows an image as it will be sent, with everything that can be done with it. */
@@ -104,12 +105,10 @@ function Image_Actions({ target, stats }: { target: Image_Target; stats: Story_S
         </div>
       </div>
       <div className="grid content-start gap-3">
-        <DialogHeader className="pr-8 text-left">
-          <DialogTitle>{is_card ? "Your card" : "Share this picture"}</DialogTitle>
+        <DialogHeader className="pe-8 text-start">
+          <DialogTitle>{is_card ? t("cards.image_title_card") : t("cards.image_title_picture")}</DialogTitle>
           <DialogDescription role="status">
-            {did_fail
-              ? "The picture couldn't be drawn."
-              : message || "Made on this device. It goes only where you send it."}
+            {did_fail ? t("cards.image_not_drawn") : message || t("cards.image_text")}
           </DialogDescription>
         </DialogHeader>
         {did_fail && (
@@ -120,7 +119,7 @@ function Image_Actions({ target, stats }: { target: Image_Target; stats: Story_S
             className="h-12 w-full text-base"
           >
             <RotateCcw aria-hidden="true" />
-            Try again
+            {t("cards.try_again")}
           </Button>
         )}
         {can_share && (
@@ -129,7 +128,7 @@ function Image_Actions({ target, stats }: { target: Image_Target; stats: Story_S
             onClick={() => void run((blob) => share_image(blob, file_name))}
           >
             <Share aria-hidden="true" />
-            Share
+            {t("cards.share")}
           </Button>
         )}
         {is_card && (
@@ -144,7 +143,7 @@ function Image_Actions({ target, stats }: { target: Image_Target; stats: Story_S
           onClick={() => void run((blob) => save_image(blob, file_name))}
         >
           <Download aria-hidden="true" />
-          Save image
+          {t("cards.image_save")}
         </Button>
         {can_copy_images() && (
           <Button
@@ -153,7 +152,7 @@ function Image_Actions({ target, stats }: { target: Image_Target; stats: Story_S
             onClick={() => void run(copy_image)}
           >
             <Copy aria-hidden="true" />
-            Copy image
+            {t("cards.image_copy")}
           </Button>
         )}
         <Button
@@ -161,8 +160,11 @@ function Image_Actions({ target, stats }: { target: Image_Target; stats: Story_S
           variant="ghost"
           onClick={() => void run(() => copy_text(description))}
         >
-          <Text aria-hidden="true" />
-          Copy a description
+          <Text
+            aria-hidden="true"
+            className="rtl:-scale-x-100"
+          />
+          {t("cards.image_copy_description")}
         </Button>
         <In_App_Browser_Hint />
       </div>

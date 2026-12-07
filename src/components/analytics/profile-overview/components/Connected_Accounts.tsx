@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { Instagram_Icon, YouTube_Icon } from "@/components/custom/Brand_Icons";
 import Link_Button from "@/components/custom/Link_Button";
+import { t } from "@/i18n/texts";
 import { get_web_address } from "@/lib/given_text";
 import { useData_store } from "@/stores/useData_store";
 
@@ -18,7 +19,7 @@ export default function Connected_Accounts() {
   return (
     <Subsection
       icon={ExternalLink}
-      title="Connected accounts"
+      title={t("account.profile_accounts_title")}
     >
       <div className="flex flex-wrap gap-3">
         {instagram_link && (
@@ -26,7 +27,7 @@ export default function Connected_Accounts() {
             href={instagram_link}
             show_icon={false}
           >
-            <Instagram_Icon className="mr-2 h-4 w-4" />
+            <Instagram_Icon className="me-2 h-4 w-4" />
             Instagram
           </Link_Button>
         )}
@@ -35,7 +36,7 @@ export default function Connected_Accounts() {
             href={youtube_link}
             show_icon={false}
           >
-            <YouTube_Icon className="mr-2 h-4 w-4" />
+            <YouTube_Icon className="me-2 h-4 w-4" />
             YouTube
           </Link_Button>
         )}
@@ -44,7 +45,7 @@ export default function Connected_Accounts() {
             href={lemon8_link}
             show_icon={false}
           >
-            <ExternalLink className="mr-2 h-4 w-4" />
+            <ExternalLink className="me-2 h-4 w-4" />
             Lemon8
           </Link_Button>
         )}
