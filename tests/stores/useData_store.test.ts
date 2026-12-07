@@ -64,7 +64,7 @@ describe("handle_file_load", () => {
     const send = context.mock.method(globalThis, "fetch", () =>
       Promise.resolve(Response.json({ result: answers.shift() })),
     );
-    const share = () => useData_store.getState().share_habits({ v: 1, steps: { likes: 3 } });
+    const share = () => useData_store.getState().share_habits({ steps: { likes: 3 } });
     const get_outcome = () => useData_store.getState().habit_share_outcome;
 
     await load("user_data_tiktok.json", JSON_EXPORT);

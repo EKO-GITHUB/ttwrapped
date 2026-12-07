@@ -27,15 +27,30 @@ describe("the scales for habits", () => {
     }
   });
 
+  test("the edges of a scale never change: people are counted on its steps", () => {
+    const edges = SCALE_IDS.map((id) => `${id} ${SCALES[id].edges.map((edge) => +edge.toPrecision(3)).join(" ")}`);
+    assert.deepEqual(edges, [
+      "likes 0.001 0.002 0.005 0.01 0.02 0.0333 0.05 0.0833 0.125 0.2 0.333 0.5",
+      "pace 2 3 4 5 6 8 10 12 15 20 30 45",
+      "comments 0.0001 0.0002 0.0005 0.001 0.002 0.005 0.01 0.02 0.05 0.1",
+      "sent 0.0002 0.001 0.002 0.005 0.01 0.02 0.0333 0.05 0.0833 0.125 0.2",
+      "received 1 2 5 10 20 40 80 160",
+      "saves 0.0002 0.0005 0.001 0.002 0.005 0.01 0.02 0.04 0.0833 0.167",
+      "new_videos 5 10 15 20 25 30 40 50 60 75",
+      "old_videos 1 2 4 6 10 15 20 30 50",
+      "searches 0.5 1 2 3 5 8 12 20 40",
+      "posts 0.5 1 2 4 8 15 30 60",
+    ]);
+  });
+
   test("nothing but steps is accepted", () => {
     const accepts = (value: unknown) => Habit_Share_Schema.safeParse(value).success;
-    assert.ok(accepts({ v: 1, steps: { likes: 0, posts: 8 } }));
-    assert.ok(!accepts({ v: 1, steps: {} }));
-    assert.ok(!accepts({ v: 2, steps: { likes: 0 } }));
-    assert.ok(!accepts({ v: 1, steps: { likes: 13 } }));
-    assert.ok(!accepts({ v: 1, steps: { likes: 0.11 } }));
-    assert.ok(!accepts({ v: 1, steps: { likes: "someone" } }));
-    assert.ok(!accepts({ v: 1, steps: { likes: 1, username: 1 } }));
-    assert.ok(!accepts({ v: 1, steps: { likes: 1 }, username: "someone" }));
+    assert.ok(accepts({ steps: { likes: 0, posts: 8 } }));
+    assert.ok(!accepts({ steps: {} }));
+    assert.ok(!accepts({ steps: { likes: 13 } }));
+    assert.ok(!accepts({ steps: { likes: 0.11 } }));
+    assert.ok(!accepts({ steps: { likes: "someone" } }));
+    assert.ok(!accepts({ steps: { likes: 1, username: 1 } }));
+    assert.ok(!accepts({ steps: { likes: 1 }, username: "someone" }));
   });
 });

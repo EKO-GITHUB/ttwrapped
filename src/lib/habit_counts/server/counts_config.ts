@@ -1,5 +1,4 @@
 import "server-only";
-import { SCALE_VERSION } from "@/lib/habit_counts/scales";
 import { get_allowed_origins } from "@/lib/schema_report/server/report_config";
 
 export type Counts_Config = {
@@ -25,5 +24,5 @@ export function get_counts_config(env: Env = process.env): Counts_Config {
 }
 
 export function get_counts_path(is_production: boolean) {
-  return `habit_counts/${is_production ? "production" : "preview"}_v${SCALE_VERSION}.json`;
+  return `habit_counts/${is_production ? "production" : "preview"}.json`;
 }

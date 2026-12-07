@@ -9,8 +9,8 @@ type Scale = {
 };
 
 /**
- * What people can share about their habits: a step on each of these, never the number itself. Changing the edges makes
- * every count so far useless, so it needs a new `SCALE_VERSION`.
+ * What people can share about their habits: a step on each of these, never the number itself. The edges of a scale never
+ * change, because the people counted so far would be on other steps. Give a scale with other edges another name.
  */
 export const SCALES = {
   likes: one_in("Hearts", [1000, 500, 200, 100, 50, 30, 20, 12, 8, 5, 3, 2]),
@@ -31,19 +31,17 @@ export type Habit_Steps = Partial<Record<Scale_Id, number>>;
 export type Habit_Counts = Record<Scale_Id, number[]>;
 
 export const SCALE_IDS = Object.keys(SCALES) as Scale_Id[];
-export const SCALE_VERSION = 1;
 /** On every scale, before anybody is compared with them or the counts are published. */
 export const MIN_PEOPLE = 500;
 
 /** The whole body of a POST to /api/habit-counts. */
 export const Habit_Share_Schema = z.strictObject({
-  v: z.literal(SCALE_VERSION),
   steps: z
     .strictObject(map_scales((id) => z.number().int().min(0).max(SCALES[id].edges.length).optional()))
     .refine((steps) => Object.keys(steps).length > 0),
 });
 
-export type Habit_Share = { v: typeof SCALE_VERSION; steps: Habit_Steps };
+export type Habit_Share = { steps: Habit_Steps };
 
 export const Habit_Counts_Schema = z.strictObject(
   map_scales((id) => z.array(z.number().int().min(0)).length(SCALES[id].edges.length + 1)),

@@ -4,7 +4,7 @@ import { POST } from "@/app/api/habit-counts/route";
 import { get_counts_config } from "@/lib/habit_counts/server/counts_config";
 
 const ORIGIN = "http://localhost:3000";
-const SHARE = { v: 1, steps: { likes: 7, searches: 2 } };
+const SHARE = { steps: { likes: 7, searches: 2 } };
 const STORE = { BLOB_STORE_ID: "store_a", NEXT_PUBLIC_HABIT_COUNTS_ENABLED: "1" };
 
 describe("/api/habit-counts", () => {
@@ -16,7 +16,7 @@ describe("/api/habit-counts", () => {
   test("outside production, checks what was sent and saves nothing", async () => {
     const log = mock.method(console, "info", () => {});
     assert.deepEqual(await send(SHARE), [200, "dry_run"]);
-    assert.deepEqual(await send({ v: 1, steps: { likes: 99 } }), [422, "invalid"]);
+    assert.deepEqual(await send({ steps: { likes: 99 } }), [422, "invalid"]);
     assert.deepEqual(await send(SHARE, { Origin: "https://example.com" }), [403, "forbidden"]);
     assert.deepEqual(await send(SHARE, { "Content-Type": "text/plain" }), [415, "unsupported_media_type"]);
     assert.deepEqual(await send({ ...SHARE, note: "a".repeat(2000) }), [413, "too_large"]);

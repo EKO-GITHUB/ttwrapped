@@ -1,6 +1,7 @@
 import { generate_slides } from "./generate_slides";
 import { initial_state } from "./initial_state";
 import { calculate_story_stats } from "./story/calculate_story_stats";
+import { get_habit_steps } from "./story/habit_steps";
 import { is_short_story } from "./story/slide_copy";
 import type { Story_Stats } from "./story/story_types";
 import { App_State, Validated_Sections, Watch_Gap } from "./types";
@@ -25,6 +26,7 @@ export function build_state(section_state: Validated_Sections, watch_gaps: Watch
     upload_phase: null,
     schema_report_status: "idle",
     schema_report_result: null,
+    habit_steps: story_stats && get_habit_steps(story_stats, section_state),
     habit_share_outcome: null,
     ...section_state,
   } satisfies Partial<App_State>;

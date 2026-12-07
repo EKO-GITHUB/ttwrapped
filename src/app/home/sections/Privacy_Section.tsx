@@ -106,12 +106,12 @@ export default function Privacy_Section() {
             &quot;Share&quot;. A line is a range, not your number: how many videos you give a heart, comment on, save or
             send to friends, how long a typical video stays on, how many videos friends send you, how often you search
             and post, and how many videos in your feed are new or old. Your username, dates, exact numbers, videos,
-            search terms and everything you wrote stay in your browser. We add one to the count of people in each range
-            and don&apos;t save your lines together, so the counts don&apos;t show who shared or which ranges belong to
-            the same person. They are kept in a file at our host Vercel. Once at least {MIN_PEOPLE} people are counted
-            on every line, we publish the totals with our open source code, and comparing you with them happens in your
-            browser. Sharing, like loading any page, means that Vercel receives your IP address and browser type, which
-            its request logs keep only briefly. Our code does not record them.
+            search terms and everything you wrote stay in your browser. We add one to the month&apos;s count of people
+            in each range and don&apos;t save your lines together, so the counts don&apos;t show who shared or which
+            ranges belong to the same person. They are kept in a file at our host Vercel. Once at least {MIN_PEOPLE}{" "}
+            people are counted on every line, we publish the totals with our open source code, and comparing you with
+            them happens in your browser. Sharing, like loading any page, means that Vercel receives your IP address and
+            browser type, which its request logs keep only briefly. Our code does not record them.
           </p>
         </Info_Topic>
 

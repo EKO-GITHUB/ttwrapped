@@ -120,7 +120,7 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
           character={character}
         />
 
-        <Share_Habits stats={stats} />
+        <Share_Habits />
 
         <Schema_Drift_Notice asks_about_new_content />
 

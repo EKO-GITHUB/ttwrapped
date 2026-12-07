@@ -12,11 +12,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { format_count } from "@/lib/format";
-import { Habit_Share, MIN_PEOPLE, SCALES, SCALE_IDS, SCALE_VERSION, describe_step } from "@/lib/habit_counts/scales";
+import { Habit_Share, MIN_PEOPLE, SCALES, SCALE_IDS, describe_step } from "@/lib/habit_counts/scales";
 import { Share_Outcome, is_shared, is_sharing_enabled } from "@/lib/habit_counts/share_habits";
 import { HABIT_TOTALS } from "@/stores/story/compare_habits";
-import { get_habit_steps } from "@/stores/story/habit_values";
-import { Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
 
 const MESSAGES: Record<Share_Outcome | "sending", string> = {
@@ -29,14 +27,14 @@ const MESSAGES: Record<Share_Outcome | "sending", string> = {
 };
 
 /** Asks for the numbers the bars of the scroll title can be compared with. Nothing is sent before the dialog says what. */
-export function Share_Habits({ stats }: { stats: Story_Stats }) {
+export function Share_Habits() {
   const [is_open, set_is_open] = useState(false);
   const button_ref = useRef<HTMLButtonElement>(null);
   const thanks_ref = useRef<HTMLParagraphElement>(null);
   const is_demo_mode = useData_store((state) => state.is_demo_mode);
   const outcome = useData_store((state) => state.habit_share_outcome);
-  const steps = is_demo_mode || !is_sharing_enabled() ? null : get_habit_steps(stats);
-  if (!steps) return null;
+  const steps = useData_store((state) => state.habit_steps);
+  if (!steps || is_demo_mode || !is_sharing_enabled()) return null;
 
   return (
     <section
@@ -70,7 +68,7 @@ export function Share_Habits({ stats }: { stats: Story_Stats }) {
         </div>
       )}
       <Share_Dialog
-        share={{ v: SCALE_VERSION, steps }}
+        share={{ steps }}
         is_open={is_open}
         on_close={() => set_is_open(false)}
         on_closed={() => (button_ref.current ?? thanks_ref.current)?.focus()}
@@ -144,10 +142,10 @@ function Share_Dialog({ share, is_open, on_close, on_closed }: Share_Dialog_Prop
             search terms or anything you wrote.
           </p>
           <p>
-            <strong className="text-foreground">What&apos;s kept:</strong> how many people are in each range. Your lines
-            arrive together, but they are counted one by one and never saved together. Once {format_count(MIN_PEOPLE)}{" "}
-            people are counted on every line, the totals are published with TTWrapped&apos;s code. Nobody can tell which
-            part of them is you, so we can&apos;t take you out again.
+            <strong className="text-foreground">What&apos;s kept:</strong> how many people are in each range, by month.
+            Your lines arrive together, but they are counted one by one and never saved together. Once{" "}
+            {format_count(MIN_PEOPLE)} people are counted on every line, the totals are published with TTWrapped&apos;s
+            code. Nobody can tell which part of them is you, so we can&apos;t take you out again.
           </p>
           <p>
             As with loading any page, our host Vercel receives your IP address and browser type, which its request logs

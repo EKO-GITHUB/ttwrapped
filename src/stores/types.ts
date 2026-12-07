@@ -1,4 +1,4 @@
-import type { Habit_Share } from "@/lib/habit_counts/scales";
+import type { Habit_Share, Habit_Steps } from "@/lib/habit_counts/scales";
 import type { Share_Outcome } from "@/lib/habit_counts/share_habits";
 import type { Report_Request } from "@/lib/schema_report/report_wire_schema";
 import type { Report_Outcome } from "@/lib/schema_report/send_report";
@@ -96,6 +96,8 @@ export type App_State = {
   watch_gaps: Watch_Gap[];
   schema_report_status: Schema_Report_Status;
   schema_report_result: Report_Outcome | null;
+  /** What the finish view offers to share. */
+  habit_steps: Habit_Steps | null;
   habit_share_outcome: Share_Outcome | "sending" | null;
   error: Load_Error | null;
   view_state: View_State;

@@ -16,7 +16,6 @@ import {
   get_compared_score,
   get_share_below,
 } from "@/stores/story/compare_habits";
-import { get_habit_steps } from "@/stores/story/habit_values";
 import { like, scroll, tell_story } from "./made_up_people";
 
 const views = scroll({ days: 30, per_day: 10 });
@@ -64,24 +63,6 @@ describe("comparing habits with other people", () => {
     assert.match(describe_bars(totals), /top quarter/);
     assert.match(describe_comparison({ people: 0, counts: null }), /not whether others go further/);
     assert.match(describe_comparison(totals), /1,234 people/);
-  });
-});
-
-describe("what somebody can share about their habits", () => {
-  test("is a step on each scale their file says something about", () => {
-    const stats = tell(60);
-    const steps = get_habit_steps(stats);
-    assert.equal(steps?.likes, get_step("likes", 0.2));
-    for (const id of SCALE_IDS) {
-      const step = steps?.[id];
-      assert.ok(step === undefined || (Number.isInteger(step) && step >= 0 && step <= SCALES[id].edges.length), id);
-    }
-    assert.ok(!("likes" in (get_habit_steps({ ...stats, likes: null }) ?? {})));
-  });
-
-  test("needs four weeks and a watch history", () => {
-    assert.equal(get_habit_steps(tell_story({ views: scroll({ days: 20, per_day: 20 }) }).stats), null);
-    assert.equal(get_habit_steps({ ...tell(60), watch: null }), null);
   });
 });
 

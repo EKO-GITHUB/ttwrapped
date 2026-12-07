@@ -432,23 +432,32 @@ Environment variables (values belong in Vercel or an untracked `.env.local`, nev
 Opt-in "Do others go further?" in the finish view. It collects what is needed to say how far somebody goes compared with
 others, without collecting anybody's numbers.
 
-- **Scales** (`src/lib/habit_counts/scales.ts`): ten, with fixed steps. People share the step they are on, never the number.
-  Changing a step makes every count so far useless and needs a new `SCALE_VERSION`. Send nothing else: a username, a date,
-  an ID or the scroll title would let somebody's steps be put together again
-- **Client**: `get_habit_steps` (`habit_values.ts`) needs a watch history of four weeks. `Share_Habits.tsx` shows every line
-  and the exact JSON before "Share". Once per file, never in the demo
-- **Server** (`src/lib/habit_counts/server/`): `add_to_counts` adds one to each step in a single JSON file in Vercel Blob,
-  which is only overwritten if nobody else did since it was read. One file for all time, because the file of a day with one
-  person would be that person's steps. At most `MAX_PEOPLE_PER_DAY`, which keeps within Vercel's free plan. Logs have fixed
-  codes only
-- **Totals**: `pnpm habits:update` copies production's counts into `src/stores/story/habit_totals.json`, but only once every
-  scale has `MIN_PEOPLE`: the repository is public. It reads the credentials from `.env.local` (`vercel env pull .env.local
---environment=production`). Never write that file by hand
-- **Comparison** (`compare_habits.ts`): with totals, three bars mean that at most a quarter of the people go further, five
-  at most 5%, for titles and animals alike. Without totals, the limits in `characters.ts` count. It all happens in the
-  browser. Texts must say that these are people who use TTWrapped and chose to share
-- **Modes** (`counts_config.ts`): `live` on Vercel with a store and the switch on (previews count in a file of their own),
-  `dry_run` anywhere else outside production (checks, saves nothing), `off` (503) in production without them
+- **Scales** (`src/lib/habit_counts/scales.ts`): ten, with fixed steps. People share the step they are on, never the
+  number. The edges of a scale never change (a test checks this); one with other edges gets another name and starts at
+  0, and the rest counts on. Send nothing else: a username, a date, an ID or the scroll title would let somebody's steps
+  be put together again
+- **When TikTok changes its file**: a wrong count can't be taken back, so `get_habit_steps` (`habit_steps.ts`) is
+  stricter than the story. It leaves a habit out when its list was only read in part, has a date in a form that isn't
+  known, stops long before or starts long after the watch history, or (videos from friends) when chats should have
+  videos but none are found. It shares nothing when the watch history is unusual. `tests/habit_counts/drift.test.ts`
+  changes the demo's file in these ways; add what TikTok does next
+- **Client**: `get_habit_steps` needs a watch history of four weeks. `Share_Habits.tsx` shows every line and the exact
+  JSON before "Share". Once per file, never in the demo
+- **Server** (`src/lib/habit_counts/server/`): `add_to_counts` adds one to each step in a single JSON file in Vercel
+  Blob, which is only overwritten if nobody else did since it was read. The counts are in batches of about a month, so
+  that one can be left out, and a batch only ends with `MIN_BATCH` people: one with a single person would be that
+  person's steps. At most `MAX_PEOPLE_PER_DAY`, which keeps within Vercel's free plan. Logs have fixed codes only
+- **Totals**: `pnpm habits:update` copies production's counts into `src/stores/story/habit_totals.json`, but only once
+  every scale has `MIN_PEOPLE`: the repository is public. Never write that file by hand. The command compares every
+  batch with the ones before (`check_batches.ts`). That finds what a single file can't show, such as a list TikTok
+  leaves empty. It then writes nothing until you use `--without=<month>` (needed every time from then on) or `--anyway`.
+  It needs `BLOB_STORE_ID` in `.env.local`, `vercel login` and `vercel link`, and the store connected to the Development
+  environment. Don't pull production's variables for it: they include the GitHub App's key
+- **Comparison** (`compare_habits.ts`): with totals, three bars mean that at most a quarter of the people go further,
+  five at most 5%, for titles and animals alike. Without totals, the limits in `characters.ts` count. It all happens in
+  the browser. Texts must say that these are people who use TTWrapped and chose to share
+- **Modes** (`counts_config.ts`): `live` on Vercel with a store and the switch on (previews count in a file of their
+  own), `dry_run` anywhere else outside production (checks, saves nothing), `off` (503) in production without them
 
 Environment variables:
 
