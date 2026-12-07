@@ -25,10 +25,9 @@ import Schema_Drift_Notice from "@/components/custom/Schema_Drift_Notice";
 import { Accordion } from "@/components/ui/accordion";
 import type { Text_Key } from "@/i18n/messages";
 import { t } from "@/i18n/texts";
+import { is_absent } from "@/lib/dashboard/is_absent";
 import { format_list } from "@/lib/format";
-import { section_configs } from "@/stores/constants";
-import { Subsection_Ref, is_not_exported } from "@/stores/schema_drift";
-import type { App_State } from "@/stores/types";
+import { Subsection_Ref } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
 
 export default function Analytics_Dashboard() {
@@ -130,7 +129,7 @@ const SECTIONS: Section[] = [
 
 function Sections() {
   const { open_sections, set_open_sections } = useDashboard_View();
-  const absent = useData_store(useShallow((state) => SECTIONS.filter((section) => is_absent(section, state))));
+  const absent = useData_store(useShallow((state) => SECTIONS.filter(({ reads }) => is_absent(reads, state))));
 
   return (
     <>
@@ -149,14 +148,4 @@ function Sections() {
       )}
     </>
   );
-}
-
-/** A section that couldn't be read is null, and is shown with the reason. */
-function is_absent({ reads }: Section, state: App_State) {
-  return reads.every((ref) => {
-    if (is_not_exported(state.schema_issues, ref)) return true;
-    const key = section_configs.find(({ data_key }) => data_key === ref.section)?.key;
-    const data: Record<string, unknown> | null = key ? state[key] : null;
-    return data !== null && data[ref.subsection] === undefined;
-  });
 }
