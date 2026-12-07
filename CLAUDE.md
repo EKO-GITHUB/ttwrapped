@@ -114,66 +114,6 @@ pnpm test
 - **Carousel**: Embla Carousel 8.6
 - **Slide export**: html2canvas-pro 2 (loaded on demand)
 
-## Project Structure
-
-```
-src/
-├── app/                              # Next.js App Router
-│   ├── layout.tsx                   # Root layout (TikTok Sans via next/font, site-wide metadata)
-│   ├── page.tsx                     # Home page
-│   ├── error.tsx                    # Error boundary for a page ("Try again" / "Start over")
-│   ├── global-error.tsx             # Error boundary for the root layout (renders its own <html>)
-│   ├── not-found.tsx                # 404 page
-│   ├── robots.ts / sitemap.ts       # robots.txt and sitemap.xml
-│   ├── globals.css                  # Global styles and Tailwind imports
-│   ├── api/schema-report/route.ts   # Opt-in format report endpoint
-│   ├── home/
-│   │   ├── TTWrapped.tsx            # Upload / slideshow / dashboard switch
-│   │   ├── Header.tsx
-│   │   ├── error/Error_Display.tsx  # Upload error display
-│   │   └── sections/                # Home page info sections (privacy, instructions, open source, ...)
-│   ├── terms/page.tsx               # Terms of service
-│   └── usage/page.tsx               # Usage guide
-├── components/
-│   ├── analytics/                   # Dashboard
-│   │   ├── Analytics_Dashboard.tsx  # Dashboard container
-│   │   ├── shared/                  # Data_Table, Activity_Table (search), Date_Cell
-│   │   └── <section>/               # One folder per data section, each with components/
-│   ├── custom/                      # Reusable components (File_Upload, Activity_Map, Schema_Report_*, ...)
-│   ├── layout/                      # Data_Section_Card, Footer, Site_Nav
-│   ├── slideshow/                   # "Wrapped" slideshow
-│   │   ├── Story_Slideshow.tsx      # Slideshow controller
-│   │   ├── Slideshow_Complete.tsx   # Post-slideshow options (rewatch, download images, dashboard)
-│   │   ├── export_slide_as_image.tsx
-│   │   ├── backgrounds/             # Canvas-animated slide backgrounds (useCanvasAnimation)
-│   │   └── slides/                  # Slide components
-│   └── ui/                          # shadcn/ui components
-├── demo_data_generator/             # Fake export for demo mode
-├── hooks/
-│   └── useReduced_Motion.ts         # prefers-reduced-motion
-├── lib/
-│   ├── page_metadata.ts             # Per-page metadata (canonical, Open Graph, Twitter)
-│   ├── schema_report/               # Format report client + server/ (GitHub)
-│   └── utils.ts                     # cn() utility (clsx + twMerge)
-├── stores/
-│   ├── useData_store.ts             # Zustand store
-│   ├── types.ts                     # Store state and action types
-│   ├── parse_file.ts / validate_sections.ts / build_state.ts
-│   ├── constants.ts                 # Names and places TikTok has used (other_names, newer_layout_locations)
-│   ├── read_value.ts                # Reads what the app shows, skipping only what can't be read
-│   ├── schema_drift.ts              # Schema issues (mismatches, unknown keys) and what the app lost by them
-│   ├── field_names.ts               # Words a report may name new fields with (mask_field_name)
-│   ├── field_shape.ts               # Field names and types inside content the schema doesn't describe
-│   ├── json_types.ts                # JSON type names and checks
-│   ├── generate_slides.ts           # Which slides to show
-│   ├── slide_sources.ts             # Subsections each stat slide reads (no components; the report server uses it)
-│   ├── calculate_stats.ts / calculate_watch_stats.ts
-│   └── calculate_user_profile.ts / profiles.ts  # Personality profiles
-└── types/
-    ├── App_Data_Schema.ts           # The fields the app shows; decides what loads
-    └── TikTok_Data_Schema.ts        # Whole exports; only used to notice format changes
-```
-
 ## Architecture
 
 ### Application Flow
@@ -251,8 +191,8 @@ under a top-level key only the newer layout has are reported under the section i
 
 ### Slideshow System
 
-**Location**: `src/components/slideshow/`, slide list in `src/stores/generate_slides.ts` (the subsections each stat
-slide reads are in `src/stores/slide_sources.ts`)
+**Location**: `src/components/slideshow/`, slide list in `src/stores/generate_slides.ts`. The subsections each stat
+slide reads are in `src/stores/slide_sources.ts`, which must not import components because the report server uses it too
 
 **Controller** (`Story_Slideshow.tsx`):
 
@@ -502,5 +442,5 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 
 - Do what has been asked; nothing more, nothing less
 - Prefer editing an existing file to creating a new one; add a file when the change needs one (a component, route or
-  test), placed as Project Structure shows
+  test), next to similar files (see Component Organization)
 - Don't create documentation or README files unless asked
