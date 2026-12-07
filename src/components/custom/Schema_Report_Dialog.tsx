@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { render_row, render_shape_lines } from "@/lib/schema_report/render_rows";
+import { render_loss, render_row, render_shape_lines } from "@/lib/schema_report/render_rows";
 import { section_from_slug } from "@/lib/schema_report/report_constants";
 import { type Report_Issue_Link, type Report_Request, get_envelope_key } from "@/lib/schema_report/report_wire_schema";
 import { type Report_Outcome, can_retry_report, get_outcome_message } from "@/lib/schema_report/send_report";
@@ -76,18 +76,19 @@ export default function Schema_Report_Dialog({
           <DialogTitle>Send a format report?</DialogTitle>
           <DialogDescription className="text-base/7">
             Part of your export didn&apos;t match what TTWrapped expects, probably because TikTok changed its export
-            format. You can send the report below to the developer so it can be fixed.
+            format. You can send the report below to the developer, so TTWrapped can be updated.
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-3 text-base/7 text-muted-foreground">
           <p>
             <strong className="text-foreground">What&apos;s sent:</strong> the lines below: TikTok&apos;s section and
-            field names, data types such as text or number, and technical details such as TTWrapped&apos;s schema
-            version. For fields or sections that are new to TTWrapped, we send their names, how many there are and the
-            names and data types of the fields inside them. New names use only words from a fixed list of general terms;
-            any other word is sent as &quot;?&quot;. If a part TTWrapped knows turns up somewhere else, we send where
-            (naming only places TTWrapped knows) and whether it still has the expected format.
+            field names, data types such as text or number, whether TTWrapped could still show the part, and technical
+            details such as TTWrapped&apos;s schema version. For fields or sections that are new to TTWrapped, we send
+            their names, how many there are and the names and data types of the fields inside them. New names use only
+            words from a fixed list of general terms; any other word is sent as &quot;?&quot;. If a part TTWrapped knows
+            turns up somewhere else, we send where (naming only places TTWrapped knows) and whether it still has the
+            expected format.
           </p>
           <p>
             <strong className="text-foreground">Never sent:</strong> your messages, usernames, comments, dates, links,
@@ -111,7 +112,9 @@ export default function Schema_Report_Dialog({
             className="grid gap-1 rounded-md bg-muted p-3 font-mono text-xs break-words whitespace-pre-wrap"
           >
             {report.items.map((item) => (
-              <li key={get_envelope_key(item)}>{[render_row(item), ...render_shape_lines(item)].join("\n")}</li>
+              <li key={get_envelope_key(item)}>
+                {[render_row(item) + render_loss(item), ...render_shape_lines(item)].join("\n")}
+              </li>
             ))}
           </ul>
           {omitted_count > 0 && <p className="text-sm text-muted-foreground">+{omitted_count} more not included</p>}

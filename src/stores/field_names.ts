@@ -13,63 +13,64 @@ export const MASKED_WORD = "?";
  * nothing that reads as a message when combined. Adding a word lets reports name more fields.
  */
 export const EXPORT_TERMS: readonly string[] = `
-  about access account action active activity ad added address ads advertiser advertising after age agreement ai
-  album alert algorithm all allow amount analytics and android anonymous answer api app appeal applied archive
-  archived article as asset attachment attribute audience audio auth author auto avatar average
-  background backup badge balance ban banned banner based batch before begin benefit billing bio birthday block
-  blocked body bookmark boost bot bought brand break broadcast browser browsing budget bulletin bundle business
-  button buyer by
-  calendar call camera campaign cancelled caption capture card cart catalog category challenge change changed
-  channel charge chat check checkout city clear click clicked client clip close closed cloud co code coin
-  collaboration collaborator collection color comment commerce commission community company completed config
-  connected connection consent contact content contest conversation conversion cookie copy copyright cost count
-  country coupon cover created creation creator credit currency current custom customer
-  daily dark dash data date day deactivated default delete deleted delivery description detail detected device
-  diamond digital direct disabled discount discover discovery dislike disliked display dm document donation download
-  downloaded draft drama duet duration
+  about access account accuracy action active activity ad added address ads advertiser advertising affiliate after age
+  agent agreement ai album alert algorithm all allow altitude amount analytics and android anonymous answer api app
+  appeal applied archive archived article artist as asset at attachment attribute audience audio auth author auto avatar
+  average
+  back background backup badge balance ban bank banned banner based batch battle before begin benefit billing bio
+  biometric birthday block blocked board body booking bookmark boost bot bought brand break broadcast browser browsing
+  budget bulletin bundle business button buyer by
+  calendar call camera campaign cancelled caption capture card cart catalog category challenge change changed channel
+  charge chat check checkout city clear click clicked client clip clipboard close closed cloud club co code coin
+  collaboration collaborator collection color comment commerce commission community company completed config connected
+  connection consent contact content contest conversation conversion cookie coordinate copy copyright cost count country
+  coupon cover created creation creativity creator credential credit currency current custom customer cvv
+  daily dark dash data date day deactivated default delete deleted delivery description detail detected device diamond
+  digital direct disabled discount discover discovery dislike disliked display district dm document donation download
+  downloaded draft drama dubbed dubbing duet duration
   earning earnings edit edited editor education effect email embed emoji enabled end ended engagement enter entry
-  episode error estimated event exchange expired expiry explore export extension external
-  family fan favorite favorited feature featured fee feed feedback field file filter first flag folder follow
-  followed follower following for form format forum forward frame frequency friend from full fund
-  gallery game gender general generated gif gift global goal group guardian guest guide
-  hashtag header health height help hidden hide highlight history home host hour
-  icon id identifier identity image impression in inbox income index inferred info information input insight
-  installed interaction interest interested interval invitation invite invited invoice ip is issue item
+  episode error estimated event exchange expiration expire expired expiry explore export extension external
+  face factor family fan favorite favorited feature featured fee feed feedback field file filter first flag flash flight
+  folder follow followed follower following footnote for form format forum forward frame frequency friend from full fund
+  gallery game gender general generated genre gif gift gifter global goal group guardian guest guide
+  hashtag header health height help hidden hide highlight history home host hotel hour
+  icon id identifier identity image impression in inbox income index inferred info information input insight installed
+  interaction interest interested interval invitation invite invited invoice ip is issue item
   join joined journal
   key keyboard keyword kind
-  label language last latest layout lead league learning left length lesson level library like liked limit limited
-  line link linked list live local location lock log login logistics logo logout long
-  mail main managed manager map market marketing marketplace masked max media medium member membership memo memory
-  mention menu merchant message messages meta method metric mini minute mobile mode model moderation moderator
-  modified moment monetization month monthly most movie music mute muted my
+  label language last latest latitude layout lead league learning left length lesson level library like liked limit
+  limited line link linked list live local location lock log login logistics logo logout long longitude lyric
+  mail main manage managed manager manufacturer map market marketing marketplace masked match max media meditation
+  medium member membership memo memory mention menu merchant message messages meta method metric mini minute mission
+  mobile mode model moderation moderator modified moment monetization month monthly most movie multi music mute muted my
   name native nearby network new news newsletter nickname not note notes notification number
-  object of off offer offline on online open opened operation operator option or order origin original other output
-  own owner
-  package page paid pairing parent parental participant partner passkey password pause payment payout pending people
-  percent performance period permission personal personalization personalized phone photo pin pinned place plan
-  platform play playback played player playlist podcast point policy poll portfolio post posted preference premium
-  preview price primary privacy private product profile program progress project promote promoted promotion prompt
-  provider public publish published purchase purchased push
-  quality quantity query question queue quick quiz quota
-  rank ranking rate rating raw reaction read reason received receiver recent recently recipient recommendation
-  recommended record recorded recovery redeem redeemed reference referral refund region registered registration
-  related release remind reminder removed rental replay reply report reported repository repost reposted request
-  requested required reset resolution response restricted restriction result resume return revenue review reward
-  role room rule
-  safety sale sample saved schedule scheduled school score screen script search searched season second section
-  security seen segment selected seller send sender sent series service session set setting share shared shipping
-  shop shopping short show sign signal since size sku sleep slide slideshow snapshot social song sort sound source
-  speed spent sponsored star start started state statement statistics stats status step sticker stitch storage store
-  story streak stream strike studio style submission submitted subscribed subscriber subscription subtitle suggested
-  suggestion summary support survey suspended swipe switch sync system
-  tab tag target task tax team template term test text theme third thread thumbnail ticket tier time timer timestamp
-  timezone tip title to toggle token tool top topic total track tracking trade transaction transcript transfer
-  translation trend trending trigger trusted tv type
-  unfollowed unique unit unread unsubscribed unused update updated upload uploaded url usage used user username
-  valid value variant variation vendor verification verified version video view viewed viewer views violation
-  visibility visible visit visited visitor voice volume vote voted voucher
-  wallet warning watch watched watching web website week weekly weight wheel who widget width window wishlist with
-  withdrawal word work world write
+  object of off offer offline on online open opened operation operator option or order origin original other output own
+  owner
+  package page paid pairing parent parental participant partner party passkey password pause payment payout pending
+  people percent percentage performance period permission personal personalization personalized pet phone photo pin
+  pinned pixel place plan platform play playback played player playlist podcast point policy poll portfolio post postal
+  posted preference premium preview price primary privacy private product profile program progress project promote
+  promoted promotion prompt pronoun provider province public publish published purchase purchased push
+  qr quality quantity query question queue quick quiz quota
+  rank ranking rate rating raw reaction read reason receipt received receiver recent recently recipient recommendation
+  recommended record recorded recovery redeem redeemed reference referral refund region registered registration related
+  release remind reminder removed rental replay reply report reported repository repost reposted request requested
+  required reservation reset resolution response restaurant restricted restriction result resume return revenue review
+  reward role room rule
+  safety sale sample saved scan schedule scheduled school score screen script scroll search searched season second
+  section security seen segment selected seller send sender sent series service session set setting share shared
+  shipping shop shopping short show sign signal since size sku sleep slide slideshow snapshot social song sort sound
+  source speed spent sponsored spotify star start started state statement statistics stats status step sticker stitch
+  storage store story streak stream street strike studio style submission submitted subscribed subscriber subscription
+  subtitle suggested suggestion summary super support survey suspended swipe switch sync synced system
+  tab tag target task tax team teen teenager template term test text theme third thread thumbnail ticket tier time timer
+  timestamp timezone tip title to toggle token tool top topic total track tracking trade transaction transcript transfer
+  translation travel trend trending trigger trusted tv two type
+  udid unfollowed unique unit unread unsubscribed unused update updated upload uploaded url usage used user username
+  valid value variant variation vendor verification verified version video view viewed viewer views violation visibility
+  visible visit visited visitor voice volume vote voted voucher
+  wallet warning watch watched watching web website week weekly weight wellbeing wheel who widget width wifi window
+  wishlist with withdrawal word work world write
   year yearly you your
   zip zone
 `

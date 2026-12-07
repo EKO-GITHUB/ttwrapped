@@ -124,9 +124,9 @@ const SECTIONS: Prose_Section[] = [
             <strong>Error messages?</strong> Try refreshing the page and uploading again
           </li>
           <li>
-            <strong>Some sections couldn&apos;t be read?</strong> Use the &quot;Report to developer&quot; button in the
-            notice. You&apos;ll see exactly what is sent first, and it contains only field names, data types and counts,
-            never values from your export
+            <strong>Some parts couldn&apos;t be read, or TikTok changed something?</strong> Use the &quot;Report to
+            developer&quot; button in the notice. You&apos;ll see exactly what is sent first, and it contains only field
+            names, data types and counts, never values from your export
           </li>
           <li>
             <strong>Other issues?</strong> Report them on our{" "}

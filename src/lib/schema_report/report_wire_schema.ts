@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MAX_FIELD_NAME_LENGTH } from "@/stores/field_names";
 import type { Field_Shape } from "@/stores/field_shape";
+import type { Loss } from "@/stores/schema_drift";
 import {
   FOUND_IN_VALUES,
   JSON_TYPES,
@@ -22,6 +23,7 @@ export const Unknown_Count_Schema = z.union([z.literal(1), z.literal(2), z.liter
 export const Sections_Found_Schema = z.enum(["0", "1-5"]);
 export const Found_In_Schema = z.enum(FOUND_IN_VALUES);
 export const Item_Share_Schema = z.enum(["every", "some"]);
+export const Loss_Schema = z.enum(["all", "some", "none"]);
 export const New_Field_Name_Schema = z.string().min(1).max(MAX_FIELD_NAME_LENGTH).regex(NEW_FIELD_NAME_PATTERN);
 
 /** Checks only the form; `check_report_item` checks size and that names are made of known export terms. */
@@ -44,18 +46,22 @@ export const New_Field_Fields = { name: New_Field_Name_Schema.optional(), shape:
  * object go by that name (4 means 4 or more) and the field names and types inside. `undescribed` is content of a known
  * field the schema accepts without describing it. `found_elsewhere` says a subsection missing from its place was found
  * under another top-level key (named only when the app knows it) and whether it still matches its schema.
+ * `loss` is how much of the section or subsection the app couldn't show because of it. Reports from before the app could
+ * read a subsection in part don't have it: there it was always all.
  */
 export const Report_Item_Schema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("missing_section"),
     section: Section_Name_Schema,
     received: Missing_Section_Received_Schema,
+    loss: Loss_Schema.optional(),
   }),
   z.strictObject({
     kind: z.literal("invalid_subsection"),
     section: Section_Name_Schema,
     path: z.array(Segment_Schema).min(1).max(MAX_PATH_SEGMENTS),
     received: Json_Type_Schema,
+    loss: Loss_Schema.optional(),
     share: Item_Share_Schema.optional(),
     shape: Field_Shape_Schema.optional(),
   }),
@@ -65,6 +71,7 @@ export const Report_Item_Schema = z.discriminatedUnion("kind", [
     path: z.tuple([Segment_Schema]),
     found_in: Found_In_Schema,
     fits: z.boolean(),
+    loss: Loss_Schema.optional(),
     shape: Field_Shape_Schema.optional(),
   }),
   z.strictObject({
@@ -128,7 +135,13 @@ export type Report_Response =
   | { result: "dry_run"; would: Report_Would_Create[] }
   | { error: Report_Error_Code; retry_after?: number };
 
-/** New content the app ignores, as opposed to a part of the export it could not read. */
+/** How much of a section or subsection the app couldn't show because of an item or issue row. */
+export function get_item_loss(item: { kind: Report_Item_Kind; loss?: Loss }): Loss {
+  if (item.kind === "unrecognised_export") return "all";
+  return is_new_content(item) ? "none" : (item.loss ?? "all");
+}
+
+/** New content the app ignores, as opposed to a part of the export that differs from the schema. */
 export function is_new_content(item: { kind: Report_Item_Kind }): boolean {
   return item.kind === "unknown_key" || item.kind === "undescribed" || item.kind === "unknown_section";
 }

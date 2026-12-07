@@ -63,7 +63,10 @@ export default function Slideshow_Complete() {
 
   return (
     <>
-      <Schema_Drift_Notice className="mx-auto w-full max-w-lg" />
+      <Schema_Drift_Notice
+        asks_about_new_content
+        className="mx-auto w-full max-w-lg"
+      />
       <div className="mx-auto grid w-full max-w-lg gap-6 rounded-xl border border-border bg-card p-6 shadow-sm">
         <Button
           type="button"

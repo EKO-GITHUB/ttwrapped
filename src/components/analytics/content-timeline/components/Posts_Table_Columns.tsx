@@ -10,7 +10,7 @@ import Text_Cell from "@/components/analytics/shared/Text_Cell";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
 import { format_count } from "@/lib/format";
-import { Post_Item } from "@/types/TikTok_Data_Schema";
+import { Post_Item } from "@/types/App_Data_Schema";
 
 export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
   {

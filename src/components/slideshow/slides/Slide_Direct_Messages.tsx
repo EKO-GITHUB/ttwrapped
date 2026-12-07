@@ -5,7 +5,7 @@ import { Slide_Context, Slide_Entrance, Slide_Label, slide_type } from "@/compon
 import { pluralize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useData_store } from "@/stores/useData_store";
-import { Direct_Message_Item } from "@/types/TikTok_Data_Schema";
+import { Direct_Message_Item } from "@/types/App_Data_Schema";
 
 const MEDALS = ["🥇", "🥈", "🥉"] as const;
 

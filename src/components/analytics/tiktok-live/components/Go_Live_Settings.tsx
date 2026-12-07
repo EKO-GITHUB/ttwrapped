@@ -5,31 +5,11 @@ import Setting_List, { Setting_Row } from "@/components/analytics/shared/Setting
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { Badge } from "@/components/ui/badge";
 import { format_count } from "@/lib/format";
+import type { Tiktok_Live } from "@/types/App_Data_Schema";
 
 type Live_Settings_Props = {
-  go_live_settings: {
-    SettingsMap: {
-      "Allow agencies to find and invite you": string;
-      "Allow others to invite you to co-host in LIVE": string;
-      "Allow people to send and receive comments during your LIVE": string;
-      "Allow suggested LIVE hosts to invite you to co-host in LIVE": string;
-      "Allow viewers to request to go LIVE with you": string;
-      "Allow viewers to see and send questions and answers in your LIVE": string;
-      "Allow viewers to send you gifts during your LIVE": string;
-      "Hide comments that contain the following keywords from your LIVE": string[];
-      "Hide potential spam or offensive comments from your LIVE": string;
-      "People you assigned to moderate your LIVE": unknown;
-      "Show your username and gift information in features with ranking lists": string;
-    };
-  };
-  watch_live_settings: {
-    WatchLiveSettingsMap: {
-      app: string;
-      web: string;
-    };
-    MostRecentModificationTimeInApp: string;
-    MostRecentModificationTimeInWeb: string;
-  };
+  go_live_settings: Tiktok_Live["Go Live Settings"];
+  watch_live_settings: Tiktok_Live["Watch Live Settings"];
 };
 
 export default function Go_Live_Settings({ go_live_settings, watch_live_settings }: Live_Settings_Props) {

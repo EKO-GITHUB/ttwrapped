@@ -1,5 +1,5 @@
 import { format_shape_lines } from "@/lib/schema_report/render_rows";
-import { MAX_SCHEMA_ISSUES, Schema_Issue } from "@/stores/schema_drift";
+import { Loss, MAX_SCHEMA_ISSUES, Schema_Issue } from "@/stores/schema_drift";
 import { validate_sections } from "@/stores/validate_sections";
 import {
   SCHEMA_SAMPLES_DIR,
@@ -16,7 +16,7 @@ type File_Report = {
   status: File_Status;
   error: string | null;
   missing_sections: Schema_Issue[];
-  fallbacks: Schema_Issue[];
+  mismatches: Mismatch_Issue[];
   found_elsewhere: Found_Elsewhere_Issue[];
   empty_subsections: Schema_Issue[];
   unknown_keys: Unknown_Key_Issue[];
@@ -28,6 +28,8 @@ type Found_Elsewhere_Issue = Extract<Schema_Issue, { kind: "found_elsewhere" }>;
 
 type Unknown_Key_Issue = Extract<Schema_Issue, { kind: "unknown_key" }>;
 
+type Mismatch_Issue = Extract<Schema_Issue, { kind: "invalid_subsection" }>;
+
 type Undescribed_Issue = Extract<Schema_Issue, { kind: "undescribed" }>;
 
 type Check_Summary = { files: number } & Record<File_Status, number>;
@@ -37,6 +39,12 @@ const STATUS_LABELS: Record<File_Status, string> = {
   new_content_only: "NEW CONTENT",
   drift: "SCHEMA DRIFT",
   unreadable: "UNREADABLE",
+};
+
+const LOSS_LABELS: Record<Loss, string> = {
+  all: "the app shows nothing of this subsection",
+  some: "the app shows this subsection in part",
+  none: "the app isn't affected",
 };
 
 const is_json_output = process.argv.slice(2).includes("--json");
@@ -53,8 +61,8 @@ check_schema()
 /**
  * Checks every export in schema_samples/ against the app's schema with the same validation the app runs.
  * Prints only normalized paths and type names, never values. Exit code 1 when any export has missing sections,
- * fallen-back subsections or cannot be read; empty subsections, unknown keys and contents the schema doesn't describe
- * are listed but do not fail the check.
+ * subsections that don't match the schema or cannot be read; empty subsections, unknown keys and contents the schema
+ * doesn't describe are listed but do not fail the check.
  */
 async function check_schema(): Promise<number> {
   const files = await list_schema_samples();
@@ -95,7 +103,7 @@ async function check_file(file: string): Promise<File_Report> {
       status: "unreadable",
       error: get_error_message(error),
       missing_sections: [],
-      fallbacks: [],
+      mismatches: [],
       found_elsewhere: [],
       empty_subsections: [],
       unknown_keys: [],
@@ -106,7 +114,7 @@ async function check_file(file: string): Promise<File_Report> {
 
   const issues = validate_sections(data).schema_issues;
   const missing_sections = issues.filter((issue) => issue.kind === "missing_section");
-  const fallbacks = issues.filter((issue) => issue.kind === "invalid_subsection");
+  const mismatches = issues.flatMap((issue) => (issue.kind === "invalid_subsection" ? [issue] : []));
   const found_elsewhere = issues.flatMap((issue) => (issue.kind === "found_elsewhere" ? [issue] : []));
   const empty_subsections = issues.filter((issue) => issue.kind === "empty_subsection");
   const unknown_keys = issues.flatMap((issue) => (issue.kind === "unknown_key" ? [issue] : []));
@@ -114,10 +122,10 @@ async function check_file(file: string): Promise<File_Report> {
 
   return {
     file,
-    status: get_status(missing_sections.length + fallbacks.length, unknown_keys.length + undescribed.length),
+    status: get_status(missing_sections.length + mismatches.length, unknown_keys.length + undescribed.length),
     error: null,
     missing_sections,
-    fallbacks,
+    mismatches,
     found_elsewhere,
     empty_subsections,
     unknown_keys,
@@ -160,20 +168,19 @@ function print_file_report(report: File_Report) {
   if (report.status === "ok") console.log("  Matches the schema.");
 
   if (report.missing_sections.length > 0) {
-    console.log(`  Missing sections (${report.missing_sections.length}), shown as empty in the app:`);
+    console.log(`  Missing sections (${report.missing_sections.length}):`);
     report.missing_sections.forEach((issue) => console.log(`    ${issue.section}: ${format_types(issue)}`));
   }
 
-  if (report.fallbacks.length > 0) {
-    const areas = group_by_subsection(report.fallbacks);
-    console.log(`  Fallen-back subsections (${areas.size}), replaced by empty data in the app:`);
+  if (report.mismatches.length > 0) {
+    const areas = group_by_subsection(report.mismatches);
+    console.log(`  Subsections that don't match the schema (${areas.size}):`);
     areas.forEach((issues, area) => {
       console.log(`    ${area}`);
       issues.forEach((issue) => {
-        const share =
-          "share" in issue && issue.share ? ` in ${issue.share} item${issue.share === "some" ? "s" : ""}` : "";
+        const share = issue.share ? ` in ${issue.share} item${issue.share === "some" ? "s" : ""}` : "";
         console.log(
-          `      ${format_path(issue.path.slice(1)) || "(whole subsection)"}: ${format_types(issue)}${share}`,
+          `      ${format_path(issue.path.slice(1)) || "(whole subsection)"}: ${format_types(issue)}${share} (${LOSS_LABELS[issue.loss]})`,
         );
         print_shape(issue, "        ");
       });
@@ -182,13 +189,13 @@ function print_file_report(report: File_Report) {
 
   if (report.found_elsewhere.length > 0) {
     console.log(
-      `  Found elsewhere (${report.found_elsewhere.length}), not read there by the app; if TikTok moved them, add the ` +
-        "place to newer_layout_locations in src/stores/constants.ts:",
+      `  Found elsewhere (${report.found_elsewhere.length}); if TikTok moved them, add the place to ` +
+        "newer_layout_locations in src/stores/constants.ts:",
     );
     report.found_elsewhere.forEach((issue) => {
       const place = issue.found_in === null ? "at the top level" : `under ${issue.found_in}`;
       const fit = issue.fits ? "matches the schema" : `doesn't match the schema (${format_types(issue)})`;
-      console.log(`    ${format_path([issue.section, ...issue.path])}: ${place}, ${fit}`);
+      console.log(`    ${format_path([issue.section, ...issue.path])}: ${place}, ${fit} (${LOSS_LABELS[issue.loss]})`);
       print_shape(issue, "      ");
     });
   }
@@ -233,7 +240,7 @@ function print_summary(reports: File_Report[]) {
   );
 
   if (has_failed(reports)) {
-    console.log("FAILED: missing sections, fallen-back subsections or unreadable files (see above).");
+    console.log("FAILED: missing sections, subsections that don't match or unreadable files (see above).");
   } else if (summary.new_content_only > 0) {
     console.log("PASSED: new content only. The app ignores it; add it to the schema with the contents listed.");
   } else {
@@ -246,8 +253,8 @@ function print_shape(issue: Schema_Issue, indent: string) {
   format_shape_lines(issue.shape).forEach((line) => console.log(`${indent}${line}`));
 }
 
-function group_by_subsection(issues: Schema_Issue[]): Map<string, Schema_Issue[]> {
-  const groups = new Map<string, Schema_Issue[]>();
+function group_by_subsection(issues: Mismatch_Issue[]): Map<string, Mismatch_Issue[]> {
+  const groups = new Map<string, Mismatch_Issue[]>();
   issues.forEach((issue) => {
     const area = format_path([issue.section, ...issue.path.slice(0, 1)]);
     groups.set(area, [...(groups.get(area) ?? []), issue]);

@@ -6,7 +6,7 @@ import Data_Table from "@/components/analytics/shared/Data_Table";
 import Filter_Bar, { Filter_Select } from "@/components/analytics/shared/Filter_Bar";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { format_count } from "@/lib/format";
-import { Product_Browsing_History_Item } from "@/types/TikTok_Data_Schema";
+import { Product_Browsing_History_Item } from "@/types/App_Data_Schema";
 import { browsing_history_columns } from "./browsing-columns";
 
 export default function Browsing_Table({ browsing_history }: { browsing_history: Product_Browsing_History_Item[] }) {

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { format_period_of } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
-import type { Comment, Post, Your_Activity } from "@/types/TikTok_Data_Schema";
+import type { Comment, Post, Your_Activity } from "@/types/App_Data_Schema";
 
 type Export_Period_Sections = {
   your_activity: Your_Activity | null;

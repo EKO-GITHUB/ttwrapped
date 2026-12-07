@@ -4,7 +4,7 @@ import { ExternalLink, Hash } from "lucide-react";
 import { useId } from "react";
 import Subsection_Heading from "@/components/analytics/shared/Subsection_Heading";
 import { useData_store } from "@/stores/useData_store";
-import type { Your_Activity } from "@/types/TikTok_Data_Schema";
+import type { Your_Activity } from "@/types/App_Data_Schema";
 
 export default function Regular_Hashtags_Section() {
   const heading_id = useId();

@@ -2,7 +2,7 @@ import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
 import Text_Cell from "@/components/analytics/shared/Text_Cell";
-import { Comment_Item } from "@/types/TikTok_Data_Schema";
+import { Comment_Item } from "@/types/App_Data_Schema";
 
 export const comments_table_columns: Data_Table_Column<Comment_Item>[] = [
   {

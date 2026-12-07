@@ -3,8 +3,10 @@
 import { useRef, useState } from "react";
 import Schema_Report_Dialog, { Report_Issue_Links } from "@/components/custom/Schema_Report_Dialog";
 import { Button } from "@/components/ui/button";
-import { build_report_details } from "@/lib/schema_report/build_report";
+import { type Built_Report, build_report_details } from "@/lib/schema_report/build_report";
 import { can_retry_report, get_outcome_message } from "@/lib/schema_report/send_report";
+import { cn } from "@/lib/utils";
+import type { Schema_Issue } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
 
 /**
@@ -12,7 +14,7 @@ import { useData_store } from "@/stores/useData_store";
  * in demo mode and when the report has at least one line. The status lives in the store, so both placements of the
  * notice share it and only one report can be sent per upload. Nothing opens or sends without a click.
  */
-export default function Schema_Report_Button() {
+export default function Schema_Report_Button({ className }: { className?: string }) {
   const schema_issues = useData_store((state) => state.schema_issues);
   const is_demo_mode = useData_store((state) => state.is_demo_mode);
   const status = useData_store((state) => state.schema_report_status);
@@ -21,8 +23,8 @@ export default function Schema_Report_Button() {
   const status_ref = useRef<HTMLParagraphElement>(null);
   const open_button_ref = useRef<HTMLButtonElement>(null);
 
-  const built = is_schema_report_enabled() && !is_demo_mode ? build_report_details(schema_issues) : null;
-  if (!built || built.report.items.length === 0) return null;
+  const offered = get_offered_report(schema_issues, is_demo_mode);
+  if (!offered) return null;
 
   const can_open = status === "idle" || (status === "failed" && can_retry_report(result));
   const status_message = status === "sending" ? "Sending your report…" : result ? get_outcome_message(result) : "";
@@ -36,7 +38,7 @@ export default function Schema_Report_Button() {
   };
 
   return (
-    <div className="grid gap-2 border-t border-warning/40 pt-3 text-warning-subtle-foreground">
+    <div className={cn("grid gap-2 border-t pt-3", className)}>
       {status_message && (
         <p
           ref={status_ref}
@@ -64,14 +66,21 @@ export default function Schema_Report_Button() {
       )}
 
       <Schema_Report_Dialog
-        report={built.report}
-        omitted_count={built.omitted_count}
+        report={offered.report}
+        omitted_count={offered.omitted_count}
         open={is_dialog_open}
         on_open_change={set_is_dialog_open}
         on_close_auto_focus={handle_close_auto_focus}
       />
     </div>
   );
+}
+
+/** The report this build offers to send about an upload, or null when there is none. */
+export function get_offered_report(schema_issues: Schema_Issue[], is_demo_mode: boolean): Built_Report | null {
+  if (!is_schema_report_enabled() || is_demo_mode) return null;
+  const built = build_report_details(schema_issues);
+  return built.report.items.length ? built : null;
 }
 
 function is_schema_report_enabled(): boolean {

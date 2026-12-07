@@ -6,7 +6,7 @@ import Data_Table from "@/components/analytics/shared/Data_Table";
 import Filter_Bar, { Filter_Select } from "@/components/analytics/shared/Filter_Bar";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { format_count } from "@/lib/format";
-import { Shopping_Cart_Item } from "@/types/TikTok_Data_Schema";
+import { Shopping_Cart_Item } from "@/types/App_Data_Schema";
 import { shopping_cart_columns } from "./cart-columns";
 
 export default function Cart_Table({ cart_items }: { cart_items: Shopping_Cart_Item[] }) {

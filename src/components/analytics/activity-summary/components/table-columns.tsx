@@ -3,7 +3,7 @@
 import { ExternalLink, Heart, Star } from "lucide-react";
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
-import type { Your_Activity } from "@/types/TikTok_Data_Schema";
+import type { Your_Activity } from "@/types/App_Data_Schema";
 
 export type Watch_History_Row = Your_Activity["Watch History"]["VideoList"][number] & {
   is_liked: boolean;

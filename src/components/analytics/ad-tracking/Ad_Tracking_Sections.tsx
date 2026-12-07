@@ -8,7 +8,7 @@ import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { format_count, pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
-import { Off_TikTok_Activity_DataList } from "@/types/TikTok_Data_Schema";
+import { Off_TikTok_Activity_DataList } from "@/types/App_Data_Schema";
 import Activity_Table from "./components/Activity_Table";
 import Ad_Interests_Section from "./components/Ad_Interests_Section";
 import { format_event_name } from "./components/table-columns";

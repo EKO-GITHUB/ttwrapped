@@ -47,22 +47,22 @@ export default function Privacy_Section() {
 
         <p>
           <strong className="text-foreground">Optional format reports.</strong> TikTok sometimes changes the layout of
-          its export. If part of yours can&apos;t be read, you can choose to send us a format report so we can fix it.
-          Nothing is sent unless you click &quot;Report to developer&quot;, review the exact report and click &quot;Send
-          report&quot;. A report contains only TikTok section and field names, data types (such as text or number),
-          where a part TTWrapped knows turned up if TikTok moved it (naming only places TTWrapped knows) and whether it
-          still has the expected format, and technical details about the report and TTWrapped itself (such as its schema
-          version); our server adds the app version and the date. For fields or sections that are new to TTWrapped, it
-          also says how many there are and which fields and data types are inside them. New names use only words from a
-          fixed list of general terms that is part of our open source code; any other word is replaced with
-          &quot;?&quot; before the report is sent. So if TikTok used something personal, such as a username, as a field
-          name, only words on that list could appear. A report never contains your messages, usernames, comments, dates,
-          links, numbers, file name or any other content of your export, although it can show that your export contains
-          a kind of data (for example, direct messages). Reports are published as public issues on our GitHub
-          repository, where anyone can read them, and they stay there; public archives of GitHub activity may also copy
-          them. Sending a report, like loading any page, means our host Vercel receives your IP address and browser
-          type, which its request logs keep only briefly. Our code does not record them, and they are never sent to
-          GitHub.
+          its export. If part of yours can&apos;t be read or is new to TTWrapped, you can choose to send us a format
+          report so we can update it. Nothing is sent unless you click &quot;Report to developer&quot;, review the exact
+          report and click &quot;Send report&quot;. A report contains only TikTok section and field names, data types
+          (such as text or number), whether TTWrapped could still show a part that changed, where a part TTWrapped knows
+          turned up if TikTok moved it (naming only places TTWrapped knows) and whether it still has the expected
+          format, and technical details about the report and TTWrapped itself (such as its schema version); our server
+          adds the app version and the date. For fields or sections that are new to TTWrapped, it also says how many
+          there are and which fields and data types are inside them. New names use only words from a fixed list of
+          general terms that is part of our open source code; any other word is replaced with &quot;?&quot; before the
+          report is sent. So if TikTok used something personal, such as a username, as a field name, only words on that
+          list could appear. A report never contains your messages, usernames, comments, dates, links, numbers, file
+          name or any other content of your export, although it can show that your export contains a kind of data (for
+          example, direct messages). Reports are published as public issues on our GitHub repository, where anyone can
+          read them, and they stay there; public archives of GitHub activity may also copy them. Sending a report, like
+          loading any page, means our host Vercel receives your IP address and browser type, which its request logs keep
+          only briefly. Our code does not record them, and they are never sent to GitHub.
         </p>
 
         <p>

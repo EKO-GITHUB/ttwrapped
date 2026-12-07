@@ -16,6 +16,7 @@ import {
   type Report_Request,
   type Unknown_Count,
   get_envelope_key,
+  get_item_loss,
   is_new_content,
   is_valid_envelope,
 } from "./report_wire_schema";
@@ -73,8 +74,8 @@ function map_direct_issues(issues: Schema_Issue[]): Report_Item[] {
           ? issue.found_in
           : "unrecognised_section";
     const shape = issue.shape && { shape: issue.shape };
-    const { section, fits } = issue;
-    items.push({ kind: "found_elsewhere", section, path: [subsection], found_in, fits, ...shape });
+    const { section, fits, loss } = issue;
+    items.push({ kind: "found_elsewhere", section, path: [subsection], found_in, fits, loss, ...shape });
     moved.add(JSON.stringify([issue.section, subsection]));
   }
 
@@ -85,16 +86,16 @@ function map_direct_issues(issues: Schema_Issue[]): Report_Item[] {
 
     const is_missing = issue.kind === "missing_section" || (issue.kind === "invalid_subsection" && !issue.path.length);
     if (is_missing) {
-      if (issue.received !== "object") {
-        items.push({ kind: "missing_section", section: issue.section, received: issue.received });
-      }
+      const { section, received, loss } = issue;
+      if (received !== "object") items.push({ kind: "missing_section", section, received, loss });
     } else if (issue.kind === "invalid_subsection" && issue.path.length <= MAX_PATH_SEGMENTS) {
-      const { section, path, received, share, shape } = issue;
+      const { section, path, received, loss, share, shape } = issue;
       items.push({
         kind: "invalid_subsection",
         section,
         path,
         received,
+        loss,
         ...(share && { share }),
         ...(shape && { shape }),
       });
@@ -188,10 +189,12 @@ function cap_report(report: Report_Request): Report_Request {
   return { ...report, truncated: items.length < report.items.length, items };
 }
 
-/** New content goes before anything the app could not read. */
+/** New content goes first, then differences that cost the app nothing. */
 function drop_least_important(items: Report_Item[]): Report_Item[] {
   const last_new = items.findLastIndex(is_new_content);
-  return items.toSpliced(last_new === -1 ? items.length - 1 : last_new, 1);
+  const last_harmless = items.findLastIndex((item) => get_item_loss(item) === "none");
+  const index = [last_new, last_harmless, items.length - 1].find((candidate) => candidate !== -1) ?? 0;
+  return items.toSpliced(index, 1);
 }
 
 function is_section_name(value: string): value is Section_Name {

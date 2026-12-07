@@ -7,7 +7,7 @@ import { Edge_Scrim, TEXT_SCRIM } from "@/components/slideshow/Slide_Scrims";
 import { LIGHT_SLIDE_IDS } from "@/components/slideshow/export_slide_as_image";
 import { Slide_Motion_Paused_Context } from "@/components/slideshow/useSlide_Motion_Paused";
 import { cn } from "@/lib/utils";
-import { get_affected_areas, get_empty_areas } from "@/stores/schema_drift";
+import { get_areas_with_loss, get_empty_areas } from "@/stores/schema_drift";
 import { STAT_SLIDE_SUBSECTIONS } from "@/stores/slide_sources";
 import { useData_store } from "@/stores/useData_store";
 import { Animated_Background } from "./Animated_Background";
@@ -144,7 +144,7 @@ export default function Story_Slideshow() {
   if (!current_slide) {
     return (
       <Slideshow_Validation_Error
-        affected_areas={get_affected_areas(schema_issues)}
+        affected_areas={get_areas_with_loss(schema_issues, "all")}
         empty_areas={get_empty_areas(schema_issues, STAT_SLIDE_SUBSECTIONS)}
       />
     );

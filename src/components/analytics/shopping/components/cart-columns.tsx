@@ -3,7 +3,7 @@ import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_C
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
 import { Badge } from "@/components/ui/badge";
 import { format_count } from "@/lib/format";
-import { Shopping_Cart_Item } from "@/types/TikTok_Data_Schema";
+import { Shopping_Cart_Item } from "@/types/App_Data_Schema";
 
 export const shopping_cart_columns: Data_Table_Column<Shopping_Cart_Item>[] = [
   {

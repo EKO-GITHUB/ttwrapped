@@ -1,7 +1,7 @@
 import { Target } from "lucide-react";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Empty_State from "@/components/custom/Empty_State";
-import { AdInterests } from "@/types/TikTok_Data_Schema";
+import { AdInterests } from "@/types/App_Data_Schema";
 
 export default function Ad_Interests_Section({ ad_interests }: { ad_interests: AdInterests | undefined }) {
   if (!ad_interests?.AdInterestCategories) return <No_Ad_Interests_Section />;

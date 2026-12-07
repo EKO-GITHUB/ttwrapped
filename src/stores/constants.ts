@@ -1,43 +1,45 @@
-import { z } from "zod";
-import {
-  Ads_And_Data_Schema,
-  App_Settings_Schema,
-  Comment_Schema,
-  Direct_Message_Schema,
-  Income_Plus_Wallet_Transactions_Schema,
-  Location_Review_Schema,
-  Post_Schema,
-  Profile_Schema,
-  TikTok_Data,
-  TikTok_Shop_Schema,
-  Tiktok_Live_Schema,
-  Your_Activity_Schema,
-} from "@/types/TikTok_Data_Schema";
-import { Data_Section_Key } from "./types";
+import type { App_Data } from "@/types/App_Data_Schema";
+import type { TikTok_Data } from "@/types/TikTok_Data_Schema";
+import type { Data_Section_Key } from "./types";
 
-export type Section_Config = {
-  key: Data_Section_Key;
-  data_key: keyof TikTok_Data;
-  schema: z.ZodObject<z.core.$ZodShape>;
-};
-
-export const section_configs: Section_Config[] = [
-  { key: "ads_and_data", data_key: "Ads and data", schema: Ads_And_Data_Schema },
-  { key: "app_settings", data_key: "App Settings", schema: App_Settings_Schema },
-  { key: "comment", data_key: "Comment", schema: Comment_Schema },
-  { key: "direct_message", data_key: "Direct Message", schema: Direct_Message_Schema },
-  {
-    key: "income_plus_wallet_transactions",
-    data_key: "Income Plus Wallet Transactions",
-    schema: Income_Plus_Wallet_Transactions_Schema,
-  },
-  { key: "location_review", data_key: "Location Review", schema: Location_Review_Schema },
-  { key: "post", data_key: "Post", schema: Post_Schema },
-  { key: "profile", data_key: "Profile", schema: Profile_Schema },
-  { key: "tiktok_shop", data_key: "TikTok Shop", schema: TikTok_Shop_Schema },
-  { key: "tiktok_live", data_key: "Tiktok Live", schema: Tiktok_Live_Schema },
-  { key: "your_activity", data_key: "Your Activity", schema: Your_Activity_Schema },
+/** The store field of each section the app shows. */
+export const section_configs: { key: Data_Section_Key; data_key: keyof App_Data }[] = [
+  { key: "ads_and_data", data_key: "Ads and data" },
+  { key: "app_settings", data_key: "App Settings" },
+  { key: "comment", data_key: "Comment" },
+  { key: "direct_message", data_key: "Direct Message" },
+  { key: "post", data_key: "Post" },
+  { key: "profile", data_key: "Profile" },
+  { key: "tiktok_shop", data_key: "TikTok Shop" },
+  { key: "tiktok_live", data_key: "Tiktok Live" },
+  { key: "your_activity", data_key: "Your Activity" },
 ];
+
+/**
+ * Other names TikTok has used for a section, subsection or field, by its name in the schema. Each is read wherever the
+ * schema has the name and the export doesn't, so when TikTok renames something, add its new name here. Names that
+ * differ only in case, spaces or punctuation are recognised without being listed.
+ *
+ * Listed so far: the names of exports from 2022 to early 2025.
+ */
+export const other_names = new Map<string, string[]>([
+  ["Direct Message", ["Direct Messages"]],
+  ["Post", ["Video"]],
+  ["TikTok Shop", ["Tiktok Shopping"]],
+  ["Your Activity", ["Activity"]],
+
+  ["Block List", ["Block"]],
+  ["Direct Messages", ["Chat History"]],
+  ["Follower", ["Follower List"]],
+  ["Following", ["Following List"]],
+  ["Posts", ["Videos"]],
+  ["Profile Info", ["Profile Information"]],
+  ["Searches", ["Search History"]],
+  ["Watch History", ["Video Browsing History"]],
+
+  ["Link", ["VideoLink"]],
+  ["link", ["VideoLink"]],
+]);
 
 type Newer_Layout_Locations = {
   [S in keyof TikTok_Data]?: { [K in keyof TikTok_Data[S] & string]?: string[] };

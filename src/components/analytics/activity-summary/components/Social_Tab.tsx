@@ -2,7 +2,7 @@ import { UserCheck, Users } from "lucide-react";
 import Activity_Table from "@/components/analytics/shared/Activity_Table";
 import Stat_Grid, { Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
 import { Section_Body } from "@/components/analytics/shared/Subsection_Heading";
-import { Your_Activity } from "@/types/TikTok_Data_Schema";
+import { Your_Activity } from "@/types/App_Data_Schema";
 import { social_columns } from "./table-columns";
 
 export default function Social_Tab({ activity }: { activity: Your_Activity }) {

@@ -2,7 +2,7 @@ import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
 import { Badge } from "@/components/ui/badge";
-import { Product_Browsing_History_Item } from "@/types/TikTok_Data_Schema";
+import { Product_Browsing_History_Item } from "@/types/App_Data_Schema";
 
 export const browsing_history_columns: Data_Table_Column<Product_Browsing_History_Item>[] = [
   {

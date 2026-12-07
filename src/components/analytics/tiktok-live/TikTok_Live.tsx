@@ -21,11 +21,7 @@ export default function TikTok_Live() {
   }
 
   const live_streams = Object.entries(tiktok_live["Watch Live History"].WatchLiveMap)
-    .map(([stream_id, stream_data]) => ({
-      ...stream_data,
-      stream_id,
-      Comments: stream_data.Comments || [],
-    }))
+    .map(([stream_id, stream_data]) => ({ ...stream_data, stream_id }))
     .sort((a, b) => new Date(b.WatchTime).getTime() - new Date(a.WatchTime).getTime());
 
   if (live_streams.length === 0) return <No_Live_Streams />;

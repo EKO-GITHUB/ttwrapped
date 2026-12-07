@@ -3,6 +3,7 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { mask_field_name } from "./field_names";
 import { DATA_KEY, Field_Shape, describe_shape, limit_shape, merge_shapes } from "./field_shape";
 import { Json_Type_Name, get_json_type_name, is_plain_object, sample_items } from "./json_types";
+import { Zod_Def, get_def } from "./read_value";
 
 export type Section_Name = keyof TikTok_Data;
 
@@ -29,6 +30,9 @@ export type Schema_Issue_Kind = Schema_Issue["kind"];
  * `share` says whether every item of the lists and maps on the path is affected or only some: a field missing in every
  * item was renamed or dropped, one missing in some is optional.
  *
+ * `loss` is how much of the section or subsection the app can't show because of the issue: nothing at all is shown
+ * ("all"), some entries or fields are missing ("some"), or it doesn't matter to what the app shows ("none").
+ *
  * `empty_subsection` (`path` is `[subsection]`) is not drift: TikTok writes `{}` for a subsection it has nothing to
  * export for. It is read as empty and skips the slides that read it, but is never shown as unreadable or reported.
  */
@@ -38,18 +42,19 @@ export type Schema_Issue = {
   expected: Json_Type_Name[];
   received: Json_Type_Name;
 } & (
-  | { kind: "missing_section" | "empty_subsection" }
-  | { kind: "invalid_subsection"; share?: Item_Share; shape?: Field_Shape }
+  | { kind: "missing_section"; loss: Loss }
+  | { kind: "empty_subsection" }
+  | { kind: "invalid_subsection"; loss: Loss; share?: Item_Share; shape?: Field_Shape }
   | { kind: "unknown_key"; name: string; count: number; shape: Field_Shape; under?: string }
   | { kind: "undescribed"; shape: Field_Shape }
-  | { kind: "found_elsewhere"; found_in: string | null; fits: boolean; shape?: Field_Shape }
+  | { kind: "found_elsewhere"; loss: Loss; found_in: string | null; fits: boolean; shape?: Field_Shape }
 );
+
+export type Loss = "all" | "some" | "none";
 
 export type Item_Share = "every" | "some";
 
 export type Issue_Collector = Map<string, Schema_Issue>;
-
-type Zod_Def = z.core.$ZodTypes["_zod"]["def"];
 
 type Unknown_Key = Omit<Extract<Schema_Issue, { kind: "unknown_key" }>, "section" | "path" | "under"> & { key: string };
 
@@ -69,7 +74,6 @@ type New_Content_Handlers = {
 export const MAX_SCHEMA_ISSUES = 200;
 const MAX_MERGED_SHAPES = 50;
 const MAX_NAMED_UNKNOWN_KEYS = 20;
-const schemas_with_lists = new WeakMap<z.core.$ZodType, boolean>();
 const FIELD_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9 _-]{0,79}$/;
 
 /** Adds an issue once. New content found again (in another list item) is merged, so its shape covers every item. */
@@ -93,7 +97,7 @@ export function add_issue(collector: Issue_Collector, issue: Schema_Issue) {
   }
 }
 
-/** Caps the list while keeping every empty subsection and at least one issue per unreadable section/subsection. */
+/** Caps the list while keeping every empty subsection and at least one issue per section/subsection with a loss. */
 export function finalize_issues(collector: Issue_Collector): Schema_Issue[] {
   const issues = [...collector.values()].map((issue) =>
     "shape" in issue && issue.shape ? { ...issue, shape: limit_shape(issue.shape) } : issue,
@@ -103,7 +107,7 @@ export function finalize_issues(collector: Issue_Collector): Schema_Issue[] {
   const seen_areas = new Set<string>();
   const is_always_kept = issues.map((issue) => {
     if (issue.kind === "empty_subsection") return true;
-    if (!is_unreadable_issue(issue)) return false;
+    if (get_issue_loss(issue) === "none") return false;
     const area = get_area_label(issue);
     if (seen_areas.has(area)) return false;
     seen_areas.add(area);
@@ -129,6 +133,7 @@ export function describe_zod_issues(
   schema: z.core.$ZodType,
   value: unknown,
   zod_issues: z.core.$ZodIssue[],
+  get_loss: (path: string[]) => Loss,
 ): Schema_Issue[] {
   const groups = new Map<string, Mismatch_Group>();
   for (const zod_issue of zod_issues) {
@@ -151,6 +156,7 @@ export function describe_zod_issues(
       path: [subsection, ...path],
       expected: node ? get_expected_types(node) : [],
       received,
+      loss: get_loss(path),
       ...(item_count !== null && { share: count >= item_count ? "every" : "some" }),
       ...(samples.length && { shape: samples.map((sample) => describe_shape(sample)).reduce(merge_shapes) }),
     };
@@ -212,81 +218,28 @@ export function describe_unknown_keys(container: Record<string, unknown>, keys: 
   return [...found.values()];
 }
 
-/**
- * The value with every null that stands for a list or map replaced by an empty one. TikTok's exporter writes null for
- * any list or map with nothing in it, so null there means "none", not a changed format. Nullable schema nodes keep it.
- */
-export function read_null_as_empty(schema: z.core.$ZodType, value: unknown): unknown {
-  const def = get_def(schema);
-  if (def.type === "optional") return read_null_as_empty(def.innerType, value);
-  if (value === null) return def.type === "array" ? [] : def.type === "record" ? {} : value;
-  if (!has_list_or_map(schema)) return value;
-
-  if (def.type === "nullable") return read_null_as_empty(def.innerType, value);
-  if (def.type === "array" && Array.isArray(value) && has_list_or_map(def.element)) {
-    return value.map((item) => read_null_as_empty(def.element, item));
-  }
-  if (def.type === "record" && is_plain_object(value) && has_list_or_map(def.valueType)) {
-    return map_entries(value, (item) => read_null_as_empty(def.valueType, item));
-  }
-  if (def.type === "object" && is_plain_object(value)) {
-    return map_entries(value, (child, key) => {
-      const child_schema = Object.hasOwn(def.shape, key) ? def.shape[key] : undefined;
-      return child_schema ? read_null_as_empty(child_schema, child) : child;
-    });
-  }
-  return value;
-}
-
 export function name_unknown_keys(keys: string[]): string[] {
   if (keys.length > MAX_NAMED_UNKNOWN_KEYS) return keys.map(() => "*");
   return keys.map((key) => (FIELD_NAME_PATTERN.test(key) ? key : "*"));
-}
-
-export function build_empty_value(schema: z.core.$ZodType): unknown {
-  const def = get_def(schema);
-  switch (def.type) {
-    case "object":
-      return Object.fromEntries(Object.entries(def.shape).map(([key, child]) => [key, build_empty_value(child)]));
-    case "array":
-      return [];
-    case "record":
-      return {};
-    case "string":
-      return "";
-    case "number":
-      return 0;
-    case "boolean":
-      return false;
-    case "optional":
-      return undefined;
-    case "union": {
-      const [first_option] = def.options;
-      return first_option ? build_empty_value(first_option) : null;
-    }
-    default:
-      return null;
-  }
 }
 
 export function is_empty_object(value: unknown): boolean {
   return is_plain_object(value) && Object.keys(value).length === 0;
 }
 
-/** True when the subsection was replaced by an empty fallback (unreadable or empty), or its whole section is missing. */
+/** True when the app has nothing of the subsection: it was unreadable or empty, or its whole section is missing. */
 export function did_subsection_fall_back(issues: Schema_Issue[], ref: Subsection_Ref): boolean {
   return issues.some(
     (issue) =>
       issue.section === ref.section &&
-      (issue.kind === "missing_section" ||
-        ((issue.kind === "invalid_subsection" || issue.kind === "empty_subsection") &&
-          issue.path[0] === ref.subsection)),
+      (issue.kind === "empty_subsection" || get_issue_loss(issue) === "all") &&
+      (issue.kind === "missing_section" || issue.path[0] === ref.subsection),
   );
 }
 
-/** Human-readable names of the parts that could not be read, e.g. "Your Activity › Favorite Sounds". */
-export function get_affected_areas(issues: Schema_Issue[]): string[] {
-  const areas = issues.filter(is_unreadable_issue).map(get_area_label);
+/** Human-readable names of the parts with the given loss, e.g. "Your Activity › Like List". */
+export function get_areas_with_loss(issues: Schema_Issue[], loss: Exclude<Loss, "none">): string[] {
+  const areas = issues.filter((issue) => get_issue_loss(issue) === loss).map(get_area_label);
   return [...new Set(areas)];
 }
 
@@ -302,8 +255,8 @@ export function get_empty_areas(issues: Schema_Issue[], refs: readonly Subsectio
   return [...new Set(areas)];
 }
 
-function is_unreadable_issue(issue: Schema_Issue): boolean {
-  return issue.kind === "missing_section" || issue.kind === "invalid_subsection";
+export function get_issue_loss(issue: Schema_Issue): Loss {
+  return "loss" in issue ? issue.loss : "none";
 }
 
 function get_area_label(issue: Schema_Issue): string {
@@ -416,28 +369,6 @@ function unwrap(schema: z.core.$ZodType): z.core.$ZodType {
 
 function is_unknown(schema: z.core.$ZodType): boolean {
   return get_def(unwrap(schema)).type === "unknown";
-}
-
-function has_list_or_map(schema: z.core.$ZodType): boolean {
-  const cached = schemas_with_lists.get(schema);
-  if (cached !== undefined) return cached;
-
-  const def = get_def(schema);
-  const result =
-    def.type === "array" ||
-    def.type === "record" ||
-    ((def.type === "optional" || def.type === "nullable") && has_list_or_map(def.innerType)) ||
-    (def.type === "object" && Object.values(def.shape).some(has_list_or_map));
-  schemas_with_lists.set(schema, result);
-  return result;
-}
-
-function map_entries(value: Record<string, unknown>, map: (child: unknown, key: string) => unknown) {
-  return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, map(child, key)]));
-}
-
-function get_def(schema: z.core.$ZodType): Zod_Def {
-  return (schema as z.core.$ZodTypes)._zod.def;
 }
 
 function read_child(value: unknown, segment: PropertyKey): unknown {

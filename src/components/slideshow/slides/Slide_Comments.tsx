@@ -4,7 +4,7 @@ import { Animated_Number } from "@/components/slideshow/Animated_Number";
 import { Slide_Context, Slide_Hero, Slide_Label } from "@/components/slideshow/Slide_Text";
 import { format_compact } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
-import { Comment } from "@/types/TikTok_Data_Schema";
+import { Comment } from "@/types/App_Data_Schema";
 
 export function Slide_Comments() {
   const comment = useData_store((state) => state.comment);

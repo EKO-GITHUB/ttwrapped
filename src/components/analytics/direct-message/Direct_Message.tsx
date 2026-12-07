@@ -8,7 +8,7 @@ import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
-import { Direct_Message as Direct_Message_Type, Profile } from "@/types/TikTok_Data_Schema";
+import { Direct_Message as Direct_Message_Type, Profile } from "@/types/App_Data_Schema";
 import Analytics_Section from "./components/Analytics_Section";
 import Empty_Direct_Message from "./components/Empty_Direct_Message";
 import Messages_Table from "./components/Messages_Table";

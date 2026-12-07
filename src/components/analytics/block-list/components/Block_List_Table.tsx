@@ -3,7 +3,7 @@
 import { UserX } from "lucide-react";
 import Data_Table from "@/components/analytics/shared/Data_Table";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
-import { Block_List_Item } from "@/types/TikTok_Data_Schema";
+import { Block_List_Item } from "@/types/App_Data_Schema";
 import { block_list_table_columns } from "./Block_List_Table_Columns";
 
 export default function Block_List_Table({ blocked_users }: { blocked_users: Block_List_Item[] }) {

@@ -21,7 +21,7 @@ export default function Profile_Header() {
           <div className="relative h-32 w-32 overflow-hidden rounded-full border-4 border-border">
             <img
               src={profile_photo}
-              alt={display_name}
+              alt={display_name || username}
               className="h-full w-full object-cover"
             />
           </div>
@@ -30,7 +30,9 @@ export default function Profile_Header() {
 
       <div className="min-w-0 flex-1 space-y-3">
         <div>
-          <p className="text-2xl font-bold text-balance wrap-anywhere text-foreground">{display_name}</p>
+          {display_name && (
+            <p className="text-2xl font-bold text-balance wrap-anywhere text-foreground">{display_name}</p>
+          )}
           <p className="text-lg wrap-anywhere text-muted-foreground">@{username}</p>
         </div>
 
@@ -39,16 +41,20 @@ export default function Profile_Header() {
         )}
 
         <Stat_Grid className="grid-cols-3 sm:grid-cols-3">
-          <Stat_Tile
-            icon={Users}
-            label="Followers"
-            value={follower_count}
-          />
-          <Stat_Tile
-            icon={UserCheck}
-            label="Following"
-            value={following_count}
-          />
+          {follower_count !== undefined && (
+            <Stat_Tile
+              icon={Users}
+              label="Followers"
+              value={follower_count}
+            />
+          )}
+          {following_count !== undefined && (
+            <Stat_Tile
+              icon={UserCheck}
+              label="Following"
+              value={following_count}
+            />
+          )}
           <Stat_Tile
             icon={Heart}
             label="Likes received"

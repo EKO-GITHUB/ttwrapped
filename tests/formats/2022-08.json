@@ -1,0 +1,261 @@
+{
+  "Activity": {
+    "Favorite Effects": {},
+    "Favorite Hashtags": {
+      "FavoriteHashtagList": null
+    },
+    "Favorite Sounds": {
+      "FavoriteSoundList": null
+    },
+    "Favorite Videos": {
+      "FavoriteVideoList": null
+    },
+    "Follower List": {
+      "FansList": [
+        {
+          "Date": "2022-07-01 20:01:00",
+          "UserName": "user_1"
+        },
+        {
+          "Date": "2022-07-02 20:02:00",
+          "UserName": "user_2"
+        }
+      ]
+    },
+    "Following List": {
+      "Following": [
+        {
+          "Date": "2022-07-01 20:01:00",
+          "UserName": "user_1"
+        },
+        {
+          "Date": "2022-07-02 20:02:00",
+          "UserName": "user_2"
+        }
+      ]
+    },
+    "Hashtag": {},
+    "Like List": {
+      "ItemFavoriteList": [
+        {
+          "Date": "2022-07-01 20:01:00",
+          "VideoLink": "https://example.com/1/"
+        },
+        {
+          "Date": "2022-07-02 20:02:00",
+          "VideoLink": "https://example.com/2/"
+        }
+      ]
+    },
+    "Login History": {
+      "LoginHistoryList": [
+        {
+          "Date": "2022-07-01 20:01:00",
+          "IP": "text",
+          "DeviceModel": "text",
+          "DeviceSystem": "text",
+          "NetworkType": "text",
+          "Carrier": "text"
+        },
+        {
+          "Date": "2022-07-02 20:02:00",
+          "IP": "text",
+          "DeviceModel": "text",
+          "DeviceSystem": "text",
+          "NetworkType": "text",
+          "Carrier": "text"
+        }
+      ]
+    },
+    "Purchase History": {},
+    "Search History": {
+      "SearchList": [
+        {
+          "Date": "2022-07-01 20:01:00",
+          "SearchTerm": "text"
+        },
+        {
+          "Date": "2022-07-02 20:02:00",
+          "SearchTerm": "text"
+        }
+      ]
+    },
+    "Share History": {
+      "ShareHistoryList": [
+        {
+          "Date": "2022-07-01 20:01:00",
+          "SharedContent": "text",
+          "Link": "https://example.com/1/",
+          "Method": "text"
+        },
+        {
+          "Date": "2022-07-02 20:02:00",
+          "SharedContent": "text",
+          "Link": "https://example.com/2/",
+          "Method": "text"
+        }
+      ]
+    },
+    "Status": {
+      "Status List": [
+        {
+          "Resolution": "text",
+          "App Version": "text",
+          "IDFA": "text",
+          "GAID": "text",
+          "Android ID": "text",
+          "IDFV": "text",
+          "Web ID": "text"
+        }
+      ]
+    },
+    "Video Browsing History": {
+      "VideoList": [
+        {
+          "Date": "2022-07-01 20:01:00",
+          "VideoLink": "https://example.com/1/"
+        },
+        {
+          "Date": "2022-07-02 20:02:00",
+          "VideoLink": "https://example.com/2/"
+        }
+      ]
+    }
+  },
+  "Ads and data": {
+    "Ad Interests": {
+      "AdInterestCategories": "text"
+    },
+    "Ads Based On Data Received From Partners": {
+      "DataPartnerList": "text",
+      "AdvertiserList": "text"
+    },
+    "Usage Data From Third-Party Apps And Websites": {}
+  },
+  "App Settings": {
+    "Block": {
+      "BlockList": [
+        {
+          "Date": "2022-07-01 20:01:00",
+          "UserName": "user_1"
+        },
+        {
+          "Date": "2022-07-02 20:02:00",
+          "UserName": "user_2"
+        }
+      ]
+    },
+    "Settings": {
+      "SettingsMap": {
+        "Allow DownLoad": "Off",
+        "Allow Others to Find Me": "Off",
+        "App Language": "Off",
+        "Content Preferences": {
+          "Keyword filters for videos in Following feed": null,
+          "Keyword filters for videos in For You feed": null,
+          "Video Languages Preferences": null
+        },
+        "Filter Comments": "Off",
+        "Interests": "Off",
+        "Personalized Ads": "Off",
+        "Private Account": "Off",
+        "Push Notification": {
+          "Desktop notification": "Default",
+          "New Comments on My Video": "Default",
+          "New Fans": "Default",
+          "New Likes on My Video": "Default"
+        },
+        "Web Language": "Off",
+        "Who Can Duet With Me": "Off",
+        "Who Can Post Comments": "Off",
+        "Who Can Send Me Message": "Off",
+        "Who Can Stitch with your videos": "Off",
+        "Who Can View Videos I Liked": "Off",
+        "Ads Based on Data Received from Partners": "Off"
+      }
+    }
+  },
+  "Comment": {
+    "Comments": {
+      "CommentsList": [
+        {
+          "Date": "2022-07-01 20:01:00",
+          "Comment": "text"
+        },
+        {
+          "Date": "2022-07-02 20:02:00",
+          "Comment": "text"
+        }
+      ]
+    }
+  },
+  "Direct Messages": {
+    "Chat History": {
+      "ChatHistory": {
+        "Chat History with friend_1:": [
+          {
+            "Date": "2022-07-01 20:01:00",
+            "From": "me",
+            "Content": "text"
+          },
+          {
+            "Date": "2022-07-02 20:02:00",
+            "From": "a_friend",
+            "Content": "text"
+          }
+        ],
+        "Chat History with friend_2:": [
+          {
+            "Date": "2022-07-01 20:01:00",
+            "From": "me",
+            "Content": "text"
+          },
+          {
+            "Date": "2022-07-02 20:02:00",
+            "From": "a_friend",
+            "Content": "text"
+          }
+        ]
+      }
+    }
+  },
+  "Profile": {
+    "Profile Information": {
+      "ProfileMap": {
+        "PlatformInfo": [],
+        "bioDescription": "text",
+        "birthDate": "text",
+        "emailAddress": "text",
+        "likesReceived": "10",
+        "profilePhoto": "https://example.com/1/",
+        "profileVideo": "None",
+        "telephoneNumber": "None",
+        "userName": "me"
+      }
+    }
+  },
+  "Tiktok Shopping": {
+    "Communication History": {},
+    "Current Payment Information": {
+      "PayCard": null
+    },
+    "Customer Support History": {},
+    "Order Dispute History": {},
+    "Order History": {},
+    "Product Browsing History": {},
+    "Product Review History": {},
+    "Return and Refund History": {},
+    "Saved Address Information": {
+      "SavedAddress": null
+    },
+    "Shopping Cart List": {
+      "ShoppingCart": null
+    },
+    "Vouchers": {
+      "Vouchers": null
+    }
+  },
+  "Video": {
+    "Videos": {}
+  }
+}

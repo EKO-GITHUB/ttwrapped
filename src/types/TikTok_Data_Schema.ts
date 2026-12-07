@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // A list or map (z.array, z.record) needs no .nullable(): TikTok writes null for any that has nothing in it, and
-// validation reads that as empty (read_null_as_empty in src/stores/schema_drift.ts).
+// validation reads that as empty (tidy_value in src/stores/read_value.ts).
 
 // Fields that were empty (null) in every export seen so far. The app never reads them and their populated
 // shape is unknown, so accept null or any list/collection instead of guessing item schemas. Once one has contents,
@@ -15,7 +15,6 @@ const Unseen_Collection_Schema = z.union([z.array(z.unknown()), z.record(z.strin
 export const AdInterests_Schema = z.object({
   AdInterestCategories: z.string(),
 });
-export type AdInterests = z.infer<typeof AdInterests_Schema>;
 
 export const InstantFormAdsResponses_Schema = z.object({
   ResponsesList: Unseen_Collection_Schema,
@@ -26,12 +25,10 @@ export const Off_TikTok_Activity_DataList_Schema = z.object({
   Source: z.string(),
   Event: z.string(),
 });
-export type Off_TikTok_Activity_DataList = z.infer<typeof Off_TikTok_Activity_DataList_Schema>;
 
 export const Off_TikTok_Activity_Schema = z.object({
   OffTikTokActivityDataList: z.array(Off_TikTok_Activity_DataList_Schema),
 });
-export type Off_TikTok_Activity = z.infer<typeof Off_TikTok_Activity_Schema>;
 
 export const Ads_And_Data_Schema = z.object({
   /** Left out of some newer exports. */
@@ -39,7 +36,6 @@ export const Ads_And_Data_Schema = z.object({
   "Instant Form Ads Responses": InstantFormAdsResponses_Schema,
   "Off TikTok Activity": Off_TikTok_Activity_Schema,
 });
-export type Ads_And_Data = z.infer<typeof Ads_And_Data_Schema>;
 
 // ============================================================================
 // App Settings
@@ -49,7 +45,6 @@ export const Block_List_Item_Schema = z.object({
   Date: z.string(),
   UserName: z.string(),
 });
-export type Block_List_Item = z.infer<typeof Block_List_Item_Schema>;
 
 export const Block_List_Schema = z.object({
   App: z.number(),
@@ -122,7 +117,6 @@ export const App_Settings_Schema = z.object({
   /** Left out of newer exports, which list connected platforms in Profile Info > ProfileMap > PlatformInfo. */
   UserThirdPlatformInformation: z.record(z.string(), z.unknown()).optional(),
 });
-export type App_Settings = z.infer<typeof App_Settings_Schema>;
 
 // ============================================================================
 // Comment
@@ -140,7 +134,6 @@ export const Comment_Item_Schema = z.object({
   originalPostUrl: z.string().optional(),
   "original post link": z.string().optional(),
 });
-export type Comment_Item = z.infer<typeof Comment_Item_Schema>;
 
 export const Comments_Schema = z.object({
   App: z.number(),
@@ -150,7 +143,6 @@ export const Comments_Schema = z.object({
 export const Comment_Schema = z.object({
   Comments: Comments_Schema,
 });
-export type Comment = z.infer<typeof Comment_Schema>;
 
 // ============================================================================
 // Direct Message
@@ -161,7 +153,6 @@ export const Direct_Message_Item_Schema = z.object({
   From: z.string(),
   Content: z.string(),
 });
-export type Direct_Message_Item = z.infer<typeof Direct_Message_Item_Schema>;
 
 export const Chat_History_Schema = z.record(z.string(), z.array(Direct_Message_Item_Schema));
 
@@ -202,7 +193,6 @@ export const Direct_Message_Schema = z.object({
   "Group Chat": Group_Chat_Schema.optional(),
   "Tako Chat History": Tako_Chat_History_Schema.optional(),
 });
-export type Direct_Message = z.infer<typeof Direct_Message_Schema>;
 
 // ============================================================================
 // Income Plus Wallet Transactions
@@ -221,7 +211,6 @@ export const Income_Plus_Wallet_Transactions_Schema = z.object({
   /** Added by newer exports; the app doesn't read it. */
   "Coin Purchase History": Coin_Purchase_History_Schema.optional(),
 });
-export type Income_Plus_Wallet_Transactions = z.infer<typeof Income_Plus_Wallet_Transactions_Schema>;
 
 // ============================================================================
 // Location Review
@@ -234,7 +223,6 @@ export const Location_Reviews_Schema = z.object({
 export const Location_Review_Schema = z.object({
   "Location Reviews": Location_Reviews_Schema,
 });
-export type Location_Review = z.infer<typeof Location_Review_Schema>;
 
 // ============================================================================
 // Post
@@ -261,7 +249,6 @@ export const Post_Item_Schema = z.object({
   /** Added by newer exports; the app doesn't read it. */
   NumberOfCollections: z.string().optional(),
 });
-export type Post_Item = z.infer<typeof Post_Item_Schema>;
 
 export const Posts_Schema = z.object({
   VideoList: z.array(Post_Item_Schema),
@@ -277,7 +264,6 @@ export const Post_Schema = z.object({
   /** Added by newer exports; the app doesn't read it. Seen only empty. */
   Story: z.record(z.string(), z.unknown()).optional(),
 });
-export type Post = z.infer<typeof Post_Schema>;
 
 // ============================================================================
 // Profile
@@ -353,7 +339,6 @@ export const Profile_Schema = z.object({
   /** Added by newer exports; the app doesn't read it. */
   ProfileViews: Profile_Views_Schema.optional(),
 });
-export type Profile = z.infer<typeof Profile_Schema>;
 
 // ============================================================================
 // TikTok Shop
@@ -397,7 +382,6 @@ export const Product_Browsing_History_Item_Schema = z.object({
   shop_name: z.string(),
   product_name: z.string(),
 });
-export type Product_Browsing_History_Item = z.infer<typeof Product_Browsing_History_Item_Schema>;
 
 export const Product_Browsing_History_Schema = z.object({
   ProductBrowsingHistories: z.array(Product_Browsing_History_Item_Schema),
@@ -428,7 +412,6 @@ export const Shopping_Cart_Item_Schema = z.object({
   ShopName: z.string(),
   ProductName: z.string(),
 });
-export type Shopping_Cart_Item = z.infer<typeof Shopping_Cart_Item_Schema>;
 
 export const Shopping_Cart_List_Schema = z.object({
   ShoppingCart: z.array(Shopping_Cart_Item_Schema),
@@ -466,7 +449,6 @@ export const TikTok_Shop_Schema = z.object({
   /** Added by newer exports; the app doesn't read it. */
   TikTokFavoriteItem: TikTok_Favorite_Item_Schema.optional(),
 });
-export type TikTok_Shop = z.infer<typeof TikTok_Shop_Schema>;
 
 // ============================================================================
 // Tiktok Live
@@ -532,7 +514,6 @@ export const Tiktok_Live_Schema = z.object({
   "Watch Live History": Watch_Live_History_Schema,
   "Watch Live Settings": Watch_Live_Settings_Schema,
 });
-export type Tiktok_Live = z.infer<typeof Tiktok_Live_Schema>;
 
 // ============================================================================
 // Your Activity
@@ -650,7 +631,6 @@ export const Login_History_Item_Schema = z.object({
   NetworkType: z.string(),
   Carrier: z.string(),
 });
-export type Login_History_Item = z.infer<typeof Login_History_Item_Schema>;
 
 export const Login_History_Schema = z.object({
   LoginHistoryList: z.array(Login_History_Item_Schema),
@@ -794,7 +774,6 @@ export const Your_Activity_Schema = z.object({
   Reposts: Reposts_Schema.optional(),
   Stickers: Stickers_Schema.optional(),
 });
-export type Your_Activity = z.infer<typeof Your_Activity_Schema>;
 
 // ============================================================================
 // Main TikTok Data Schema

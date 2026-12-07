@@ -2,7 +2,7 @@ import { FileArchive, Heart, History, MessageCircle, Play, Search, Share2, UserR
 import Stat_Grid, { Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
 import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { format_period_of } from "@/lib/format";
-import { Your_Activity } from "@/types/TikTok_Data_Schema";
+import { Your_Activity } from "@/types/App_Data_Schema";
 
 export default function Overview_Tab({ activity }: { activity: Your_Activity }) {
   const summary = activity["Activity Summary"]?.ActivitySummaryMap;

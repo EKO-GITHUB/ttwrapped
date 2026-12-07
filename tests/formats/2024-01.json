@@ -1,0 +1,245 @@
+{
+  "Activity": {
+    "Favorite Effects": {
+      "FavoriteEffectsList": null
+    },
+    "Favorite Hashtags": {
+      "FavoriteHashtagList": null
+    },
+    "Favorite Sounds": {
+      "FavoriteSoundList": null
+    },
+    "Favorite Videos": {
+      "FavoriteVideoList": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "Link": "https://example.com/1/"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "Link": "https://example.com/2/"
+        }
+      ]
+    },
+    "Follower List": {
+      "FansList": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "UserName": "user_1"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "UserName": "user_2"
+        }
+      ]
+    },
+    "Following List": {
+      "Following": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "UserName": "user_1"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "UserName": "user_2"
+        }
+      ]
+    },
+    "Hashtag": {
+      "HashtagList": [
+        {
+          "HashtagName": "tag_1",
+          "HashtagLink": "https://example.com/1/"
+        },
+        {
+          "HashtagName": "tag_2",
+          "HashtagLink": "https://example.com/2/"
+        }
+      ]
+    },
+    "Like List": {
+      "ItemFavoriteList": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "Link": "https://example.com/1/"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "Link": "https://example.com/2/"
+        }
+      ]
+    },
+    "Login History": {
+      "LoginHistoryList": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "IP": "text",
+          "DeviceModel": "text",
+          "DeviceSystem": "text",
+          "NetworkType": "text",
+          "Carrier": "text"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "IP": "text",
+          "DeviceModel": "text",
+          "DeviceSystem": "text",
+          "NetworkType": "text",
+          "Carrier": "text"
+        }
+      ]
+    },
+    "Most Recent Location Data": {
+      "LocationData": {
+        "Date": "2023-12-01 20:01:00",
+        "GpsData": "text",
+        "LastRegion": "text"
+      }
+    },
+    "Purchase History": {},
+    "Search History": {
+      "SearchList": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "SearchTerm": "text"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "SearchTerm": "text"
+        }
+      ]
+    },
+    "Share History": {
+      "ShareHistoryList": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "SharedContent": "text",
+          "Link": "https://example.com/1/",
+          "Method": "text"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "SharedContent": "text",
+          "Link": "https://example.com/2/",
+          "Method": "text"
+        }
+      ]
+    },
+    "Status": {
+      "Status List": [
+        {
+          "Resolution": "text",
+          "App Version": "text",
+          "IDFA": "text",
+          "GAID": "text",
+          "Android ID": "text",
+          "IDFV": "text",
+          "Web ID": "text"
+        }
+      ]
+    },
+    "Video Browsing History": {
+      "VideoList": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "Link": "https://example.com/1/"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "Link": "https://example.com/2/"
+        }
+      ]
+    }
+  },
+  "App Settings": {
+    "Block": {
+      "BlockList": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "UserName": "user_1"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "UserName": "user_2"
+        }
+      ]
+    }
+  },
+  "Comment": {
+    "Comments": {
+      "CommentsList": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "Comment": "text"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "Comment": "text"
+        }
+      ]
+    }
+  },
+  "Tiktok Live": {
+    "Watch Live History": {
+      "WatchLiveMap": {
+        "live_1": {
+          "Comments": [
+            {
+              "CommentTime": "2023-12-01 20:01:00",
+              "CommentContent": "text",
+              "RawTime": 1
+            },
+            {
+              "CommentTime": "2023-12-02 20:02:00",
+              "CommentContent": "text",
+              "RawTime": 2
+            }
+          ],
+          "WatchTime": "2023-12-01 20:01:00",
+          "Link": "https://example.com/1/"
+        },
+        "live_2": {
+          "Comments": [
+            {
+              "CommentTime": "2023-12-01 20:01:00",
+              "CommentContent": "text",
+              "RawTime": 1
+            },
+            {
+              "CommentTime": "2023-12-02 20:02:00",
+              "CommentContent": "text",
+              "RawTime": 2
+            }
+          ],
+          "WatchTime": "2023-12-02 20:02:00",
+          "Link": "https://example.com/2/"
+        }
+      }
+    }
+  },
+  "Video": {
+    "Videos": {
+      "VideoList": [
+        {
+          "Date": "2023-12-01 20:01:00",
+          "Link": "https://example.com/1/",
+          "Likes": "10"
+        },
+        {
+          "Date": "2023-12-02 20:02:00",
+          "Link": "https://example.com/2/",
+          "Likes": "20"
+        }
+      ]
+    }
+  },
+  "Profile": {
+    "Profile Information": {
+      "ProfileMap": {
+        "likesReceived": "10",
+        "profilePhoto": "https://example.com/1/",
+        "userName": "me"
+      }
+    }
+  }
+}

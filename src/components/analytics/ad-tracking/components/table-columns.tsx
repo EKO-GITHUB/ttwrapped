@@ -1,7 +1,7 @@
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
-import { Off_TikTok_Activity_DataList } from "@/types/TikTok_Data_Schema";
+import { Off_TikTok_Activity_DataList } from "@/types/App_Data_Schema";
 
 export const activity_table_columns: Data_Table_Column<Off_TikTok_Activity_DataList>[] = [
   {

@@ -4,14 +4,14 @@ import { z } from "zod";
 import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
 import { build_report, build_report_details } from "@/lib/schema_report/build_report";
 import { render_row, render_shape_lines } from "@/lib/schema_report/render_rows";
-import { MAX_REPORT_BYTES, SECTION_NAMES, section_slug } from "@/lib/schema_report/report_constants";
+import { MAX_REPORT_BYTES, MAX_REPORT_ITEMS, SECTION_NAMES, section_slug } from "@/lib/schema_report/report_constants";
 import { Report_Request_Schema, is_valid_envelope } from "@/lib/schema_report/report_wire_schema";
 import { check_report_item } from "@/lib/schema_report/schema_walker";
 import { merge_state, render_issue_document } from "@/lib/schema_report/server/issue_document";
 import { mask_field_name } from "@/stores/field_names";
 import { describe_shape } from "@/stores/field_shape";
 import { is_plain_object } from "@/stores/json_types";
-import type { Schema_Issue } from "@/stores/schema_drift";
+import type { Loss, Schema_Issue } from "@/stores/schema_drift";
 import { validate_sections } from "@/stores/validate_sections";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 
@@ -35,12 +35,13 @@ describe("build_report", () => {
     }
 
     assert.deepEqual(report.items, [
-      { kind: "missing_section", section: "Comment", received: "undefined" },
+      { kind: "missing_section", section: "Comment", received: "undefined", loss: "all" },
       {
         kind: "invalid_subsection",
         section: "Direct Message",
         path: ["Direct Messages", "ChatHistory", "*", "[]", "Content"],
         received: "number",
+        loss: "some",
         share: "some",
       },
       {
@@ -48,6 +49,7 @@ describe("build_report", () => {
         section: "TikTok Shop",
         path: ["Current Payment Information", "PayCard"],
         received: "string",
+        loss: "none",
       },
       {
         kind: "unknown_key",
@@ -75,6 +77,7 @@ describe("build_report", () => {
         section: "Your Activity",
         path: ["Watch History", "VideoList", "[]", "Date"],
         received: "number",
+        loss: "some",
         share: "some",
       },
       { kind: "unknown_section", count: 1, name: "? Rewards", shape: { types: ["object"] } },
@@ -111,6 +114,7 @@ describe("build_report", () => {
         section: "Your Activity",
         path: ["Watch History", "VideoList", "[]", "Date"],
         received: "number",
+        loss: "some",
         share: "some",
       },
     ]);
@@ -145,20 +149,20 @@ describe("build_report", () => {
     );
   });
 
-  test("a section that moved whole lists where its subsections went", () => {
+  test("a section that moved whole is one line per subsection, saying where it went", () => {
     const data: Record<string, unknown> = generate_demo_data();
     data.Comments = data.Comment;
     delete data.Comment;
 
     const report = build_report(validate_sections(data).schema_issues);
     assert.deepEqual(report.items, [
-      { kind: "missing_section", section: "Comment", received: "undefined" },
       {
         kind: "found_elsewhere",
         section: "Comment",
         path: ["Comments"],
         found_in: "unrecognised_section",
         fits: true,
+        loss: "none",
       },
       {
         kind: "unknown_section",
@@ -230,6 +234,23 @@ describe("build_report", () => {
     assert.ok(!body.includes("rows not shown"), "a report of the maximum size is filed whole");
   });
 
+  test("a report with too many lines drops new content, then what cost the app nothing", () => {
+    const settings = Object.keys(TikTok_Data_Schema.shape["App Settings"].shape.Settings.shape.SettingsMap.shape)
+      .filter((key) => !["Content Preferences", "Push Notification", "FamilyPairing", "ScreenTime"].includes(key))
+      .filter((key) => key !== "Family Content Preferences");
+    const lines = (received: "number" | "boolean" | "array", loss: Loss) =>
+      settings.map((key) => invalid("App Settings", ["Settings", "SettingsMap", key], received, loss));
+    const harmful = [...lines("number", "some"), ...lines("boolean", "all")];
+    const harmless = lines("array", "none");
+    const new_field = unknown_key("App Settings", ["Settings", "Reward"]);
+
+    const { report } = build_report_details([new_field, ...harmless, ...harmful]);
+    const kept = (loss: Loss) => report.items.filter((item) => "loss" in item && item.loss === loss).length;
+    assert.equal(report.items.length, MAX_REPORT_ITEMS);
+    assert.equal(kept("some") + kept("all"), harmful.length);
+    assert.equal(kept("none"), MAX_REPORT_ITEMS - harmful.length);
+  });
+
   test("six or more missing sections collapse into unrecognised_export", () => {
     const all_missing = SECTION_NAMES.map((section): Schema_Issue => ({
       section,
@@ -237,6 +258,7 @@ describe("build_report", () => {
       path: [],
       expected: ["object"],
       received: "undefined",
+      loss: "all",
     }));
     const extra = unknown_key("Your Activity", ["Follower", "X"]);
     assert.deepEqual(build_report([...all_missing, extra]).items, [
@@ -255,8 +277,11 @@ describe("build_report", () => {
       path: [],
       expected: ["object"],
       received: "array",
+      loss: "all",
     };
-    assert.deepEqual(build_report([issue]).items, [{ kind: "missing_section", section: "Post", received: "array" }]);
+    assert.deepEqual(build_report([issue]).items, [
+      { kind: "missing_section", section: "Post", received: "array", loss: "all" },
+    ]);
   });
 
   test("leaves out items the server would reject", () => {
@@ -329,8 +354,13 @@ function unknown_key(section: string, path: string[], count = 1): Schema_Issue {
   };
 }
 
-function invalid(section: string, path: string[], received: Schema_Issue["received"] = "number"): Schema_Issue {
-  return { section, kind: "invalid_subsection", path, expected: ["string"], received };
+function invalid(
+  section: string,
+  path: string[],
+  received: Schema_Issue["received"] = "number",
+  loss: Loss = "all",
+): Schema_Issue {
+  return { section, kind: "invalid_subsection", path, expected: ["string"], received, loss };
 }
 
 function collect_object_paths(node: z.ZodType, path: string[] = []): string[][] {

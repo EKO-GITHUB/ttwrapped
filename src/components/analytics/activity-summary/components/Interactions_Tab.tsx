@@ -6,7 +6,7 @@ import Stat_Grid, { Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
 import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import DeferredRender from "@/components/custom/DeferredRender";
-import { Your_Activity } from "@/types/TikTok_Data_Schema";
+import { Your_Activity } from "@/types/App_Data_Schema";
 import { favorite_videos_columns, likes_columns, searches_columns } from "./table-columns";
 
 export default function Interactions_Tab({ activity }: { activity: Your_Activity }) {

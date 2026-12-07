@@ -41,6 +41,12 @@ export function render_row(item: Report_Item, expected?: string): string {
   }
 }
 
+/** What a row's `loss` means, for where rows aren't already grouped by it; empty when it has none. */
+export function render_loss(item: Report_Item): string {
+  if (!("loss" in item) || !item.loss) return "";
+  return { all: " [can't be shown]", some: " [shown in part]", none: " [app not affected]" }[item.loss];
+}
+
 /** The contents of a row's object or list, indented to go below the row. */
 export function render_shape_lines(item: Report_Item): string[] {
   const shape = "shape" in item ? item.shape : undefined;

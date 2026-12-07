@@ -10,7 +10,7 @@ import {
   pluralize,
   to_date,
 } from "@/lib/format";
-import { Post_Item } from "@/types/TikTok_Data_Schema";
+import { Post_Item } from "@/types/App_Data_Schema";
 import { is_allowed } from "./Posts_Table_Columns";
 
 export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {

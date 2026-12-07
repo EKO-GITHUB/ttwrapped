@@ -18,10 +18,10 @@ export function calculate_stats(section_state: Partial<App_State>): All_Stats {
 
   const follower_count = section_state.profile_is_valid
     ? section_state.profile!["Profile Info"].ProfileMap.followerCount
-    : 0;
+    : undefined;
   const following_count = section_state.profile_is_valid
     ? section_state.profile!["Profile Info"].ProfileMap.followingCount
-    : 0;
+    : undefined;
 
   return {
     watch: calculate_watch_stats(section_state),
@@ -30,8 +30,8 @@ export function calculate_stats(section_state: Partial<App_State>): All_Stats {
     favorite_count: filter_by_date(favorite_list, one_year_ago).length,
     share_count: filter_by_date(share_list, one_year_ago).length,
     search_count: filter_by_date(search_list, one_year_ago).length,
-    follower_count,
-    following_count,
+    follower_count: follower_count ?? 0,
+    following_count: following_count ?? 0,
   };
 }
 

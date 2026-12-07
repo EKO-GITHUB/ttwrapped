@@ -1,52 +1,113 @@
 "use client";
 
 import { Info } from "lucide-react";
-import Schema_Report_Button from "@/components/custom/Schema_Report_Button";
+import type { ReactNode } from "react";
+import Schema_Report_Button, { get_offered_report } from "@/components/custom/Schema_Report_Button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { get_affected_areas } from "@/stores/schema_drift";
+import { get_areas_with_loss } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
 
-export default function Schema_Drift_Notice({ className }: { className?: string }) {
+type Schema_Drift_Notice_Props = {
+  /** Also asks for a report when the export has something new that cost the visitor nothing. */
+  asks_about_new_content?: boolean;
+  className?: string;
+};
+
+export default function Schema_Drift_Notice({ asks_about_new_content = false, className }: Schema_Drift_Notice_Props) {
   const schema_issues = useData_store((state) => state.schema_issues);
-  const affected_areas = get_affected_areas(schema_issues);
+  const is_demo_mode = useData_store((state) => state.is_demo_mode);
+  const left_out = get_areas_with_loss(schema_issues, "all");
+  const read_in_part = get_areas_with_loss(schema_issues, "some").filter((area) => !left_out.includes(area));
 
-  if (affected_areas.length === 0) return null;
+  if (left_out.length === 0 && read_in_part.length === 0) {
+    if (!asks_about_new_content || !get_offered_report(schema_issues, is_demo_mode)) return null;
+    return (
+      <Notice_Frame
+        className={cn("border-border bg-card text-foreground", className)}
+        icon_class_name="text-muted-foreground"
+      >
+        <p className="font-medium">TikTok changed something in its export</p>
+        <p className="text-muted-foreground">
+          Your Wrapped isn&apos;t affected, but parts of your export differ from the format TTWrapped knows. A format
+          report helps it keep up with TikTok.
+        </p>
+        <Schema_Report_Button className="border-border" />
+      </Notice_Frame>
+    );
+  }
 
+  return (
+    <Notice_Frame
+      className={cn("border-warning/40 bg-warning-subtle text-warning-subtle-foreground", className)}
+      icon_class_name="text-warning"
+    >
+      <p className="font-medium">
+        {left_out.length > 0
+          ? "Some parts of your export couldn't be read"
+          : "Some parts of your export were only read in part"}
+      </p>
+      <p>This is probably because TikTok changed its export format. Everything else is shown as usual.</p>
+
+      {left_out.length > 0 && (
+        <Area_List
+          label="Left out of your Wrapped, and missing, empty or zero on the dashboard:"
+          areas={left_out}
+        />
+      )}
+      {read_in_part.length > 0 && (
+        <Area_List
+          label="Read in part, so some entries or details are missing:"
+          areas={read_in_part}
+        />
+      )}
+
+      <Schema_Report_Button className="border-warning/40" />
+    </Notice_Frame>
+  );
+}
+
+function Notice_Frame({
+  className,
+  icon_class_name,
+  children,
+}: {
+  className: string;
+  icon_class_name: string;
+  children: ReactNode;
+}) {
   return (
     <div
       role="status"
-      className={cn(
-        "rounded-xl border border-warning/40 bg-warning-subtle p-4 text-warning-subtle-foreground",
-        className,
-      )}
+      className={cn("rounded-xl border p-4", className)}
     >
       <div className="flex gap-3">
-        <Info className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
-
-        <div className="grid min-w-0 gap-2 text-sm">
-          <p className="font-medium">Some parts of your export couldn&apos;t be read</p>
-          <p>
-            This is probably because TikTok changed its export format. These parts are left out of your Wrapped, and on
-            the dashboard they may be missing or show as empty or zero. Everything else is shown as usual.
-          </p>
-
-          <ul className="flex flex-wrap gap-1.5">
-            {affected_areas.map((area) => (
-              <li key={area}>
-                <Badge
-                  variant="outline"
-                  className="max-w-full border-warning/40 bg-card whitespace-normal text-warning-subtle-foreground"
-                >
-                  {area}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-
-          <Schema_Report_Button />
-        </div>
+        <Info
+          aria-hidden
+          className={cn("mt-0.5 h-5 w-5 shrink-0", icon_class_name)}
+        />
+        <div className="grid min-w-0 gap-2 text-sm">{children}</div>
       </div>
+    </div>
+  );
+}
+
+function Area_List({ label, areas }: { label: string; areas: string[] }) {
+  return (
+    <div className="grid gap-1.5">
+      <p>{label}</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {areas.map((area) => (
+          <li key={area}>
+            <Badge
+              variant="outline"
+              className="max-w-full border-warning/40 bg-card whitespace-normal text-warning-subtle-foreground"
+            >
+              {area}
+            </Badge>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
 import { newer_layout_locations, newer_layout_owners, section_configs } from "@/stores/constants";
 import { is_plain_object } from "@/stores/json_types";
-import { did_subsection_fall_back, get_affected_areas, get_empty_areas } from "@/stores/schema_drift";
+import { did_subsection_fall_back, get_areas_with_loss, get_empty_areas } from "@/stores/schema_drift";
 import { STAT_SLIDE_SOURCES, STAT_SLIDE_SUBSECTIONS } from "@/stores/slide_sources";
 import { validate_sections } from "@/stores/validate_sections";
 
@@ -59,7 +59,7 @@ describe("validate_sections", () => {
   test("reads an older export without issues", () => {
     const result = validate_sections(create_older_export());
     assert.deepEqual(result.schema_issues, []);
-    for (const config of section_configs) assert.equal(result[`${config.key}_is_valid`], true, config.data_key);
+    for (const { key, data_key } of section_configs) assert.equal(result[`${key}_is_valid`], true, data_key);
   });
 
   test("reads the same data from an export in the newer layout", () => {
@@ -120,7 +120,6 @@ describe("validate_sections", () => {
     delete newer["Likes and Favorites"];
 
     const result = validate_sections(newer);
-    assert.equal(result.income_plus_wallet_transactions_is_valid, false);
     assert.equal(result.your_activity_is_valid, true);
     assert.deepEqual(
       result.schema_issues
@@ -136,33 +135,36 @@ describe("validate_sections", () => {
     );
   });
 
-  test("a subsection missing from its place is reported where it was found, and whether it still fits", () => {
+  test("a subsection TikTok moved is read where it went if everything the app needs is there, and reported", () => {
     const older = create_older_export();
     const activity = older["Your Activity"]!;
     older.Likes = { "Like List": activity["Like List"] };
+    const like_count = get_list(older, "Your Activity", "Like List", "ItemFavoriteList").length;
     older.Profile!["Favorite Sounds"] = [];
+    older.Profile!["Favorite Effects"] = [];
     older["Watch History"] = activity["Watch History"] as Record<string, unknown>;
-    for (const subsection of ["Like List", "Favorite Sounds", "Watch History"]) delete activity[subsection];
+    for (const subsection of ["Like List", "Favorite Effects", "Favorite Sounds", "Watch History"]) {
+      delete activity[subsection];
+    }
 
-    const { schema_issues } = validate_sections(older);
+    const { schema_issues, your_activity } = validate_sections(older);
     assert.deepEqual(
       schema_issues
         .flatMap((issue) => (issue.kind === "found_elsewhere" ? [issue] : []))
-        .map(({ section, path, found_in, fits, received }) => ({ section, path, found_in, fits, received })),
+        .map(({ path, found_in, fits, received, loss }) => [path[0], found_in, fits, received, loss]),
       [
-        { section: "Your Activity", path: ["Favorite Sounds"], found_in: "Profile", fits: false, received: "array" },
-        { section: "Your Activity", path: ["Like List"], found_in: "Likes", fits: true, received: "object" },
-        { section: "Your Activity", path: ["Watch History"], found_in: null, fits: true, received: "object" },
+        ["Favorite Effects", "Profile", false, "array", "all"],
+        ["Favorite Sounds", "Profile", false, "array", "none"],
+        ["Like List", "Likes", true, "object", "none"],
+        ["Watch History", null, true, "object", "none"],
       ],
     );
-    assert.deepEqual(get_affected_areas(schema_issues), [
-      "Your Activity › Favorite Sounds",
-      "Your Activity › Like List",
-      "Your Activity › Watch History",
-    ]);
+    assert.deepEqual(get_areas_with_loss(schema_issues, "all"), ["Your Activity › Favorite Effects"]);
+    assert.equal(your_activity?.["Like List"].ItemFavoriteList.length, like_count);
+    assert.ok(your_activity?.["Watch History"].VideoList.length);
   });
 
-  test("a section that moved whole is missing, with each subsection found where it went", () => {
+  test("a section TikTok renamed is read through its subsections", () => {
     const newer = to_newer_layout(create_older_export());
     newer["Likes & Favorites"] = newer["Likes and Favorites"]!;
     delete newer["Likes and Favorites"];
@@ -170,7 +172,8 @@ describe("validate_sections", () => {
     delete newer.Comment;
 
     const { schema_issues, comment_is_valid } = validate_sections(newer);
-    assert.equal(comment_is_valid, false);
+    assert.equal(comment_is_valid, true);
+    assert.deepEqual(get_areas_with_loss(schema_issues, "all"), []);
     const found = schema_issues.flatMap((issue) => (issue.kind === "found_elsewhere" ? [issue] : []));
     assert.deepEqual(
       found.map(({ section, path, found_in }) => `${section} > ${path.join(" > ")} in ${found_in}`).sort(),
@@ -203,7 +206,7 @@ describe("validate_sections", () => {
     assert.deepEqual(result.tiktok_live?.["Watch Live History"].WatchLiveMap, {});
   });
 
-  test("reads null lists inside list items and maps too, and leaves every other null alone", () => {
+  test("reads null lists inside list items and maps too, and reports every other null", () => {
     const newer = to_newer_layout(create_older_export());
     newer["TikTok Live"]!["Watch Live History"] = {
       WatchLiveMap: { "1": { Comments: null, Questions: null, WatchTime: "", Link: "" } },
@@ -212,7 +215,6 @@ describe("validate_sections", () => {
 
     const result = validate_sections(newer);
     assert.deepEqual(result.tiktok_live?.["Watch Live History"].WatchLiveMap["1"]?.Comments, []);
-    assert.equal(result.tiktok_live?.["Watch Live History"].WatchLiveMap["1"]?.Questions, null);
     assert.deepEqual(
       result.schema_issues.map(({ kind, path, received }) => ({ kind, path, received })),
       [{ kind: "invalid_subsection", path: ["Searches", "SearchList", "[]", "SearchTerm"], received: "null" }],
@@ -280,11 +282,7 @@ describe("validate_sections", () => {
       "Favorite Playlists": { FavoritePlaylistList: [] },
     });
 
-    const result = validate_sections(newer);
-    assert.deepEqual(result.schema_issues, []);
-    assert.equal(result.direct_message?.["Group Chat"]?.GroupChat["a group"]?.length, 1);
-    assert.equal(result.profile?.ProfileViews?.ProfileViewList.length, 1);
-    assert.equal(result.your_activity?.Reposts?.RepostList.length, 1);
+    assert.deepEqual(validate_sections(newer).schema_issues, []);
   });
 
   test("describes contents of lists and maps the schema accepts without describing them", () => {
@@ -293,7 +291,7 @@ describe("validate_sections", () => {
     newer["TikTok Shop"]!["Product Reviews"] = { ProductReviewHistories: [{ ReviewText: "secret" }] };
 
     const { schema_issues } = validate_sections(newer);
-    assert.deepEqual(get_affected_areas(schema_issues), []);
+    assert.deepEqual(get_areas_with_loss(schema_issues, "all"), []);
     assert.deepEqual(
       schema_issues.map((issue) => [issue.kind, issue.path, "shape" in issue && issue.shape]),
       [
@@ -356,9 +354,9 @@ describe("validate_sections", () => {
         { section: "Your Activity", kind: "empty_subsection", path: ["Watch History"] },
       ],
     );
-    assert.deepEqual(result.comment?.Comments, { App: 0, CommentsList: [] });
+    assert.deepEqual(result.comment?.Comments, { CommentsList: [] });
     assert.deepEqual(result.your_activity?.["Watch History"], { VideoList: [] });
-    assert.deepEqual(get_affected_areas(result.schema_issues), []);
+    assert.deepEqual(get_areas_with_loss(result.schema_issues, "all"), []);
     assert.equal(did_subsection_fall_back(result.schema_issues, { section: "Comment", subsection: "Comments" }), true);
     assert.equal(did_subsection_fall_back(result.schema_issues, { section: "Post", subsection: "Posts" }), false);
     assert.deepEqual(get_empty_areas(result.schema_issues, STAT_SLIDE_SUBSECTIONS), [
@@ -375,7 +373,7 @@ describe("validate_sections", () => {
 
     const { schema_issues } = validate_sections(newer);
     assert.ok(schema_issues.every((issue) => issue.kind === "empty_subsection"));
-    assert.deepEqual(get_affected_areas(schema_issues), []);
+    assert.deepEqual(get_areas_with_loss(schema_issues, "all"), []);
     assert.ok(
       STAT_SLIDE_SOURCES.every((slide) => slide.depends_on.some((ref) => did_subsection_fall_back(schema_issues, ref))),
     );

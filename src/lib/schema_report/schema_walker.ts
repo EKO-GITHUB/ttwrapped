@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { newer_layout_locations, newer_layout_owners } from "@/stores/constants";
+import { newer_layout_locations, newer_layout_owners, other_names } from "@/stores/constants";
 import { EXPORT_TERMS, mask_field_name } from "@/stores/field_names";
 import { DATA_KEY, type Field_Shape, is_publishable_shape } from "@/stores/field_shape";
 import { JSON_TYPE_ORDER, type Json_Type_Name } from "@/stores/json_types";
@@ -155,8 +155,8 @@ export function check_report_item(
 }
 
 /**
- * 16 hex characters identifying the schema's structure, where the newer layout keeps each subsection, the words new
- * fields are named in, and REPORT_LOGIC_VERSION. A staleness signal for items about new or moved content, not a
+ * 16 hex characters identifying the schema's structure, where the newer layout keeps each subsection, the other names
+ * the app reads, the words new fields are named in, and REPORT_LOGIC_VERSION. A staleness signal for items about new or moved content, not a
  * security control. Synchronous and memoised.
  */
 export function schema_fingerprint(root: Root_Schema = TikTok_Data_Schema): string {
@@ -166,6 +166,7 @@ export function schema_fingerprint(root: Root_Schema = TikTok_Data_Schema): stri
   const lines = [
     `logic|${REPORT_LOGIC_VERSION}`,
     `layout|${JSON.stringify(newer_layout_locations)}`,
+    `names|${JSON.stringify([...other_names])}`,
     `terms|${EXPORT_TERMS.join()}`,
   ];
   visit_schema(root, [], (node, path) => lines.push(`${path.join("\u001f")}|${node.def.type}`));
@@ -183,7 +184,7 @@ function is_shape_of(shape: Field_Shape | undefined, received: Json_Type_Name): 
   return !shape || (shape.types.join() === received && is_publishable_shape(shape));
 }
 
-/** Where the app reads null as an empty list or map (`read_null_as_empty`). */
+/** Where the app reads null as an empty list or map (`tidy_value`). */
 function is_list_or_map(node: Schema_Node): boolean {
   const { type } = unwrap_all(node).def;
   return type === "array" || type === "record";

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import Stat_Grid, { Stat_List, Stat_Tile } from "@/components/analytics/shared/Stat_Grid";
 import { format_date, format_decimal, format_period_of, pluralize, to_date } from "@/lib/format";
-import { Login_History_Item } from "@/types/TikTok_Data_Schema";
+import { Login_History_Item } from "@/types/App_Data_Schema";
 
 export default function Analytics_Section({ login_history }: { login_history: Login_History_Item[] }) {
   const analytics = useMemo(() => {

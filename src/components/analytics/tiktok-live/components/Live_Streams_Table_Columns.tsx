@@ -1,20 +1,9 @@
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import { format_count } from "@/lib/format";
+import type { Live_Stream } from "@/types/App_Data_Schema";
 
-export type Live_Stream_Row = {
-  stream_id: string;
-  WatchTime: string;
-  Link: string;
-  Comments: Array<{
-    CommentTime: string;
-    CommentContent: string;
-    RawTime: number;
-  }>;
-  Questions: unknown;
-};
-
-export const live_streams_table_columns: Data_Table_Column<Live_Stream_Row>[] = [
+export const live_streams_table_columns: Data_Table_Column<Live_Stream>[] = [
   {
     id: "watch_time",
     header: "Watched",

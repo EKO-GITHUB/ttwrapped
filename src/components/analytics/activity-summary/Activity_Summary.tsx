@@ -7,7 +7,7 @@ import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pluralize } from "@/lib/format";
 import { useData_store } from "@/stores/useData_store";
-import type { Your_Activity } from "@/types/TikTok_Data_Schema";
+import type { Your_Activity } from "@/types/App_Data_Schema";
 import Interactions_Tab from "./components/Interactions_Tab";
 import Overview_Tab from "./components/Overview_Tab";
 import Social_Tab from "./components/Social_Tab";

@@ -4,9 +4,10 @@ import { Video } from "lucide-react";
 import Data_Table from "@/components/analytics/shared/Data_Table";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { format_count, format_date_time } from "@/lib/format";
-import { type Live_Stream_Row, live_streams_table_columns } from "./Live_Streams_Table_Columns";
+import type { Live_Stream } from "@/types/App_Data_Schema";
+import { live_streams_table_columns } from "./Live_Streams_Table_Columns";
 
-export default function Live_Streams_Table({ live_streams }: { live_streams: Live_Stream_Row[] }) {
+export default function Live_Streams_Table({ live_streams }: { live_streams: Live_Stream[] }) {
   return (
     <Subsection
       icon={Video}
@@ -28,7 +29,7 @@ export default function Live_Streams_Table({ live_streams }: { live_streams: Liv
   );
 }
 
-function Stream_Comments({ comments }: { comments: Live_Stream_Row["Comments"] }) {
+function Stream_Comments({ comments }: { comments: Live_Stream["Comments"] }) {
   return (
     <div className="space-y-2">
       <h4 className="text-sm font-semibold text-foreground">

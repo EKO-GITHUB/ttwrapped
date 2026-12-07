@@ -10,20 +10,9 @@ import {
   pluralize,
   to_date,
 } from "@/lib/format";
+import type { Live_Stream } from "@/types/App_Data_Schema";
 
-type Live_Stream_With_ID = {
-  stream_id: string;
-  WatchTime: string;
-  Link: string;
-  Comments: Array<{
-    CommentTime: string;
-    CommentContent: string;
-    RawTime: number;
-  }>;
-  Questions: unknown;
-};
-
-export default function Analytics_Section({ live_streams }: { live_streams: Live_Stream_With_ID[] }) {
+export default function Analytics_Section({ live_streams }: { live_streams: Live_Stream[] }) {
   const analytics = useMemo(() => {
     const total_streams = live_streams.length;
     const total_comments = get_total_comments(live_streams);
@@ -89,16 +78,16 @@ export default function Analytics_Section({ live_streams }: { live_streams: Live
   );
 }
 
-function get_total_comments(live_streams: Live_Stream_With_ID[]) {
+function get_total_comments(live_streams: Live_Stream[]) {
   return live_streams.reduce((total, stream) => total + stream.Comments.length, 0);
 }
 
-function get_streams_this_year(live_streams: Live_Stream_With_ID[]) {
+function get_streams_this_year(live_streams: Live_Stream[]) {
   const current_year = new Date().getFullYear();
   return live_streams.filter((s) => new Date(s.WatchTime).getFullYear() === current_year).length;
 }
 
-function get_streams_this_month(live_streams: Live_Stream_With_ID[]) {
+function get_streams_this_month(live_streams: Live_Stream[]) {
   const now = new Date();
   const current_year = now.getFullYear();
   const current_month = now.getMonth();
@@ -108,7 +97,7 @@ function get_streams_this_month(live_streams: Live_Stream_With_ID[]) {
   }).length;
 }
 
-function get_most_recent_stream(live_streams: Live_Stream_With_ID[]) {
+function get_most_recent_stream(live_streams: Live_Stream[]) {
   let most_recent: Date | null = null;
   for (const stream of live_streams) {
     const date = to_date(stream.WatchTime);
@@ -117,12 +106,12 @@ function get_most_recent_stream(live_streams: Live_Stream_With_ID[]) {
   return most_recent;
 }
 
-function get_avg_comments_per_stream(live_streams: Live_Stream_With_ID[]) {
+function get_avg_comments_per_stream(live_streams: Live_Stream[]) {
   if (live_streams.length === 0) return 0;
   return get_total_comments(live_streams) / live_streams.length;
 }
 
-function group_streams_by_month(live_streams: Live_Stream_With_ID[]) {
+function group_streams_by_month(live_streams: Live_Stream[]) {
   const streams_by_month = new Map<string, number>();
   live_streams.forEach((s) => {
     const date = new Date(s.WatchTime);
@@ -146,7 +135,7 @@ function get_peak_month(streams_by_month: Map<string, number>) {
   return { month: format_month(new Date(parseInt(year), parseInt(month) - 1)), count: most_active.count };
 }
 
-function get_streams_with_comments(live_streams: Live_Stream_With_ID[]) {
+function get_streams_with_comments(live_streams: Live_Stream[]) {
   const count = live_streams.filter((stream) => stream.Comments.length > 0).length;
   const percentage = live_streams.length > 0 ? Math.round((count / live_streams.length) * 100) : 0;
   return { count, percentage };

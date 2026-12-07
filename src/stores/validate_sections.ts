@@ -1,106 +1,205 @@
 import { z } from "zod";
-import { Section_Config, newer_layout_locations, newer_layout_owners, section_configs } from "./constants";
+import { App_Data_Schema } from "@/types/App_Data_Schema";
+import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
+import { newer_layout_locations, newer_layout_owners, other_names, section_configs } from "./constants";
 import { describe_shape } from "./field_shape";
 import { get_json_type_name, is_plain_object } from "./json_types";
+import { Read_Result, read_value, tidy_value, to_path_key, use_known_names } from "./read_value";
 import {
   Issue_Collector,
+  Loss,
+  Schema_Issue,
   add_issue,
-  build_empty_value,
   describe_unknown_keys,
   describe_zod_issues,
   finalize_issues,
   find_new_content,
   get_expected_types,
+  get_issue_loss,
   is_empty_object,
   name_unknown_keys,
-  read_null_as_empty,
 } from "./schema_drift";
 import { Validated_Sections } from "./types";
 
-type Known_Keys = Map<string, { section: string; subsections: Set<string> }>;
+type Known_Keys = Map<string, { section: string; subsections: Record<string, true> }>;
 
-type Validation_Context = { root: Record<string, unknown>; known_keys: Known_Keys; collector: Issue_Collector };
+type Validation_Context = {
+  root: Record<string, unknown>;
+  known_keys: Known_Keys;
+  collector: Issue_Collector;
+  is_older_export: boolean;
+};
+
+/** A subsection as found in the export. `moved_to` is the place TikTok moved it to when the app doesn't know that place. */
+type Found_Subsection = { value: unknown; moved_to?: { key: string | null; is_read: boolean } };
+
+/** `app_schema` and `read` are null for a subsection the app doesn't show. */
+type Subsection = {
+  name: string;
+  schema: z.core.$ZodType;
+  app_schema: z.core.$ZodType | null;
+  found: Found_Subsection | null;
+  value: unknown;
+  read: Read_Result | null;
+};
 
 /**
- * Validates a parsed TikTok export section by section, and within a section subsection by subsection.
- * A subsection is read from its own section or, in TikTok's newer layout, from where that layout keeps it
- * (`newer_layout_locations`). A subsection that does not match the schema, or that the export has empty (`{}`), is
- * replaced by an empty value of the right shape; a section is only invalid when none of it can be found. Every
- * difference is recorded in `schema_issues`, under the schema's section names; an empty subsection is recorded as
- * `empty_subsection`, which is not drift, and null where the schema has a list or map is read as an empty one.
+ * Reads a parsed TikTok export, whichever of TikTok's formats it is in, and notes how it differs from the schema.
+ *
+ * There is no list of whole formats to match: exports carry no version, and TikTok changes parts of them independently.
+ * Each subsection is looked up on its own, by every name (`other_names`) and in every place (`newer_layout_locations`)
+ * TikTok has used, then anywhere else. What the app shows of it (`App_Data_Schema`) is read as far as possible
+ * (`read_value`); a subsection that can't be read is replaced by an empty one, and a section is only invalid when none
+ * of it can be found.
+ *
+ * Apart from that, the whole subsection is compared with `TikTok_Data_Schema`. Every difference is recorded in
+ * `schema_issues`, under the schema's section names, with how much the app lost by it. `{}` is recorded as
+ * `empty_subsection`, which is not drift.
  * Pure: no browser APIs and no store access.
  */
 export function validate_sections(parsed_data: unknown): Validated_Sections {
-  const collector: Issue_Collector = new Map();
-  const root = is_plain_object(parsed_data) ? parsed_data : {};
   const known_keys = get_known_keys();
-  const section_state: Record<string, unknown> = {};
+  const raw_root = is_plain_object(parsed_data) ? parsed_data : {};
+  const context: Validation_Context = {
+    root: use_known_layout_names(raw_root, known_keys),
+    known_keys,
+    collector: new Map(),
+    is_older_export: is_older_export(raw_root),
+  };
 
-  for (const config of section_configs) {
-    const section_data = validate_section(config, { root, known_keys, collector });
-    section_state[config.key] = section_data;
-    section_state[`${config.key}_is_valid`] = section_data !== null;
+  const sections = new Map(
+    Object.entries(TikTok_Data_Schema.shape).map(([section, schema]) => [
+      section,
+      validate_section(section, schema, context),
+    ]),
+  );
+  report_unknown_keys(context);
+
+  const section_state: Record<string, unknown> = {};
+  for (const { key, data_key } of section_configs) {
+    const section_data = sections.get(data_key) ?? null;
+    section_state[key] = section_data;
+    section_state[`${key}_is_valid`] = section_data !== null;
   }
 
-  report_unknown_keys(root, known_keys, collector);
-
+  const issues = finalize_issues(context.collector);
   return {
     ...(section_state as Omit<Validated_Sections, "schema_issues">),
-    schema_issues: finalize_issues(collector),
+    schema_issues: context.is_older_export ? issues.filter(matters_in_older_export) : issues,
   };
 }
 
-function validate_section(config: Section_Config, context: Validation_Context): Record<string, unknown> | null {
+function validate_section(
+  section: string,
+  section_schema: z.ZodObject,
+  context: Validation_Context,
+): Record<string, unknown> | null {
   const { root, collector } = context;
-  const subsections = Object.entries(config.schema.shape).map(([subsection, schema]) => ({
-    subsection,
-    schema,
-    found: find_subsection(root, config.data_key, subsection),
-  }));
+  const subsections = Object.entries(section_schema.shape).map(([name, schema]) =>
+    read_subsection(section, name, schema, context),
+  );
 
-  const own_section = root[config.data_key];
-  if (!is_plain_object(own_section) && subsections.every(({ found }) => !found)) {
+  const own_section = root[section];
+  const is_missing =
+    !is_plain_object(own_section) &&
+    subsections.every(({ found }) => !found || (found.moved_to && !found.moved_to.is_read));
+
+  if (is_missing && !context.is_older_export) {
     add_issue(collector, {
-      section: config.data_key,
+      section,
       kind: "missing_section",
       path: [],
       expected: ["object"],
       received: get_json_type_name(own_section),
+      loss: get_app_section(section) ? "all" : "none",
     });
-    for (const { subsection, schema } of subsections) {
-      report_found_elsewhere(context, config.data_key, subsection, schema);
-    }
-    return null;
+    subsections.forEach((subsection) => report_moved(section, subsection, context));
+  } else {
+    subsections.forEach((subsection) => report_subsection(section, subsection, context));
+  }
+  if (is_missing) return null;
+
+  return Object.fromEntries(subsections.flatMap(({ name, read }) => (read ? [[name, read.data]] : [])));
+}
+
+function read_subsection(
+  section: string,
+  name: string,
+  schema: z.core.$ZodType,
+  { root, known_keys }: Validation_Context,
+): Subsection {
+  const app_section = get_app_section(section);
+  const app_schema = app_section && Object.hasOwn(app_section, name) ? (app_section[name] ?? null) : null;
+  const read = (value: unknown) => app_schema && read_value(app_schema, value);
+  const base = { name, schema, app_schema };
+
+  const known_place = find_in_known_places(root, section, name);
+  if (known_place) {
+    const value = tidy_value(schema, known_place.value);
+    return { ...base, found: known_place, value, read: read(value) };
   }
 
-  const section_data: Record<string, unknown> = {};
+  const elsewhere = find_elsewhere(root, known_keys, section, name);
+  if (!elsewhere) return { ...base, found: null, value: undefined, read: read(undefined) };
 
-  for (const { subsection, schema, found } of subsections) {
-    const value = read_null_as_empty(schema, found?.value);
-    const result = z.safeParse(schema, value);
+  // Something else may go by the same name there, so it is only read when it has everything the app looks for.
+  const value = tidy_value(schema, elsewhere.value);
+  const read_there = read(value);
+  const is_read = read_there !== null && read_there.lost.size === 0;
+  const found = { value, moved_to: { key: elsewhere.key, is_read } };
+  return { ...base, found, value: undefined, read: is_read ? read_there : read(undefined) };
+}
 
-    if (result.success) {
-      section_data[subsection] = result.data;
-    } else if (is_empty_object(value)) {
-      section_data[subsection] = z.parse(schema, build_empty_value(schema));
-      add_issue(collector, {
-        section: config.data_key,
-        kind: "empty_subsection",
-        path: [subsection],
-        expected: get_expected_types(schema),
-        received: "object",
-      });
-    } else {
-      section_data[subsection] = z.parse(schema, build_empty_value(schema));
-      const issues = describe_zod_issues(config.data_key, subsection, schema, value, result.error.issues);
-      issues.forEach((issue) => add_issue(collector, issue));
-      if (!found) report_found_elsewhere(context, config.data_key, subsection, schema);
-    }
-
-    find_new_content(config.data_key, subsection, schema, value).forEach((issue) => add_issue(collector, issue));
+function report_subsection(section: string, subsection: Subsection, context: Validation_Context) {
+  const { name, schema, found, value, read } = subsection;
+  const { collector } = context;
+  if (found?.moved_to?.is_read) {
+    report_moved(section, subsection, context);
+    return;
   }
 
-  return section_data;
+  const result = z.safeParse(schema, value);
+  const is_nothing_exported = is_empty_object(value) || (!found && context.is_older_export);
+  if (!result.success && is_nothing_exported) {
+    add_issue(collector, {
+      section,
+      kind: "empty_subsection",
+      path: [name],
+      expected: get_expected_types(schema),
+      received: get_json_type_name(value),
+    });
+  } else if (!result.success) {
+    const loss_where_lost = read?.is_readable && read.data !== undefined ? "some" : "all";
+    const get_loss = (path: string[]): Loss => (read?.lost.has(to_path_key(path)) ? loss_where_lost : "none");
+    const issues = describe_zod_issues(section, name, schema, value, result.error.issues, get_loss);
+    issues.forEach((issue) => add_issue(collector, issue));
+    report_moved(section, subsection, context);
+  }
+
+  find_new_content(section, name, schema, value).forEach((issue) => add_issue(collector, issue));
+}
+
+/** Reports where a subsection missing from its known places was found, and whether it still matches its schema. */
+function report_moved(
+  section: string,
+  { name, schema, app_schema, found }: Subsection,
+  { known_keys, collector }: Validation_Context,
+) {
+  if (!found?.moved_to) return;
+  const { key, is_read } = found.moved_to;
+  const fits = z.safeParse(schema, found.value).success;
+
+  add_issue(collector, {
+    section,
+    kind: "found_elsewhere",
+    path: [name],
+    expected: get_expected_types(schema),
+    received: get_json_type_name(found.value),
+    loss: app_schema && !is_read ? "all" : "none",
+    found_in: key === null || known_keys.has(key) ? key : (name_unknown_keys([key])[0] ?? "*"),
+    fits,
+    ...(!fits && { shape: describe_shape(found.value) }),
+  });
 }
 
 /**
@@ -108,13 +207,13 @@ function validate_section(config: Section_Config, context: Validation_Context): 
  * A place where it is `{}` is used only when no other place has it with content, since TikTok writes `{}` for a
  * subsection it has nothing to export for and keeps some subsections in more than one place.
  */
-function find_subsection(
+function find_in_known_places(
   root: Record<string, unknown>,
   section: string,
   subsection: string,
-): { value: unknown } | null {
+): Found_Subsection | null {
   const locations: Partial<Record<string, Partial<Record<string, string[]>>>> = newer_layout_locations;
-  let empty: { value: unknown } | null = null;
+  let empty: Found_Subsection | null = null;
   for (const key of [section, ...(locations[section]?.[subsection] ?? [])]) {
     const container = root[key];
     if (!is_plain_object(container) || !Object.hasOwn(container, subsection)) continue;
@@ -126,32 +225,9 @@ function find_subsection(
 }
 
 /**
- * A subsection missing from its place may have been moved by TikTok: reports the first other top-level key that holds
- * it, or the top level itself, and whether it still matches its schema. Keys whose layout already has a subsection of
- * that name are skipped, so a name two sections share is never taken for a move.
+ * The first other top-level key that holds the subsection, or the top level itself (null). Keys whose layout already
+ * has a subsection of that name are skipped, so a name two sections share is never taken for a move.
  */
-function report_found_elsewhere(
-  { root, known_keys, collector }: Validation_Context,
-  section: string,
-  subsection: string,
-  schema: z.core.$ZodType,
-) {
-  const found = find_elsewhere(root, known_keys, section, subsection);
-  if (!found) return;
-  const fits = z.safeParse(schema, read_null_as_empty(schema, found.value)).success;
-
-  add_issue(collector, {
-    section,
-    kind: "found_elsewhere",
-    path: [subsection],
-    expected: get_expected_types(schema),
-    received: get_json_type_name(found.value),
-    found_in: found.key === null || known_keys.has(found.key) ? found.key : (name_unknown_keys([found.key])[0] ?? "*"),
-    fits,
-    ...(!fits && { shape: describe_shape(found.value) }),
-  });
-}
-
 function find_elsewhere(
   root: Record<string, unknown>,
   known_keys: Known_Keys,
@@ -159,9 +235,10 @@ function find_elsewhere(
   subsection: string,
 ): { key: string | null; value: unknown } | null {
   for (const [key, container] of Object.entries(root)) {
-    if (key === section || known_keys.get(key)?.subsections.has(subsection)) continue;
-    if (is_plain_object(container) && Object.hasOwn(container, subsection))
-      return { key, value: container[subsection] };
+    if (key === section || Object.hasOwn(known_keys.get(key)?.subsections ?? {}, subsection)) continue;
+    if (!is_plain_object(container)) continue;
+    const names = use_known_names(container, { [subsection]: true });
+    if (Object.hasOwn(names, subsection)) return { key, value: names[subsection] };
   }
   if (Object.hasOwn(root, subsection) && !known_keys.has(subsection)) return { key: null, value: root[subsection] };
   return null;
@@ -172,7 +249,7 @@ function find_elsewhere(
  * only the newer layout has, they are reported under the section that owns it (`newer_layout_owners`), with that key
  * as `under`.
  */
-function report_unknown_keys(root: Record<string, unknown>, known_keys: Known_Keys, collector: Issue_Collector) {
+function report_unknown_keys({ root, known_keys, collector }: Validation_Context) {
   const unknown_sections = Object.keys(root).filter((key) => !known_keys.has(key));
   for (const { key, ...found } of describe_unknown_keys(root, unknown_sections)) {
     add_issue(collector, { ...found, section: key, path: [] });
@@ -182,7 +259,7 @@ function report_unknown_keys(root: Record<string, unknown>, known_keys: Known_Ke
     const container = root[top_level_key];
     if (!is_plain_object(container)) continue;
 
-    const unknown_keys = Object.keys(container).filter((child) => !subsections.has(child));
+    const unknown_keys = Object.keys(container).filter((child) => !Object.hasOwn(subsections, child));
     for (const { key, ...found } of describe_unknown_keys(container, unknown_keys)) {
       const under = top_level_key === section ? {} : { under: top_level_key };
       add_issue(collector, { ...found, ...under, section, path: [key] });
@@ -194,12 +271,14 @@ function report_unknown_keys(root: Record<string, unknown>, known_keys: Known_Ke
 function get_known_keys(): Known_Keys {
   const known_keys: Known_Keys = new Map();
   const add = (key: string, section: string, subsections: string[]) => {
-    const entry = known_keys.get(key) ?? { section, subsections: new Set<string>() };
-    subsections.forEach((subsection) => entry.subsections.add(subsection));
+    const entry = known_keys.get(key) ?? { section, subsections: {} };
+    for (const subsection of subsections) entry.subsections[subsection] = true;
     known_keys.set(key, entry);
   };
 
-  for (const config of section_configs) add(config.data_key, config.data_key, Object.keys(config.schema.shape));
+  for (const [section, schema] of Object.entries(TikTok_Data_Schema.shape)) {
+    add(section, section, Object.keys(schema.shape));
+  }
   for (const [key, section] of Object.entries(newer_layout_owners)) add(key, section, []);
   for (const [section, moved] of Object.entries(newer_layout_locations)) {
     for (const [subsection, keys] of Object.entries(moved ?? {})) {
@@ -207,4 +286,37 @@ function get_known_keys(): Known_Keys {
     }
   }
   return known_keys;
+}
+
+/** The export with its top-level keys and the subsections directly under them called what the schema calls them. */
+function use_known_layout_names(root: Record<string, unknown>, known_keys: Known_Keys): Record<string, unknown> {
+  const entries = Object.entries(use_known_names(root, Object.fromEntries(known_keys))).map(([key, container]) => {
+    const subsections = known_keys.get(key)?.subsections;
+    return [key, subsections && is_plain_object(container) ? use_known_names(container, subsections) : container];
+  });
+  return Object.fromEntries(entries);
+}
+
+/** Whether TikTok made the export before it renamed its sections: it has old section names and no current ones. */
+function is_older_export(raw_root: Record<string, unknown>): boolean {
+  const renamed = Object.keys(TikTok_Data_Schema.shape).filter((section) => other_names.has(section));
+  const has = (key: string) => Object.hasOwn(raw_root, key);
+  return (
+    renamed.some((section) => other_names.get(section)?.some(has)) &&
+    ![...renamed, ...Object.keys(newer_layout_owners)].some(has)
+  );
+}
+
+/**
+ * TikTok no longer makes these exports, so how they differ from the schema is no news. Only what the app lost is kept,
+ * except for fields older exports simply didn't have yet.
+ */
+function matters_in_older_export(issue: Schema_Issue): boolean {
+  const loss = get_issue_loss(issue);
+  return issue.kind === "empty_subsection" || loss === "all" || (loss === "some" && issue.received !== "undefined");
+}
+
+function get_app_section(section: string): Readonly<Record<string, z.core.$ZodType>> | null {
+  const sections: Partial<Record<string, z.ZodObject>> = App_Data_Schema.shape;
+  return sections[section]?.shape ?? null;
 }

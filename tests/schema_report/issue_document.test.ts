@@ -21,7 +21,7 @@ import {
   render_issue_document,
 } from "@/lib/schema_report/server/issue_document";
 import type { Field_Shape } from "@/stores/field_shape";
-import type { Section_Name } from "@/stores/schema_drift";
+import type { Loss, Section_Name } from "@/stores/schema_drift";
 import { STAT_SLIDE_SOURCES } from "@/stores/slide_sources";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 
@@ -479,6 +479,33 @@ describe("issue document", () => {
     assert.ok(render_issue_body(first).includes("- Got missing:"));
     assert.ok(render_issue_body(second).includes("Date: expected string, got missing in some items"));
     assert.equal(second.rows.length, 1);
+  });
+
+  test("rows are listed by what they cost the app, and only those that lost a subsection skip slides", () => {
+    const of_watch_history = (field: string, loss: Loss): Report_Item => ({
+      kind: "invalid_subsection",
+      section: "Your Activity",
+      path: ["Watch History", "VideoList", "[]", field],
+      received: "null",
+      loss,
+    });
+    const merge = (previous: Drift_State | null, ...items: Report_Item[]) =>
+      merge_state(previous, ["your-activity"], items, "2026-12-03", "abc1234");
+
+    const first = merge(null, of_watch_history("Link", "none"), of_watch_history("Date", "some"));
+    const body = render_issue_body(first);
+    const order = ["**Couldn't be read**", "> Date:", "**Differs from the schema**", "> Link:", "**Impact**"];
+    assert.deepEqual(
+      order.map((text) => body.indexOf(text)),
+      order.map((text) => body.indexOf(text)).sort((a, b) => a - b),
+    );
+    assert.ok(body.includes("- Slides skipped: none\n- Shown in part: Your Activity > Watch History\n"));
+    assert.deepEqual(decode_state(body, ["your-activity"]), first);
+
+    const second = merge(first, of_watch_history("Date", "all"));
+    assert.ok(has_visible_change(first, second));
+    assert.ok(render_issue_body(second).includes("- Slides skipped: Videos, "));
+    assert.equal(has_visible_change(second, merge(second, of_watch_history("Date", "some"))), false);
   });
 
   test("the body says which slides the rows skip, and how to reproduce and fix them", () => {

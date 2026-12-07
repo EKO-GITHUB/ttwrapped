@@ -41,6 +41,7 @@ const ISSUE: Schema_Issue = {
   path: ["Watch History", "VideoList", "[]", "Date"],
   expected: ["string"],
   received: "number",
+  loss: "all",
 };
 
 const original_fetch = globalThis.fetch;

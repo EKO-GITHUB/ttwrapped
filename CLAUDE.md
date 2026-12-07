@@ -66,10 +66,10 @@ pnpm schema:check --json           # same, machine-readable (pnpm's banner goes 
 pnpm schema:generate               # infer one merged Zod schema from all exports
 ```
 
-- `schema:check` lists missing sections, fallen-back subsections (expected/received types), subsections found under
-  another top-level key, empty subsections, unknown keys and contents the schema doesn't describe yet, with the field
-  names and types inside them, never values. Exits 1 on missing sections, fallbacks or unreadable files; the rest
-  alone exits 0.
+- `schema:check` lists missing sections, subsections that don't match the schema (expected/received types, and whether
+  the app still shows them), subsections found under another top-level key, empty subsections, unknown keys and contents
+  the schema doesn't describe yet, with the field names and types inside them, never values. Exits 1 on missing
+  sections, mismatches or unreadable files; the rest alone exits 0.
 - `schema:generate` writes `schema_samples/generated/TikTok_Data_Schema.generated.ts` (quicktype). It is a reference to
   diff against `src/types/TikTok_Data_Schema.ts` by hand; check it for personal data before copying anything.
 
@@ -83,6 +83,7 @@ pnpm test
   `node:assert/strict`) through tsx, with no test framework dependency.
 - Tests (`*.test.ts`) live in `tests/`, one folder per area. `tests/tsconfig.json` maps `@/*` to `src/*` and
   `server-only` to `tests/server_only_stub.ts`, so server modules can be imported outside Next.
+- `tests/formats/` has a made-up export for every known TikTok format (see Data Validation).
 - Tests never call GitHub: the client is exercised against a fake GitHub API (`tests/schema_report/fake_github.ts`)
   through a stubbed `fetch`.
 
@@ -158,7 +159,9 @@ src/
 │   ├── useData_store.ts             # Zustand store
 │   ├── types.ts                     # Store state and action types
 │   ├── parse_file.ts / validate_sections.ts / build_state.ts
-│   ├── schema_drift.ts              # Schema issues (fallen-back subsections, unknown keys)
+│   ├── constants.ts                 # Names and places TikTok has used (other_names, newer_layout_locations)
+│   ├── read_value.ts                # Reads what the app shows, skipping only what can't be read
+│   ├── schema_drift.ts              # Schema issues (mismatches, unknown keys) and what the app lost by them
 │   ├── field_names.ts               # Words a report may name new fields with (mask_field_name)
 │   ├── field_shape.ts               # Field names and types inside content the schema doesn't describe
 │   ├── json_types.ts                # JSON type names and checks
@@ -167,7 +170,8 @@ src/
 │   ├── calculate_stats.ts / calculate_watch_stats.ts
 │   └── calculate_user_profile.ts / profiles.ts  # Personality profiles
 └── types/
-    └── TikTok_Data_Schema.ts        # Zod schemas + TypeScript types
+    ├── App_Data_Schema.ts           # The fields the app shows; decides what loads
+    └── TikTok_Data_Schema.ts        # Whole exports; only used to notice format changes
 ```
 
 ## Architecture
@@ -175,7 +179,7 @@ src/
 ### Application Flow
 
 1. **Upload**: User uploads TikTok data export (JSON file or ZIP archive), or opens the demo
-2. **Validation**: File parsed and validated against 11 Zod schemas
+2. **Validation**: File parsed, what the app shows is read, and the rest is checked for format changes
 3. **Slideshow**: Auto-playing "Wrapped" experience
 4. **Complete**: Options to re-watch, download images, or view dashboard
 5. **Dashboard**: Full analytics with tabbed sections
@@ -200,31 +204,50 @@ The store (`src/stores/useData_store.ts`, types in `src/stores/types.ts`) holds:
 
 ### Data Validation
 
-11 data sections validated independently using Zod schemas:
+TikTok's exports carry no version, and TikTok changes parts of them independently, so there is no list of whole formats
+to match. `validate_sections` looks up every subsection on its own, by each name and in each place TikTok has used, and
+uses two schemas:
 
-- ads_and_data, app_settings, comment, direct_message
-- income_plus_wallet_transactions, location_review, post, profile
-- tiktok_shop, tiktok_live, your_activity
+- `App_Data_Schema` has only the fields the app shows and decides what loads. `read_value` skips what it can't read: a
+  list entry without a field it needs is left out, and a list is unreadable only when most of its entries are. Fields
+  are plain (needed), `.catch(...)` (what to show instead) or `.optional()` (left out).
+- `TikTok_Data_Schema` describes whole exports and only finds differences to report. Each issue's `loss` says what the
+  app lost by it: `all` (nothing of the subsection is shown), `some` (entries or fields are missing) or `none`.
 
-Partial validation allowed (some sections can fail while others succeed).
+When the app starts showing a field, add it to `App_Data_Schema` (a test checks it against `TikTok_Data_Schema`). The
+store holds the 9 sections the app shows: ads_and_data, app_settings, comment, direct_message, post, profile,
+tiktok_shop, tiktok_live and your_activity.
+
+When TikTok changes its format:
+
+1. Renamed: add the new name to `other_names` in `src/stores/constants.ts`. Names that differ only in case, spaces or
+   punctuation are recognised already (`tidy_value`).
+2. Moved: add the place to `newer_layout_locations` in the same file. Until then, a moved subsection is still read when
+   it has everything the app needs, and reported.
+3. New or different: change `TikTok_Data_Schema`.
+4. Add a made-up export in the new format to `tests/formats/`, named after the month, and list it in
+   `formats.test.ts`. Keep the older ones: they are the list of formats the app must read. Never put real data in them.
+
+Exports with the section names TikTok used until early 2025 (`is_older_export`) are read too, but only what the app lost
+in them is recorded, since how they differ from today's format is no news.
 
 TikTok writes `{}` for a subsection it has nothing to export for. Validation reads such a subsection as empty and
 records it as `empty_subsection`: it skips the slides that read it, but it is not drift, so it never shows the drift
-notice or goes into a format report. When a subsection has more than one place (its
-own section and `newer_layout_locations`), a place with content wins over one where it is `{}`.
+notice or goes into a format report. When a subsection has more than one place (its own section and
+`newer_layout_locations`), a place with content wins over one where it is `{}`.
 
 TikTok also writes `null` for any list or map with nothing in it. Validation reads `null` as empty wherever the schema
-has a `z.array` or `z.record` (`read_null_as_empty`), so don't make lists nullable one by one. Otherwise model what
+has a `z.array` or `z.record` (`tidy_value`), so don't make lists nullable one by one. Otherwise model what
 exports contain instead of loosening the schema until a report goes away: `.optional()` only for what some exports leave
 out, and placeholders (`z.unknown()`, `Unseen_Collection_Schema`) only for what has been empty in every export. Once a
 placeholder has contents, validation reports them as `undescribed` with their structure; replace it with that.
 
 TikTok's newer export layout (first seen in December 2026) moves subsections under other top-level keys: "Profile And
 Settings", "Likes and Favorites", "TikTok Live", "Income+ Wallet", and the Ads and data subsections under "Your
-Activity". `newer_layout_locations` in `src/stores/constants.ts` maps where each moved subsection lives; validation reads
-it from its own section first, then from those keys, so both layouts load into the same store fields. Schema issues
-(and so `schema:check` output and format reports) always use the schema's section names; unknown keys directly under a
-top-level key only the newer layout has are reported under the section in `newer_layout_owners`.
+Activity". `newer_layout_locations` in `src/stores/constants.ts` maps where each moved subsection lives; validation
+reads it from its own section first, then from those keys, so both layouts load into the same store fields. Schema
+issues (and so `schema:check` output and format reports) always use the schema's section names; unknown keys directly
+under a top-level key only the newer layout has are reported under the section in `newer_layout_owners`.
 
 ### Slideshow System
 
@@ -246,7 +269,7 @@ slide reads are in `src/stores/slide_sources.ts`)
 
 **Slides**: Welcome, then the stat slides (videos, watch time, sessions, daily average, download size, likes, comments,
 shares, direct messages, overview/personality). The story ends on Overview; the Complete view then leads to the
-dashboard. A stat slide is skipped when its source subsection fell back during validation or is empty in the export;
+dashboard. A stat slide is skipped when nothing of its source subsection could be read or it is empty in the export;
 with no stat slide left, `Slideshow_Validation_Error` is shown instead, listing the unreadable parts and the empty ones
 the slides read.
 
@@ -309,33 +332,37 @@ TanStack Table's `useReactTable` made the React Compiler skip every component th
 Opt-in "Report to developer" flow that tells the maintainer when TikTok changes its export format. Nothing is sent
 without the user's click and confirmation, and nothing is sent in demo mode.
 
-- **Client**: `Schema_Drift_Notice` renders `Schema_Report_Button`. `build_report_details()`
-  (`src/lib/schema_report/build_report.ts`) turns `schema_issues` into a value-free report: known schema paths (`[]`
-  for arrays, `*` for records), JSON type names, and whether every list item is affected or only some. Unknown keys,
-  unknown top-level sections and undescribed contents are sent with the field names and types inside them. Their names
-  go through `mask_field_name` (`src/stores/field_names.ts`): only words of schema keys and `EXPORT_TERMS` stay, any
-  other word becomes `?`, and an object that looks keyed by data (usernames, ids) gets `*` instead of names. This keeps
-  personal data out of public issues and stops forged reports from posting free text; to see more of a name, add its
-  words to `EXPORT_TERMS`. New content is dropped first when a report is too long. A subsection missing from its place
-  but found under another top-level key (`validate_sections` scans for it) is one "missing, but found under ..." line: the key is named only when it is in
-  `FOUND_IN_VALUES` (a top-level key either layout uses), otherwise "unrecognised_section" or "top_level", plus
-  whether it still fits its schema. `Schema_Report_Dialog` previews the exact payload; `send_report.ts` POSTs it
-  only on "Send report". One send per upload, and the only retry is a single user-initiated one after a network error.
+- **Notice**: `Schema_Drift_Notice` lists the parts the app couldn't show, or only in part, and renders
+  `Schema_Report_Button`. When an export has something new or different that cost the visitor nothing, only the Complete
+  view asks for a report.
+- **Client**: `build_report_details()` (`src/lib/schema_report/build_report.ts`) turns `schema_issues` into a value-free
+  report: known schema paths (`[]` for arrays, `*` for records), JSON type names, `loss`, and whether every list item is
+  affected or only some. Unknown keys, unknown top-level sections and undescribed contents are sent with the field names
+  and types inside them. Their names go through `mask_field_name` (`src/stores/field_names.ts`): only words of schema
+  keys and `EXPORT_TERMS` stay, any other word becomes `?`, and an object that looks keyed by data (usernames, ids) gets
+  `*` instead of names. This keeps personal data out of public issues and stops forged reports from posting free text;
+  to see more of a name, add its words to `EXPORT_TERMS`. When a report is too long, new content is dropped first, then
+  lines with loss `none`. A subsection missing from its place but found under another top-level key (`validate_sections`
+  scans for it) is one "missing, but found under ..." line: the key is named only when it is in `FOUND_IN_VALUES` (a
+  top-level key either layout uses), otherwise "unrecognised_section" or "top_level", plus whether it still fits its
+  schema. `Schema_Report_Dialog` previews the exact payload; `send_report.ts` POSTs it only on "Send report". One send
+  per upload, and the only retry is a single user-initiated one after a network error.
 - **Route** (`src/app/api/schema-report/route.ts`): checks Content-Type, Origin/Sec-Fetch-Site, a 16 KiB ASCII-only
   body and the strict wire schema (`report_wire_schema.ts`), then re-validates every item against `TikTok_Data_Schema`
   (`schema_walker.ts`). It never reads IP or user-agent headers and logs one line of codes and counts per request.
 - **GitHub** (`src/lib/schema_report/server/`): an issue, labelled `schema-drift`, covers one or more sections (the
   export layout counts as one), listed in its body marker. A report's lines for sections an open issue covers update
   that issue; all its other lines go into one new issue, so a report is never split across creates. The bot never
-  reopens a closed issue. Lines a closed issue lists are left out while it settles them: closed as "not planned"
-  (muted for good), or closed as "completed" after the running build was made (fix not deployed yet). Any other line,
-  including one a completed issue lists once a later build still reports it, goes into an open or new issue. Writes
-  stay within a fixed per-request budget; lines left over are counted as `unfiled` in the response, and the app says
-  so. The body lists what couldn't be read apart from what is new, and later reports complete the contents of a new
-  field's row. Below the lines, the body says which slides they skip (from `slide_sources.ts`) and how to fix them:
-  `pnpm schema:check` on a fresh export, the schema file at the last build, and `newer_layout_locations` when a
-  subsection was found elsewhere. An open issue by the repo owner labelled `schema-drift` and `schema-drift-paused` is
-  a kill switch. Every tracked issue, closed ones included, must fit one page of 100, or reporting fails closed.
+  reopens a closed issue. Lines a closed issue lists are left out while it settles them: closed as "not planned" (muted
+  for good), or closed as "completed" after the running build was made (fix not deployed yet). Any other line, including
+  one a completed issue lists once a later build still reports it, goes into an open or new issue. Writes stay within a
+  fixed per-request budget; lines left over are counted as `unfiled` in the response, and the app says so. The body
+  lists what the app lost, what differs without costing it anything and what is new apart from each other; later reports
+  complete the contents of a new field's row, and a row keeps the greatest loss reported. Below the lines, the body says
+  which slides they skip (from `slide_sources.ts`), what is shown in part and how to fix them: `pnpm schema:check` on a
+  fresh export, the schema file at the last build, `other_names` for a renamed field and `newer_layout_locations` when a
+  subsection was found elsewhere. An open issue by the repo owner labelled `schema-drift` and `schema-drift-paused` is a
+  kill switch. Every tracked issue, closed ones included, must fit one page of 100, or reporting fails closed.
 - **Modes** (`server/report_config.ts`):
   - `live`: `VERCEL_ENV=production`, `SCHEMA_REPORT_LIVE=1`, complete GitHub config and a commit SHA.
   - `dry_run`: any non-production environment, including `next dev` and a local `next start` (`VERCEL_ENV` unset). No
@@ -456,7 +483,8 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 
 ### Key Files
 
-- **Type definitions**: `src/types/TikTok_Data_Schema.ts` (Zod schemas)
+- **Schemas**: `src/types/App_Data_Schema.ts` (what the app shows) and `src/types/TikTok_Data_Schema.ts` (whole exports)
+- **Names and places TikTok has used**: `src/stores/constants.ts`
 - **State management**: `src/stores/useData_store.ts`
 - **Slideshow controller**: `src/components/slideshow/Story_Slideshow.tsx`
 - **Profile categorization**: `src/stores/calculate_user_profile.ts` and `src/stores/profiles.ts`

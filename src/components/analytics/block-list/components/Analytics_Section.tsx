@@ -9,7 +9,7 @@ import {
   pluralize,
   to_date,
 } from "@/lib/format";
-import { Block_List_Item } from "@/types/TikTok_Data_Schema";
+import { Block_List_Item } from "@/types/App_Data_Schema";
 
 export default function Analytics_Section({ blocked_users }: { blocked_users: Block_List_Item[] }) {
   const analytics = useMemo(() => {

@@ -8,14 +8,12 @@ import {
   App_Settings,
   Comment,
   Direct_Message,
-  Income_Plus_Wallet_Transactions,
-  Location_Review,
   Post,
   Profile,
   TikTok_Shop,
   Tiktok_Live,
   Your_Activity,
-} from "@/types/TikTok_Data_Schema";
+} from "@/types/App_Data_Schema";
 
 export type View_State = "upload" | "slideshow" | "complete" | "dashboard";
 
@@ -34,8 +32,6 @@ export type Data_Section_Key =
   | "app_settings"
   | "comment"
   | "direct_message"
-  | "income_plus_wallet_transactions"
-  | "location_review"
   | "post"
   | "profile"
   | "tiktok_shop"
@@ -64,10 +60,6 @@ export type App_State = {
   comment_is_valid: boolean;
   direct_message: Direct_Message | null;
   direct_message_is_valid: boolean;
-  income_plus_wallet_transactions: Income_Plus_Wallet_Transactions | null;
-  income_plus_wallet_transactions_is_valid: boolean;
-  location_review: Location_Review | null;
-  location_review_is_valid: boolean;
   post: Post | null;
   post_is_valid: boolean;
   profile: Profile | null;

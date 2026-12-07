@@ -1,0 +1,661 @@
+{
+  "Ads and data": {
+    "Ad Interests": {
+      "AdInterestCategories": "text"
+    },
+    "Instant Form Ads Responses": {
+      "ResponsesList": null
+    },
+    "Off TikTok Activity": {
+      "OffTikTokActivityDataList": [
+        {
+          "TimeStamp": "2025-11-01 20:01:00",
+          "Source": "text",
+          "Event": "text"
+        },
+        {
+          "TimeStamp": "2025-11-02 20:02:00",
+          "Source": "text",
+          "Event": "text"
+        }
+      ]
+    }
+  },
+  "App Settings": {
+    "Block List": {
+      "App": 1,
+      "BlockList": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "UserName": "text"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "UserName": "text"
+        }
+      ]
+    },
+    "Settings": {
+      "App": 1,
+      "SettingsMap": {
+        "Allow DownLoad": "Off",
+        "Allow Others to Find Me": "Off",
+        "Allow Reuse of Content": "Off",
+        "App Language": "text",
+        "Content Preferences": {
+          "Keyword filters for videos in Following feed": ["text", "text"],
+          "Keyword filters for videos in For You feed": ["text", "text"],
+          "Video Languages Preferences": ["text", "text"]
+        },
+        "Family Content Preferences": {},
+        "Filter Comments": "Off",
+        "Interests": "text",
+        "Personalized Ads": "Off",
+        "Private Account": "Off",
+        "Push Notification": {
+          "Desktop notification": "text",
+          "New Comments on My Video": "text",
+          "New Fans": "text",
+          "New Likes on My Video": "text"
+        },
+        "Suggest your account to Facebook friends": "Off",
+        "Suggest your account to contacts": "Off",
+        "Suggest your account to people who open or send links to you": "Off",
+        "Web Language": "text",
+        "Who Can Duet With Me": "Off",
+        "Who Can Post Comments": "Off",
+        "Who Can Send Me Message": "Off",
+        "Who Can Stitch with your videos": "Off",
+        "Who Can View Videos I Liked": "Off"
+      }
+    },
+    "UserThirdPlatformInformation": {}
+  },
+  "Comment": {
+    "Comments": {
+      "App": 1,
+      "CommentsList": [
+        {
+          "date": "2025-11-01 20:01:00",
+          "comment": "text",
+          "photo": "text",
+          "url": "https://example.com/1/"
+        },
+        {
+          "date": "2025-11-02 20:02:00",
+          "comment": "text",
+          "photo": "text",
+          "url": "https://example.com/2/"
+        }
+      ]
+    }
+  },
+  "Direct Message": {
+    "Direct Messages": {
+      "ChatHistory": {
+        "Chat History with friend_1:": [
+          {
+            "Date": "2025-11-01 20:01:00",
+            "From": "me",
+            "Content": "text"
+          },
+          {
+            "Date": "2025-11-02 20:02:00",
+            "From": "a_friend",
+            "Content": "text"
+          }
+        ],
+        "Chat History with friend_2:": [
+          {
+            "Date": "2025-11-01 20:01:00",
+            "From": "me",
+            "Content": "text"
+          },
+          {
+            "Date": "2025-11-02 20:02:00",
+            "From": "a_friend",
+            "Content": "text"
+          }
+        ]
+      }
+    }
+  },
+  "Income Plus Wallet Transactions": {
+    "Transaction History": {
+      "TransactionsList": null
+    }
+  },
+  "Location Review": {
+    "Location Reviews": {
+      "ReviewsList": null
+    }
+  },
+  "Post": {
+    "Posts": {
+      "VideoList": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "Link": "https://example.com/1/",
+          "Likes": "10",
+          "WhoCanView": "Off",
+          "AllowComments": "Off",
+          "AllowStitches": "Off",
+          "AllowDuets": "Off",
+          "AllowStickers": "Off",
+          "AllowSharingToStory": "Off",
+          "ContentDisclosure": "text",
+          "AIGeneratedContent": "text",
+          "Sound": "text",
+          "Location": "text",
+          "Title": "text",
+          "AddYoursText": "text",
+          "AlternateText": "text",
+          "CoverImage": "text"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "Link": "https://example.com/2/",
+          "Likes": "20",
+          "WhoCanView": "Off",
+          "AllowComments": "Off",
+          "AllowStitches": "Off",
+          "AllowDuets": "Off",
+          "AllowStickers": "Off",
+          "AllowSharingToStory": "Off",
+          "ContentDisclosure": "text",
+          "AIGeneratedContent": "text",
+          "Sound": "text",
+          "Location": "text",
+          "Title": "text",
+          "AddYoursText": "text",
+          "AlternateText": "text",
+          "CoverImage": "text"
+        }
+      ]
+    },
+    "Recently Deleted Posts": {
+      "PostList": null
+    }
+  },
+  "Profile": {
+    "AI-Moji": {
+      "CreateDate": "2025-11-01 20:01:00",
+      "AIMojiList": null
+    },
+    "AISelfImage": {},
+    "Autofill": {
+      "PhoneNumber": "text",
+      "Email": "text",
+      "FirstName": "text",
+      "LastName": "text",
+      "Address": "text",
+      "ZipCode": "text",
+      "Unit": "text",
+      "City": "text",
+      "State": "text",
+      "Country": "text"
+    },
+    "Profile Info": {
+      "App": 1,
+      "ProfileMap": {
+        "PlatformInfo": [
+          {
+            "Description": "text",
+            "Name": "text",
+            "Platform": "text",
+            "Profile Photo": "text"
+          },
+          {
+            "Description": "text",
+            "Name": "text",
+            "Platform": "text",
+            "Profile Photo": "text"
+          }
+        ],
+        "aiSelf": "text",
+        "bioDescription": "text",
+        "birthDate": "text",
+        "displayName": "text",
+        "emailAddress": "text",
+        "followerCount": 1,
+        "followingCount": 1,
+        "inferredGender": "text",
+        "instagramLink": "https://example.com/1/",
+        "lemon8Link": "https://example.com/1/",
+        "likesReceived": "10",
+        "profilePhoto": "text",
+        "profileVideo": "text",
+        "telephoneNumber": "text",
+        "userName": "me",
+        "youtubeLink": "https://example.com/1/"
+      }
+    }
+  },
+  "TikTok Shop": {
+    "Communication With Shops": {
+      "CommunicationHistories": null
+    },
+    "Current Payment Information": {
+      "PayCard": null
+    },
+    "Customer Support History": {
+      "CustomerSupportHistories": null
+    },
+    "Order Dispute History": {
+      "OrderDisputeHistories": null
+    },
+    "Order History": {
+      "OrderHistories": {
+        "OrderHistories_1": {
+          "order_date": "2025-11-01 20:01:00",
+          "order_number": "text",
+          "total_price": "text",
+          "customer_note": "text",
+          "order_status": "text",
+          "Products": [
+            {
+              "product_name": "text",
+              "variation_name": "text",
+              "quantity": 1
+            },
+            {
+              "product_name": "text",
+              "variation_name": "text",
+              "quantity": 2
+            }
+          ],
+          "Receiver": {
+            "Name": "text",
+            "Phone": "text",
+            "Address": "text"
+          },
+          "logistics_provider": "text",
+          "logistics_tracking_number": "text"
+        },
+        "OrderHistories_2": {
+          "order_date": "2025-11-02 20:02:00",
+          "order_number": "text",
+          "total_price": "text",
+          "customer_note": "text",
+          "order_status": "text",
+          "Products": [
+            {
+              "product_name": "text",
+              "variation_name": "text",
+              "quantity": 1
+            },
+            {
+              "product_name": "text",
+              "variation_name": "text",
+              "quantity": 2
+            }
+          ],
+          "Receiver": {
+            "Name": "text",
+            "Phone": "text",
+            "Address": "text"
+          },
+          "logistics_provider": "text",
+          "logistics_tracking_number": "text"
+        }
+      }
+    },
+    "Product Browsing History": {
+      "ProductBrowsingHistories": [
+        {
+          "browsing_date": "2025-11-01 20:01:00",
+          "shop_name": "text",
+          "product_name": "text"
+        },
+        {
+          "browsing_date": "2025-11-02 20:02:00",
+          "shop_name": "text",
+          "product_name": "text"
+        }
+      ]
+    },
+    "Product Reviews": {
+      "ProductReviewHistories": null
+    },
+    "Returns and Refunds History": {
+      "ReturnAndRefundHistories": null
+    },
+    "Saved Address Information": {
+      "SavedAddress": [
+        {
+          "receiver_name": "text",
+          "masked_phone_number": "text",
+          "adress_info": "text"
+        },
+        {
+          "receiver_name": "text",
+          "masked_phone_number": "text",
+          "adress_info": "text"
+        }
+      ]
+    },
+    "Shopping Cart List": {
+      "ShoppingCart": [
+        {
+          "CreateTime": "2025-11-01 20:01:00",
+          "SkuCount": 1,
+          "ShopName": "text",
+          "ProductName": "text"
+        },
+        {
+          "CreateTime": "2025-11-02 20:02:00",
+          "SkuCount": 2,
+          "ShopName": "text",
+          "ProductName": "text"
+        }
+      ]
+    },
+    "Vouchers": {
+      "Vouchers": [
+        {
+          "ReceivedDate": "2025-11-01 20:01:00",
+          "VoucherId": "text",
+          "CostType": 1,
+          "VoucherName": "text",
+          "VoucherText": "text",
+          "Status": "text"
+        },
+        {
+          "ReceivedDate": "2025-11-02 20:02:00",
+          "VoucherId": "text",
+          "CostType": 2,
+          "VoucherName": "text",
+          "VoucherText": "text",
+          "Status": "text"
+        }
+      ]
+    }
+  },
+  "Tiktok Live": {
+    "Go Live History": {
+      "GoLiveList": null
+    },
+    "Go Live Settings": {
+      "SettingsMap": {
+        "Allow agencies to find and invite you": "Off",
+        "Allow others to invite you to co-host in LIVE": "Off",
+        "Allow people to send and receive comments during your LIVE": "Off",
+        "Allow suggested LIVE hosts to invite you to co-host in LIVE": "Off",
+        "Allow viewers to request to go LIVE with you": "Off",
+        "Allow viewers to see and send questions and answers in your LIVE": "Off",
+        "Allow viewers to send you gifts during your LIVE": "Off",
+        "Hide comments that contain the following keywords from your LIVE": ["text", "text"],
+        "Hide potential spam or offensive comments from your LIVE": "text",
+        "People you assigned to moderate your LIVE": null,
+        "Show your username and gift information in features with ranking lists": "text"
+      }
+    },
+    "Watch Live Comment": {},
+    "Watch Live History": {
+      "WatchLiveMap": {
+        "live_1": {
+          "Comments": [
+            {
+              "CommentTime": "2025-11-01 20:01:00",
+              "CommentContent": "text",
+              "RawTime": 1
+            },
+            {
+              "CommentTime": "2025-11-02 20:02:00",
+              "CommentContent": "text",
+              "RawTime": 2
+            }
+          ],
+          "Questions": null,
+          "WatchTime": "2025-11-01 20:01:00",
+          "Link": "https://example.com/1/"
+        },
+        "live_2": {
+          "Comments": [
+            {
+              "CommentTime": "2025-11-01 20:01:00",
+              "CommentContent": "text",
+              "RawTime": 1
+            },
+            {
+              "CommentTime": "2025-11-02 20:02:00",
+              "CommentContent": "text",
+              "RawTime": 2
+            }
+          ],
+          "Questions": null,
+          "WatchTime": "2025-11-02 20:02:00",
+          "Link": "https://example.com/2/"
+        }
+      }
+    },
+    "Watch Live Settings": {
+      "WatchLiveSettingsMap": {
+        "app": "text",
+        "web": "text"
+      },
+      "MostRecentModificationTimeInApp": "2025-11-01 20:01:00",
+      "MostRecentModificationTimeInWeb": "2025-11-01 20:01:00"
+    }
+  },
+  "Your Activity": {
+    "Activity Summary": {
+      "ActivitySummaryMap": {
+        "note": "text",
+        "videosCommentedOnSinceAccountRegistration": 1,
+        "videosSharedSinceAccountRegistration": 1,
+        "videosWatchedToTheEndSinceAccountRegistration": 1
+      }
+    },
+    "Collection": {},
+    "Donation": {
+      "DonationList": null
+    },
+    "Favorite Collection": {
+      "FavoriteCollectionList": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "FavoriteCollection": "text"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "FavoriteCollection": "text"
+        }
+      ]
+    },
+    "Favorite Effects": {
+      "FavoriteEffectsList": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "EffectLink": "https://example.com/1/"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "EffectLink": "https://example.com/2/"
+        }
+      ]
+    },
+    "Favorite Comment": {
+      "FavoriteCommentList": null
+    },
+    "Favorite Hashtags": {
+      "FavoriteHashtagList": null
+    },
+    "Favorite Location": {
+      "FavoriteLocationList": null
+    },
+    "Favorite Sounds": {
+      "FavoriteSoundList": null
+    },
+    "Favorite Videos": {
+      "App": 1,
+      "FavoriteVideoList": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "Link": "https://example.com/1/"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "Link": "https://example.com/2/"
+        }
+      ]
+    },
+    "Follower": {
+      "App": 1,
+      "IsFastLane": false,
+      "FansList": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "UserName": "text"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "UserName": "text"
+        }
+      ]
+    },
+    "Following": {
+      "App": 1,
+      "IsFastLane": false,
+      "Following": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "UserName": "text"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "UserName": "text"
+        }
+      ]
+    },
+    "Fundraiser": {
+      "FundraiserList": null
+    },
+    "Hashtag": {
+      "HashtagList": [
+        {
+          "HashtagName": "text",
+          "HashtagLink": "https://example.com/1/"
+        },
+        {
+          "HashtagName": "text",
+          "HashtagLink": "https://example.com/2/"
+        }
+      ]
+    },
+    "Like List": {
+      "App": 1,
+      "ItemFavoriteList": [
+        {
+          "date": "2025-11-01 20:01:00",
+          "link": "https://example.com/1/"
+        },
+        {
+          "date": "2025-11-02 20:02:00",
+          "link": "https://example.com/2/"
+        }
+      ]
+    },
+    "Login History": {
+      "LoginHistoryList": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "IP": "text",
+          "DeviceModel": "text",
+          "DeviceSystem": "text",
+          "NetworkType": "text",
+          "Carrier": "text"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "IP": "text",
+          "DeviceModel": "text",
+          "DeviceSystem": "text",
+          "NetworkType": "text",
+          "Carrier": "text"
+        }
+      ]
+    },
+    "Most Recent Location Data": {
+      "LocationData": {
+        "Date": "2025-11-01 20:01:00",
+        "GpsData": "text",
+        "LastRegion": "text"
+      }
+    },
+    "Purchases": {
+      "SendGifts": {
+        "SendGifts": null
+      },
+      "BuyGifts": {
+        "BuyGifts": null
+      }
+    },
+    "Searches": {
+      "SearchList": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "SearchTerm": "text"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "SearchTerm": "text"
+        }
+      ]
+    },
+    "Share History": {
+      "ShareHistoryList": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "SharedContent": "text",
+          "Link": "https://example.com/1/",
+          "Method": "text"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "SharedContent": "text",
+          "Link": "https://example.com/2/",
+          "Method": "text"
+        }
+      ]
+    },
+    "Status": {
+      "Status List": [
+        {
+          "Resolution": "text",
+          "App Version": "text",
+          "IDFA": "text",
+          "GAID": "text",
+          "Android ID": "text",
+          "IDFV": "text",
+          "UID": 1,
+          "DID": "text",
+          "Web ID": "text"
+        },
+        {
+          "Resolution": "text",
+          "App Version": "text",
+          "IDFA": "text",
+          "GAID": "text",
+          "Android ID": "text",
+          "IDFV": "text",
+          "UID": 2,
+          "DID": "text",
+          "Web ID": "text"
+        }
+      ]
+    },
+    "Watch History": {
+      "VideoList": [
+        {
+          "Date": "2025-11-01 20:01:00",
+          "Link": "https://example.com/1/"
+        },
+        {
+          "Date": "2025-11-02 20:02:00",
+          "Link": "https://example.com/2/"
+        }
+      ]
+    }
+  }
+}

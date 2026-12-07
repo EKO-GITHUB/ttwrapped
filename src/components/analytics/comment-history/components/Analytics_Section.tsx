@@ -10,7 +10,7 @@ import {
   pluralize,
   to_date,
 } from "@/lib/format";
-import { Comment_Item } from "@/types/TikTok_Data_Schema";
+import { Comment_Item } from "@/types/App_Data_Schema";
 
 export default function Analytics_Section({ comments }: { comments: Comment_Item[] }) {
   const analytics = useMemo(() => {

@@ -29,9 +29,9 @@ export function Seo_Info_Section() {
           <strong className="text-foreground">Complete Privacy Protection:</strong> TTWrapped analyzes your TikTok
           export 100% client-side in your browser. Your export is never uploaded to servers or stored, and all analysis
           happens locally using JavaScript, with no accounts required and a privacy-friendly design. If part of your
-          export cannot be read, you can choose to send an anonymous format report containing only field names, data
-          types and counts, which is published as a public GitHub issue. Open source code available for transparency and
-          verification.
+          export cannot be read or is new to TTWrapped, you can choose to send an anonymous format report containing
+          only field names, data types and counts, which is published as a public GitHub issue. Open source code
+          available for transparency and verification.
         </p>
 
         <p>

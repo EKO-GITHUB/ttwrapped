@@ -29,7 +29,7 @@ export const JSON_TYPES = [
 
 export const REPORT_VERSION = 1;
 /** Bump whenever the client-side mapping in build_report changes, so old tabs' items about new content become stale. */
-export const REPORT_LOGIC_VERSION = 2;
+export const REPORT_LOGIC_VERSION = 3;
 
 export const EXPORT_LAYOUT_SLUG = "export-layout";
 

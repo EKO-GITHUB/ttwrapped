@@ -4,7 +4,7 @@ import Activity_Table from "@/components/analytics/shared/Activity_Table";
 import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import DeferredRender from "@/components/custom/DeferredRender";
-import type { Your_Activity } from "@/types/TikTok_Data_Schema";
+import type { Your_Activity } from "@/types/App_Data_Schema";
 import { type Watch_History_Row, watch_history_columns } from "./table-columns";
 
 export default function Watch_History_Tab({

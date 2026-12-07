@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { limit_shape, merge_shapes } from "@/stores/field_shape";
-import type { Section_Name, Subsection_Ref } from "@/stores/schema_drift";
+import type { Loss, Section_Name, Subsection_Ref } from "@/stores/schema_drift";
 import { STAT_SLIDE_SOURCES } from "@/stores/slide_sources";
 import { render_row, render_shape_lines } from "../render_rows";
 import {
@@ -17,6 +17,7 @@ import {
   Found_In_Schema,
   Item_Share_Schema,
   Json_Type_Schema,
+  Loss_Schema,
   Missing_Section_Received_Schema,
   New_Field_Fields,
   type Report_Item,
@@ -24,6 +25,7 @@ import {
   Segment_Schema,
   type Unknown_Count,
   Unknown_Count_Schema,
+  get_item_loss,
   is_new_content,
 } from "../report_wire_schema";
 import { describe_expected, fnv1a_64, resolve_path } from "../schema_walker";
@@ -57,13 +59,19 @@ const Slug_Schema = z.string().refine((slug) => ISSUE_SLUGS.includes(slug));
 const Row_Base = { id: Row_Id_Schema, section: Slug_Schema, first: Day_Schema, last: Day_Schema, days: Days_Schema };
 
 const Drift_Row_Schema = z.discriminatedUnion("kind", [
-  z.strictObject({ ...Row_Base, kind: z.literal("missing_section"), received: Missing_Section_Received_Schema }),
+  z.strictObject({
+    ...Row_Base,
+    kind: z.literal("missing_section"),
+    received: Missing_Section_Received_Schema,
+    loss: Loss_Schema.optional(),
+  }),
   z.strictObject({
     ...Row_Base,
     kind: z.literal("invalid_subsection"),
     path: Path_Schema.min(1),
     received: Json_Type_Schema,
     expected: z.string().max(100).regex(EXPECTED_PATTERN),
+    loss: Loss_Schema.optional(),
     share: Item_Share_Schema.optional(),
     shape: Field_Shape_Schema.optional(),
   }),
@@ -73,6 +81,7 @@ const Drift_Row_Schema = z.discriminatedUnion("kind", [
     path: z.tuple([Segment_Schema]),
     found_in: Found_In_Schema,
     fits: z.boolean(),
+    loss: Loss_Schema.optional(),
     shape: Field_Shape_Schema.optional(),
   }),
   z.strictObject({
@@ -177,7 +186,7 @@ export function get_known_row_ids(state: Drift_State | null): Set<string> {
 
 /**
  * Whether `next` (merged and rendered from `previous`) shows something new: a new day, a new build, a row that was not
- * listed or more of a row's contents. Rows that only end up hidden, for lack of room or by the body limit, are not news.
+ * listed, more of a row's contents or a greater loss. Rows that only end up hidden, for lack of room or by the body limit, are not news.
  */
 export function has_visible_change(previous: Drift_State | null, next: Drift_State): boolean {
   if (!previous) return true;
@@ -246,7 +255,8 @@ export function render_issue_document(state: Drift_State): Issue_Document {
 
 export function render_issue_body(state: Drift_State): string {
   const subject = format_subject(state.sections);
-  const unreadable = state.rows.filter((row) => !is_new_content(row));
+  const lost = state.rows.filter((row) => get_item_loss(row) !== "none");
+  const harmless = state.rows.filter((row) => get_item_loss(row) === "none" && !is_new_content(row));
   const new_content = state.rows.filter(is_new_content);
 
   return [
@@ -255,7 +265,8 @@ export function render_issue_body(state: Drift_State): string {
     "",
     `- First seen: ${state.first_seen} · Last seen: ${state.last_seen} · Seen on ${format_days(state.days_seen)}`,
     `- Builds: ${state.builds.join(", ")}`,
-    ...render_row_block("**Couldn't be read** (the app reads these subsections and sections as empty)", unreadable),
+    ...render_row_block("**Couldn't be read** (the app leaves this out or shows it as empty)", lost),
+    ...render_row_block("**Differs from the schema** (the app still shows everything it uses)", harmless),
     ...render_row_block("**New in the export** (ignored until the schema has it)", new_content),
     ...(new_content.length
       ? [
@@ -375,6 +386,9 @@ function touch_row(row: Drift_Row, incoming: Drift_Row, today: string) {
     row.shape = limit_shape(merge_shapes(row.shape, incoming.shape));
   }
   if ("share" in row && "share" in incoming && row.share !== incoming.share) row.share = "some";
+  if (row.kind === "missing_section" || row.kind === "invalid_subsection" || row.kind === "found_elsewhere") {
+    row.loss = get_greater_loss(row, incoming);
+  }
 }
 
 function evict_row(state: Drift_State, single_day_only: boolean): boolean {
@@ -419,22 +433,23 @@ function render_row_contents(row: Drift_Row): string[] {
   return item ? render_shape_lines(item) : [];
 }
 
+/** Everything about a row the body shows, including the block it is in, except for when it was seen. */
 function get_row_text(row: Drift_Row): string {
-  return [render_state_row(row), ...render_row_contents(row)].join("\n");
+  return [get_item_loss(row), render_state_row(row), ...render_row_contents(row)].join("\n");
 }
 
 function to_report_item(row: Drift_Row): Report_Item | null {
   const section: Section_Name | null = section_from_slug(row.section);
   switch (row.kind) {
     case "missing_section":
-      return section && { kind: row.kind, section, received: row.received };
+      return section && { kind: row.kind, section, received: row.received, loss: row.loss };
     case "invalid_subsection": {
-      const { kind, path, received, share, shape } = row;
-      return section && { kind, section, path, received, share, shape };
+      const { kind, path, received, loss, share, shape } = row;
+      return section && { kind, section, path, received, loss, share, shape };
     }
     case "found_elsewhere": {
-      const { kind, path, found_in, fits, shape } = row;
-      return section && { kind, section, path, found_in, fits, shape };
+      const { kind, path, found_in, fits, loss, shape } = row;
+      return section && { kind, section, path, found_in, fits, loss, shape };
     }
     case "unknown_key": {
       const { kind, path, under, count_max, name, shape } = row;
@@ -477,19 +492,28 @@ function format_subject(slugs: string[]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
 }
 
-/** What visitors miss: the slides the listed rows skip. */
+/** What visitors miss: the slides the listed rows skip, and the subsections they leave incomplete. */
 function render_impact(rows: Drift_Row[]): string[] {
   const skipped = STAT_SLIDE_SOURCES.filter((slide) =>
     slide.depends_on.some((ref) => rows.some((row) => does_row_skip(row, ref))),
   );
+  const in_part = new Set(
+    rows.flatMap((row) =>
+      row.kind === "invalid_subsection" && row.loss === "some"
+        ? [`${section_from_slug(row.section)} > ${row.path[0]}`]
+        : [],
+    ),
+  );
   return [
     "**Impact**",
     `- Slides skipped: ${skipped.length ? skipped.map((slide) => slide.label).join(", ") : "none"}`,
+    ...(in_part.size ? [`- Shown in part: ${[...in_part].join(", ")}`] : []),
   ];
 }
 
-/** A slide is skipped when a subsection it reads, or that subsection's whole section, fell back. */
+/** A slide is skipped when the app has nothing of a subsection it reads, or of that subsection's whole section. */
 function does_row_skip(row: Drift_Row, ref: Subsection_Ref): boolean {
+  if (get_item_loss(row) !== "all") return false;
   if (row.kind === "unrecognised_export") return true;
   if (row.section !== section_slug(ref.section)) return false;
   if (row.kind === "missing_section") return true;
@@ -510,7 +534,7 @@ function render_fix_steps(state: Drift_State): string[] {
     `- Schema as of the last build: ${schema}`,
     ...(has_missing_field
       ? [
-          "- Got missing: look for a new field next to it first. Missing in every item usually means TikTok renamed or moved it, so read the new field; make it `.optional()` only if nothing replaced it.",
+          "- Got missing: look for a new field next to it first. Missing in every item usually means TikTok renamed it: add the new name to `other_names` in `src/stores/constants.ts`. Make the field `.optional()` only if nothing replaced it.",
         ]
       : []),
     ...(has_new_field
@@ -527,6 +551,11 @@ function render_fix_steps(state: Drift_State): string[] {
         ]
       : []),
   ];
+}
+
+function get_greater_loss(...rows: Drift_Row[]): Loss {
+  const losses = rows.map(get_item_loss);
+  return losses.includes("all") ? "all" : losses.includes("some") ? "some" : "none";
 }
 
 function hash_row_identity(kind: string, section: string, path: string[], received: string): string {
