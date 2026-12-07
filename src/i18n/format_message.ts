@@ -20,6 +20,12 @@ const ENDS_WITH_PERIOD = /[^.]\.\u2069?$/;
 /** "Dal 7 giugno", but "dall'8 giugno": the Italian words for 8, 11, 80 and so on begin with a vowel. */
 const ITALIAN_ARTICLE = /(?<!\p{L})(da|a|de|ne|su|i)l $/iu;
 const ITALIAN_VOWEL = /^(?:8\d*|11)(?!\d)/;
+/** A Latin word pulls the sign after it to its side when more Latin words or digits follow: "ב-TikTok, 50". Not in "U.S. Data". */
+const SIGN_AFTER_LATIN = /(?<=\p{Script=Latin}{2})(?=[,.:;](?:\s|$))/gu;
+const RIGHT_TO_LEFT_MARK = "\u200f";
+/** Hebrew joins "in", "from" and "the" to a foreign word with a hyphen, and a line may not end there: "ב-TikTok". */
+const HEBREW_PREFIX = /(?<=\p{Script=Hebrew}-)(?=\S|$)/gu;
+const WORD_JOINER = "\u2060";
 /** Also for plurals: 5.02 is shown as 5 and needs the form for 5. */
 const NUMBER_STYLE = { maximumFractionDigits: 1 };
 const parsed_messages = new Map<string, Part[]>();
@@ -95,7 +101,7 @@ function format_parts<Node>(
   };
 
   for (const part of parts) {
-    if (part.kind === "text") add(part.text);
+    if (part.kind === "text") add(context.is_rtl ? mark_direction(part.text) : part.text);
     else if (part.kind === "count") add(format_number(count ?? 0, context.locale));
     else if (part.kind === "value") add(format_value(part.name, values, context));
     else if (part.kind === "tag")
@@ -111,6 +117,10 @@ function format_parts<Node>(
     }
   }
   return result;
+}
+
+function mark_direction(text: string) {
+  return text.replace(SIGN_AFTER_LATIN, RIGHT_TO_LEFT_MARK).replace(HEBREW_PREFIX, WORD_JOINER);
 }
 
 function shorten_article(text: string) {

@@ -28,7 +28,9 @@ export default function Subsection_Heading({ icon: Icon, title, count, id, headi
       <span className="min-w-0">
         {title}
         {count !== undefined && (
-          <bdi className="ms-1.5 text-sm font-normal text-muted-foreground tabular-nums">({format_count(count)})</bdi>
+          <span className="ms-1.5 text-sm font-normal text-muted-foreground tabular-nums">
+            <bdi>({format_count(count)})</bdi>
+          </span>
         )}
       </span>
     </h3>

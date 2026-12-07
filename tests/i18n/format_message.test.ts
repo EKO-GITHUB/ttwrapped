@@ -33,6 +33,16 @@ describe("format_message", () => {
     );
   });
 
+  test("keeps signs after a Latin word and Hebrew prefixes where they belong", () => {
+    const say = (message: string, locale = "he", is_rtl = true) =>
+      format_message(message, { count: 50, app: "X" }, { locale, is_rtl });
+    assert.equal(say("מחוץ ל-TikTok, {count} מהם"), "מחוץ ל-\u2060TikTok\u200f, 50 מהם");
+    assert.equal(say("ב-{app}"), "ב-\u2060\u2068X\u2069");
+    assert.equal(say("TikTok: JSON", "ar"), "TikTok\u200f: JSON");
+    assert.equal(say("EU-U.S. Data"), "EU-U.S. Data");
+    assert.equal(say("TikTok, {count}", "de", false), "TikTok, 50");
+  });
+
   test("gives tags to the caller", () => {
     const parts = format_rich_message<{ tag: string; children: unknown[] }>(
       "Read <link>the {what}</link>.",
