@@ -7,7 +7,7 @@ import Filter_Bar, { Filter_Select } from "@/components/analytics/shared/Filter_
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { format_count } from "@/lib/format";
 import { Product_Browsing_History_Item } from "@/types/App_Data_Schema";
-import { browsing_history_columns } from "./browsing-columns";
+import { browsing_history_columns, browsing_history_csv_columns } from "./browsing-columns";
 
 export default function Browsing_Table({ browsing_history }: { browsing_history: Product_Browsing_History_Item[] }) {
   const [selected_shop, set_selected_shop] = useState<string>("all");
@@ -48,6 +48,7 @@ export default function Browsing_Table({ browsing_history }: { browsing_history:
         caption="Products viewed"
         initial_sort={{ id: "date", direction: "desc" }}
         summary={is_filtered ? `(filtered from ${format_count(browsing_history.length)})` : undefined}
+        csv={{ file_name: "tiktok_products_viewed", columns: browsing_history_csv_columns }}
       />
     </Subsection>
   );

@@ -9,25 +9,25 @@ export function Seo_Info_Section() {
         <Info_Topic>
           <p>
             TTWrapped is a free, privacy-focused TikTok Wrapped analytics tool that transforms your TikTok data export
-            into beautiful insights and statistics. Similar to Spotify Wrapped, TTWrapped creates an engaging TikTok
-            Wrapped slideshow experience showcasing your TikTok activity, watch time, engagement patterns, and
-            personalized user profile.
+            into an illustrated story, similar to Spotify Wrapped. Every picture is drawn from your own numbers: how
+            many videos came up, how old they were, how long you stayed, your hours, your busiest day, and a character
+            that fits you.
           </p>
 
           <p>
             Our TikTok data analyzer processes your complete data export including watch history, likes, comments,
-            shares, direct messages, shopping activity, and login history. Upload your TikTok JSON file or ZIP archive
-            to instantly generate comprehensive analytics dashboards with interactive charts, tables, and
-            visualizations.
+            shares, direct messages, shopping activity, and login history. Upload the ZIP archive from TikTok, or a JSON
+            or TXT file from it, to instantly generate comprehensive analytics dashboards with interactive charts,
+            tables, and visualizations.
           </p>
         </Info_Topic>
 
         <Info_Topic title="Key Features">
           <p>
-            Auto-playing Wrapped-style slideshow with 10+ personalized slides, detailed analytics dashboard with
-            activity summaries, watch time calculations, session statistics, engagement metrics, ad tracking insights,
-            login history analysis, shopping cart review, and user personality categorization across 81 unique profiles
-            based on consumption, engagement, sharing, and creation patterns.
+            A story of up to 14 slides with a guess to make and one of 18 characters at the end, pictures of every slide
+            to share, cards on which you choose the facts, and a link to compare with a friend. The dashboard shows when
+            you watched by month, hour and weekday, your busiest days and longest sittings, every chat, search and
+            comment, ad tracking, logins and shopping, with CSV downloads.
           </p>
         </Info_Topic>
 
@@ -43,10 +43,10 @@ export function Seo_Info_Section() {
 
         <Info_Topic title="How to Use">
           <p>
-            Request your TikTok data export from TikTok app settings, download the JSON or ZIP file (typically 1-30 days
-            processing time), upload to TTWrapped, and instantly view your personalized Wrapped slideshow followed by
-            in-depth analytics. Works with all TikTok data export formats including JSON files and ZIP archives
-            containing user data, activity logs, and media information.
+            Request your TikTok data export from TikTok app settings, download the ZIP file when it is ready (often
+            within minutes, sometimes after a few days), and open it in TTWrapped to see your story and your dashboard.
+            Works with both formats TikTok offers: JSON in every language, and TXT in English and Dutch. Choose several
+            exports together to cover more than the months TikTok puts into one file.
           </p>
         </Info_Topic>
       </div>

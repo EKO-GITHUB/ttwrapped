@@ -1,5 +1,6 @@
 import { CalendarRange, type LucideIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
+import Text_Button from "@/components/analytics/shared/Text_Button";
 import { format_count } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,8 @@ type Stat_Tile_Props = {
   size?: "default" | "lg";
   /** "name" for text values (a shop or user name): wraps to two lines instead of overflowing. */
   kind?: "number" | "name";
+  /** A link-like button under the detail that leads to what the number counts. */
+  action?: { label: string; on_click: () => void };
 };
 
 export type Stat_List_Item = { label: string; value: number | string; detail?: string };
@@ -55,7 +58,15 @@ export default function Stat_Grid({
   );
 }
 
-export function Stat_Tile({ label, value, detail, icon: Icon, size = "default", kind = "number" }: Stat_Tile_Props) {
+export function Stat_Tile({
+  label,
+  value,
+  detail,
+  icon: Icon,
+  size = "default",
+  kind = "number",
+  action,
+}: Stat_Tile_Props) {
   const shown_value = typeof value === "number" ? format_count(value) : value;
 
   return (
@@ -87,6 +98,11 @@ export function Stat_Tile({ label, value, detail, icon: Icon, size = "default", 
         </dd>
       )}
       {detail && <dd className="text-xs text-muted-foreground">{detail}</dd>}
+      {action && (
+        <dd>
+          <Text_Button onClick={action.on_click}>{action.label}</Text_Button>
+        </dd>
+      )}
     </div>
   );
 }

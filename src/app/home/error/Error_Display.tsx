@@ -4,10 +4,11 @@ import { AlertCircle, FileUp, Sparkles } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { list_input_files } from "@/lib/chosen_files";
+import type { Load_Error } from "@/stores/load_error";
 import { useData_store } from "@/stores/useData_store";
 
-export default function Error_Display() {
-  const error = useData_store((state) => state.error);
+export default function Error_Display({ error }: { error: Load_Error }) {
   const handle_file_load = useData_store((state) => state.handle_file_load);
   const load_demo_data = useData_store((state) => state.load_demo_data);
   const heading_ref = useRef<HTMLHeadingElement>(null);
@@ -22,10 +23,7 @@ export default function Error_Display() {
   };
 
   const handle_input_change = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      void handle_file_load(file);
-    }
+    void handle_file_load(list_input_files(e.target));
   };
 
   return (
@@ -46,20 +44,17 @@ export default function Error_Display() {
               tabIndex={-1}
               className="text-xl font-semibold text-balance text-foreground"
             >
-              We couldn&apos;t read that file
+              {error.title}
             </h2>
-            <p className="max-w-prose text-base text-pretty text-foreground">
-              Upload the .json or .zip file from TikTok&apos;s &ldquo;Download your data&rdquo; page. TikTok&apos;s TXT
-              format isn&apos;t supported, so request your data in JSON format.
-            </p>
+            <p className="max-w-prose text-base text-pretty text-foreground">{error.advice}</p>
           </div>
 
-          {error && (
+          {error.details && (
             <details className="text-sm">
               <summary className="w-fit cursor-pointer rounded-sm font-medium text-foreground pointer-coarse:py-2.5">
                 Technical details
               </summary>
-              <p className="mt-2 font-mono break-words text-muted-foreground">{error}</p>
+              <p className="mt-2 font-mono break-words text-muted-foreground">{error.details}</p>
             </details>
           )}
 
@@ -69,7 +64,7 @@ export default function Error_Display() {
               className="pointer-coarse:h-11"
             >
               <FileUp aria-hidden />
-              Choose another file
+              Choose a file
             </Button>
             <Button
               variant="outline"
@@ -90,7 +85,8 @@ export default function Error_Display() {
           <input
             ref={input_ref}
             type="file"
-            accept=".json,.zip"
+            accept=".zip,.json,.txt"
+            multiple
             onChange={handle_input_change}
             className="hidden"
           />

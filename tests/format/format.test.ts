@@ -1,16 +1,22 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import {
-  format_compact,
+  does_clock_have_12_hours,
   format_count,
   format_date,
   format_date_time,
+  format_day_range,
   format_decimal,
+  format_duration,
+  format_estimate,
+  format_hour,
   format_month,
   format_period,
   format_period_of,
   format_relative,
   format_time,
+  format_time_range,
+  format_weekday_date,
   pluralize,
   to_date,
 } from "@/lib/format";
@@ -45,27 +51,6 @@ describe("format_decimal", () => {
   });
 });
 
-describe("format_compact", () => {
-  test("shortens big numbers to at most one decimal", () => {
-    assert.equal(format_compact(0), "0");
-    assert.equal(format_compact(999), "999");
-    assert.equal(format_compact(12.6), "13");
-    assert.equal(format_compact(1250), "1.3K");
-    assert.equal(format_compact(12345), "12.3K");
-    assert.equal(format_compact(1500000), "1.5M");
-  });
-
-  test("drops a trailing .0", () => {
-    assert.equal(format_compact(1000), "1K");
-    assert.equal(format_compact(50000), "50K");
-    assert.equal(format_compact(123100), "123.1K");
-  });
-
-  test("rolls over to the next unit instead of printing 1000K", () => {
-    assert.equal(format_compact(999950), "1M");
-  });
-});
-
 describe("pluralize", () => {
   test("uses the singular only for exactly one", () => {
     assert.equal(pluralize(1, "post", "posts"), "1 post");
@@ -75,14 +60,10 @@ describe("pluralize", () => {
 });
 
 describe("to_date", () => {
-  test("reads the export's local timestamps", () => {
-    const date = to_date("2026-12-04 01:09:45");
-    assert.ok(date);
-    assert.equal(date.getFullYear(), 2026);
-    assert.equal(date.getMonth(), 11);
-    assert.equal(date.getDate(), 4);
-    assert.equal(date.getHours(), 1);
-    assert.equal(date.getMinutes(), 9);
+  test("reads the export's times as UTC, whether or not they say so", () => {
+    assert.equal(to_date("2026-12-04 01:09:45")?.toISOString(), "2026-12-04T01:09:45.000Z");
+    assert.equal(to_date("2026-12-04 01:09:45 UTC")?.toISOString(), "2026-12-04T01:09:45.000Z");
+    assert.equal(to_date("2026-12-04 01:09")?.toISOString(), "2026-12-04T01:09:00.000Z");
   });
 
   test("reads date-only values as local days", () => {
@@ -115,9 +96,10 @@ describe("date formats", () => {
   });
 
   test("format_time and format_date_time", () => {
-    assert.equal(normalize_spaces(format_time(date)), "1:09 AM");
-    assert.equal(normalize_spaces(format_date_time(date)), "Dec 4, 2026, 1:09 AM");
-    assert.equal(normalize_spaces(format_date_time("2026-12-04 13:30:00")), "Dec 4, 2026, 1:30 PM");
+    const time = does_clock_have_12_hours() ? "1:09 AM" : "01:09";
+    assert.equal(normalize_spaces(format_time(date)), time);
+    assert.equal(normalize_spaces(format_date_time(date)), `Dec 4, 2026, ${time}`);
+    assert.equal(format_date_time("2026-12-04 13:30:00"), format_date_time(new Date(Date.UTC(2026, 11, 4, 13, 30))));
   });
 
   test("format_month", () => {
@@ -144,12 +126,53 @@ describe("format_period", () => {
   });
 });
 
+describe("days, hours and lengths of time", () => {
+  test("format_weekday_date and format_day_range", () => {
+    assert.equal(format_weekday_date(new Date(2026, 8, 12)), "Sat, Sep 12, 2026");
+    assert.equal(
+      normalize_spaces(format_day_range(new Date(2026, 5, 8), new Date(2026, 11, 3))),
+      "Jun 8 – Dec 3, 2026",
+    );
+    assert.equal(format_day_range(new Date(2026, 5, 8), new Date(2026, 5, 8, 12)), "Jun 8, 2026");
+  });
+
+  test("format_time_range names the half of the day once when both ends share it", () => {
+    const range = (start: number, end: number) =>
+      normalize_spaces(format_time_range(new Date(2026, 8, 12, start, 30), new Date(2026, 8, 12, end, 5)));
+    assert.equal(range(20, 23), does_clock_have_12_hours() ? "8:30 – 11:05 PM" : "20:30 – 23:05");
+    assert.equal(range(23, 25), does_clock_have_12_hours() ? "11:30 PM – 1:05 AM" : "23:30 – 01:05");
+  });
+
+  test("format_hour", () => {
+    const hours = does_clock_have_12_hours()
+      ? ["12 AM", "9 AM", "12 PM", "9 PM"]
+      : ["00:00", "09:00", "12:00", "21:00"];
+    assert.deepEqual([0, 9, 12, 21].map(format_hour), hours);
+  });
+
+  test("format_duration", () => {
+    const minute = 60_000;
+    assert.equal(normalize_spaces(format_duration(20_000)), "under 1 min");
+    assert.equal(normalize_spaces(format_duration(45.9 * minute)), "45 min");
+    assert.equal(normalize_spaces(format_duration(120 * minute)), "2 h");
+    assert.equal(normalize_spaces(format_duration(199.5 * minute)), "3 h 19 min");
+    assert.equal(normalize_spaces(format_duration(121.2 * 60 * minute)), "121 h");
+    assert.equal(normalize_spaces(format_duration(1400 * 60 * minute)), "1,400 h");
+  });
+
+  test("format_estimate rounds to the nearest minute", () => {
+    assert.equal(normalize_spaces(format_estimate(20_000)), "under 1 min");
+    assert.equal(normalize_spaces(format_estimate(16.6 * 60_000)), "17 min");
+    assert.equal(normalize_spaces(format_estimate(59.7 * 60_000)), "1 h");
+  });
+});
+
 describe("format_period_of", () => {
   test("finds the first and last readable dates in any order", () => {
     const period = format_period_of([
       "2026-03-04 10:00:00",
       "not a date",
-      "2025-11-30 23:59:59",
+      "2025-11-15 23:59:59",
       "2026-01-01 00:00:00",
     ]);
     assert.equal(normalize_spaces(period), "Nov 2025 – Mar 2026");
@@ -161,7 +184,7 @@ describe("format_period_of", () => {
   });
 
   test("skips the Unix time 0 placeholders TikTok writes for missing dates", () => {
-    assert.equal(format_period_of(["1969-12-31 16:00:00", "2026-11-30 21:00:00"]), "Nov 2026");
+    assert.equal(format_period_of(["1969-12-31 16:00:00", "2026-11-15 21:00:00"]), "Nov 2026");
     assert.equal(format_period_of(["1970-01-01 00:00:00"]), "");
   });
 });

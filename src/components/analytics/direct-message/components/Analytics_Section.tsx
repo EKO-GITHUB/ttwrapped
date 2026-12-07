@@ -4,13 +4,16 @@ import {
   format_count,
   format_date,
   format_decimal,
+  format_hour,
   format_month,
   format_period_of,
   format_relative,
   pluralize,
   to_date,
 } from "@/lib/format";
-import { Flat_Message } from "./Messages_Table_Columns";
+import { create_emoji_finder } from "@/stores/story/calculate_story_stats";
+
+export type Flat_Message = { date: number; content: string; conversation_with: string; is_sent: boolean };
 
 export default function Analytics_Section({ messages }: { messages: Flat_Message[] }) {
   const analytics = useMemo(() => {
@@ -127,7 +130,7 @@ function get_total_conversations(messages: Flat_Message[]) {
 
 function get_messages_this_year(messages: Flat_Message[]) {
   const current_year = new Date().getFullYear();
-  return messages.filter((m) => new Date(m.date).getFullYear() === current_year).length;
+  return messages.filter((m) => to_date(m.date)?.getFullYear() === current_year).length;
 }
 
 function get_messages_this_month(messages: Flat_Message[]) {
@@ -135,8 +138,8 @@ function get_messages_this_month(messages: Flat_Message[]) {
   const current_year = now.getFullYear();
   const current_month = now.getMonth();
   return messages.filter((m) => {
-    const date = new Date(m.date);
-    return date.getFullYear() === current_year && date.getMonth() === current_month;
+    const date = to_date(m.date);
+    return date?.getFullYear() === current_year && date.getMonth() === current_month;
   }).length;
 }
 
@@ -152,7 +155,8 @@ function get_most_recent_message(messages: Flat_Message[]) {
 function group_messages_by_month(messages: Flat_Message[]) {
   const messages_by_month = new Map<string, number>();
   messages.forEach((m) => {
-    const date = new Date(m.date);
+    const date = to_date(m.date);
+    if (!date) return;
     const month_key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     messages_by_month.set(month_key, (messages_by_month.get(month_key) || 0) + 1);
   });
@@ -220,7 +224,8 @@ function get_peak_messaging_period(messages: Flat_Message[]) {
   const hours_map = new Map<number, number>();
 
   messages.forEach((m) => {
-    const date = new Date(m.date);
+    const date = to_date(m.date);
+    if (!date) return;
     const hour = date.getHours();
     hours_map.set(hour, (hours_map.get(hour) || 0) + 1);
   });
@@ -235,12 +240,6 @@ function get_peak_messaging_period(messages: Flat_Message[]) {
       peak_start = h;
     }
   }
-
-  const format_hour = (h: number) => {
-    const period = h >= 12 ? "PM" : "AM";
-    const display_hour = h === 0 ? 12 : h > 12 ? h - 12 : h;
-    return `${display_hour} ${period}`;
-  };
 
   const period = `${format_hour(peak_start)}–${format_hour((peak_start + 2) % 24)}`;
   return { period, count: max_count };
@@ -260,14 +259,14 @@ function get_longest_message(messages: Flat_Message[]) {
 
 function calculate_emoji_stats(messages: Flat_Message[]) {
   if (messages.length === 0) return { count: 0, percentage: 0 };
-  const emoji_regex = /\p{Emoji_Presentation}|\p{Emoji}\uFE0F/gu;
-  const count = messages.filter((m) => emoji_regex.test(m.content)).length;
+  const find_emoji = create_emoji_finder();
+  const count = messages.filter((m) => find_emoji(m.content).size > 0).length;
   return { count, percentage: Math.round((count / messages.length) * 100) };
 }
 
 function calculate_mention_stats(messages: Flat_Message[]) {
   if (messages.length === 0) return { count: 0, percentage: 0 };
-  const mention_regex = /@\w+/g;
+  const mention_regex = /@\w+/;
   const count = messages.filter((m) => mention_regex.test(m.content)).length;
   return { count, percentage: Math.round((count / messages.length) * 100) };
 }

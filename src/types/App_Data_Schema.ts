@@ -46,7 +46,13 @@ const Settings_Map_Schema = z.object({
   "Who Can View Videos I Liked": text,
 });
 
-const Comment_Item_Schema = z.object({ date: z.string(), comment: text });
+const Comment_Item_Schema = z.object({
+  date: z.string(),
+  comment: text,
+  originalPostUrl: z.string().optional(),
+  "original post link": z.string().optional(),
+  url: z.string().optional(),
+});
 
 const Direct_Message_Item_Schema = z.object({ Date: z.string(), From: text, Content: text });
 
@@ -133,6 +139,8 @@ const Login_History_Item_Schema = z.object({
   Carrier: text,
 });
 
+const Share_Schema = z.object({ Date: z.string(), SharedContent: text, Link: text, Method: text });
+
 const Your_Activity_Schema = z.object({
   "Activity Summary": z.object({ ActivitySummaryMap: Activity_Summary_Map_Schema }).optional(),
   "Favorite Collection": z.object({ FavoriteCollectionList: z.array(z.unknown()) }),
@@ -144,8 +152,9 @@ const Your_Activity_Schema = z.object({
   Hashtag: z.object({ HashtagList: z.array(z.object({ HashtagName: z.string(), HashtagLink: text })) }),
   "Like List": z.object({ ItemFavoriteList: z.array(z.object({ date: z.string(), link: text })) }),
   "Login History": z.object({ LoginHistoryList: z.array(Login_History_Item_Schema) }),
+  Reposts: z.object({ RepostList: z.array(z.object({ Date: z.string(), Link: text })) }).optional(),
   Searches: z.object({ SearchList: z.array(z.object({ SearchTerm: z.string(), Date: text })) }),
-  "Share History": z.object({ ShareHistoryList: z.array(z.object({ Date: z.string() })) }),
+  "Share History": z.object({ ShareHistoryList: z.array(Share_Schema) }),
   "Watch History": z.object({ VideoList: z.array(z.object({ Date: z.string(), Link: text })) }),
 });
 

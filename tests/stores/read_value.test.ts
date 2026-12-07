@@ -10,7 +10,7 @@ import {
   get_expected_types,
   get_issue_loss,
 } from "@/stores/schema_drift";
-import { STAT_SLIDE_SOURCES } from "@/stores/slide_sources";
+import { STAT_SLIDE_SOURCES, is_slide_lost } from "@/stores/slide_sources";
 import { validate_sections } from "@/stores/validate_sections";
 import { App_Data_Schema } from "@/types/App_Data_Schema";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
@@ -151,13 +151,13 @@ describe("what one odd field costs", () => {
     assert.deepEqual(get_areas_with_loss(schema_issues, "all"), ["Your Activity › Watch History"]);
     assert.deepEqual(get_areas_with_loss(schema_issues, "some"), []);
     assert.ok(!get_skipped_slides(schema_issues).includes("Likes"));
-    assert.ok(get_skipped_slides(schema_issues).includes("Videos"));
+    assert.ok(get_skipped_slides(schema_issues).includes("Feed"));
   });
 });
 
 function get_skipped_slides(schema_issues: Parameters<typeof did_subsection_fall_back>[0]): string[] {
   return STAT_SLIDE_SOURCES.filter((slide) =>
-    slide.depends_on.some((ref) => did_subsection_fall_back(schema_issues, ref)),
+    is_slide_lost(slide, (ref) => did_subsection_fall_back(schema_issues, ref)),
   ).map((slide) => slide.label);
 }
 

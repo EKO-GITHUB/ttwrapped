@@ -1,20 +1,12 @@
 "use client";
 
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight } from "lucide-react";
 import { Fragment, type ReactNode, useId, useState } from "react";
+import List_Footer, { get_page_count } from "@/components/analytics/shared/List_Footer";
+import Save_Csv_Button from "@/components/analytics/shared/Save_Csv_Button";
 import { Button } from "@/components/ui/button";
 import { useScroll_Edges } from "@/hooks/useScroll_Edges";
-import { format_count } from "@/lib/format";
+import type { Csv_File } from "@/lib/dashboard/csv";
 import { cn } from "@/lib/utils";
 
 export type Sort_Direction = "asc" | "desc";
@@ -29,6 +21,10 @@ export type Data_Table_Column<Row> = {
   sort_value?: (row: Row) => string | number;
   /** The text a table search matches for this column. */
   search_value?: (row: Row) => string;
+  /** The video or web address a table search matches for this column, when a link or a video's number is typed. */
+  search_link?: (row: Row) => string;
+  /** The day a table search matches for this column, typed as "sep 12" or "2026-09": a number, see calendar_day.ts. */
+  search_day?: (row: Row) => number | null;
   /** "end" right-aligns the header and cells, for numbers. */
   align?: "start" | "end";
   /** Shrinks the column to its content and never wraps it (short codes, badges, counts, links). */
@@ -53,6 +49,7 @@ export default function Data_Table<Row>({
   summary,
   row_details,
   sticky_first_column = false,
+  csv,
 }: {
   columns: Data_Table_Column<Row>[];
   rows: Row[];
@@ -67,22 +64,27 @@ export default function Data_Table<Row>({
   row_details?: Data_Table_Row_Details<Row>;
   /** Keeps the first column in view while a wide table scrolls sideways. */
   sticky_first_column?: boolean;
+  /** Adds "Save as CSV", which saves every row of `rows`, not only the visible page, in the order shown. */
+  csv?: Csv_File<Row>;
 }) {
   const id_prefix = useId();
   const [sort, set_sort] = useState<Data_Table_Sort | null>(initial_sort ?? null);
   const [page_index, set_page_index] = useState(0);
+  const [paged_rows, set_paged_rows] = useState(rows);
   const [expanded_rows, set_expanded_rows] = useState<ReadonlySet<Row>>(new Set());
   const { ref: scroller_ref, can_scroll_start, can_scroll_end } = useScroll_Edges();
 
-  const sorted_rows = sort_rows(rows, columns, sort);
-  const total = sorted_rows.length;
-  const page_count = Math.max(1, Math.ceil(total / page_size));
-  const current_page = Math.min(page_index, page_count - 1);
-  const page_rows = sorted_rows.slice(current_page * page_size, (current_page + 1) * page_size);
+  if (paged_rows !== rows) {
+    set_paged_rows(rows);
+    set_page_index(0);
+  }
+
+  const order = get_row_order(rows, columns, sort);
+  const current_page = Math.min(page_index, get_page_count(rows.length, page_size) - 1);
+  const page_rows = pick_rows(rows, order.slice(current_page * page_size, (current_page + 1) * page_size));
   const column_count = columns.length + (row_details ? 1 : 0);
   const is_scrollable = can_scroll_start || can_scroll_end;
   const sticky_index = sticky_first_column && !row_details ? 0 : -1;
-  const range_text = get_range_text(total, current_page, page_size);
 
   const handle_sort = (id: string) => {
     set_sort((previous) =>
@@ -138,7 +140,7 @@ export default function Data_Table<Row>({
                         <button
                           type="button"
                           onClick={() => handle_sort(column.id)}
-                          className="inline-flex items-center gap-1 rounded-sm tracking-wider uppercase hover:text-foreground"
+                          className="relative inline-flex items-center gap-1 rounded-sm tracking-wider uppercase before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
                         >
                           {column.header}
                           <Sort_Icon direction={direction} />
@@ -232,46 +234,23 @@ export default function Data_Table<Row>({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border bg-muted/50 px-4 py-2">
-        <p
-          aria-live="polite"
-          className="py-1.5 text-sm text-muted-foreground tabular-nums"
-        >
-          <span className="whitespace-nowrap">{range_text}</span>
-          {summary && <span className="whitespace-nowrap"> {summary}</span>}
-        </p>
-
-        {page_count > 1 && (
-          <div className="flex items-center gap-1">
-            <Page_Button
-              label="First page"
-              icon={ChevronsLeft}
-              disabled={current_page === 0}
-              on_click={() => set_page_index(0)}
-              className="hidden sm:inline-flex"
+      <List_Footer
+        total={rows.length}
+        page={current_page}
+        page_size={page_size}
+        on_page_change={set_page_index}
+        summary={summary}
+        action={
+          csv && (
+            <Save_Csv_Button
+              file={csv}
+              list_name={caption}
+              get_rows={() => pick_rows(rows, order).map(({ row }) => row)}
             />
-            <Page_Button
-              label="Previous page"
-              icon={ChevronLeft}
-              disabled={current_page === 0}
-              on_click={() => set_page_index(current_page - 1)}
-            />
-            <Page_Button
-              label="Next page"
-              icon={ChevronRight}
-              disabled={current_page >= page_count - 1}
-              on_click={() => set_page_index(current_page + 1)}
-            />
-            <Page_Button
-              label="Last page"
-              icon={ChevronsRight}
-              disabled={current_page >= page_count - 1}
-              on_click={() => set_page_index(page_count - 1)}
-              className="hidden sm:inline-flex"
-            />
-          </div>
-        )}
-      </div>
+          )
+        }
+        className="border-t border-border bg-muted/50 px-4 py-2"
+      />
     </div>
   );
 }
@@ -282,52 +261,31 @@ function Sort_Icon({ direction }: { direction: Sort_Direction | null }) {
   return <ArrowUpDown className="size-3.5 text-muted-foreground" />;
 }
 
-function Page_Button({
-  label,
-  icon: Icon,
-  disabled,
-  on_click,
-  className,
-}: {
-  label: string;
-  icon: LucideIcon;
-  disabled: boolean;
-  on_click: () => void;
-  className?: string;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      onClick={on_click}
-      disabled={disabled}
-      aria-label={label}
-      className={cn("pointer-coarse:size-11", className)}
-    >
-      <Icon className="size-5" />
-    </Button>
-  );
-}
-
 function sticky_cell_class(is_scrolled: boolean, background: string) {
   return cn("sticky left-0 z-10", background, is_scrolled && "shadow-[inset_-1px_0_0_var(--color-border)]");
 }
 
-function get_range_text(total: number, current_page: number, page_size: number) {
-  if (total === 0) return "0 results";
-  const start = current_page * page_size + 1;
-  const end = Math.min(total, (current_page + 1) * page_size);
-  return `${format_count(start)}–${format_count(end)} of ${format_count(total)}`;
+/**
+ * The order the rows are shown in, as their places in `rows`. Each sort value is read once, and rows that already have
+ * the right order (an export lists the newest first) aren't sorted, because a list can have hundreds of thousands.
+ */
+function get_row_order<Row>(rows: Row[], columns: Data_Table_Column<Row>[], sort: Data_Table_Sort | null) {
+  const order = Array.from(rows, (_, index) => index);
+  const sort_value = sort ? columns.find((column) => column.id === sort.id)?.sort_value : undefined;
+  if (!sort || !sort_value) return order;
+
+  const values = rows.map(sort_value);
+  const factor = sort.direction === "asc" ? 1 : -1;
+  const compare = (a: number, b: number) => factor * compare_values(values[a] ?? "", values[b] ?? "");
+  const is_sorted = order.every((index) => index === 0 || compare(index - 1, index) <= 0);
+  return is_sorted ? order : order.sort(compare);
 }
 
-function sort_rows<Row>(rows: Row[], columns: Data_Table_Column<Row>[], sort: Data_Table_Sort | null) {
-  const indexed = rows.map((row, index) => ({ row, index }));
-  const sort_value = sort ? columns.find((column) => column.id === sort.id)?.sort_value : undefined;
-  if (!sort || !sort_value) return indexed;
-
-  const factor = sort.direction === "asc" ? 1 : -1;
-  return indexed.sort((a, b) => factor * compare_values(sort_value(a.row), sort_value(b.row)));
+function pick_rows<Row>(rows: Row[], order: number[]) {
+  return order.flatMap((index) => {
+    const row = rows[index];
+    return row === undefined ? [] : [{ row, index }];
+  });
 }
 
 function compare_values(a: string | number, b: string | number) {

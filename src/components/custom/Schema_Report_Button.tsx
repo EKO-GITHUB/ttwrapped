@@ -6,24 +6,21 @@ import { Button } from "@/components/ui/button";
 import { type Built_Report, build_report_details } from "@/lib/schema_report/build_report";
 import { can_retry_report, get_outcome_message } from "@/lib/schema_report/send_report";
 import { cn } from "@/lib/utils";
-import type { Schema_Issue } from "@/stores/schema_drift";
 import { useData_store } from "@/stores/useData_store";
 
 /**
- * "Report to developer", inside the schema drift notice. Rendered only when reporting is enabled for this build, not
- * in demo mode and when the report has at least one line. The status lives in the store, so both placements of the
- * notice share it and only one report can be sent per upload. Nothing opens or sends without a click.
+ * "Report to developer", inside the schema drift notice. Rendered only when there is a report to offer
+ * (`useOffered_Report`). The status lives in the store, so both placements of the notice share it and only one report can
+ * be sent per upload. Nothing opens or sends without a click.
  */
 export default function Schema_Report_Button({ className }: { className?: string }) {
-  const schema_issues = useData_store((state) => state.schema_issues);
-  const is_demo_mode = useData_store((state) => state.is_demo_mode);
+  const offered = useOffered_Report();
   const status = useData_store((state) => state.schema_report_status);
   const result = useData_store((state) => state.schema_report_result);
   const [is_dialog_open, set_is_dialog_open] = useState(false);
   const status_ref = useRef<HTMLParagraphElement>(null);
   const open_button_ref = useRef<HTMLButtonElement>(null);
 
-  const offered = get_offered_report(schema_issues, is_demo_mode);
   if (!offered) return null;
 
   const can_open = status === "idle" || (status === "failed" && can_retry_report(result));
@@ -76,9 +73,16 @@ export default function Schema_Report_Button({ className }: { className?: string
   );
 }
 
-/** The report this build offers to send about an upload, or null when there is none. */
-export function get_offered_report(schema_issues: Schema_Issue[], is_demo_mode: boolean): Built_Report | null {
-  if (!is_schema_report_enabled() || is_demo_mode) return null;
+/**
+ * The report this build offers to send about an upload, or null when there is none. Never about the demo, nor about a TXT
+ * export: the schema describes the JSON export, so a difference says nothing about what TikTok changed.
+ */
+export function useOffered_Report(): Built_Report | null {
+  const schema_issues = useData_store((state) => state.schema_issues);
+  const is_demo_mode = useData_store((state) => state.is_demo_mode);
+  const export_format = useData_store((state) => state.export_format);
+
+  if (!is_schema_report_enabled() || is_demo_mode || export_format !== "json") return null;
   const built = build_report_details(schema_issues);
   return built.report.items.length ? built : null;
 }

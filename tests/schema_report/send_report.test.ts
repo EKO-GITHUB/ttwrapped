@@ -326,7 +326,7 @@ describe("store send_schema_report", () => {
     scope.FileReader = Text_File_Reader;
     try {
       const file = new File([JSON.stringify(create_drifted_export())], "export.json", { type: "application/json" });
-      await useData_store.getState().handle_file_load(file);
+      await useData_store.getState().handle_file_load([{ file, path: file.name }]);
     } finally {
       scope.FileReader = original_file_reader;
     }

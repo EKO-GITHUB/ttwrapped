@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 import { Tooltip_Content, Tooltip_Provider, Tooltip_Trigger } from "@/components/ui/tooltip";
 import { useScroll_Edges } from "@/hooks/useScroll_Edges";
+import { is_plausible_time } from "@/lib/export_date";
 import { format_date, pluralize, to_date } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,8 @@ type Activity_Map_Props<T> = {
   title: string;
   singular_label: string;
   plural_label: string;
+  /** A button in a day's tooltip that leads to what happened on it. Offer the same another way, outside the map. */
+  day_action?: { label: string; on_click: (date: Date) => void };
 };
 
 const WEEKDAYS = [
@@ -62,6 +65,8 @@ const HEAT_CLASSES = {
   4: "bg-heat-4",
 } as const;
 
+const SHADES = Object.keys(HEAT_CLASSES).length;
+
 const NO_DATA_CLASS = "bg-transparent ring-1 ring-border ring-inset";
 
 /**
@@ -75,6 +80,7 @@ export default function Activity_Map<T>({
   title,
   singular_label,
   plural_label,
+  day_action,
 }: Activity_Map_Props<T>) {
   const [open_tooltip, set_open_tooltip] = useState<string | null>(null);
   const [focus_key, set_focus_key] = useState<string | null>(null);
@@ -174,7 +180,10 @@ export default function Activity_Map<T>({
                               <span className="sr-only">{describe_day(day)}</span>
                             </td>
                           </Tooltip_Trigger>
-                          <Tooltip_Content className="relative pr-9">
+                          <Tooltip_Content
+                            aria-label={describe_day(day)}
+                            className="relative pr-9"
+                          >
                             <button
                               type="button"
                               onClick={(event) => {
@@ -187,6 +196,18 @@ export default function Activity_Map<T>({
                               <X className="size-3.5" />
                             </button>
                             <p className="whitespace-nowrap tabular-nums">{describe_day(day)}</p>
+                            {day_action && day.count > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  set_open_tooltip(null);
+                                  day_action.on_click(day.date);
+                                }}
+                                className="inline-flex min-h-6 items-center rounded-sm font-medium underline underline-offset-2 pointer-coarse:min-h-11"
+                              >
+                                {day_action.label}
+                              </button>
+                            )}
                           </Tooltip_Content>
                         </TooltipPrimitive.Root>
                       );
@@ -231,7 +252,9 @@ export default function Activity_Map<T>({
               />
             ))}
           </ul>
-          <p className="text-xs text-muted-foreground">Each shade covers about a quarter of your active days.</p>
+          {calendar.scale.length === SHADES && (
+            <p className="text-xs text-muted-foreground">Each shade covers about a quarter of your active days.</p>
+          )}
         </div>
       </div>
     </div>
@@ -274,9 +297,10 @@ function build_calendar<T>(data: T[], date_field: keyof T): Calendar | null {
   }
 
   let busiest = { key: first_key, count: 0 };
-  counts.forEach((count, key) => {
-    if (count > busiest.count) busiest = { key, count };
-  });
+  for (const key of keys) {
+    const count = counts.get(key) ?? 0;
+    if (count >= busiest.count) busiest = { key, count };
+  }
 
   return {
     weeks,
@@ -290,11 +314,12 @@ function build_calendar<T>(data: T[], date_field: keyof T): Calendar | null {
 
 function count_by_day<T>(data: T[], date_field: keyof T) {
   const counts = new Map<string, number>();
+  const now = Date.now();
   for (const item of data) {
     const value = item[date_field];
-    if (typeof value !== "string") continue;
+    if (typeof value !== "string" && typeof value !== "number") continue;
     const date = to_date(value);
-    if (!date || date.getFullYear() < 2010) continue;
+    if (!date || !is_plausible_time(date.getTime(), now)) continue;
     const key = to_day_key(date);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }

@@ -2,6 +2,8 @@
 
 import { ExternalLink } from "lucide-react";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
+import Export_Image from "@/components/custom/Export_Image";
+import { get_given_text } from "@/lib/given_text";
 import { useData_store } from "@/stores/useData_store";
 
 export default function Platform_Connections() {
@@ -21,20 +23,15 @@ export default function Platform_Connections() {
             key={index}
             className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
           >
-            {platform["Profile Photo"] && (
-              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
-                <img
-                  src={platform["Profile Photo"]}
-                  alt={platform.Name}
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            )}
+            <Export_Image
+              src={platform["Profile Photo"]}
+              alt=""
+              className="size-12 shrink-0 rounded-full object-cover"
+            />
             <div className="min-w-0 flex-1">
               <div className="font-medium wrap-anywhere text-foreground">{platform.Name}</div>
               <div className="text-sm wrap-anywhere text-muted-foreground">{platform.Platform}</div>
-              {platform.Description && (
+              {get_given_text(platform.Description) && (
                 <div className="mt-1 text-sm wrap-break-word text-muted-foreground">{platform.Description}</div>
               )}
             </div>

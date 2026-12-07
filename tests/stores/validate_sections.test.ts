@@ -4,7 +4,7 @@ import { generate_demo_data } from "@/demo_data_generator/generate_demo_data";
 import { newer_layout_locations, newer_layout_owners, section_configs } from "@/stores/constants";
 import { is_plain_object } from "@/stores/json_types";
 import { did_subsection_fall_back, get_areas_with_loss, get_empty_areas } from "@/stores/schema_drift";
-import { STAT_SLIDE_SOURCES, STAT_SLIDE_SUBSECTIONS } from "@/stores/slide_sources";
+import { STAT_SLIDE_SOURCES, STAT_SLIDE_SUBSECTIONS, is_slide_lost } from "@/stores/slide_sources";
 import { validate_sections } from "@/stores/validate_sections";
 
 type Export = Record<string, Record<string, unknown>>;
@@ -375,9 +375,9 @@ describe("validate_sections", () => {
     assert.ok(schema_issues.every((issue) => issue.kind === "empty_subsection"));
     assert.deepEqual(get_areas_with_loss(schema_issues, "all"), []);
     assert.ok(
-      STAT_SLIDE_SOURCES.every((slide) => slide.depends_on.some((ref) => did_subsection_fall_back(schema_issues, ref))),
+      STAT_SLIDE_SOURCES.every((slide) => is_slide_lost(slide, (ref) => did_subsection_fall_back(schema_issues, ref))),
     );
-    assert.equal(get_empty_areas(schema_issues, STAT_SLIDE_SUBSECTIONS).length, 7);
+    assert.equal(get_empty_areas(schema_issues, STAT_SLIDE_SUBSECTIONS).length, 8);
   });
 
   test("a subsection with content in a later place wins over an empty one", () => {

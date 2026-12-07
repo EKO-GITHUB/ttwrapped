@@ -1,63 +1,44 @@
-import React from "react";
-import { Background_Comments } from "@/components/slideshow/backgrounds/Background_Comments";
-import { Background_Daily_Avg } from "@/components/slideshow/backgrounds/Background_Daily_Avg";
-import { Background_Direct_Messages } from "@/components/slideshow/backgrounds/Background_Direct_Messages";
-import { Background_Download_Size } from "@/components/slideshow/backgrounds/Background_Download_Size";
-import { Background_Likes } from "@/components/slideshow/backgrounds/Background_Likes";
-import { Background_Overview } from "@/components/slideshow/backgrounds/Background_Overview";
-import { Background_Sessions } from "@/components/slideshow/backgrounds/Background_Sessions";
-import { Background_Shares } from "@/components/slideshow/backgrounds/Background_Shares";
-import { Background_Videos } from "@/components/slideshow/backgrounds/Background_Videos";
-import { Background_Watch_Time } from "@/components/slideshow/backgrounds/Background_Watch_Time";
-import { Background_Welcome } from "@/components/slideshow/backgrounds/Background_Welcome";
-import { Slide_Comments } from "@/components/slideshow/slides/Slide_Comments";
-import { Slide_Daily_Average } from "@/components/slideshow/slides/Slide_Daily_Average";
-import { Slide_Direct_Messages } from "@/components/slideshow/slides/Slide_Direct_Messages";
-import { Slide_Likes } from "@/components/slideshow/slides/Slide_Likes";
-import { Slide_Sessions } from "@/components/slideshow/slides/Slide_Sessions";
-import { Slide_Shares } from "@/components/slideshow/slides/Slide_Shares";
-import { Slide_Videos } from "@/components/slideshow/slides/Slide_Videos";
-import { Slide_Welcome } from "@/components/slideshow/slides/Slide_Welcome";
-import { Slide_Download_Size } from "@/components/slideshow/slides/slide_download_size/Slide_Download_Size";
-import { Slide_Overview } from "@/components/slideshow/slides/slide_overview/Slide_Overview";
-import { Slide_Watch_Time } from "@/components/slideshow/slides/slide_watch_time/Slide_Watch_Time";
 import { Schema_Issue, did_subsection_fall_back } from "@/stores/schema_drift";
-import { STAT_SLIDE_SOURCES, Stat_Slide_Id } from "@/stores/slide_sources";
-import { Slide } from "@/stores/types";
+import { STAT_SLIDE_SOURCES, Slide_Id, Stat_Slide_Id, is_slide_lost } from "@/stores/slide_sources";
+import { MIN_SHARE_DATED } from "@/stores/story/characters";
+import { round_minutes } from "@/stores/story/number_text";
+import { get_comment_facts, has_favorite_emoji } from "@/stores/story/slide_copy";
+import { Story_Stats } from "@/stores/story/story_types";
+import { get_study_place } from "@/stores/story/usage_study";
 
-const SLIDE_COMPONENTS: Record<Stat_Slide_Id, { background: React.ComponentType; content: React.ComponentType }> = {
-  videos: { background: Background_Videos, content: Slide_Videos },
-  watch_time: { background: Background_Watch_Time, content: Slide_Watch_Time },
-  sessions: { background: Background_Sessions, content: Slide_Sessions },
-  daily_avg: { background: Background_Daily_Avg, content: Slide_Daily_Average },
-  download_size: { background: Background_Download_Size, content: Slide_Download_Size },
-  likes: { background: Background_Likes, content: Slide_Likes },
-  comments: { background: Background_Comments, content: Slide_Comments },
-  shares: { background: Background_Shares, content: Slide_Shares },
-  direct_messages: { background: Background_Direct_Messages, content: Slide_Direct_Messages },
-  overview: { background: Background_Overview, content: Slide_Overview },
+/** Below these, a slide would state a number that says nothing or could change with a single video. */
+const HAS_ENOUGH: Record<Exclude<Stat_Slide_Id, "character">, (stats: Story_Stats) => boolean> = {
+  feed: ({ watch }) => watch !== null && watch.count >= 20,
+  age: ({ watch }) => watch !== null && watch.age.dated >= 20 && watch.age.share_dated >= MIN_SHARE_DATED,
+  comments: ({ comments, period }) =>
+    comments !== null &&
+    (has_favorite_emoji(comments) || (comments.count >= 20 && get_comment_facts(comments, period).length > 0)),
+  time: ({ watch }) =>
+    watch !== null && round_minutes(watch.minutes_per_day) >= 5 && watch.total_hours >= 1 && watch.days_opened >= 7,
+  searches: ({ searches }) => searches !== null && searches.count >= 10 && (searches.top[0]?.days ?? 0) >= 2,
+  likes: ({ likes, watch }) => {
+    if (!likes) return false;
+    return watch ? watch.count >= 20 && (likes.ratio ?? 0) >= 1 : likes.count >= 20;
+  },
+  again: ({ watch }) => watch !== null && watch.comeback !== null,
+  hours: ({ watch }) => watch !== null && watch.count >= 20 && watch.days_opened >= 3,
+  days: ({ watch, period }) => watch !== null && period.days >= 28 && watch.days_opened >= 7,
+  crowd: (stats) => get_study_place(stats) !== null,
+  day: ({ watch }) =>
+    watch !== null && watch.days_opened >= 3 && watch.busiest_day.times.length >= 5 && !watch.busiest_day.is_tied,
+  chats: ({ chats }) => chats !== null && (chats.videos_received + chats.videos_sent >= 20 || chats.messages >= 40),
 };
 
 /**
- * Skips every stat slide whose source data fell back. Returns no slides when no stat slide is left. The story ends on
- * its last stat slide (normally Overview, the recap); the completion view then hands off to the dashboard.
+ * The story's slides: a cover, every stat slide whose data could be read and is enough, and the character. One slide
+ * between cover and character is enough for a story; without any, there are no slides.
  */
-export function generate_slides(schema_issues: Schema_Issue[]): Slide[] {
-  const stat_slides = STAT_SLIDE_SOURCES.filter((slide) =>
-    slide.depends_on.every((ref) => !did_subsection_fall_back(schema_issues, ref)),
-  );
+export function generate_slides(schema_issues: Schema_Issue[], stats: Story_Stats): Slide_Id[] {
+  const slides = STAT_SLIDE_SOURCES.filter(
+    (slide) =>
+      !is_slide_lost(slide, (ref) => did_subsection_fall_back(schema_issues, ref)) &&
+      (slide.id === "character" || HAS_ENOUGH[slide.id](stats)),
+  ).map((slide) => slide.id);
 
-  if (stat_slides.length === 0) return [];
-
-  return [
-    create_slide("welcome", Background_Welcome, Slide_Welcome),
-    ...stat_slides.map((slide) => {
-      const { background, content } = SLIDE_COMPONENTS[slide.id];
-      return create_slide(slide.id, background, content);
-    }),
-  ];
-}
-
-function create_slide(id: string, background: React.ComponentType, content: React.ComponentType): Slide {
-  return { id, background: React.createElement(background), content: React.createElement(content) };
+  return slides.some((id) => id !== "character") ? ["cover", ...slides] : [];
 }

@@ -2,7 +2,7 @@
 
 import Data_Table from "@/components/analytics/shared/Data_Table";
 import { Off_TikTok_Activity_DataList } from "@/types/App_Data_Schema";
-import { activity_table_columns } from "./table-columns";
+import { activity_csv_columns, activity_table_columns } from "./table-columns";
 
 export default function Activity_Table({
   activities,
@@ -18,6 +18,7 @@ export default function Activity_Table({
       caption="Off-TikTok activity"
       initial_sort={{ id: "time", direction: "desc" }}
       summary={summary}
+      csv={{ file_name: "tiktok_off_tiktok_activity", columns: activity_csv_columns }}
     />
   );
 }

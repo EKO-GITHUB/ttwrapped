@@ -10,6 +10,7 @@ import {
   pluralize,
   to_date,
 } from "@/lib/format";
+import { create_emoji_finder } from "@/stores/story/calculate_story_stats";
 import { Comment_Item } from "@/types/App_Data_Schema";
 
 export default function Analytics_Section({ comments }: { comments: Comment_Item[] }) {
@@ -20,7 +21,6 @@ export default function Analytics_Section({ comments }: { comments: Comment_Item
     const shortest = get_shortest_comment(comments);
     const median = calculate_median_length(comments);
 
-    const most_used_emoji = get_most_used_emoji(comments);
     const emoji_stats = calculate_emoji_stats(comments);
     const mention_stats = calculate_mention_stats(comments);
     const hashtag_stats = calculate_hashtag_stats(comments);
@@ -39,7 +39,6 @@ export default function Analytics_Section({ comments }: { comments: Comment_Item
       longest,
       shortest,
       median,
-      most_used_emoji,
       emoji_stats,
       mention_stats,
       hashtag_stats,
@@ -88,11 +87,10 @@ export default function Analytics_Section({ comments }: { comments: Comment_Item
           { label: "Shortest comment", value: pluralize(analytics.shortest, "character", "characters") },
           {
             label: "Most used emoji",
-            value: analytics.most_used_emoji.emoji,
+            value: analytics.emoji_stats.most_used?.glyph ?? "None",
             detail:
-              analytics.most_used_emoji.count > 0
-                ? `used ${pluralize(analytics.most_used_emoji.count, "time", "times")}`
-                : undefined,
+              analytics.emoji_stats.most_used &&
+              `in ${pluralize(analytics.emoji_stats.most_used.count, "comment", "comments")}`,
           },
           {
             label: "With emojis",
@@ -140,46 +138,30 @@ function calculate_median_length(comments: Comment_Item[]) {
   return lengths.length % 2 === 0 ? Math.round(((lengths[mid - 1] ?? upper) + upper) / 2) : upper;
 }
 
-function get_most_used_emoji(comments: Comment_Item[]) {
-  const emoji_regex = /\p{Emoji_Presentation}|\p{Emoji}\uFE0F/gu;
-  const emoji_counts = new Map<string, number>();
-
-  comments.forEach((c) => {
-    const emojis = c.comment.match(emoji_regex) || [];
-    emojis.forEach((emoji) => {
-      emoji_counts.set(emoji, (emoji_counts.get(emoji) || 0) + 1);
-    });
-  });
-
-  if (emoji_counts.size === 0) return { emoji: "None", count: 0 };
-
-  let most_used = { emoji: "", count: 0 };
-  emoji_counts.forEach((count, emoji) => {
-    if (count > most_used.count) {
-      most_used = { emoji, count };
-    }
-  });
-
-  return most_used;
-}
-
+/** Counted like in the story: by the comments an emoji is in. */
 function calculate_emoji_stats(comments: Comment_Item[]) {
-  if (comments.length === 0) return { count: 0, percentage: 0 };
-  const emoji_regex = /\p{Emoji_Presentation}|\p{Emoji}\uFE0F/gu;
-  const count = comments.filter((c) => emoji_regex.test(c.comment)).length;
-  return { count, percentage: Math.round((count / comments.length) * 100) };
+  const find_emoji = create_emoji_finder();
+  const emoji = new Map<string, { glyph: string; count: number }>();
+  let count = 0;
+  for (const { comment } of comments) {
+    const in_comment = find_emoji(comment);
+    if (in_comment.size > 0) count += 1;
+    for (const [key, glyph] of in_comment) emoji.set(key, { glyph, count: (emoji.get(key)?.count ?? 0) + 1 });
+  }
+  const [most_used] = [...emoji.values()].sort((a, b) => b.count - a.count);
+  return { count, percentage: comments.length > 0 ? Math.round((count / comments.length) * 100) : 0, most_used };
 }
 
 function calculate_mention_stats(comments: Comment_Item[]) {
   if (comments.length === 0) return { count: 0, percentage: 0 };
-  const mention_regex = /@\w+/g;
+  const mention_regex = /@\w+/;
   const count = comments.filter((c) => mention_regex.test(c.comment)).length;
   return { count, percentage: Math.round((count / comments.length) * 100) };
 }
 
 function calculate_hashtag_stats(comments: Comment_Item[]) {
   if (comments.length === 0) return { count: 0, percentage: 0 };
-  const hashtag_regex = /#\w+/g;
+  const hashtag_regex = /#\w+/;
   const count = comments.filter((c) => hashtag_regex.test(c.comment)).length;
   return { count, percentage: Math.round((count / comments.length) * 100) };
 }
@@ -187,7 +169,8 @@ function calculate_hashtag_stats(comments: Comment_Item[]) {
 function group_comments_by_month(comments: Comment_Item[]) {
   const comments_by_month = new Map<string, number>();
   comments.forEach((c) => {
-    const date = new Date(c.date);
+    const date = to_date(c.date);
+    if (!date) return;
     const month_key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     comments_by_month.set(month_key, (comments_by_month.get(month_key) || 0) + 1);
   });
@@ -219,7 +202,7 @@ function get_most_recent_comment(comments: Comment_Item[]) {
 
 function get_comments_this_year(comments: Comment_Item[]) {
   const current_year = new Date().getFullYear();
-  return comments.filter((c) => new Date(c.date).getFullYear() === current_year).length;
+  return comments.filter((c) => to_date(c.date)?.getFullYear() === current_year).length;
 }
 
 function get_comments_this_month(comments: Comment_Item[]) {
@@ -227,7 +210,7 @@ function get_comments_this_month(comments: Comment_Item[]) {
   const current_year = now.getFullYear();
   const current_month = now.getMonth();
   return comments.filter((c) => {
-    const date = new Date(c.date);
-    return date.getFullYear() === current_year && date.getMonth() === current_month;
+    const date = to_date(c.date);
+    return date?.getFullYear() === current_year && date.getMonth() === current_month;
   }).length;
 }

@@ -2,10 +2,11 @@
 
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
-import Schema_Report_Button, { get_offered_report } from "@/components/custom/Schema_Report_Button";
+import Schema_Report_Button, { useOffered_Report } from "@/components/custom/Schema_Report_Button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { get_areas_with_loss } from "@/stores/schema_drift";
+import type { Loaded_Format } from "@/stores/types";
 import { useData_store } from "@/stores/useData_store";
 
 type Schema_Drift_Notice_Props = {
@@ -16,12 +17,13 @@ type Schema_Drift_Notice_Props = {
 
 export default function Schema_Drift_Notice({ asks_about_new_content = false, className }: Schema_Drift_Notice_Props) {
   const schema_issues = useData_store((state) => state.schema_issues);
-  const is_demo_mode = useData_store((state) => state.is_demo_mode);
+  const export_format = useData_store((state) => state.export_format);
+  const offered_report = useOffered_Report();
   const left_out = get_areas_with_loss(schema_issues, "all");
   const read_in_part = get_areas_with_loss(schema_issues, "some").filter((area) => !left_out.includes(area));
 
   if (left_out.length === 0 && read_in_part.length === 0) {
-    if (!asks_about_new_content || !get_offered_report(schema_issues, is_demo_mode)) return null;
+    if (!asks_about_new_content || !offered_report) return null;
     return (
       <Notice_Frame
         className={cn("border-border bg-card text-foreground", className)}
@@ -47,7 +49,7 @@ export default function Schema_Drift_Notice({ asks_about_new_content = false, cl
           ? "Some parts of your export couldn't be read"
           : "Some parts of your export were only read in part"}
       </p>
-      <p>This is probably because TikTok changed its export format. Everything else is shown as usual.</p>
+      <p>{REASONS[export_format]} Everything else is shown as usual.</p>
 
       {left_out.length > 0 && (
         <Area_List
@@ -66,6 +68,13 @@ export default function Schema_Drift_Notice({ asks_about_new_content = false, cl
     </Notice_Frame>
   );
 }
+
+const REASONS: Record<Loaded_Format, string> = {
+  json: "This is probably because TikTok changed its export format.",
+  txt: "TikTok's TXT files are harder to read than its JSON file. To see these parts too, request your data again in JSON format.",
+  mixed:
+    "Either TikTok changed its export format, or they are from a TXT file, which is harder to read than a JSON file.",
+};
 
 function Notice_Frame({
   className,

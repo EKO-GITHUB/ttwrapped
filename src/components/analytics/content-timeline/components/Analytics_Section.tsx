@@ -25,7 +25,7 @@ export default function Analytics_Section({ posts }: { posts: Post_Item[] }) {
     const stitches_enabled_pct = calculate_engagement_percentage(posts, "AllowStitches");
 
     const posts_by_month = group_posts_by_month(posts);
-    const avg_posts_per_month = posts_by_month.size > 0 ? total_posts / posts_by_month.size : 0;
+    const avg_posts_per_month = total_posts / count_months([...posts_by_month.keys()]);
     const most_recent_post = get_most_recent_post(posts);
     const most_active_month = get_most_active_month(posts_by_month);
     const visibility = get_most_common_visibility(posts);
@@ -132,12 +132,22 @@ function group_posts_by_month(posts: Post_Item[]) {
   const posts_by_month = new Map<string, number>();
 
   posts.forEach((post) => {
-    const date = new Date(post.Date);
+    const date = to_date(post.Date);
+    if (!date) return;
     const month_key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     posts_by_month.set(month_key, (posts_by_month.get(month_key) || 0) + 1);
   });
 
   return posts_by_month;
+}
+
+/** From the first month with a post to the last, with those in between that have none. */
+function count_months(month_keys: string[]) {
+  const months = month_keys.map((key) => {
+    const [year = 0, month = 0] = key.split("-").map(Number);
+    return year * 12 + month;
+  });
+  return months.length > 0 ? Math.max(...months) - Math.min(...months) + 1 : 1;
 }
 
 function get_most_recent_post(posts: Post_Item[]) {

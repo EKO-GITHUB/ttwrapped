@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { limit_shape, merge_shapes } from "@/stores/field_shape";
 import type { Loss, Section_Name, Subsection_Ref } from "@/stores/schema_drift";
-import { STAT_SLIDE_SOURCES } from "@/stores/slide_sources";
+import { STAT_SLIDE_SOURCES, is_slide_lost } from "@/stores/slide_sources";
 import { render_row, render_shape_lines } from "../render_rows";
 import {
   EXPORT_LAYOUT_SLUG,
@@ -495,7 +495,7 @@ function format_subject(slugs: string[]): string {
 /** What visitors miss: the slides the listed rows skip, and the subsections they leave incomplete. */
 function render_impact(rows: Drift_Row[]): string[] {
   const skipped = STAT_SLIDE_SOURCES.filter((slide) =>
-    slide.depends_on.some((ref) => rows.some((row) => does_row_skip(row, ref))),
+    is_slide_lost(slide, (ref) => rows.some((row) => does_row_skip(row, ref))),
   );
   const in_part = new Set(
     rows.flatMap((row) =>

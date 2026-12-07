@@ -14,6 +14,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Request_Steps } from "./Request_Steps";
 
 const steps = [
   {
@@ -31,7 +32,10 @@ const steps = [
     image: "/usage_guide/usage-guide-step-6.jpg",
     description: "Change the file format if it's not already set to 'JSON'",
   },
-  { image: "/usage_guide/usage-guide-step-7.jpg", description: "Choose 'JSON' as the file format (important!)" },
+  {
+    image: "/usage_guide/usage-guide-step-7.jpg",
+    description: "Choose 'JSON' as the file format. TXT works too, but only in English and Dutch",
+  },
   { image: "/usage_guide/usage-guide-step-8.jpg", description: "Tap 'Request data' to confirm your request" },
   {
     image: "/usage_guide/usage-guide-step-9.jpg",
@@ -43,7 +47,7 @@ const steps = [
   },
   {
     image: "/usage_guide/usage-guide-step-11.jpg",
-    description: "Wait for TikTok to prepare your data (usually 2-4 days)",
+    description: "Wait for TikTok to prepare your data (often minutes, sometimes a few days)",
   },
   {
     image: "/usage_guide/usage-guide-step-12.jpg",
@@ -53,7 +57,10 @@ const steps = [
     image: "/usage_guide/usage-guide-step-13.jpg",
     description: "Go back to 'Download your data' and tap 'Download data'",
   },
-  { image: "/usage_guide/usage-guide-step-14.jpg", description: "Congratulations! Your data is ready to be used" },
+  {
+    image: "/usage_guide/usage-guide-step-14.jpg",
+    description: "Your data is on your phone, under Downloads. Choose that ZIP file here, without unpacking it",
+  },
 ];
 
 export default function Instructions_Section() {
@@ -86,6 +93,11 @@ export default function Instructions_Section() {
     }
   };
 
+  const handle_key_down = (event: React.KeyboardEvent) => {
+    if (event.key === "ArrowLeft") go_to_previous();
+    else if (event.key === "ArrowRight") go_to_next();
+  };
+
   const handle_touch_start = (e: React.TouchEvent) => {
     touch_start_x.current = e.touches[0]?.clientX ?? null;
   };
@@ -107,10 +119,17 @@ export default function Instructions_Section() {
   };
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4 sm:p-8">
-      <h2 className="mb-4 text-center text-lg font-bold text-foreground sm:mb-6 sm:text-2xl">
-        How to Get Your TikTok Data
-      </h2>
+    <section
+      id="instructions"
+      className="rounded-xl border border-border bg-card p-4 sm:p-6"
+    >
+      <h2 className="mb-6 text-xl font-semibold text-foreground">How to Get Your TikTok Data</h2>
+
+      <Request_Steps />
+
+      <h3 className="mt-8 mb-4 border-t border-border pt-6 text-lg font-semibold text-foreground">
+        Every step in the app
+      </h3>
 
       <Carousel
         setApi={set_carousel_api}
@@ -168,7 +187,8 @@ export default function Instructions_Section() {
         onOpenChange={(open) => !open && set_selected_step(null)}
       >
         <DialogContent
-          className="h-[85dvh] max-h-[90dvh] w-[95vw] max-w-[95vw] border-none bg-background/90 p-2 sm:p-4"
+          className="h-[85dvh] max-h-[90dvh] w-[95vw] max-w-[95vw] border-none p-2 sm:p-4"
+          onKeyDown={handle_key_down}
           showCloseButton={true}
         >
           <VisuallyHidden>

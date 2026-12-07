@@ -9,7 +9,7 @@ describe("get_export_period", () => {
     const your_activity = build_empty_value(App_Data_Schema.shape["Your Activity"]) as Your_Activity;
     const video_list = your_activity["Watch History"].VideoList;
     for (let index = 0; index < 300_000; index += 1) {
-      video_list.push({ Date: index === 0 ? "2025-01-15 08:00:00" : "2026-11-30 21:00:00", Link: "" });
+      video_list.push({ Date: index === 0 ? "2025-01-15 08:00:00" : "2026-11-15 21:00:00", Link: "" });
     }
 
     const period = get_export_period({ your_activity, comment: null, post: null });

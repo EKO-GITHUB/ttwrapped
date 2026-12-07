@@ -7,7 +7,7 @@ import Filter_Bar, { Filter_Select } from "@/components/analytics/shared/Filter_
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { format_count } from "@/lib/format";
 import { Shopping_Cart_Item } from "@/types/App_Data_Schema";
-import { shopping_cart_columns } from "./cart-columns";
+import { shopping_cart_columns, shopping_cart_csv_columns } from "./cart-columns";
 
 export default function Cart_Table({ cart_items }: { cart_items: Shopping_Cart_Item[] }) {
   const [selected_shop, set_selected_shop] = useState<string>("all");
@@ -45,6 +45,7 @@ export default function Cart_Table({ cart_items }: { cart_items: Shopping_Cart_I
         caption="Shopping cart"
         initial_sort={{ id: "date", direction: "desc" }}
         summary={is_filtered ? `(filtered from ${format_count(cart_items.length)})` : undefined}
+        csv={{ file_name: "tiktok_shopping_cart", columns: shopping_cart_csv_columns }}
       />
     </Subsection>
   );

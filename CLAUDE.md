@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-TTWrapped is a Next.js 16 application that allows users to upload and analyze their TikTok data export (JSON or ZIP
-files). The app provides a "Spotify Wrapped"-style slideshow experience showcasing user activity insights, followed by a
+TTWrapped is a Next.js 16 application that allows users to upload and analyze their TikTok data export (JSON, TXT or ZIP
+files). The app provides a "Spotify Wrapped"-style story with pictures drawn from the user's own numbers, followed by a
 comprehensive analytics dashboard. All parsing and analysis of the export happens client-side for privacy. The only
 server route the app adds is the opt-in `/api/schema-report` for format reports (see Data Privacy).
 
@@ -83,7 +83,8 @@ pnpm test
   `node:assert/strict`) through tsx, with no test framework dependency.
 - Tests (`*.test.ts`) live in `tests/`, one folder per area. `tests/tsconfig.json` maps `@/*` to `src/*` and
   `server-only` to `tests/server_only_stub.ts`, so server modules can be imported outside Next.
-- `tests/formats/` has a made-up export for every known TikTok format (see Data Validation).
+- `tests/formats/` has a made-up export for every known TikTok format (see Data Validation), TXT ones in
+  `txt_exports.ts`.
 - Tests never call GitHub: the client is exercised against a fake GitHub API (`tests/schema_report/fake_github.ts`)
   through a stubbed `fetch`.
 
@@ -110,36 +111,49 @@ pnpm test
 - **Component Library**: shadcn/ui (Radix UI primitives)
 - **Icons**: Lucide React 1.x; brand marks (GitHub, Instagram, YouTube) are in `custom/Brand_Icons.tsx`, since Lucide 1
   has none
-- **Animation**: framer-motion 14 and canvas backgrounds
+- **Story pictures**: drawn on canvas by the app itself, on screen and for sharing (see Story)
 - **Carousel**: Embla Carousel 8.6
-- **Slide export**: html2canvas-pro 2 (loaded on demand)
 
 ## Architecture
 
 ### Application Flow
 
-1. **Upload**: User uploads TikTok data export (JSON file or ZIP archive), or opens the demo
+1. **Upload**: User uploads TikTok data export (the ZIP, or JSON or TXT files from it; also several exports or a
+   folder), or opens the demo
 2. **Validation**: File parsed, what the app shows is read, and the rest is checked for format changes
-3. **Slideshow**: Auto-playing "Wrapped" experience
-4. **Complete**: Options to re-watch, download images, or view dashboard
-5. **Dashboard**: Full analytics with tabbed sections
+3. **Story** (`slideshow`): plays by itself up to its last slide, which waits
+4. **Finish view** (`complete`): cards and pictures to share, a link to compare with a friend, watch again, how the
+   numbers are made, the dashboard
+5. **Dashboard**: Full analytics in sections
+
+Every view has its own entry in the browser's history (`useBack_Button`), so Back goes one view back. Add an entry only
+when somebody opens a view, never in answer to Back: Chrome skips entries a page adds on its own. The logo goes home and
+keeps the file, where `Resume_Bar` leads back to the results.
+
+`src/lib/file_request.ts` remembers in `localStorage` for two weeks that somebody went to TikTok's download page, so
+`Request_Bar` can ask on a later visit whether the file is ready. It is the only thing the app stores.
 
 ### State Management (Zustand)
 
 The store (`src/stores/useData_store.ts`, types in `src/stores/types.ts`) holds:
 
 - One field per data section plus `<section>_is_valid` (e.g. `your_activity`, `your_activity_is_valid`)
-- `stats` (slide numbers), `slides`, `schema_issues`, `schema_report_status` / `schema_report_result`
-- `error`, `view_state` (`"upload" | "slideshow" | "complete" | "dashboard"`), `is_loading`, `is_demo_mode`,
-  `is_exporting`
+- `story_stats` (every number of the story), `slide_ids`, and what the person chose in it: `time_guess`,
+  `picked_character`, `card_facts`, `shows_name`, `uncovered_slides`, `keeps_covered`
+- `schema_issues`, `schema_report_status` / `schema_report_result`
+- `watch_gaps`: days between joined exports that none of them covers
+- `export_format` (`"json" | "txt" | "mixed"`), `error` (a `Load_Error`: title, advice, details)
+- `friend`: the numbers from a friend's link
+- `view_state` (`"upload" | "slideshow" | "complete" | "dashboard"`), `is_loading`, `is_demo_mode`
 
 **Key Actions:**
 
-- `handle_file_load(file)`: parses and validates the export, builds state, goes to the slideshow
+- `handle_file_load(files)`: parses, joins and validates the chosen files, builds state, goes to the slideshow. When that
+  fails, results that were open stay open
 - `load_demo_data()`: loads the generated demo export
-- `handle_error(error)`, `reset()`
-- `go_to_slideshow/complete/dashboard()`: view navigation
-- `get_validation_summary()`, `get_did_subsection_fall_back(ref)`
+- `reset()`: keeps `friend`
+- `go_to_slideshow()`, `finish_story()`, `close_story()`, `go_to_dashboard()`, `go_to_results()`, `go_home()`,
+  `show_view(view)`: view navigation
 - `send_schema_report(report)`
 
 ### Data Validation
@@ -168,8 +182,22 @@ When TikTok changes its format:
 4. Add a made-up export in the new format to `tests/formats/`, named after the month, and list it in
    `formats.test.ts`. Keep the older ones: they are the list of formats the app must read. Never put real data in them.
 
-Exports with the section names TikTok used until early 2025 (`is_older_export`) are read too, but only what the app lost
-in them is recorded, since how they differ from today's format is no news.
+TXT exports: `parse_file` goes by a file's content before its extension and throws a `File_Error` (`load_error.ts`) that
+says what is wrong and what to choose instead. `parse_txt_export` turns TXT files into the shape of the JSON export, so
+everything after it is the same. It is driven by the schema: a file is recognised by its name and a label by its text,
+both through `other_names`, and the folders are ignored. TikTok translates TXT exports, and only the English and Dutch
+names are known; to support another language, add its names to `other_names`. Subsection names must stay unique across
+sections. Format reports are only offered and sent when every file was JSON (`export_format` in the store).
+
+Several files: `parse_files` reads each one, `join_exports.ts` puts them together. Loose files from one export are parts
+of a whole; several exports of one account are joined list by list, an entry that is in both counts once, and the newest
+export decides about everything that isn't a list. A subsection the newest one lacks comes from the older one, with its
+issues. Exports of two accounts are refused. When two watch histories don't meet, `watch_gaps` has the days between,
+unless that is no longer than the person's own longest pause. The story never crosses a gap: `calculate_best_part` takes
+the newest part that is long enough for one.
+
+Exports with the section names TikTok used until early 2025 (`is_older_export`) are read too. For them and for TXT
+exports, only what the app lost is recorded, since how they differ from today's format is no news.
 
 TikTok writes `{}` for a subsection it has nothing to export for. Validation reads such a subsection as empty and
 records it as `empty_subsection`: it skips the slides that read it, but it is not drift, so it never shows the drift
@@ -189,60 +217,101 @@ reads it from its own section first, then from those keys, so both layouts load 
 issues (and so `schema:check` output and format reports) always use the schema's section names; unknown keys directly
 under a top-level key only the newer layout has are reported under the section in `newer_layout_owners`.
 
-### Slideshow System
+### Story
 
-**Location**: `src/components/slideshow/`, slide list in `src/stores/generate_slides.ts`. The subsections each stat
-slide reads are in `src/stores/slide_sources.ts`, which must not import components because the report server uses it too
+**Location**: `src/components/slideshow/` (views and pictures), `src/stores/story/` (numbers and words, without React)
 
-**Controller** (`Story_Slideshow.tsx`):
+The pieces, in the order data goes through them:
 
-- Auto-advances; each slide lasts by its word count (words ÷ 3 s + 2 s, 5–15 s). The progress bar is driven by
-  requestAnimationFrame and stops while paused or while the tab is hidden
-- Pointer: left third (previous), center (pause), right third (next). The zones are labelled buttons, and a visible
-  Pause/Play button sits next to Close
-- Pausing (`useSlide_Motion_Paused`) also stops canvas loops, the video wall and count-ups
-- On screens at least 768 px wide and 640 px tall (the `story-frame` variant) the story is a centered 9:16 frame
-- Slide text uses the type scale in `Slide_Text.tsx` (`slide_type`: hero, title, context, body)
-- Keyboard: Left/Right arrows navigate, Space pauses, Escape closes
-- The slideshow is a modal `role="dialog"`: it takes focus on open, keeps Tab inside, and announces the slide number
-  through an `aria-live` region
+1. `calculate_story_stats.ts`: every number, in one pass per list. `null` means the export doesn't have it, which is not
+   0
+2. `generate_slides.ts`: which slides there is enough data for. `slide_sources.ts` says which subsections each slide
+   reads; it must not import components because the report server uses it too. Without a slide between the cover and the
+   character, `Slideshow_Validation_Error` is shown instead
+3. `slide_copy.ts`: everything a slide says, as data. The slide, its picture, its time on screen, screen readers and the
+   tests use the same strings
+4. `slide_registry.ts`: colors, layout and the `draw_*` function of each slide (`pictures/`)
 
-**Slides**: Welcome, then the stat slides (videos, watch time, sessions, daily average, download size, likes, comments,
-shares, direct messages, overview/personality). The story ends on Overview; the Complete view then leads to the
-dashboard. A stat slide is skipped when nothing of its source subsection could be read or it is empty in the export;
-with no stat slide left, `Slideshow_Validation_Error` is shown instead, listing the unreadable parts and the empty ones
-the slides read.
+To add a slide, add it to `slide_sources.ts`; TypeScript then asks for the other three.
 
-**Exported images** (`export_slide_as_image.tsx`): each slide is laid out at 432×768 and drawn by html2canvas-pro at
-`EXPORT_SCALE` 2.5 (1080×1920). html2canvas misreads Tailwind v4's `in oklab` gradients and draws seams where a
-repeating gradient tile ends, so slide backgrounds and scrims (`Slide_Scrims.tsx`) use plain rgba/hex gradients with
-`bg-no-repeat`. html2canvas-pro 2 leaves out an element with its own `opacity` or `filter` inside a transformed
-ancestor, so put those on an untransformed wrapper (as `Scrolling_Background_Snippets.tsx` does).
+**Slides**: cover, feed, video age, time (with a guess first), hours, days, busiest day, likes, comeback, comments, searches,
+chats, you and others (`usage_study.ts`), character.
 
-**Reduced motion**: respect `prefers-reduced-motion` in every animation you add.
+**Numbers**
 
-- framer-motion: the slideshow is wrapped in `MotionConfig reducedMotion="user"`
-- Canvas backgrounds: `useCanvasAnimation.tsx` sizes each canvas from its own element at the device pixel ratio (the
-  export scale when exporting) and, under reduced motion, draws `REDUCED_MOTION_FRAMES` frames so the scene is laid
-  out, then stops
-- CSS: use Tailwind's `motion-safe:` / `motion-reduce:` variants
+- The period ends at the newest video in the export, not today, and covers at most 365 days. TikTok often exports only
+  about 180 days, so never write "year" or "2026" for it
+- A day runs from 5 AM to 5 AM in the visitor's time zone (`get_story_day`). The dashboard uses the same days
+- The export says when a video came up, not how long it was watched. `estimate_video_time` uses the gap to the next
+  video: at most 3 minutes, and 21 seconds before a break of 10 minutes or more. Texts call the result an estimate
+- A rate compares both lists over the same days: likes go back much further than the watch history
 
-**User Profile Categorization** (`src/stores/calculate_user_profile.ts`, `profiles.ts`):
+**Words**
 
-- 4 dimensions: Consumption, Engagement, Sharing, Creation
-- Each dimension: low/medium/high
-- 81 profiles with names, descriptions and avatars
+- Videos "came up"; they were never "watched", and they aren't "your videos", which are the ones somebody posted
+- Each slide speaks to the visitor ("you") on screen and for them ("me") on pictures. Usernames, search terms and the
+  person's own words are only in "you" strings
+- Search terms, the top chat and what somebody wrote are only in the page after a tap (`get_private_texts`). Those slides
+  stay longer (`CHOICE_TIME`), then go on covered. "Keep covered" answers for the rest of the story
+- No text may make a light or a heavy user feel bad
 
-### Watch Stats Calculation
+**Characters** (`characters.ts`): 18, each from one number in the export. The story reveals the one that stands out most
+and offers up to two others. The first is never about the time of day or the days opened, so nobody's nights end up on a
+card unless they choose that.
 
-**Location**: `src/stores/calculate_watch_stats.ts`
+**Pictures** (`pictures/draw_*.ts`): plain canvas functions. `t` goes from 0 to 1 once; after that nothing is drawn until
+something changes. The same function draws the slide, the tile in the finish view and the 1080×1920 picture to share
+(`render_image.ts`), so use `unit`, `box` and `variant` instead of fixed sizes. A canvas doesn't wait for fonts: call
+`load_story_fonts()` first.
 
-Algorithm:
+**Controller** (`Story_Slideshow.tsx`)
 
-1. Filter videos to last 365 days
-2. Group into sessions (30-min gap = session boundary)
-3. Estimate watch time per video (gap between views, capped at 3 min)
-4. Calculate totals, averages, longest session, download estimates
+- Each slide lasts by its words (`count_words`). It stops while paused, while the tab is hidden, while a dialog is open
+  at a question and on the last slide
+- Pointer: left third (previous), center (pause), right third (next), press and hold (stops until released). Keyboard: Left/Right arrows, Space, Escape
+- The story is a modal `role="dialog"`: it takes focus on open, keeps Tab inside, and reads each slide's `read_aloud`
+  through an `aria-live` region. Dialogs without a trigger need `useReturn_Focus`
+- On screens at least 768 px wide and 640 px tall (the `story-frame` variant) the story is a centered 9:16 frame. A phone
+  on its side has the text on the left and the picture on the right (`is_sideways`)
+- Sizes inside the frame use `--rem`, which follows the browser's text size up to 21 px. The picture gives way when the
+  text needs the room, then the text scrolls (`has_to_scroll`). Try new texts at 360×640 and with a large text size
+
+**Comparing with a friend** (`friend_numbers.ts`, `Friend_Section.tsx`): a link holds a few rounded numbers after the "#",
+which browsers never send to a server. `TTWrapped.tsx` reads them and takes them out of the address, and `Site_Analytics`
+cuts off everything after a "#". Never put names, words, dates or times of day into the link, and list on the page
+everything it holds.
+
+**Reduced motion**: pictures are drawn finished (`is_still`). Respect `prefers-reduced-motion` in every animation you add;
+in CSS, use Tailwind's `motion-safe:` / `motion-reduce:` variants.
+
+**Without a connection** (`src/lib/preload_app.ts`): everything loaded on demand is fetched once the page is idle. Add new
+`import()` calls there (a test checks it) and new story images to `src/lib/story_images.ts`.
+
+### Dashboard
+
+**Location**: `src/components/analytics/`, calculations in `src/lib/dashboard/` (pure functions, tests in
+`tests/dashboard/`)
+
+- Order: find box (searches, comments, messages, chat partners), headline tiles, `When_You_Watched` (month, hour,
+  weekday), then the sections
+- `Dashboard_View` holds what is open, so one part can lead to another: `show_watched_videos(day)` and
+  `show_chat(name, index)` open the section, then scroll to and focus the element that has `useJump_Target`
+- `get_watch_views` and `get_watch_patterns` cache by list, so use them instead of walking the watch history again. It
+  can have 270,000 entries
+- What the story also says must be the same here, so reuse its rules: `get_story_day` (a day of watching runs from 5 AM
+  to 5 AM, also in months, weekdays, streaks and the search for a day), `estimate_video_time` and `BREAK` from
+  `src/stores/story/calculate_story_stats.ts`, `format_age`, and `get_upload_time` from `src/lib/export_date.ts`.
+  `tests/dashboard/story_agreement.test.ts` compares both. The story covers the last 365 days at most and rounds more;
+  the dashboard covers the whole history
+- Hours are those of the clock, and lists that aren't about watching use calendar days (`to_day`)
+- Time watched is an estimate, so label it as one and format it with `format_estimate`
+- `tests/dashboard/evening_watcher.ts` builds a made-up person whose true answers are known
+
+### Charts
+
+`Column_Chart` (`src/components/analytics/shared/Column_Chart.tsx`) draws one series in plain HTML; don't add a chart
+library. Every chart needs its `table`, and every column a `name` and `detail` in words: they are the text alternative
+and the line above the chart.
 
 ### Tables
 
@@ -250,16 +319,36 @@ Dashboard tables use `Data_Table` (`src/components/analytics/shared/Data_Table.t
 TanStack Table's `useReactTable` made the React Compiler skip every component that used it.
 
 - Columns are `Data_Table_Column<Row>`: `id`, `header`, `cell(row)`, and optional `sort_value(row)` (makes the column
-  sortable) and `search_value(row)` (text the search box matches)
-- Use `Date_Cell` and `date_sort_value` for date columns
-- `Activity_Table` wraps `Data_Table` with a title and a search box
+  sortable), `search_value(row)` (text the search box matches), `search_link(row)` (a link, matched by a pasted
+  link or a long part of its number) and `search_day(row)` (the number of a day it matches, typed as "sep 12" or
+  "2026-09")
+- Use `date_column` for date columns and `video_column` for links to videos
+- `Activity_Table` wraps `Data_Table` with a title and a search box (`search_hint`)
 - Every table needs a `caption` (visually hidden) for screen readers; `row_details` adds expandable rows
+- Every list can be saved: pass `csv` with a file name and `Csv_Column`s. Files are made in the browser by
+  `src/lib/dashboard/csv.ts`, which keeps spreadsheets from running text as formulas; don't build CSV text elsewhere
 
 ### SEO and Metadata
 
 - Each page exports `metadata = page_metadata({ title, description, path })` (`src/lib/page_metadata.ts`), which sets
   the canonical URL, Open Graph and Twitter tags. `layout.tsx` sets `metadataBase` (`https://ttwrapped.com`)
 - Add new public pages to `src/app/sitemap.ts`; `robots.ts` keeps `/api/` out of crawlers
+
+### Translated Pages
+
+Browsers that translate a page replace its text nodes, which makes React throw when it removes or adds nodes next to them.
+`src/instrumentation-client.ts` calls `survive_translation` (`src/lib/survive_translation.ts`) before React starts.
+
+### Working Without a Connection
+
+`preload_app` (`src/lib/preload_app.ts`) loads everything that is loaded on demand in the background once the page is
+idle, unless the browser asks to save data, so upload, story, image export and dashboard work when the connection drops.
+
+- Add a new `import()` to its `PARTS` (a test checks this), and new story images to `src/lib/story_images.ts` and to the
+  Cache-Control headers in `next.config.ts`
+- Code that can't be loaded throws a `ChunkLoadError`. Check for it with `is_connection_error` and blame the connection,
+  not the file
+- `TTWrapped.tsx` loads its views with `useView` instead of `next/dynamic`, which never tries again after a failure
 
 ### Error Pages
 
@@ -362,17 +451,17 @@ example right after a length check). Data from the export or from HTTP input alw
 - **custom/**: Generic reusable components (File_Upload, Empty_State)
 - **layout/**: Layout primitives (Data_Section_Card, Footer)
 - **analytics/**: Dashboard sections, one folder per data section; shared table pieces in `analytics/shared/`
-- **slideshow/**: Wrapped slideshow system & slides
+- **slideshow/**: The story, its pictures and the finish view
 - **ui/**: shadcn/ui component wrappers
 
 ### Code Style
 
 #### Naming Conventions
 
-- **Component files**: PascalCase with underscores (e.g., `Home_Page.tsx`, `Slide_Overview.tsx`)
+- **Component files**: PascalCase with underscores (e.g., `Home_Page.tsx`, `Story_Slide.tsx`)
 - **Type files**: PascalCase (e.g., `TikTok_Data_Schema.ts`)
 - **Hook files**: "use" prefix (e.g., `useReduced_Motion.ts`)
-- **Variables & functions**: snake_case (e.g., `json_data`, `handle_file_load`, `calculate_watch_stats`)
+- **Variables & functions**: snake_case (e.g., `json_data`, `handle_file_load`, `calculate_story_stats`)
 - **Type names**: PascalCase (e.g., `TikTok_Data`, `Watch_Stats`)
 
 #### TypeScript
@@ -393,7 +482,7 @@ example right after a length check). Data from the export or from HTTP input alw
 - Place helper functions below the main component
 - Comment a helper function only to state a constraint the code itself can't show (a workaround or a non-obvious
   reason), never to say what it does
-- Name functions descriptively (e.g., `calculate_watch_stats`, `format_hours`)
+- Name functions descriptively (e.g., `calculate_story_stats`, `format_count`)
 - Keep functions focused on a single responsibility
 
 ### Path Aliases
@@ -419,24 +508,29 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
   promises analytics is never connected to TikTok data
 - Privacy claims live in `Privacy_Section.tsx`, `Seo_Info_Section.tsx`, `terms/page.tsx`,
   `usage/page.tsx` and `README.md`; keep them in sync when data flows change
+- Pictures to share are made in the browser and contain no search terms, other people's names or text the person wrote,
+  apart from the emoji they use most. Their own username is on a card only when they switch it on
+- Addresses from the export go through `Export_Image` and `get_web_address`, which only let http(s) ones through
 - ZIP files extracted in-browser using JSZip
 
 ### Key Files
 
 - **Schemas**: `src/types/App_Data_Schema.ts` (what the app shows) and `src/types/TikTok_Data_Schema.ts` (whole exports)
 - **Names and places TikTok has used**: `src/stores/constants.ts`
+- **Reading files**: `src/stores/parse_file.ts`, `parse_txt_export.ts` and `load_error.ts` (messages)
 - **State management**: `src/stores/useData_store.ts`
-- **Slideshow controller**: `src/components/slideshow/Story_Slideshow.tsx`
-- **Profile categorization**: `src/stores/calculate_user_profile.ts` and `src/stores/profiles.ts`
-- **Dashboard tables**: `src/components/analytics/shared/Data_Table.tsx`
+- **Story**: `src/stores/story/` (numbers, words, characters), `src/components/slideshow/Story_Slideshow.tsx` (controller)
+  and `slide_registry.ts`
+- **Dashboard tables and charts**: `src/components/analytics/shared/Data_Table.tsx` and `Column_Chart.tsx`
+- **Dashboard calculations**: `src/lib/dashboard/`
 - **Page metadata**: `src/lib/page_metadata.ts`
 - **Format report endpoint**: `src/app/api/schema-report/route.ts` (shared logic in `src/lib/schema_report/`)
 
 ### Assets
 
-- 93 video-wall images in `/public/slideshow_backgrounds/video_wall/` (used by `Scrolling_Background_Snippets`)
-- 81 profile avatars in `/public/user_profiles/`: the 1024 px PNG originals, older JPG copies (unused) and the 150 px
-  WebP copies the slideshow shows (made with sharp; regenerate the WebP when a PNG changes)
+- `/public/user_profiles/`: 81 character drawings as 1024 px PNG originals with older JPG and 150 px WebP copies (both
+  unused). The story uses the 18 `*_512.webp` files (made with sharp; regenerate one when its PNG changes)
+- `/public/story_preview/`: pictures of the demo's story on the home page. Save them again when those slides change
 
 ## Important Instruction Reminders
 

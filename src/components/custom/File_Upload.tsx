@@ -3,8 +3,10 @@
 import { Loader2, Upload } from "lucide-react";
 import React, { useId, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { list_dropped_files, list_input_files } from "@/lib/chosen_files";
+import { format_count } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { Upload_Phase } from "@/stores/types";
+import type { Chosen_File, Upload_Phase } from "@/stores/types";
 import { useData_store } from "@/stores/useData_store";
 
 export default function File_Upload() {
@@ -21,9 +23,9 @@ export default function File_Upload() {
 
   const phase_label = describe_phase(upload_phase, file_name);
 
-  const handle_file = (file: File) => {
-    set_file_name(file.name);
-    void handle_file_load(file);
+  const name_files = (files: Chosen_File[]) => {
+    const [first] = files;
+    set_file_name(files.length > 1 ? `${format_count(files.length)} files` : (first?.file.name ?? null));
   };
 
   const handle_drag_over = (e: React.DragEvent) => {
@@ -43,19 +45,18 @@ export default function File_Upload() {
   const handle_drop = (e: React.DragEvent) => {
     e.preventDefault();
     set_is_dragging(false);
-    if (is_loading) return;
+    if (is_loading || !e.dataTransfer.types.includes("Files")) return;
 
-    const file = e.dataTransfer.files[0];
-    if (file) {
-      handle_file(file);
-    }
+    const files = list_dropped_files(e.dataTransfer);
+    set_file_name(null);
+    void files.then(name_files, () => {});
+    void handle_file_load(files);
   };
 
   const handle_input_change = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      handle_file(file);
-    }
+    const files = list_input_files(e.target);
+    name_files(files);
+    void handle_file_load(files);
   };
 
   return (
@@ -103,7 +104,7 @@ export default function File_Upload() {
           >
             {is_loading
               ? (phase_label ?? "This may take a moment")
-              : "The .json or .zip file from TikTok's “Download your data” page"}
+              : "The ZIP from TikTok's “Download your data” page, or the JSON or TXT files from it"}
           </span>
         </span>
 
@@ -115,14 +116,16 @@ export default function File_Upload() {
             >
               Choose a file
             </span>
-            <span className="text-sm text-muted-foreground pointer-coarse:hidden">or drag and drop it here</span>
+            <span className="text-sm text-muted-foreground pointer-coarse:hidden">or drop files or a folder here</span>
+            <span className="text-sm text-muted-foreground">Your file stays on this device. No ads, no account.</span>
           </span>
         )}
 
         <input
           id={input_id}
           type="file"
-          accept=".json,.zip"
+          accept=".zip,.json,.txt"
+          multiple
           onChange={handle_input_change}
           disabled={is_loading}
           aria-labelledby={`${title_id} ${choose_id}`}
@@ -130,6 +133,16 @@ export default function File_Upload() {
           className="sr-only"
         />
       </label>
+
+      <p className="mt-3 text-center text-sm text-pretty text-muted-foreground">
+        No file yet?{" "}
+        <a
+          href="#instructions"
+          className="relative font-medium text-primary underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3"
+        >
+          Get it from TikTok
+        </a>
+      </p>
 
       <p
         role="status"

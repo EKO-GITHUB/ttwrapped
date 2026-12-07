@@ -1,9 +1,12 @@
 import { faker } from "@faker-js/faker/locale/en";
+import type { Demo_Event, Demo_Year } from "@/demo_data_generator/generate_demo_year";
 import { random_of_array } from "@/demo_data_generator/random_of_array";
 import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 import { format_timestamp } from "./format_timestamp";
 
-export function generate_your_activity() {
+const HASHTAGS = ["easyrecipes", "balcony", "bikerepair", "lisbon", "desksetup", "catsoftiktok"];
+
+export function generate_your_activity(demo_year: Demo_Year) {
   const your_activity: TikTok_Data["Your Activity"] = {
     "Activity Summary": {
       ActivitySummaryMap: {
@@ -29,7 +32,7 @@ export function generate_your_activity() {
     "Favorite Effects": {
       FavoriteEffectsList: Array.from({ length: 3 }, () => ({
         Date: format_timestamp(faker.date.past()),
-        EffectLink: faker.internet.url(),
+        EffectLink: "",
       })),
     },
     "Favorite Hashtags": {
@@ -43,10 +46,7 @@ export function generate_your_activity() {
     },
     "Favorite Videos": {
       App: 1,
-      FavoriteVideoList: Array.from({ length: 100 }, () => ({
-        Date: format_timestamp(faker.date.past()),
-        Link: faker.internet.url(),
-      })),
+      FavoriteVideoList: demo_year.favorites.map(to_list_item),
     },
     Follower: {
       App: 1,
@@ -68,21 +68,18 @@ export function generate_your_activity() {
       FundraiserList: null,
     },
     Hashtag: {
-      HashtagList: Array.from({ length: 6 }, () => ({
-        HashtagName: faker.lorem.word(),
-        HashtagLink: faker.internet.url(),
+      HashtagList: HASHTAGS.map((name) => ({
+        HashtagName: name,
+        HashtagLink: `https://www.tiktok.com/tag/${name}`,
       })),
     },
     "Like List": {
       App: 1,
-      ItemFavoriteList: Array.from({ length: 150 }, () => ({
-        date: format_timestamp(faker.date.past()),
-        link: faker.internet.url(),
-      })),
+      ItemFavoriteList: demo_year.likes.map(({ time, link }) => ({ date: format_timestamp(time), link })),
     },
     "Login History": {
-      LoginHistoryList: Array.from({ length: 200 }, () => ({
-        Date: format_timestamp(faker.date.past()),
+      LoginHistoryList: demo_year.app_opens.map((time) => ({
+        Date: format_timestamp(time),
         IP: faker.internet.ipv4(),
         DeviceModel: faker.lorem.word() + " " + faker.lorem.word(),
         DeviceSystem: faker.lorem.word() + " " + faker.number.int({ min: 10, max: 19 }),
@@ -106,17 +103,17 @@ export function generate_your_activity() {
       },
     },
     Searches: {
-      SearchList: Array.from({ length: 100 }, () => ({
-        Date: format_timestamp(faker.date.past()),
-        SearchTerm: faker.lorem.sentence(),
+      SearchList: demo_year.searches.map(({ time, term }) => ({
+        Date: format_timestamp(time),
+        SearchTerm: term,
       })),
     },
     "Share History": {
-      ShareHistoryList: Array.from({ length: 500 }, () => ({
-        Date: format_timestamp(faker.date.past()),
-        SharedContent: random_of_array(["chat_head", "chat", "chat_list", "sms", "more", "message"]),
-        Link: faker.internet.url(),
-        Method: random_of_array(["share_video", "share_profile", "share_live", "video"]),
+      ShareHistoryList: demo_year.shares.map(({ time, link }) => ({
+        Date: format_timestamp(time),
+        SharedContent: "video",
+        Link: link,
+        Method: random_of_array(["chat_head", "chat_head", "chat_list", "sms", "more"]),
       })),
     },
     Status: {
@@ -133,12 +130,13 @@ export function generate_your_activity() {
       })),
     },
     "Watch History": {
-      VideoList: Array.from({ length: 50000 }, () => ({
-        Date: format_timestamp(faker.date.past()),
-        Link: faker.internet.url(),
-      })),
+      VideoList: demo_year.views.map(to_list_item),
     },
   };
 
   return your_activity;
+}
+
+function to_list_item({ time, link }: Demo_Event) {
+  return { Date: format_timestamp(time), Link: link };
 }

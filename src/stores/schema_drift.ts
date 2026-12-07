@@ -237,6 +237,13 @@ export function did_subsection_fall_back(issues: Schema_Issue[], ref: Subsection
   );
 }
 
+/** True when the export has the subsection as `{}`, or not at all in a format that can go without it. Nothing is lost then. */
+export function is_not_exported(issues: Schema_Issue[], ref: Subsection_Ref): boolean {
+  return issues.some(
+    (issue) => issue.kind === "empty_subsection" && issue.section === ref.section && issue.path[0] === ref.subsection,
+  );
+}
+
 /** Human-readable names of the parts with the given loss, e.g. "Your Activity › Like List". */
 export function get_areas_with_loss(issues: Schema_Issue[], loss: Exclude<Loss, "none">): string[] {
   const areas = issues.filter((issue) => get_issue_loss(issue) === loss).map(get_area_label);

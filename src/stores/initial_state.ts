@@ -1,8 +1,17 @@
 import { App_State } from "./types";
 
 export const initial_state: App_State = {
-  stats: null,
-  slides: [],
+  story_stats: null,
+  slide_ids: [],
+  time_guess: null,
+  uncovered_slides: [],
+  keeps_covered: false,
+  shows_name: false,
+  picked_character: null,
+  card_facts: { with_totals: null, without_totals: null },
+  was_story_closed: false,
+  friend: null,
+  is_friend_link_damaged: false,
   ads_and_data: null,
   ads_and_data_is_valid: false,
   app_settings: null,
@@ -22,6 +31,8 @@ export const initial_state: App_State = {
   your_activity: null,
   your_activity_is_valid: false,
   schema_issues: [],
+  export_format: "json",
+  watch_gaps: [],
   schema_report_status: "idle",
   schema_report_result: null,
   error: null,
@@ -29,5 +40,4 @@ export const initial_state: App_State = {
   is_loading: false,
   upload_phase: null,
   is_demo_mode: false,
-  is_exporting: false,
 };

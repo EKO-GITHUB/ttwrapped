@@ -27,16 +27,28 @@ const SECTIONS: Prose_Section[] = [
             className="mt-1 size-5 shrink-0 text-primary"
           />
           <p>
-            <strong>Make sure to request your data in JSON format, not text.</strong> The text format is not supported.
+            <strong>Choose JSON when you request your data, if you can.</strong> TikTok translates its TXT files into
+            the language of your account, and TTWrapped can only read the English and Dutch ones. JSON works in every
+            language.
           </p>
         </div>
         <p>TTWrapped accepts:</p>
         <ul className="list-disc space-y-2 pl-6">
           <li>
-            <strong>JSON files (.json)</strong> - The direct data export file from TikTok
+            <strong>ZIP files (.zip)</strong> - The archive you download from TikTok, with your data in JSON or TXT
+            format. There is no need to unzip it
           </li>
           <li>
-            <strong>ZIP files (.zip)</strong> - The compressed archive containing your JSON data
+            <strong>JSON files (.json)</strong> - The file with all your data from inside that archive
+          </li>
+          <li>
+            <strong>TXT files (.txt)</strong> - Files from a TXT archive, with their original names, such as &quot;Watch
+            History.txt&quot;. Your Wrapped then only covers what is in them
+          </li>
+          <li>
+            <strong>Several files or a folder</strong> - Choose several files at once, or drop a folder on the upload
+            box. Two or more exports of the same account are joined: what is in both counts once. The story says so when
+            months between them are missing
           </li>
         </ul>
       </>
@@ -63,13 +75,22 @@ const SECTIONS: Prose_Section[] = [
     content: (
       <>
         <p>
-          You are welcome to share your TTWrapped results on social media or with friends. However, please be mindful
-          of:
+          You are welcome to share your TTWrapped results on social media or with friends. Every slide has a Share
+          button, and the end of the story has cards with or without your totals, on which you choose the facts.
         </p>
         <ul className="list-disc space-y-2 pl-6">
-          <li>Not sharing sensitive personal information visible in screenshots</li>
-          <li>Being aware that your viewing habits and interests will be visible</li>
-          <li>Respecting the privacy of any usernames or conversations that may appear</li>
+          <li>
+            These pictures never show search terms, the names of other people or what you wrote, apart from emoji you
+            use a lot. A card has your own username only if you switch it on. Screenshots of the story or the dashboard
+            can show all of it, so check them first
+          </li>
+          <li>Some pictures show when and how much you use TikTok, such as your busiest day</li>
+          <li>Pictures are made in your browser and go only to the app you share them with</li>
+          <li>
+            To compare with a friend, send the link from the end of the story. It contains only the numbers listed
+            there, and anyone who has it can read them. Your friend opens the link, then their own file, and sees both
+            side by side
+          </li>
         </ul>
       </>
     ),
@@ -83,10 +104,21 @@ const SECTIONS: Prose_Section[] = [
           The analysis provided by TTWrapped is based entirely on the data TikTok includes in your export. Please note:
         </p>
         <ul className="list-disc space-y-2 pl-6">
-          <li>Watch time estimates are calculated based on your watch history timestamps</li>
+          <li>
+            Watch times are estimates. The export says when each video came up, not how long you watched it, so
+            TTWrapped uses the time until the next one
+          </li>
+          <li>
+            TikTok often exports only the last months of your watch history. The story says which period yours covers.
+            With an older export, choose both files together
+          </li>
+          <li>
+            TikTok lists the videos that came up by number, without who made them or what they were about. Looking them
+            up would mean telling someone what you watched, so TTWrapped doesn&apos;t
+          </li>
           <li>Some data may be incomplete or missing depending on when you started using TikTok</li>
           <li>The data reflects your account activity and may not capture all interactions</li>
-          <li>Profile categorizations are for entertainment and self-reflection purposes</li>
+          <li>The character at the end of the story is for fun. Each one comes from a number in your export</li>
         </ul>
       </>
     ),
@@ -115,7 +147,12 @@ const SECTIONS: Prose_Section[] = [
         <p>If you encounter issues:</p>
         <ul className="list-disc space-y-2 pl-6">
           <li>
-            <strong>File not loading?</strong> Make sure you selected JSON format when requesting your data from TikTok
+            <strong>File not loading?</strong> Choose the ZIP exactly as you downloaded it from TikTok. If your data is
+            in TXT format and not in English or Dutch, request it again in JSON format
+          </li>
+          <li>
+            <strong>Connection lost?</strong> Keep the page open. A few seconds after it has loaded, TTWrapped works
+            without a connection, unless your browser is set to save data
           </li>
           <li>
             <strong>Missing data?</strong> TikTok may not include all historical data in exports

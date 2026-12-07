@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker/locale/en";
+import { DEMO_USER_NAME } from "@/demo_data_generator/demo_texts";
 import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 
 export function generate_profile() {
@@ -45,7 +46,7 @@ export function generate_profile() {
         profilePhoto: "/demo/demo-pfp.webp",
         profileVideo: "None",
         telephoneNumber: "None",
-        userName: faker.internet.username(),
+        userName: DEMO_USER_NAME,
         youtubeLink: "",
       },
     },

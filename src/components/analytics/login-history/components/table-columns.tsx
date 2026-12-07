@@ -2,6 +2,7 @@ import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
 import { Badge } from "@/components/ui/badge";
+import type { Csv_Column } from "@/lib/dashboard/csv";
 import { Login_History_Item } from "@/types/App_Data_Schema";
 
 export const login_history_table_columns: Data_Table_Column<Login_History_Item>[] = [
@@ -58,4 +59,13 @@ export const login_history_table_columns: Data_Table_Column<Login_History_Item>[
         />
       ),
   },
+];
+
+export const login_history_csv_columns: Csv_Column<Login_History_Item>[] = [
+  { header: "Login", date: (row) => row.Date },
+  { header: "IP address", value: (row) => row.IP },
+  { header: "Device", value: (row) => row.DeviceModel },
+  { header: "System", value: (row) => row.DeviceSystem },
+  { header: "Network", value: (row) => row.NetworkType },
+  { header: "Carrier", value: (row) => row.Carrier },
 ];

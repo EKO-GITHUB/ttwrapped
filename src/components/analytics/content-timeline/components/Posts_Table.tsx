@@ -4,7 +4,7 @@ import { Video } from "lucide-react";
 import Data_Table from "@/components/analytics/shared/Data_Table";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { Post_Item } from "@/types/App_Data_Schema";
-import { posts_table_columns } from "./Posts_Table_Columns";
+import { posts_csv_columns, posts_table_columns } from "./Posts_Table_Columns";
 
 export default function Posts_Table({ posts }: { posts: Post_Item[] }) {
   return (
@@ -19,6 +19,7 @@ export default function Posts_Table({ posts }: { posts: Post_Item[] }) {
         caption="Posts"
         initial_sort={{ id: "date", direction: "desc" }}
         sticky_first_column
+        csv={{ file_name: "tiktok_posts", columns: posts_csv_columns }}
       />
     </Subsection>
   );

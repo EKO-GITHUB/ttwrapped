@@ -1,0 +1,27 @@
+import { Story_Stats } from "@/stores/story/story_types";
+
+export type Box = { x: number; y: number; w: number; h: number };
+
+export type Picture_Variant = "slide" | "tile" | "image";
+
+export type Picture_Input = {
+  /** The whole canvas, for what runs to the edges. */
+  frame: { w: number; h: number };
+  /** The part of it that text leaves to the picture. */
+  box: Box;
+  /** Size of text and spacing: 1 on a 390 px phone, 2.5 on an image. */
+  unit: number;
+  stats: Story_Stats;
+  /** Text inside the picture: layer names, days per search, times of the day, names of the two piles. */
+  labels: string[];
+  /** 0 to 1: how far the picture's one movement is. */
+  t: number;
+  variant: Picture_Variant;
+  art?: CanvasImageSource;
+  /** Search terms, only once the person asked to see them. */
+  terms?: string[];
+  /** The time question is still open, so the picture mustn't give the answer away. */
+  is_question?: boolean;
+};
+
+export type Draw_Picture = (ctx: CanvasRenderingContext2D, input: Picture_Input) => void;

@@ -56,10 +56,9 @@ export function use_known_names(value: Record<string, unknown>, known: Record<st
   const keys = Object.keys(value);
   if (keys.every((key) => Object.hasOwn(known, key))) return value;
 
-  const lookup = get_name_lookup(known);
   const taken = new Set(keys);
   const entries = keys.map((key) => {
-    const name = Object.hasOwn(known, key) ? key : lookup.get(to_loose_name(key));
+    const name = find_known_name(key, known);
     if (name === undefined || (name !== key && taken.has(name))) return [key, value[key]] as const;
     taken.add(name);
     return [name, value[key]] as const;
@@ -67,8 +66,17 @@ export function use_known_names(value: Record<string, unknown>, known: Record<st
   return Object.fromEntries(entries);
 }
 
+/** The one of `known` that a name in an export stands for: itself, another spelling of it or one of its `other_names`. */
+export function find_known_name(name: string, known: Record<string, unknown>): string | undefined {
+  return Object.hasOwn(known, name) ? name : get_name_lookup(known).get(to_loose_name(name));
+}
+
+/** TXT exports in British English have "Favourite Videos" for "Favorite Videos". */
 export function to_loose_name(name: string): string {
-  return name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  return name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, "")
+    .replace("favourite", "favorite");
 }
 
 export function build_empty_value(schema: z.core.$ZodType): unknown {

@@ -20,7 +20,10 @@ export const section_configs: { key: Data_Section_Key; data_key: keyof App_Data 
  * schema has the name and the export doesn't, so when TikTok renames something, add its new name here. Names that
  * differ only in case, spaces or punctuation are recognised without being listed.
  *
- * Listed so far: the names of exports from 2022 to early 2025.
+ * Listed so far: the names of exports from 2022 to early 2025, then those of TXT exports. TikTok translates TXT exports
+ * (their file names and labels), and Dutch is the only translation whose names are known. They come from the parsers of
+ * d3i-infra/dd-education (Dutch), trbKnl/dd-tiktok-uva and trbKnl/dd-tiktok-harvard, nadiadmello/SocialMediaAddiction
+ * and charliethomson/TiktokAnalysis on GitHub, and from TikTok's list of data types for its Data Portability API.
  */
 export const other_names = new Map<string, string[]>([
   ["Direct Message", ["Direct Messages"]],
@@ -28,17 +31,61 @@ export const other_names = new Map<string, string[]>([
   ["TikTok Shop", ["Tiktok Shopping"]],
   ["Your Activity", ["Activity"]],
 
-  ["Block List", ["Block"]],
-  ["Direct Messages", ["Chat History"]],
-  ["Follower", ["Follower List"]],
-  ["Following", ["Following List"]],
-  ["Posts", ["Videos"]],
-  ["Profile Info", ["Profile Information"]],
-  ["Searches", ["Search History"]],
-  ["Watch History", ["Video Browsing History"]],
+  ["Activity Summary", ["Samenvatting van activiteit"]],
+  ["Ad Interests", ["Advertentie-interesses"]],
+  ["Block List", ["Block", "Blokkeringslijst"]],
+  ["Comments", ["Reacties"]],
+  ["Direct Messages", ["Chat History", "Directe berichten"]],
+  ["Favorite Collection", ["Favorite Collections", "Favoriete collecties"]],
+  ["Favorite Comment", ["Favorite Comments"]],
+  ["Favorite Effects", ["Favoriete effecten"]],
+  ["Favorite Hashtags", ["Favoriete hashtags"]],
+  ["Favorite Location", ["Favorite Places"]],
+  ["Favorite Videos", ["Favoriete video's"]],
+  ["Follower", ["Follower List", "Volger"]],
+  ["Following", ["Following List", "Volgend"]],
+  ["Go Live Settings", ["Instellingen voor LIVE gaan"]],
+  ["Like List", ["Likes", "Likelijst"]],
+  ["Login History", ["Inloggeschiedenis"]],
+  ["Off TikTok Activity", ["Activiteit buiten TikTok"]],
+  ["Posts", ["Videos", "Post", "Berichten"]],
+  ["Product Browsing History", ["Geschiedenis van bladeren door producten"]],
+  ["Profile Info", ["Profile Information", "Profielinformatie"]],
+  ["Recently Deleted Posts", ["Onlangs verwijderde berichten"]],
+  ["Searches", ["Search History", "Zoekopdrachten"]],
+  ["Settings", ["Instellingen"]],
+  ["Share History", ["Sharing", "Geschiedenis delen"]],
+  ["Shopping Cart List", ["Winkelwagenlijst"]],
+  ["Watch History", ["Video Browsing History", "Browsing History", "Video Browsing", "Kijkgeschiedenis"]],
+  ["Watch Live History", ["Geschiedenis van LIVE bekijken"]],
+  ["Watch Live Settings", ["Instellingen voor LIVE bekijken"]],
 
   ["Link", ["VideoLink"]],
   ["link", ["VideoLink"]],
+
+  ["AddYoursText", ["Adds yours text"]],
+  ["CreateTime", ["Creation date"]],
+  ["Date", ["Datum", "Creation Time"]],
+  ["HashtagName", ["Hashtag naam"]],
+  ["IP", ["IP address"]],
+  ["Method", ["Methode"]],
+  ["ProductName", ["Name"]],
+  ["SearchTerm", ["Zoekterm"]],
+  ["SharedContent", ["Gedeelde inhoud"]],
+  ["SkuCount", ["Quantity"]],
+  ["TimeStamp", ["Date", "Datum"]],
+  ["UserName", ["Gebruikersnaam"]],
+  ["WatchTime", ["First Watch Time", "Date", "Datum"]],
+  ["app", ["LIVE video quality app settings"]],
+  ["comment", ["Comment content", "Reactie"]],
+  ["date", ["Datum"]],
+  ["displayName", ["Nickname"]],
+  ["photo", ["Foto"]],
+  ["userName", ["Gebruikersnaam"]],
+  ["videosCommentedOnSinceAccountRegistration", ["Video's waarop is gereageerd sinds accountregistratie"]],
+  ["videosSharedSinceAccountRegistration", ["Video's gedeeld sinds accountregistratie"]],
+  ["videosWatchedToTheEndSinceAccountRegistration", ["Video's tot het einde bekeken sinds accountregistratie"]],
+  ["web", ["LIVE video quality web settings"]],
 ]);
 
 type Newer_Layout_Locations = {

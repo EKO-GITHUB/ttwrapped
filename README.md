@@ -6,8 +6,8 @@ TTWrapped is a web application that analyzes your TikTok data and presents it in
 
 TTWrapped processes your TikTok data export to show you:
 
-- **Slideshow Experience**: An auto-playing presentation highlighting your top stats like videos watched, total watch time, engagement patterns, and a personalized profile type
-- **Analytics Dashboard**: Detailed breakdowns of your activity including login history, comments, direct messages, shopping activity, and more
+- **Story**: Up to 14 slides, each with a picture drawn from your own numbers: how many videos came up and how old they were, how long you stayed, your hours, your busiest day, a video that kept coming back, your searches, comments and chats, and a character that fits you. Every slide can be shared as a picture, two cards sum it up with the facts you choose, and a link lets a friend see their numbers beside yours
+- **Analytics Dashboard**: When you watched by month, hour and weekday, your busiest days and longest sittings, one search over your searches, comments and messages, every chat person by person, and more. Any list can be saved as a CSV file, made in your browser
 
 Your export is analyzed entirely in your browser and is never uploaded to any server. If part of it can't be read or is new to the app, you can optionally send the developer an anonymous format report (field names, data types and counts only), which is published as a public GitHub issue.
 
@@ -51,30 +51,35 @@ npm start
 
 1. Open the TikTok app on your phone
 2. Go to Settings > Privacy > Download your data
-3. Request your data (this may take a few days)
+3. Request your data, preferably in JSON format (this may take a few days). TikTok translates TXT exports, and TTWrapped can only read the English and Dutch ones
 4. Download the ZIP file when ready
 
 ### Step 2: Upload Your Data
 
 1. Visit the TTWrapped application
 2. Click the upload area or drag and drop your file
-3. Upload either the full ZIP file or just the `user_data.json` file inside it
+3. Upload the full ZIP file, or just a file from inside it: `user_data_tiktok.json`, or a TXT file such as `Watch History.txt`
+4. Choose several files, or drop a folder, to join an older export with the new one: TikTok often leaves out what is older than half a year
 
 ### Step 3: View Your Results
 
 The app will:
 
 1. Validate your data
-2. Show you an auto-playing slideshow of your highlights
-3. Give you access to a detailed analytics dashboard
+2. Play your story
+3. Give you pictures to share and a detailed dashboard
 
 ## Privacy
 
-Your TikTok export is analyzed entirely in your browser and is never uploaded to any server. Besides loading the site itself (hosted on Vercel, including its self-hosted TikTok Sans font), your browser only:
+Your TikTok export is analyzed entirely in your browser and is never uploaded to any server. Besides loading the site itself (hosted on Vercel, including its self-hosted fonts), your browser only:
 
 - sends anonymous page-view statistics to Vercel Web Analytics;
 - loads images referenced in your export, such as your profile photo and post covers, straight from TikTok's servers (their URLs never reach Vercel), and opens links you click;
+- hands a picture of your results to the app you pick when you tap Share. Pictures are made in your browser and never show search terms, the names of other people or what you wrote, apart from emoji you use a lot. A card has your own username only if you switch it on;
+- hands a link to the app you pick when you compare with a friend. It contains only the few numbers listed above the button, after the `#`, which browsers don't send to any server;
 - sends a format report, only if you click "Report to developer" and confirm. A report lists the TikTok sections and fields that didn't match, the data types it found, whether the app could still show the part, where it found known ones that TikTok moved (naming only places TTWrapped knows) and whether they still have the expected format, and the fields and sections that are new to TTWrapped, with the names and data types of the fields inside them. New names use only the words listed in [`src/stores/field_names.ts`](src/stores/field_names.ts) and the words of fields TTWrapped already knows; any other word is sent as "?". Reports never include values from your export and are published as public issues in this repository; see `src/lib/schema_report/report_wire_schema.ts` and `src/app/api/schema-report/route.ts` for exactly what the server accepts.
+
+Your browser also keeps the date you went to TikTok's download page from here, for two weeks or until you open your file, so the page can ask whether it is ready. The date never leaves your browser.
 
 ## Contributing
 

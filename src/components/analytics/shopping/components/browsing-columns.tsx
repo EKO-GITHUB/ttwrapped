@@ -2,6 +2,7 @@ import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
 import { Badge } from "@/components/ui/badge";
+import type { Csv_Column } from "@/lib/dashboard/csv";
 import { Product_Browsing_History_Item } from "@/types/App_Data_Schema";
 
 export const browsing_history_columns: Data_Table_Column<Product_Browsing_History_Item>[] = [
@@ -38,4 +39,10 @@ export const browsing_history_columns: Data_Table_Column<Product_Browsing_Histor
         />
       ),
   },
+];
+
+export const browsing_history_csv_columns: Csv_Column<Product_Browsing_History_Item>[] = [
+  { header: "Viewed", date: (row) => row.browsing_date },
+  { header: "Product", value: (row) => row.product_name },
+  { header: "Shop", value: (row) => row.shop_name },
 ];

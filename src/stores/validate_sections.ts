@@ -19,7 +19,7 @@ import {
   is_empty_object,
   name_unknown_keys,
 } from "./schema_drift";
-import { Validated_Sections } from "./types";
+import type { Export_Format, Validated_Sections } from "./types";
 
 type Known_Keys = Map<string, { section: string; subsections: Record<string, true> }>;
 
@@ -27,7 +27,8 @@ type Validation_Context = {
   root: Record<string, unknown>;
   known_keys: Known_Keys;
   collector: Issue_Collector;
-  is_older_export: boolean;
+  /** Known to differ from the schema: made before TikTok renamed its sections, or a TXT export. */
+  is_other_format: boolean;
 };
 
 /** A subsection as found in the export. `moved_to` is the place TikTok moved it to when the app doesn't know that place. */
@@ -56,15 +57,18 @@ type Subsection = {
  * `schema_issues`, under the schema's section names, with how much the app lost by it. `{}` is recorded as
  * `empty_subsection`, which is not drift.
  * Pure: no browser APIs and no store access.
+ *
+ * `format` is what the export was read from: a TXT export comes in the same shape (`parse_txt_export`), but always differs
+ * from the schema.
  */
-export function validate_sections(parsed_data: unknown): Validated_Sections {
+export function validate_sections(parsed_data: unknown, format: Export_Format = "json"): Validated_Sections {
   const known_keys = get_known_keys();
   const raw_root = is_plain_object(parsed_data) ? parsed_data : {};
   const context: Validation_Context = {
     root: use_known_layout_names(raw_root, known_keys),
     known_keys,
     collector: new Map(),
-    is_older_export: is_older_export(raw_root),
+    is_other_format: format === "txt" || is_older_export(raw_root),
   };
 
   const sections = new Map(
@@ -85,7 +89,7 @@ export function validate_sections(parsed_data: unknown): Validated_Sections {
   const issues = finalize_issues(context.collector);
   return {
     ...(section_state as Omit<Validated_Sections, "schema_issues">),
-    schema_issues: context.is_older_export ? issues.filter(matters_in_older_export) : issues,
+    schema_issues: context.is_other_format ? issues.filter(matters_in_other_format) : issues,
   };
 }
 
@@ -104,7 +108,7 @@ function validate_section(
     !is_plain_object(own_section) &&
     subsections.every(({ found }) => !found || (found.moved_to && !found.moved_to.is_read));
 
-  if (is_missing && !context.is_older_export) {
+  if (is_missing && !context.is_other_format) {
     add_issue(collector, {
       section,
       kind: "missing_section",
@@ -142,10 +146,14 @@ function read_subsection(
   const elsewhere = find_elsewhere(root, known_keys, section, name);
   if (!elsewhere) return { ...base, found: null, value: undefined, read: read(undefined) };
 
-  // Something else may go by the same name there, so it is only read when it has everything the app looks for.
+  // Something else may go by the same name there, so it is only read when it has everything the app looks for, except
+  // fields that some exports leave out.
   const value = tidy_value(schema, elsewhere.value);
   const read_there = read(value);
-  const is_read = read_there !== null && read_there.lost.size === 0;
+  const is_read =
+    read_there !== null &&
+    read_there.is_readable &&
+    describe_differences(section, name, schema, value, read_there).every((issue) => get_issue_loss(issue) === "none");
   const found = { value, moved_to: { key: elsewhere.key, is_read } };
   return { ...base, found, value: undefined, read: is_read ? read_there : read(undefined) };
 }
@@ -158,9 +166,9 @@ function report_subsection(section: string, subsection: Subsection, context: Val
     return;
   }
 
-  const result = z.safeParse(schema, value);
-  const is_nothing_exported = is_empty_object(value) || (!found && context.is_older_export);
-  if (!result.success && is_nothing_exported) {
+  const differences = describe_differences(section, name, schema, value, read);
+  const is_nothing_exported = is_empty_object(value) || (!found && context.is_other_format);
+  if (differences.length > 0 && is_nothing_exported) {
     add_issue(collector, {
       section,
       kind: "empty_subsection",
@@ -168,15 +176,27 @@ function report_subsection(section: string, subsection: Subsection, context: Val
       expected: get_expected_types(schema),
       received: get_json_type_name(value),
     });
-  } else if (!result.success) {
-    const loss_where_lost = read?.is_readable && read.data !== undefined ? "some" : "all";
-    const get_loss = (path: string[]): Loss => (read?.lost.has(to_path_key(path)) ? loss_where_lost : "none");
-    const issues = describe_zod_issues(section, name, schema, value, result.error.issues, get_loss);
-    issues.forEach((issue) => add_issue(collector, issue));
+  } else if (differences.length > 0) {
+    differences.forEach((issue) => add_issue(collector, issue));
     report_moved(section, subsection, context);
   }
 
   find_new_content(section, name, schema, value).forEach((issue) => add_issue(collector, issue));
+}
+
+/** How a subsection differs from its schema, and what the app lost by each difference. */
+function describe_differences(
+  section: string,
+  name: string,
+  schema: z.core.$ZodType,
+  value: unknown,
+  read: Read_Result | null,
+) {
+  const result = z.safeParse(schema, value);
+  if (result.success) return [];
+  const loss_where_lost = read?.is_readable && read.data !== undefined ? "some" : "all";
+  const get_loss = (path: string[]): Loss => (read?.lost.has(to_path_key(path)) ? loss_where_lost : "none");
+  return describe_zod_issues(section, name, schema, value, result.error.issues, get_loss);
 }
 
 /** Reports where a subsection missing from its known places was found, and whether it still matches its schema. */
@@ -308,10 +328,10 @@ function is_older_export(raw_root: Record<string, unknown>): boolean {
 }
 
 /**
- * TikTok no longer makes these exports, so how they differ from the schema is no news. Only what the app lost is kept,
- * except for fields older exports simply didn't have yet.
+ * How these exports differ from the schema is no news. Only what the app lost is kept, except for fields they simply
+ * don't have.
  */
-function matters_in_older_export(issue: Schema_Issue): boolean {
+function matters_in_other_format(issue: Schema_Issue): boolean {
   const loss = get_issue_loss(issue);
   return issue.kind === "empty_subsection" || loss === "all" || (loss === "some" && issue.received !== "undefined");
 }

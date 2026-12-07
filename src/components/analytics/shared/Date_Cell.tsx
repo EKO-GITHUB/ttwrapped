@@ -1,13 +1,13 @@
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
-import { format_date, format_relative, format_time, to_date } from "@/lib/format";
+import { type Date_Input, format_date, format_relative, format_time, to_date } from "@/lib/format";
 
 /**
  * An absolute date and time with the relative age beneath it, always visible (no hover needed). On phones the time
  * may move to its own line; from `sm` up the date and time stay on one line.
  */
-export default function Date_Cell({ date }: { date: string }) {
+export default function Date_Cell({ date }: { date: Date_Input }) {
   const parsed = to_date(date);
-  if (!parsed) return <Empty_Value label={date.trim() || "No date"} />;
+  if (!parsed) return <Empty_Value label={String(date).trim() || "No date"} />;
 
   return (
     <span className="block">
@@ -23,6 +23,6 @@ export default function Date_Cell({ date }: { date: string }) {
   );
 }
 
-export function date_sort_value(date: string): number {
+export function date_sort_value(date: Date_Input): number {
   return to_date(date)?.getTime() ?? 0;
 }

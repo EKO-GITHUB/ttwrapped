@@ -10,29 +10,6 @@
   }
 }
 
-@theme {
-  --animate-video-wall-up: video-wall-up linear infinite;
-  --animate-video-wall-down: video-wall-down linear infinite;
-
-  @keyframes video-wall-up {
-    from {
-      transform: translateY(0);
-    }
-    to {
-      transform: translateY(-50%);
-    }
-  }
-
-  @keyframes video-wall-down {
-    from {
-      transform: translateY(-50%);
-    }
-    to {
-      transform: translateY(0);
-    }
-  }
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

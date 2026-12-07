@@ -7,7 +7,7 @@ import Filter_Bar, { Filter_Select } from "@/components/analytics/shared/Filter_
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { format_count } from "@/lib/format";
 import { Login_History_Item } from "@/types/App_Data_Schema";
-import { login_history_table_columns } from "./table-columns";
+import { login_history_csv_columns, login_history_table_columns } from "./table-columns";
 
 export default function Login_Table({ login_history }: { login_history: Login_History_Item[] }) {
   const [selected_device, set_selected_device] = useState<string>("all");
@@ -68,6 +68,7 @@ export default function Login_Table({ login_history }: { login_history: Login_Hi
         initial_sort={{ id: "date", direction: "desc" }}
         summary={has_active_filters ? `(filtered from ${format_count(login_history.length)})` : undefined}
         sticky_first_column
+        csv={{ file_name: "tiktok_logins", columns: login_history_csv_columns }}
       />
     </Subsection>
   );

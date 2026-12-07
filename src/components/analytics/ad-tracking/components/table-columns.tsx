@@ -1,6 +1,7 @@
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
+import type { Csv_Column } from "@/lib/dashboard/csv";
 import { Off_TikTok_Activity_DataList } from "@/types/App_Data_Schema";
 
 export const activity_table_columns: Data_Table_Column<Off_TikTok_Activity_DataList>[] = [
@@ -33,6 +34,12 @@ export const activity_table_columns: Data_Table_Column<Off_TikTok_Activity_DataL
     header: "Source",
     cell: (row) => <span className="text-sm wrap-anywhere text-muted-foreground">{row.Source}</span>,
   },
+];
+
+export const activity_csv_columns: Csv_Column<Off_TikTok_Activity_DataList>[] = [
+  { header: "Time", date: (row) => row.TimeStamp },
+  { header: "Event", value: (row) => row.Event },
+  { header: "Source", value: (row) => row.Source },
 ];
 
 export function format_event_name(event: string) {

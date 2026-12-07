@@ -7,8 +7,8 @@ import { cn, page_container } from "@/lib/utils";
 import { useData_store } from "@/stores/useData_store";
 
 export default function Site_Nav() {
-  const reset = useData_store((state) => state.reset);
-  const is_demo_mode = useData_store((state) => state.is_demo_mode);
+  const go_home = useData_store((state) => state.go_home);
+  const is_demo_mode = useData_store((state) => state.is_demo_mode && state.view_state !== "upload");
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
@@ -16,7 +16,7 @@ export default function Site_Nav() {
         <Link
           href="/"
           className="flex items-center gap-2"
-          onClick={reset}
+          onClick={go_home}
         >
           <Image
             src="/logo.svg"

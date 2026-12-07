@@ -2,7 +2,9 @@
 
 import { ExternalLink, Hash } from "lucide-react";
 import { useId } from "react";
+import Save_Csv_Button from "@/components/analytics/shared/Save_Csv_Button";
 import Subsection_Heading from "@/components/analytics/shared/Subsection_Heading";
+import type { Csv_Column } from "@/lib/dashboard/csv";
 import { useData_store } from "@/stores/useData_store";
 import type { Your_Activity } from "@/types/App_Data_Schema";
 
@@ -56,9 +58,21 @@ export default function Regular_Hashtags_Section() {
           </li>
         ))}
       </ul>
+      <div>
+        <Save_Csv_Button
+          file={{ file_name: "tiktok_hashtags", columns: hashtag_csv_columns }}
+          list_name="Hashtags"
+          get_rows={() => hashtags}
+        />
+      </div>
     </section>
   );
 }
+
+export const hashtag_csv_columns: Csv_Column<{ name: string; link: string }>[] = [
+  { header: "Hashtag", value: (row) => row.name },
+  { header: "Link", value: (row) => row.link },
+];
 
 export function unique_hashtags(hashtags: Your_Activity["Hashtag"]["HashtagList"]) {
   const by_name = new Map<string, { name: string; link: string }>();

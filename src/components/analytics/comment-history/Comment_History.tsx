@@ -32,6 +32,7 @@ export default function Comment_History() {
       badge={pluralize(comments.length, "comment", "comments")}
     >
       <Section_Body>
+        <Comments_Table comments={comments} />
         <Analytics_Section comments={comments} />
 
         <Subsection
@@ -46,8 +47,6 @@ export default function Comment_History() {
             plural_label="comments"
           />
         </Subsection>
-
-        <Comments_Table comments={comments} />
       </Section_Body>
     </Data_Section_Card>
   );

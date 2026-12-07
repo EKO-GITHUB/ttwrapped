@@ -1,6 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import { extract_from_zip } from "@/stores/parse_file";
+import { read_zip } from "@/stores/parse_file";
 
 export const SCHEMA_SAMPLES_DIR = "schema_samples";
 export const schema_samples_path = path.resolve(process.cwd(), SCHEMA_SAMPLES_DIR);
@@ -22,10 +22,11 @@ export async function list_schema_samples(): Promise<string[] | null> {
 /** Reads and parses one export. A ZIP is opened like the app does it; error messages never quote file contents. */
 export async function read_schema_sample(file_name: string): Promise<unknown> {
   const file_path = path.join(schema_samples_path, file_name);
-  const json_text = file_name.toLowerCase().endsWith(".zip")
-    ? await extract_from_zip(await readFile(file_path))
-    : await readFile(file_path, "utf8");
-  return parse_json(json_text);
+  if (!file_name.toLowerCase().endsWith(".zip")) return parse_json(await readFile(file_path, "utf8"));
+
+  const content = await read_zip(await readFile(file_path));
+  if (content.format === "txt") throw new Error("a TXT export; the schema describes JSON exports only");
+  return parse_json(content.text);
 }
 
 export function get_no_samples_message(files: string[] | null): string {

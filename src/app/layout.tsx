@@ -1,9 +1,9 @@
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import React from "react";
 import Footer from "@/components/layout/Footer";
+import Site_Analytics from "@/components/layout/Site_Analytics";
 import Site_Nav from "@/components/layout/Site_Nav";
-import { tiktok_sans } from "@/lib/fonts";
+import { londrina, tiktok_sans } from "@/lib/fonts";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/page_metadata";
 import { cn } from "@/lib/utils";
 import "./globals.css";
@@ -22,7 +22,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(tiktok_sans.variable, "scheme-light")}
+      className={cn(tiktok_sans.variable, londrina.variable, "scheme-light")}
     >
       <head>
         <meta
@@ -34,7 +34,7 @@ export default function RootLayout({
         <Site_Nav />
         {children}
         <Footer />
-        <Analytics />
+        <Site_Analytics />
       </body>
     </html>
   );

@@ -1,15 +1,16 @@
 "use client";
 
-import { TooltipProvider } from "@radix-ui/react-tooltip";
-import { ExternalLink, ImageOff } from "lucide-react";
-import { useState } from "react";
+import { ImageOff } from "lucide-react";
 import type { Data_Table_Column } from "@/components/analytics/shared/Data_Table";
 import Date_Cell, { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import Empty_Value from "@/components/analytics/shared/Empty_Value";
 import Text_Cell from "@/components/analytics/shared/Text_Cell";
+import { External_Link } from "@/components/analytics/shared/video_columns";
+import Export_Image from "@/components/custom/Export_Image";
 import { Badge } from "@/components/ui/badge";
-import { Tooltip, Tooltip_Content, Tooltip_Trigger } from "@/components/ui/tooltip";
+import type { Csv_Column } from "@/lib/dashboard/csv";
 import { format_count } from "@/lib/format";
+import { get_given_text } from "@/lib/given_text";
 import { Post_Item } from "@/types/App_Data_Schema";
 
 export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
@@ -17,12 +18,7 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
     id: "cover_image",
     header: "Preview",
     fit: true,
-    cell: (row) => (
-      <Post_Thumbnail
-        key={row.CoverImage}
-        src={row.CoverImage}
-      />
-    ),
+    cell: (row) => <Post_Thumbnail src={row.CoverImage} />,
   },
   {
     id: "date",
@@ -34,8 +30,7 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
     id: "title",
     header: "Caption",
     cell: (row) => {
-      const title = row.Title;
-      const display_title = title && title.trim() !== "" ? title : null;
+      const display_title = get_given_text(row.Title);
 
       if (!display_title) {
         return (
@@ -100,8 +95,7 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
     id: "sound",
     header: "Sound",
     cell: (row) => {
-      const sound = row.Sound;
-      const display_sound = sound && sound.trim() !== "" ? sound : null;
+      const display_sound = get_given_text(row.Sound);
 
       if (!display_sound) {
         return (
@@ -125,8 +119,7 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
     header: "Location",
     fit: true,
     cell: (row) => {
-      const location = row.Location;
-      const display_location = location && location.trim() !== "" ? location : null;
+      const display_location = get_given_text(row.Location);
 
       if (!display_location) {
         return (
@@ -144,41 +137,21 @@ export const posts_table_columns: Data_Table_Column<Post_Item>[] = [
     id: "link",
     header: "Link",
     fit: true,
-    cell: (row) => {
-      const link = row.Link;
-      const has_link = link && link.trim() !== "";
-
-      if (!has_link) {
-        return (
-          <Empty_Value
-            label="No link"
-            className="text-xs"
-          />
-        );
-      }
-
-      return (
-        <TooltipProvider>
-          <Tooltip delayDuration={200}>
-            <Tooltip_Trigger asChild>
-              <a
-                href={link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-accent"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                <span>View</span>
-              </a>
-            </Tooltip_Trigger>
-            <Tooltip_Content>
-              <p>Open on TikTok</p>
-            </Tooltip_Content>
-          </Tooltip>
-        </TooltipProvider>
-      );
-    },
+    cell: (row) => <External_Link href={row.Link}>Open video</External_Link>,
   },
+];
+
+export const posts_csv_columns: Csv_Column<Post_Item>[] = [
+  { header: "Posted", date: (row) => row.Date },
+  { header: "Caption", value: (row) => row.Title },
+  { header: "Likes", value: (row) => parseInt(row.Likes, 10) || 0 },
+  { header: "Who can view", value: (row) => row.WhoCanView },
+  { header: "Comments allowed", value: (row) => row.AllowComments },
+  { header: "Duets allowed", value: (row) => row.AllowDuets },
+  { header: "Stitches allowed", value: (row) => row.AllowStitches },
+  { header: "Sound", value: (row) => row.Sound },
+  { header: "Location", value: (row) => row.Location },
+  { header: "Link", value: (row) => row.Link },
 ];
 
 const PRIVACY_BADGE_VARIANTS = {
@@ -195,27 +168,18 @@ const INTERACTIONS = [
 ] as const;
 
 function Post_Thumbnail({ src }: { src: string }) {
-  const [has_error, set_has_error] = useState(false);
-
-  if (!src.trim() || has_error) {
-    return (
-      <div className="flex size-12 items-center justify-center rounded bg-muted">
-        <ImageOff
-          aria-hidden
-          className="size-5 text-muted-foreground"
-        />
-      </div>
-    );
-  }
-
   return (
-    <img
+    <Export_Image
       src={src}
       alt=""
-      width={48}
-      height={48}
-      loading="lazy"
-      onError={() => set_has_error(true)}
+      fallback={
+        <div className="flex size-12 items-center justify-center rounded bg-muted">
+          <ImageOff
+            aria-hidden
+            className="size-5 text-muted-foreground"
+          />
+        </div>
+      }
       className="size-12 rounded bg-muted object-cover"
     />
   );

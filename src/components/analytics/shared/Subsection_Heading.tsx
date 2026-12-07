@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, type Ref, useId } from "react";
 import { format_count } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -8,14 +8,18 @@ type Subsection_Heading_Props = {
   title: string;
   count?: number;
   id?: string;
+  /** Lets the page scroll to the heading and focus it. */
+  heading_ref?: Ref<HTMLHeadingElement>;
 };
 
 /** The one heading style for a block inside a dashboard section: an h3 under the section card's h2. */
-export default function Subsection_Heading({ icon: Icon, title, count, id }: Subsection_Heading_Props) {
+export default function Subsection_Heading({ icon: Icon, title, count, id, heading_ref }: Subsection_Heading_Props) {
   return (
     <h3
       id={id}
-      className="flex items-center gap-2 text-base font-semibold text-foreground"
+      ref={heading_ref}
+      tabIndex={heading_ref ? -1 : undefined}
+      className="flex items-center gap-2 rounded-sm text-base font-semibold text-foreground"
     >
       <Icon
         aria-hidden
@@ -39,6 +43,7 @@ export function Subsection({
   icon,
   title,
   count,
+  heading_ref,
   action,
   className,
   children,
@@ -48,7 +53,7 @@ export function Subsection({
   return (
     <section
       aria-labelledby={heading_id}
-      className={cn("grid min-w-0 grid-cols-1 gap-3", className)}
+      className={cn("grid min-w-0 grid-cols-1 content-start gap-3", className)}
     >
       {action ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -57,6 +62,7 @@ export function Subsection({
             icon={icon}
             title={title}
             count={count}
+            heading_ref={heading_ref}
           />
           {action}
         </div>
@@ -66,6 +72,7 @@ export function Subsection({
           icon={icon}
           title={title}
           count={count}
+          heading_ref={heading_ref}
         />
       )}
       {children}

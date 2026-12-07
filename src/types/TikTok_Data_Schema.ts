@@ -128,7 +128,7 @@ export const Comment_Item_Schema = z.object({
   photo: z.string(),
   /** Left out of newer exports. */
   url: z.string().optional(),
-  /** Newer exports add the fields below; the app doesn't read them. */
+  /** Newer exports add the fields below. The app reads only the two links to the post. */
   video: z.string().optional(),
   sticker: z.string().optional(),
   originalPostUrl: z.string().optional(),

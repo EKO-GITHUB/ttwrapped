@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarDays, Video } from "lucide-react";
+import { date_sort_value } from "@/components/analytics/shared/Date_Cell";
 import { Section_Body, Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import Activity_Map from "@/components/custom/Activity_Map";
 import Empty_State from "@/components/custom/Empty_State";
@@ -22,7 +23,7 @@ export default function TikTok_Live() {
 
   const live_streams = Object.entries(tiktok_live["Watch Live History"].WatchLiveMap)
     .map(([stream_id, stream_data]) => ({ ...stream_data, stream_id }))
-    .sort((a, b) => new Date(b.WatchTime).getTime() - new Date(a.WatchTime).getTime());
+    .sort((a, b) => date_sort_value(b.WatchTime) - date_sort_value(a.WatchTime));
 
   if (live_streams.length === 0) return <No_Live_Streams />;
 

@@ -1,31 +1,49 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { Search } from "lucide-react";
-import { useState } from "react";
-import Data_Table, { type Data_Table_Column, type Data_Table_Sort } from "@/components/analytics/shared/Data_Table";
+import { type ComponentProps, type Ref, useDeferredValue, useState } from "react";
+import Data_Table, { type Data_Table_Column } from "@/components/analytics/shared/Data_Table";
+import Search_Input from "@/components/analytics/shared/Search_Input";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
-import { Input } from "@/components/ui/input";
+import { filter_rows } from "@/components/analytics/shared/filter_rows";
 import { format_count } from "@/lib/format";
 
+type Activity_Table_Props<Row> = Pick<
+  ComponentProps<typeof Data_Table<Row>>,
+  "initial_sort" | "page_size" | "csv" | "sticky_first_column"
+> & {
+  rows: Row[];
+  columns: Data_Table_Column<Row>[];
+  title: string;
+  icon: LucideIcon;
+  /** What can be typed into the search box ("A date or a word"). Without it there is no search box. */
+  search_hint?: string;
+  /** Set both to keep the search outside, so that another part of the page can fill it in. */
+  query?: string;
+  on_query_change?: (query: string) => void;
+  heading_ref?: Ref<HTMLHeadingElement>;
+  /** One sentence above the table about what it counts. */
+  note?: string;
+};
+
+/** A titled table with a search box that finds words and dates. */
 export default function Activity_Table<Row>({
   rows,
   columns,
   title,
   icon,
-  searchable = false,
-  initial_sort,
-}: {
-  rows: Row[];
-  columns: Data_Table_Column<Row>[];
-  title: string;
-  icon: LucideIcon;
-  searchable?: boolean;
-  initial_sort?: Data_Table_Sort;
-}) {
-  const [query, set_query] = useState("");
+  search_hint,
+  query: outer_query,
+  on_query_change,
+  heading_ref,
+  note,
+  ...table_props
+}: Activity_Table_Props<Row>) {
+  const [own_query, set_own_query] = useState("");
+  const query = outer_query ?? own_query;
 
-  const visible_rows = searchable ? filter_rows(rows, columns, query) : rows;
+  // Filtering a long list takes longer than a key press, so typing doesn't wait for it.
+  const visible_rows = filter_rows(rows, columns, useDeferredValue(query));
   const is_filtered = visible_rows.length !== rows.length;
 
   return (
@@ -33,41 +51,28 @@ export default function Activity_Table<Row>({
       icon={icon}
       title={title}
       count={rows.length}
+      heading_ref={heading_ref}
       action={
-        searchable && (
-          <div className="relative sm:w-64">
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => set_query(e.target.value)}
-              placeholder="Search..."
-              aria-label={`Search ${title}`}
-              className="pl-9"
-            />
-          </div>
+        search_hint && (
+          <Search_Input
+            query={query}
+            on_query_change={on_query_change ?? set_own_query}
+            label={`Search ${title}`}
+            placeholder={search_hint}
+            className="sm:w-64"
+          />
         )
       }
     >
+      {note && <p className="max-w-prose text-xs text-muted-foreground">{note}</p>}
       <Data_Table
+        {...table_props}
         columns={columns}
         rows={visible_rows}
         caption={title}
-        initial_sort={initial_sort}
         cell_class_name="text-sm text-muted-foreground"
         summary={is_filtered ? `(filtered from ${format_count(rows.length)})` : undefined}
       />
     </Subsection>
-  );
-}
-
-function filter_rows<Row>(rows: Row[], columns: Data_Table_Column<Row>[], query: string) {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return rows;
-  return rows.filter((row) =>
-    columns.some((column) => column.search_value?.(row).toLowerCase().includes(needle) ?? false),
   );
 }

@@ -1,15 +1,32 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { ArrowLeft } from "lucide-react";
+import {
+  type ComponentType,
+  type ReactElement,
+  createElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Error_Display from "@/app/home/error/Error_Display";
 import { Disclaimer } from "@/app/home/sections/Disclaimer";
 import { Seo_Info_Section } from "@/app/home/sections/Seo_Info_Section";
 import Demo_Button from "@/components/custom/Demo_Button";
 import File_Upload from "@/components/custom/File_Upload";
+import Friend_Bar from "@/components/custom/Friend_Bar";
+import { In_App_Browser_Hint } from "@/components/custom/In_App_Browser_Hint";
+import Request_Bar from "@/components/custom/Request_Bar";
+import Resume_Bar from "@/components/custom/Resume_Bar";
 import { Accordion } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { useBack_Button } from "@/hooks/useBack_Button";
 import { useExport_Period } from "@/hooks/useExport_Period";
+import { load_complete, load_dashboard, load_slideshow, preload_app } from "@/lib/preload_app";
 import { cn, page_container } from "@/lib/utils";
+import { read_friend_hash } from "@/stores/story/friend_numbers";
 import { useData_store } from "@/stores/useData_store";
 import Header from "./Header";
 import Instructions_Section from "./sections/Instructions_Section";
@@ -25,47 +42,39 @@ const PRIVACY_CARD = "privacy";
 
 type Card_Choice = { hash: string; value: string };
 
-const load_slideshow = () => import("@/components/slideshow/Story_Slideshow");
-const load_complete = () => import("@/components/slideshow/Slideshow_Complete");
-const load_dashboard = () => import("@/components/analytics/Analytics_Dashboard");
-
-const Story_Slideshow = dynamic(load_slideshow, {
-  loading: () => (
-    <div className="h-[100dvh]">
-      <div className="fixed inset-0 z-[60] bg-black" />
-    </div>
-  ),
-});
-const Slideshow_Complete = dynamic(load_complete, { loading: View_Placeholder });
-const Analytics_Dashboard = dynamic(load_dashboard, { loading: View_Placeholder });
-
 export default function TTWrapped() {
   const error = useData_store((state) => state.error);
   const view_state = useData_store((state) => state.view_state);
   const is_loading = useData_store((state) => state.is_loading);
-  const export_period = useExport_Period();
+  const set_friend = useData_store((state) => state.set_friend);
   const location_hash = useLocation_Hash();
+  const shown_view = useRef(view_state);
   const [card_choice, set_card_choice] = useState<Card_Choice | null>(null);
   const open_card = card_choice?.hash === location_hash ? card_choice.value : card_for_hash(location_hash);
 
+  const is_story_shown = view_state === "slideshow";
+  const story = useView(load_slideshow, is_story_shown, is_loading);
+  const complete_view = useView(load_complete, view_state === "complete", is_story_shown);
+  const dashboard = useView(load_dashboard, view_state === "dashboard", is_story_shown);
+
   useEffect(() => {
-    if (is_loading) {
-      void load_slideshow();
-    }
-  }, [is_loading]);
+    void preload_app();
+  }, []);
+
+  useBack_Button();
 
   useLayoutEffect(() => {
-    if (view_state === "slideshow") {
-      window.scrollTo(0, 0);
-    }
+    if (shown_view.current === view_state) return;
+    shown_view.current = view_state;
+    window.scrollTo(0, 0);
   }, [view_state]);
 
   useEffect(() => {
-    if (view_state === "slideshow") {
-      void load_complete();
-      void load_dashboard();
-    }
-  }, [view_state]);
+    const friend = read_friend_hash(location_hash);
+    if (friend === undefined) return;
+    set_friend(friend);
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, [location_hash, set_friend]);
 
   useEffect(() => {
     if (card_for_hash(location_hash)) {
@@ -77,38 +86,27 @@ export default function TTWrapped() {
     return (
       <div className={cn(page_container, "grid grid-cols-1 gap-6 py-8")}>
         <Header variant="hero" />
-        <Error_Display />
+        <Error_Display error={error} />
+        <div className={info_column}>
+          <Instructions_Section />
+        </div>
       </div>
     );
   }
 
   if (view_state === "slideshow") {
-    return <Story_Slideshow />;
+    return story ?? <Story_Placeholder />;
   }
 
   if (view_state === "complete") {
-    return (
-      <div className={view_container}>
-        <Header
-          variant="compact"
-          title="That's a wrap!"
-          description="Ready to explore your full analytics?"
-          className="mx-auto w-full max-w-lg"
-        />
-        <Slideshow_Complete />
-      </div>
-    );
+    return complete_view ?? <Finish_Placeholder />;
   }
 
   if (view_state === "dashboard") {
     return (
       <div className={view_container}>
-        <Header
-          variant="compact"
-          title="Your dashboard"
-          description={export_period ? `Your export covers ${export_period}` : undefined}
-        />
-        <Analytics_Dashboard />
+        <Dashboard_Header />
+        {dashboard ?? <View_Placeholder />}
       </div>
     );
   }
@@ -117,6 +115,10 @@ export default function TTWrapped() {
     <div className={cn(page_container, "grid grid-cols-1 gap-12 py-8 md:gap-16")}>
       <section className="grid gap-6">
         <Header variant="hero" />
+        <In_App_Browser_Hint />
+        <Friend_Bar />
+        <Resume_Bar />
+        <Request_Bar />
         <File_Upload />
         <Demo_Button />
       </section>
@@ -139,6 +141,68 @@ export default function TTWrapped() {
 
         <Disclaimer />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Loads a view when it is shown, or already when it `is_needed_soon`: the story while the file is still being read, the
+ * rest during the story. Only a view that is shown throws when it can't be loaded, and it is tried again each time it is
+ * needed. `next/dynamic` would keep the first failure, and React holds back content that replaces a loading fallback for
+ * 300 ms, even when its code has already arrived.
+ */
+function useView(load: () => Promise<{ default: ComponentType }>, is_shown: boolean, is_needed_soon: boolean) {
+  const [view, set_view] = useState<ReactElement | null>(null);
+  const [failure, set_failure] = useState<{ error: unknown } | null>(null);
+  const is_needed = !view && (is_shown || is_needed_soon);
+
+  useEffect(() => {
+    if (!is_needed) return;
+    load().then(
+      ({ default: View }) => set_view((current) => current ?? createElement(View)),
+      (error: unknown) => {
+        if (is_shown) set_failure({ error });
+      },
+    );
+  }, [load, is_needed, is_shown]);
+
+  if (failure && is_shown) throw failure.error;
+  return view;
+}
+
+function Story_Placeholder() {
+  return (
+    <div className="h-[100dvh]">
+      <div className="fixed inset-0 z-[60] bg-[#FFC93C] story-frame:bg-[#232158]" />
+    </div>
+  );
+}
+
+function Finish_Placeholder() {
+  return <div className="-mb-16 min-h-dvh grow bg-[#FF8A2B]" />;
+}
+
+/** Reads the period here and not in TTWrapped, because it goes through every date of the export. */
+function Dashboard_Header() {
+  const export_period = useExport_Period();
+  const go_to_results = useData_store((state) => state.go_to_results);
+
+  return (
+    <div className="grid justify-items-start gap-2">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={go_to_results}
+        className="-ml-2 text-muted-foreground pointer-coarse:h-11"
+      >
+        <ArrowLeft aria-hidden />
+        Your cards and story
+      </Button>
+      <Header
+        variant="compact"
+        title="Your dashboard"
+        description={export_period ? `Everything in your file, ${export_period}` : undefined}
+      />
     </div>
   );
 }

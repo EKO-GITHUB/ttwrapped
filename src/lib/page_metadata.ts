@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const SITE_URL = "https://ttwrapped.com";
 export const HOME_TITLE = "TTWrapped - Your TikTok Year in Review";
 export const HOME_DESCRIPTION =
-  "Analyze your TikTok data export with a Spotify Wrapped-style experience. View your watch time, activity stats, and personality profile - all processed privately in your browser.";
+  "See your TikTok data export as an illustrated, Spotify Wrapped-style story with a character that fits you and a full dashboard, all processed privately in your browser.";
 
 const OG_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: "TTWrapped - TikTok Analytics" };
 

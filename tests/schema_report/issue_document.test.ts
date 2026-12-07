@@ -22,7 +22,7 @@ import {
 } from "@/lib/schema_report/server/issue_document";
 import type { Field_Shape } from "@/stores/field_shape";
 import type { Loss, Section_Name } from "@/stores/schema_drift";
-import { STAT_SLIDE_SOURCES } from "@/stores/slide_sources";
+import { STAT_SLIDE_SOURCES, Stat_Slide_Source } from "@/stores/slide_sources";
 import { TikTok_Data_Schema } from "@/types/TikTok_Data_Schema";
 
 const SAMPLE_ITEMS: Report_Item[] = [
@@ -504,7 +504,7 @@ describe("issue document", () => {
 
     const second = merge(first, of_watch_history("Date", "all"));
     assert.ok(has_visible_change(first, second));
-    assert.ok(render_issue_body(second).includes("- Slides skipped: Videos, "));
+    assert.ok(render_issue_body(second).includes("- Slides skipped: Feed, "));
     assert.equal(has_visible_change(second, merge(second, of_watch_history("Date", "some"))), false);
   });
 
@@ -516,7 +516,7 @@ describe("issue document", () => {
     const watch_history = body_for(["your-activity"], [SAMPLE_ITEMS[0]!, SAMPLE_ITEMS[1]!]);
     assert.equal(
       line_of(watch_history, "- Slides skipped:"),
-      "- Slides skipped: Videos, Watch time, Sessions, Daily average, Download size, Overview",
+      "- Slides skipped: Feed, Video age, Time, Hours, Days, Busiest day, Comeback, You and others",
     );
     assert.equal(
       line_of(watch_history, "- Schema as of the last build:"),
@@ -546,7 +546,7 @@ describe("issue document", () => {
         },
       ],
     );
-    assert.equal(line_of(moved, "- Slides skipped:"), "- Slides skipped: Likes, Comments, Overview");
+    assert.equal(line_of(moved, "- Slides skipped:"), "- Slides skipped: Comments");
     assert.ok(line_of(moved, "- Found elsewhere:")?.includes("`newer_layout_locations` in `src/stores/constants.ts`"));
     const rows = moved.split("\n").filter((line) => line.includes("[first "));
     assert.ok(rows[0]?.startsWith("Comment: section missing"), "a section's own row comes before its subsections");
@@ -559,8 +559,8 @@ describe("issue document", () => {
   });
 
   test("every subsection a slide reads is in the schema", () => {
-    for (const slide of STAT_SLIDE_SOURCES) {
-      for (const ref of slide.depends_on)
+    for (const slide of STAT_SLIDE_SOURCES as readonly Stat_Slide_Source[]) {
+      for (const ref of [...slide.needs, ...(slide.needs_one_of ?? []), ...(slide.uses ?? [])])
         assert.ok(resolve_path(ref.section, [ref.subsection]), `${slide.id} ${ref.subsection}`);
     }
   });

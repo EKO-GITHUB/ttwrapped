@@ -1,24 +1,21 @@
 "use client";
 
 import { MessageSquare } from "lucide-react";
-import Data_Table from "@/components/analytics/shared/Data_Table";
-import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
+import Activity_Table from "@/components/analytics/shared/Activity_Table";
 import { Comment_Item } from "@/types/App_Data_Schema";
-import { comments_table_columns } from "./Comments_Table_Columns";
+import { comments_csv_columns, comments_table_columns } from "./Comments_Table_Columns";
 
 export default function Comments_Table({ comments }: { comments: Comment_Item[] }) {
   return (
-    <Subsection
-      icon={MessageSquare}
+    <Activity_Table
+      rows={comments}
+      columns={comments_table_columns}
       title="Comments"
-      count={comments.length}
-    >
-      <Data_Table
-        columns={comments_table_columns}
-        rows={comments}
-        caption="Comments"
-        initial_sort={{ id: "date", direction: "desc" }}
-      />
-    </Subsection>
+      icon={MessageSquare}
+      search_hint="A word or a date"
+      initial_sort={{ id: "date", direction: "desc" }}
+      page_size={10}
+      csv={{ file_name: "tiktok_comments", columns: comments_csv_columns }}
+    />
   );
 }

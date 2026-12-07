@@ -73,6 +73,15 @@ const SECTIONS: Prose_Section[] = [
           our host Vercel.
         </p>
         <p>
+          <strong>Pictures you share:</strong> Pictures of your results are made in your browser. When you share one, it
+          goes to the app you choose, under that app&apos;s terms. We don&apos;t receive it.
+        </p>
+        <p>
+          <strong>Links for friends:</strong> A link to compare with a friend contains the few numbers listed above the
+          button. They are after the “#” in the link, a part browsers don&apos;t send to us. Anyone who has the link can
+          read them.
+        </p>
+        <p>
           <strong>Format reports:</strong> If part of your export can&apos;t be read or is new to TTWrapped, you may
           choose to send a format report. Nothing is sent unless you review the report and confirm. It contains only
           TikTok section and field names, including those of new fields and sections and of the fields inside them, data

@@ -1,38 +1,66 @@
 "use client";
 
 import { Loader2, Sparkles } from "lucide-react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useData_store } from "@/stores/useData_store";
+
+/** Pictures the demo's story ends with. Phones show the three in the middle. */
+const PICTURES = [
+  { name: "feed", is_extra: true },
+  { name: "hours", is_extra: false },
+  { name: "card", is_extra: false },
+  { name: "video_age", is_extra: false },
+  { name: "likes", is_extra: true },
+];
 
 export default function Demo_Button() {
   const is_loading = useData_store((state) => state.is_loading);
-  const is_demo_mode = useData_store((state) => state.is_demo_mode);
   const load_demo_data = useData_store((state) => state.load_demo_data);
 
-  const is_disabled = is_loading || is_demo_mode;
-
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-4">
       <div className="flex w-full max-w-xs items-center gap-3">
         <div className="h-px flex-1 bg-border" />
-        <span className="text-sm text-muted-foreground">or</span>
+        <span className="text-sm text-muted-foreground">or look around first</span>
         <div className="h-px flex-1 bg-border" />
+      </div>
+
+      <div
+        aria-hidden
+        className="flex w-full max-w-4xl items-center justify-center gap-2 sm:gap-4"
+      >
+        {PICTURES.map(({ name, is_extra }) => (
+          <Image
+            key={name}
+            src={`/story_preview/${name}.webp`}
+            alt=""
+            width={480}
+            height={693}
+            unoptimized
+            loading="eager"
+            className={cn(
+              "h-auto min-w-0 flex-1 rounded-lg sm:rounded-xl",
+              name === "card" && "flex-[1.2]",
+              is_extra && "hidden md:block",
+            )}
+          />
+        ))}
       </div>
 
       <Button
         variant="outline"
         size="lg"
         onClick={load_demo_data}
-        disabled={is_disabled}
+        disabled={is_loading}
         className="gap-2 pointer-coarse:h-11"
       >
         {is_loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
         Show Demo
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
-        Experience TTWrapped with sample data before uploading your own
-      </p>
+      <p className="text-center text-sm text-muted-foreground">A whole story and dashboard, with made-up data</p>
     </div>
   );
 }

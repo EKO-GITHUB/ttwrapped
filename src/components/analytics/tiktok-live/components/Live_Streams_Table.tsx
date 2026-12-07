@@ -5,7 +5,7 @@ import Data_Table from "@/components/analytics/shared/Data_Table";
 import { Subsection } from "@/components/analytics/shared/Subsection_Heading";
 import { format_count, format_date_time } from "@/lib/format";
 import type { Live_Stream } from "@/types/App_Data_Schema";
-import { live_streams_table_columns } from "./Live_Streams_Table_Columns";
+import { live_streams_csv_columns, live_streams_table_columns } from "./Live_Streams_Table_Columns";
 
 export default function Live_Streams_Table({ live_streams }: { live_streams: Live_Stream[] }) {
   return (
@@ -19,6 +19,7 @@ export default function Live_Streams_Table({ live_streams }: { live_streams: Liv
         rows={live_streams}
         caption="LIVE streams watched"
         initial_sort={{ id: "watch_time", direction: "desc" }}
+        csv={{ file_name: "tiktok_live_streams", columns: live_streams_csv_columns }}
         row_details={{
           has_details: (stream) => stream.Comments.length > 0,
           label: (stream) => `Comments on the stream watched ${format_date_time(stream.WatchTime)}`,

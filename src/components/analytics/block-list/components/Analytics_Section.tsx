@@ -78,7 +78,7 @@ export default function Analytics_Section({ blocked_users }: { blocked_users: Bl
 
 function get_blocks_this_year(blocked_users: Block_List_Item[]) {
   const current_year = new Date().getFullYear();
-  return blocked_users.filter((b) => new Date(b.Date).getFullYear() === current_year).length;
+  return blocked_users.filter((b) => to_date(b.Date)?.getFullYear() === current_year).length;
 }
 
 function get_blocks_this_month(blocked_users: Block_List_Item[]) {
@@ -86,8 +86,8 @@ function get_blocks_this_month(blocked_users: Block_List_Item[]) {
   const current_year = now.getFullYear();
   const current_month = now.getMonth();
   return blocked_users.filter((b) => {
-    const date = new Date(b.Date);
-    return date.getFullYear() === current_year && date.getMonth() === current_month;
+    const date = to_date(b.Date);
+    return date?.getFullYear() === current_year && date.getMonth() === current_month;
   }).length;
 }
 
@@ -103,7 +103,8 @@ function get_most_recent_block(blocked_users: Block_List_Item[]) {
 function group_blocks_by_month(blocked_users: Block_List_Item[]) {
   const blocks_by_month = new Map<string, number>();
   blocked_users.forEach((b) => {
-    const date = new Date(b.Date);
+    const date = to_date(b.Date);
+    if (!date) return;
     const month_key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     blocks_by_month.set(month_key, (blocks_by_month.get(month_key) || 0) + 1);
   });

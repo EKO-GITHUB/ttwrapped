@@ -1,202 +1,251 @@
 "use client";
 
-import { AlertCircle, BarChart3, Download, Loader2, RotateCcw, Upload } from "lucide-react";
-import { useRef, useState } from "react";
+import { BarChart3, Download, RotateCcw, Share, SlidersHorizontal, Upload, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import Schema_Drift_Notice from "@/components/custom/Schema_Drift_Notice";
-import { export_slide_as_image } from "@/components/slideshow/export_slide_as_image";
-import { Button } from "@/components/ui/button";
-import { pluralize } from "@/lib/format";
+import { Character_Dialog } from "@/components/slideshow/Character_Dialog";
+import { Friend_Section } from "@/components/slideshow/Friend_Section";
+import { Image_Dialog, SHARE_MESSAGES } from "@/components/slideshow/Image_Dialog";
+import { Picture_Grid } from "@/components/slideshow/Picture_Grid";
+import { Story_Button } from "@/components/slideshow/Story_Button";
+import { Story_Method } from "@/components/slideshow/Story_Method";
+import { PALETTE } from "@/components/slideshow/pictures/palette";
+import { can_share_images, save_image, share_image } from "@/components/slideshow/share_image";
+import {
+  Image_Context,
+  Image_Target,
+  describe_story_image,
+  get_card_kinds,
+  get_image_name,
+} from "@/components/slideshow/story_images";
+import { useCharacter_Art } from "@/components/slideshow/useCharacter_Art";
+import { useImage_Context, useStory_Image } from "@/components/slideshow/useStory_Image";
+import { londrina } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
+import { CARD_NAMES, Card_Kind } from "@/stores/story/card_facts";
+import { Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
 
-type Download_State =
-  | { status: "idle" }
-  | { status: "running"; saved: number; total: number }
-  | { status: "done"; total: number }
-  | { status: "failed"; failed_index: number; total: number };
-
-/** After the story: one primary handoff to the dashboard, with rewatching and downloading the slides as secondary. */
+/** After the story: a card to share, the dashboard, and every slide as a picture. */
 export default function Slideshow_Complete() {
-  const [download_state, set_download_state] = useState<Download_State>({ status: "idle" });
-  const download_button_ref = useRef<HTMLButtonElement>(null);
+  const stats = useData_store((state) => state.story_stats);
+  return stats && <Finish_View stats={stats} />;
+}
+
+function Finish_View({ stats }: { stats: Story_Stats }) {
+  const [target, set_target] = useState<Image_Target | null>(null);
+  const [is_choosing, set_is_choosing] = useState(false);
+  const heading_ref = useRef<HTMLHeadingElement>(null);
 
   const go_to_slideshow = useData_store((state) => state.go_to_slideshow);
   const go_to_dashboard = useData_store((state) => state.go_to_dashboard);
   const reset = useData_store((state) => state.reset);
-  const is_demo_mode = useData_store((state) => state.is_demo_mode);
-  const slides = useData_store((state) => state.slides);
-  const set_is_exporting = useData_store((state) => state.set_is_exporting);
+  const was_story_closed = useData_store((state) => state.was_story_closed);
 
-  const is_downloading = download_state.status === "running";
+  const context = useImage_Context(stats);
+  const { characters, character, is_demo_mode, slide_ids } = context;
+  const art = useCharacter_Art(character);
+  const card_kinds = get_card_kinds(context);
 
-  const handle_download = async (start_index: number) => {
-    if (is_downloading) return;
-
-    const total = slides.length;
-    if (total === 0) return;
-
-    set_download_state({ status: "running", saved: start_index, total });
-    set_is_exporting(true);
-
-    try {
-      for (const [index, slide] of slides.entries()) {
-        if (index < start_index) continue;
-        try {
-          await export_slide_as_image(slide, index + 1);
-        } catch (error) {
-          console.error("Export failed:", error);
-          set_download_state({ status: "failed", failed_index: index, total });
-          return;
-        }
-        set_download_state({ status: "running", saved: index + 1, total });
-      }
-      set_download_state({ status: "done", total });
-    } finally {
-      set_is_exporting(false);
-    }
-  };
-
-  const handle_retry = (failed_index: number) => {
-    download_button_ref.current?.focus();
-    void handle_download(failed_index);
-  };
+  useEffect(() => heading_ref.current?.focus({ preventScroll: true }), []);
 
   return (
-    <>
-      <Schema_Drift_Notice
-        asks_about_new_content
-        className="mx-auto w-full max-w-lg"
-      />
-      <div className="mx-auto grid w-full max-w-lg gap-6 rounded-xl border border-border bg-card p-6 shadow-sm">
-        <Button
-          type="button"
-          size="lg"
-          onClick={go_to_dashboard}
-          className="h-12 w-full text-base"
+    <div
+      className="-mb-16 grow px-4 py-8 text-[#232158] sm:py-12"
+      style={{ backgroundColor: PALETTE.orange }}
+    >
+      <div className="mx-auto grid max-w-[60rem] gap-10">
+        <section
+          aria-labelledby="cards-heading"
+          className="grid justify-items-center gap-5"
         >
-          <BarChart3
-            aria-hidden="true"
-            className="size-5"
-          />
-          View your dashboard
-        </Button>
+          <div className="grid gap-1 text-center">
+            <h1
+              ref={heading_ref}
+              id="cards-heading"
+              tabIndex={-1}
+              className="text-5xl leading-none font-black outline-none sm:text-6xl"
+              style={{ fontFamily: londrina.style.fontFamily }}
+            >
+              {get_heading(is_demo_mode, was_story_closed, card_kinds.length)}
+            </h1>
+            <p className="font-medium">Made on this device. A card goes only where you send it.</p>
+          </div>
 
-        <div className="grid gap-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={go_to_slideshow}
-              className="h-11"
-            >
-              <RotateCcw aria-hidden="true" />
-              Watch again
-            </Button>
-            <Button
-              ref={download_button_ref}
-              type="button"
-              variant="outline"
-              onClick={() => void handle_download(0)}
-              aria-disabled={is_downloading}
-              aria-busy={is_downloading}
-              className={cn("h-11", is_downloading && "cursor-wait")}
-            >
-              {is_downloading ? (
-                <Loader2
-                  aria-hidden="true"
-                  className="animate-spin motion-reduce:animate-none"
+          <ul
+            className={cn(
+              "grid w-full gap-4 sm:gap-8",
+              card_kinds.length > 1 ? "max-w-xl grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]" : "max-w-64",
+            )}
+          >
+            {card_kinds.map((kind) => (
+              <li key={kind}>
+                <Share_Card
+                  kind={kind}
+                  has_name={card_kinds.length > 1}
+                  context={context}
+                  on_open={() => set_target({ type: "card", kind })}
                 />
-              ) : (
-                <Download aria-hidden="true" />
-              )}
-              Download images
-            </Button>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex w-full max-w-xl flex-col gap-3 sm:flex-row sm:justify-center">
             {is_demo_mode && (
-              <Button
-                type="button"
-                variant="outline"
+              <Story_Button
+                variant="ink"
                 onClick={reset}
-                className="h-11 sm:col-span-2"
               >
                 <Upload aria-hidden="true" />
-                Upload your data
-              </Button>
+                Use your own file
+              </Story_Button>
+            )}
+            <Story_Button
+              variant={is_demo_mode ? "paper" : "ink"}
+              onClick={go_to_dashboard}
+            >
+              <BarChart3 aria-hidden="true" />
+              Open the dashboard
+            </Story_Button>
+            {characters.length > 1 && (
+              <Story_Button onClick={() => set_is_choosing(true)}>
+                <Users aria-hidden="true" />
+                Choose another character
+              </Story_Button>
             )}
           </div>
-          <Download_Feedback
-            download_state={download_state}
-            on_retry={handle_retry}
-          />
+        </section>
+
+        <Friend_Section
+          stats={stats}
+          character={character}
+        />
+
+        <Schema_Drift_Notice asks_about_new_content />
+
+        <Picture_Grid
+          context={context}
+          art={art}
+          on_open={set_target}
+        />
+
+        <div className="flex flex-wrap gap-3">
+          <Story_Button onClick={go_to_slideshow}>
+            <RotateCcw aria-hidden="true" />
+            Watch again
+          </Story_Button>
+          {!is_demo_mode && (
+            <Story_Button onClick={reset}>
+              <Upload aria-hidden="true" />
+              Use another file
+            </Story_Button>
+          )}
         </div>
+
+        <Story_Method
+          stats={stats}
+          slide_ids={slide_ids}
+        />
       </div>
-    </>
+
+      <Image_Dialog
+        target={target}
+        stats={stats}
+        on_close={() => set_target(null)}
+      />
+      <Character_Dialog
+        is_open={is_choosing}
+        characters={characters}
+        character={character}
+        stats={stats}
+        on_close={() => set_is_choosing(false)}
+      />
+    </div>
   );
 }
 
-function Download_Feedback({
-  download_state,
-  on_retry,
+/** One tap on the button sends the card. A tap on the card itself opens everything else that can be done with it. */
+function Share_Card({
+  kind,
+  has_name,
+  context,
+  on_open,
 }: {
-  download_state: Download_State;
-  on_retry: (failed_index: number) => void;
+  kind: Card_Kind;
+  has_name: boolean;
+  context: Image_Context;
+  on_open: () => void;
 }) {
-  const percent =
-    download_state.status === "running" ? Math.round((download_state.saved / download_state.total) * 100) : 0;
+  const [message, set_message] = useState("");
+  const [target] = useState<Image_Target>({ type: "card", kind });
+  const { image, is_current, did_fail, retry } = useStory_Image(target, context);
+  const can_share = can_share_images();
+
+  const handle_send = async () => {
+    if (!image || !is_current) return;
+    const file_name = get_image_name(target);
+    const result = can_share ? await share_image(image.blob, file_name) : save_image(image.blob, file_name);
+    set_message(result === "failed" ? "That didn't work. Tap the card to save it instead." : SHARE_MESSAGES[result]);
+  };
 
   return (
-    <>
-      {download_state.status === "running" && (
-        <div
-          aria-hidden="true"
-          className="h-2 overflow-hidden rounded-full bg-muted"
-        >
-          <div
-            className="h-full origin-left bg-primary transition-transform duration-300 motion-reduce:transition-none"
-            style={{ transform: `scaleX(${percent / 100})` }}
-          />
-        </div>
-      )}
-      <div
-        role="status"
-        className={cn(
-          "text-sm tabular-nums",
-          download_state.status === "failed" ? "text-destructive" : "text-muted-foreground",
-          download_state.status === "idle" && "sr-only",
-        )}
+    <div className="grid gap-3 text-center">
+      <button
+        type="button"
+        onClick={on_open}
+        className="group grid cursor-pointer gap-2 rounded-2xl outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#232158] focus-visible:outline-solid"
       >
-        {download_state.status === "running" &&
-          `Preparing images… ${percent}% (${download_state.saved} of ${download_state.total} saved)`}
-        {download_state.status === "done" &&
-          `Saved ${pluralize(download_state.total, "image", "images")} to your downloads.`}
-        {download_state.status === "failed" && (
-          <p className="flex items-start gap-2">
-            <AlertCircle
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0"
+        <span
+          className="block aspect-[9/16] overflow-hidden rounded-2xl border-3 border-[#232158] transition-transform group-hover:-rotate-1 motion-reduce:transition-none motion-reduce:group-hover:rotate-0"
+          style={{ backgroundColor: PALETTE.orange }}
+        >
+          {image && (
+            <img
+              src={image.url}
+              alt={describe_story_image(target, context)}
+              className="size-full"
             />
-            {describe_failure(download_state.failed_index, download_state.total)}
-          </p>
-        )}
-      </div>
-      {download_state.status === "failed" && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => on_retry(download_state.failed_index)}
-          className="justify-self-start"
+          )}
+        </span>
+        <span className="inline-flex items-center justify-center gap-1.5 font-bold">
+          {has_name ? CARD_NAMES[kind] : "Change it"}
+          <SlidersHorizontal
+            aria-hidden="true"
+            className="size-4 shrink-0"
+          />
+        </span>
+      </button>
+      {did_fail ? (
+        <Story_Button
+          variant="ink"
+          onClick={retry}
         >
           <RotateCcw aria-hidden="true" />
           Try again
-        </Button>
+        </Story_Button>
+      ) : (
+        <Story_Button
+          variant="ink"
+          aria-disabled={!is_current}
+          aria-label={`${can_share ? "Share" : "Save"} the card${has_name ? ` ${CARD_NAMES[kind].toLowerCase()}` : ""}`}
+          onClick={() => void handle_send()}
+        >
+          {can_share ? <Share aria-hidden="true" /> : <Download aria-hidden="true" />}
+          {can_share ? "Share" : "Save"}
+        </Story_Button>
       )}
-    </>
+      <p
+        role="status"
+        className="text-sm font-medium empty:hidden"
+      >
+        {did_fail ? "The card couldn't be drawn." : message}
+      </p>
+    </div>
   );
 }
 
-function describe_failure(failed_index: number, total: number) {
-  const failure = `Couldn't create image ${failed_index + 1} of ${total}.`;
-  if (failed_index === 0) return `${failure} Nothing was saved.`;
-  if (failed_index === 1) return `${failure} Image 1 was saved.`;
-  return `${failure} Images 1–${failed_index} were saved.`;
+function get_heading(is_demo_mode: boolean, was_story_closed: boolean, card_count: number) {
+  if (is_demo_mode) return "These are demo cards";
+  if (was_story_closed) return "Your results";
+  return card_count > 1 ? "Pick a card" : "Here's your card";
 }

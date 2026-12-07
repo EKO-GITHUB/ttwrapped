@@ -7,7 +7,7 @@ export function generate_post() {
     Posts: {
       VideoList: Array.from({ length: 5 }, () => ({
         Date: format_timestamp(faker.date.past()),
-        Link: faker.internet.url(),
+        Link: "",
         Likes: String(faker.number.int({ min: 5, max: 2500 })),
         WhoCanView: "Everyone",
         AllowComments: "Yes",
@@ -22,7 +22,7 @@ export function generate_post() {
         Title: "N/A",
         AddYoursText: "N/A",
         AlternateText: "N/A",
-        CoverImage: faker.internet.url(),
+        CoverImage: "",
       })),
     },
     "Recently Deleted Posts": {

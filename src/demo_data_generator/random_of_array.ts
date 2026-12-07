@@ -1,3 +1,5 @@
+import { faker } from "@faker-js/faker/locale/en";
+
 export function random_of_array(array: [string, ...string[]]): string {
-  return array[Math.floor(Math.random() * array.length)] ?? array[0];
+  return faker.helpers.arrayElement(array);
 }

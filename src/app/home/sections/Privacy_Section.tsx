@@ -21,6 +21,10 @@ export default function Privacy_Section() {
               Your watch history, comments, likes, and messages are never uploaded to any server.
             </Summary_Item>
             <Summary_Item>
+              You can check it: wait a few seconds after the page has loaded, turn off your internet connection, then
+              open your file. It works without one.
+            </Summary_Item>
+            <Summary_Item>
               Optional format reports: nothing is sent unless you click &quot;Report to developer&quot;, review the
               exact report and click &quot;Send report&quot;.
             </Summary_Item>
@@ -29,9 +33,14 @@ export default function Privacy_Section() {
           <p>
             The statistics, charts, and insights are generated locally in real-time, and once you close the page, they
             are gone. Images in your export, such as your profile photo and post covers, are loaded straight from
-            TikTok&apos;s servers when they are shown. Apart from these images and any links you choose to open, the
-            only information about your export that can leave your browser is an optional format report that you review
-            and choose to send (see &quot;Optional format reports&quot; below).
+            TikTok&apos;s servers when they are shown. Pictures of your results are made in your browser. They go only
+            to the app you pick when you tap Share, or to your downloads or clipboard. They never show search terms, the
+            names of other people or what you wrote, apart from emoji you use a lot, and your own username only if you
+            switch it on for a card. If you send a friend a link to compare, the few numbers you see listed there are in
+            the link itself, after the “#”, which browsers don&apos;t send to any server. Apart from these images, any
+            links you choose to open, and any pictures and links of your results you choose to share, the only
+            information about your export that can leave your browser is an optional format report that you review and
+            choose to send (see &quot;Optional format reports&quot; below).
           </p>
         </Info_Topic>
 
@@ -39,8 +48,10 @@ export default function Privacy_Section() {
           <p>
             TTWrapped has no user accounts and no sign-in. You simply upload the data export you downloaded from TikTok,
             and it is read directly in your browser. We never store your TikTok data on a server, and there is no
-            profile of you for us to keep. Format reports you choose to send contain no values from your export and
-            aren&apos;t linked to you.
+            profile of you for us to keep. When you go to TikTok&apos;s download page from here or set a reminder, your
+            browser keeps the date for two weeks, so this page can ask whether your file is ready. The date never leaves
+            your browser, and opening your file deletes it. Format reports you choose to send contain no values from
+            your export and aren&apos;t linked to you.
           </p>
         </Info_Topic>
 
