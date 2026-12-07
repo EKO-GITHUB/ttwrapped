@@ -93,7 +93,7 @@
   "use_another_file": "Use another file",
 
   "method_heading": "How these numbers are made",
-  "method_dates": "<strong>Dates.</strong> {source, select, watch {Everything counts from {start} to {end}, the time your watch history covers, up to one year.} other {Everything counts from {start} to {end}, the time your likes, saves, comments and messages cover, up to one year.}} TikTok stores times in UTC; you see them in your current time zone. A day starts at {day_start}. Only your oldest heart and comment can be from before. The dashboard counts everything in your file, so its totals can be higher.",
+  "method_dates": "<strong>Dates.</strong> {source, select, watch {Everything counts from {start} to {end}, the time your watch history covers, up to one year.} other {Everything counts from {start} to {end}, the time your likes, saves, comments and messages cover, up to one year.}} TikTok stores times in UTC; you see them in your current time zone. A day starts at {day_start}. Only your oldest heart and comment and your biggest year for hearts can be from before. The dashboard counts everything in your file, so its totals can be higher.",
   "method_files": "<strong>Your files.</strong> {gaps} The story is about one part without a gap.",
   "method_videos": "<strong>Videos.</strong> TikTok lists every video that came up, also the ones you skipped at once and repeats. That isn't the same as videos watched.",
   "method_time": "<strong>Time.</strong> Your file doesn't say how long you watched. The estimate adds up the gaps between videos, 3 minutes at most for each. TikTok's own screen time can differ.",

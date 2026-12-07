@@ -93,7 +93,7 @@
   "use_another_file": "Usar outro arquivo",
 
   "method_heading": "De onde vêm estes números",
-  "method_dates": "<strong>Datas.</strong> {source, select, watch {Tudo conta de {start} a {end}, o período que o seu histórico de vídeos cobre, até um ano.} other {Tudo conta de {start} a {end}, o período que suas curtidas, vídeos salvos, comentários e mensagens cobrem, até um ano.}} O TikTok guarda os horários em UTC; aqui você os vê no seu fuso horário atual. Um dia começa às {day_start}. Só o seu coração e o seu comentário mais antigos podem ser de antes. O painel conta tudo o que há no seu arquivo, então os totais dele podem ser maiores.",
+  "method_dates": "<strong>Datas.</strong> {source, select, watch {Tudo conta de {start} a {end}, o período que o seu histórico de vídeos cobre, até um ano.} other {Tudo conta de {start} a {end}, o período que suas curtidas, vídeos salvos, comentários e mensagens cobrem, até um ano.}} O TikTok guarda os horários em UTC; aqui você os vê no seu fuso horário atual. Um dia começa às {day_start}. Só o seu coração e o seu comentário mais antigos e o seu ano com mais corações podem ser de antes. O painel conta tudo o que há no seu arquivo, então os totais dele podem ser maiores.",
   "method_files": "<strong>Seus arquivos.</strong> {gaps} A retrospectiva é sobre uma parte sem dias faltando.",
   "method_videos": "<strong>Vídeos.</strong> O TikTok lista todos os vídeos que apareceram, inclusive os que você pulou na hora e os repetidos. Não é o mesmo que vídeos assistidos.",
   "method_time": "<strong>Tempo.</strong> Seu arquivo não diz por quanto tempo você assistiu. A estimativa soma os intervalos entre os vídeos, com no máximo 3 minutos para cada um. O tempo de tela do próprio TikTok pode ser diferente.",

@@ -85,7 +85,7 @@
   "watch_again": "再看一遍",
   "use_another_file": "换一个文件",
   "method_heading": "这些数字是怎么来的",
-  "method_dates": "<strong>日期：</strong>{source, select, watch {所有数字都从{start}算到{end}，也就是你的观看历史覆盖的时间，最长一年。} other {所有数字都从{start}算到{end}，也就是你的点赞、收藏、评论和消息覆盖的时间，最长一年。}}TikTok 按 UTC 保存时间，你看到的是你当前时区的时间。一天从{day_start}开始。只有你最早的赞和评论可能早于这段时间。数据面板统计文件里的全部内容，所以总数可能更高。",
+  "method_dates": "<strong>日期：</strong>{source, select, watch {所有数字都从{start}算到{end}，也就是你的观看历史覆盖的时间，最长一年。} other {所有数字都从{start}算到{end}，也就是你的点赞、收藏、评论和消息覆盖的时间，最长一年。}}TikTok 按 UTC 保存时间，你看到的是你当前时区的时间。一天从{day_start}开始。只有你最早的赞和评论，以及点赞最多的一年，可能早于这段时间。数据面板统计文件里的全部内容，所以总数可能更高。",
   "method_files": "<strong>你的文件：</strong>{gaps}故事只讲其中没有中断的一段。",
   "method_videos": "<strong>视频：</strong>TikTok 会列出刷到的每一个视频，包括你马上划走的和重复出现的。这和看过的视频不是一回事。",
   "method_time": "<strong>时长：</strong>你的文件没有记录你看了多久。估算方法是把视频之间的间隔加起来，每个最多算 3 分钟。TikTok 自己的屏幕时间可能不一样。",
