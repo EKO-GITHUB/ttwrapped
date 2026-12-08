@@ -46,11 +46,11 @@ export const EXPORT_TERMS: readonly string[] = `
   name native nearby network new news newsletter nickname not note notes notification number
   object of off offer offline on online open opened operation operator option or order origin original other output own
   owner
-  package page paid pairing parent parental participant partner party passkey password pause payment payout pending
-  people percent percentage performance period permission personal personalization personalized pet phone photo pin
-  pinned pixel place plan platform play playback played player playlist podcast point policy poll portfolio post postal
-  posted preference premium preview price primary privacy private product profile program progress project promote
-  promoted promotion prompt pronoun provider province public publish published purchase purchased push
+  package page paid pairing parent parental participant partner party passkey password path pause payment payout pending
+  people percent percentage performance period permission personal personalization personalized pet phone photo pic
+  picture pin pinned pixel place plan platform play playback played player playlist podcast point policy poll portfolio
+  post postal posted preference premium preview price primary privacy private product profile program progress project
+  promote promoted promotion prompt pronoun provider province public publish published purchase purchased push
   qr quality quantity query question queue quick quiz quota
   rank ranking rate rating raw reaction read reason receipt received receiver recent recently recipient recommendation
   recommended record recorded recovery redeem redeemed reference referral refund region registered registration related
@@ -66,7 +66,7 @@ export const EXPORT_TERMS: readonly string[] = `
   tab tag target task tax team teen teenager template term test text theme third thread thumbnail ticket tier time timer
   timestamp timezone tip title to toggle token tool top topic total track tracking trade transaction transcript transfer
   translation travel trend trending trigger trusted tv two type
-  udid unfollowed unique unit unread unsubscribed unused update updated upload uploaded url usage used user username
+  udid unfollowed unique unit unread unsubscribed unused update updated upload uploaded uri url usage used user username
   valid value variant variation vendor verification verified version video view viewed viewer views violation visibility
   visible visit visited visitor voice volume vote voted voucher
   wallet warning watch watched watching web website week weekly weight wellbeing wheel who widget width wifi window

@@ -173,7 +173,7 @@ export const Tako_Message_Schema = z.object({
   Date: z.string(),
   Content: z.object({
     Tako: z.object({ Message: z.string(), "Post link": z.array(z.string()).optional() }).optional(),
-    You: z.object({ Message: z.string() }).optional(),
+    You: z.object({ Message: z.string(), Photo: z.array(z.string()).optional() }).optional(),
   }),
 });
 
@@ -190,6 +190,7 @@ export const Direct_Message_Schema = z.object({
   "Direct Messages": Direct_Messages_Schema,
   /** Newer exports add the subsections below; the app doesn't read them. */
   AiReplySetting: AI_Reply_Setting_Schema.optional(),
+  BusinessInstantReplySetting: Unseen_Collection_Schema.optional(),
   "Group Chat": Group_Chat_Schema.optional(),
   "Tako Chat History": Tako_Chat_History_Schema.optional(),
 });
@@ -202,8 +203,14 @@ export const Transaction_History_Schema = z.object({
   TransactionsList: Unseen_Collection_Schema,
 });
 
+export const Coin_Purchase_Item_Schema = z.object({
+  Date: z.string(),
+  Type: z.string(),
+  CoinAmount: z.number(),
+});
+
 export const Coin_Purchase_History_Schema = z.object({
-  CoinPurchaseHistoryList: Unseen_Collection_Schema,
+  CoinPurchaseHistoryList: z.array(Coin_Purchase_Item_Schema),
 });
 
 export const Income_Plus_Wallet_Transactions_Schema = z.object({
@@ -216,8 +223,17 @@ export const Income_Plus_Wallet_Transactions_Schema = z.object({
 // Location Review
 // ============================================================================
 
+export const Location_Review_Item_Schema = z.object({
+  PlaceName: z.string(),
+  Date: z.string(),
+  Rating: z.string(),
+  Status: z.string(),
+  Likes: z.string(),
+  ReviewText: z.string(),
+});
+
 export const Location_Reviews_Schema = z.object({
-  ReviewsList: Unseen_Collection_Schema,
+  ReviewsList: z.array(Location_Review_Item_Schema),
 });
 
 export const Location_Review_Schema = z.object({
@@ -254,8 +270,23 @@ export const Posts_Schema = z.object({
   VideoList: z.array(Post_Item_Schema),
 });
 
+export const Recently_Deleted_Post_Item_Schema = z.object({
+  Date: z.string(),
+  DateDeleted: z.string(),
+  Link: z.string(),
+  Likes: z.string(),
+  ContentDisclosure: z.string(),
+  AIGeneratedContent: z.string(),
+  Sound: z.string(),
+  Location: z.string(),
+  Title: z.string(),
+  AddYoursText: z.string(),
+  AlternateText: z.string(),
+  CoverImage: z.string(),
+});
+
 export const Recently_Deleted_Posts_Schema = z.object({
-  PostList: z.array(z.unknown()),
+  PostList: z.array(Recently_Deleted_Post_Item_Schema),
 });
 
 export const Post_Schema = z.object({
@@ -430,8 +461,14 @@ export const Vouchers_Schema = z.object({
   Vouchers: z.array(Voucher_Item_Schema),
 });
 
+export const Favorite_Product_Schema = z.object({
+  Product: z.string(),
+  Shop: z.string(),
+  Time: z.string(),
+});
+
 export const TikTok_Favorite_Item_Schema = z.object({
-  TikTokFavoriteItemResult: z.object({ TikTokFavoriteItemList: Unseen_Collection_Schema }),
+  TikTokFavoriteItemResult: z.object({ TikTokFavoriteItemList: z.array(Favorite_Product_Schema) }),
 });
 
 export const TikTok_Shop_Schema = z.object({
@@ -454,8 +491,25 @@ export const TikTok_Shop_Schema = z.object({
 // Tiktok Live
 // ============================================================================
 
+export const Go_Live_Item_Schema = z.object({
+  LiveStartTime: z.string(),
+  LiveEndTime: z.string(),
+  LiveDuration: z.string(),
+  RoomId: z.string(),
+  RoomTitle: z.string(),
+  /** "Uri" is a guess: the report this list is known from (issue #6) had "Cover?", with that word masked. */
+  CoverUri: z.string().optional(),
+  ReplayUrl: z.string(),
+  QualitySetting: z.string(),
+  TotalEarning: z.string(),
+  TotalGifter: z.string(),
+  TotalLike: z.string(),
+  TotalView: z.string(),
+  MutedList: Unseen_Collection_Schema,
+});
+
 export const Go_Live_History_Schema = z.object({
-  GoLiveList: Unseen_Collection_Schema,
+  GoLiveList: z.array(Go_Live_Item_Schema),
 });
 
 export const Go_Live_Settings_Map_Schema = z.object({
@@ -553,7 +607,11 @@ export const Favorite_Effects_Schema = z.object({
 });
 
 export const Favorite_Comment_Schema = z.object({
-  FavoriteCommentList: z.array(z.unknown()),
+  FavoriteCommentList: z.array(z.object({ FavoriteComment: z.string() })),
+});
+
+export const Favorite_Drama_Schema = z.object({
+  FavoriteDramaList: z.array(z.object({ DramaTitle: z.string() })),
 });
 
 export const Favorite_Hashtags_Schema = z.object({
@@ -561,11 +619,16 @@ export const Favorite_Hashtags_Schema = z.object({
 });
 
 export const Favorite_Location_Schema = z.object({
-  FavoriteLocationList: z.array(z.unknown()),
+  FavoriteLocationList: z.array(z.object({ FavoriteLocation: z.string() })),
+});
+
+export const Favorite_Sounds_Item_Schema = z.object({
+  Date: z.string(),
+  Link: z.string(),
 });
 
 export const Favorite_Sounds_Schema = z.object({
-  FavoriteSoundList: Unseen_Collection_Schema,
+  FavoriteSoundList: z.array(Favorite_Sounds_Item_Schema),
 });
 
 export const Favorite_Videos_Item_Schema = z.object({
@@ -646,12 +709,23 @@ export const Most_Recent_Location_Data_Schema = z.object({
   LocationData: Location_Data_Schema,
 });
 
+export const Sent_Gift_Schema = z.object({
+  Date: z.string(),
+  GiftAmount: z.string(),
+  UserName: z.string(),
+});
+
 export const Send_Gifts_Schema = z.object({
-  SendGifts: Unseen_Collection_Schema,
+  SendGifts: z.array(Sent_Gift_Schema),
+});
+
+export const Bought_Gift_Schema = z.object({
+  Date: z.string(),
+  Price: z.string(),
 });
 
 export const Buy_Gifts_Schema = z.object({
-  BuyGifts: Unseen_Collection_Schema,
+  BuyGifts: z.array(Bought_Gift_Schema),
 });
 
 export const Purchases_Schema = z.object({
@@ -714,6 +788,15 @@ export const Ads_Visit_History_Schema = z.object({
   AdsVisitHistoryList: z.array(Ads_Visit_Item_Schema),
 });
 
+export const Mini_Drama_Schema = z.object({
+  CollectionName: z.string(),
+  WatchHistory: z.array(z.object({ LastWatchedTime: z.string(), MiniDramaLink: z.string() })),
+});
+
+export const Mini_Drama_Watch_History_Schema = z.object({
+  MiniDramaWatchHistoryData: z.array(Mini_Drama_Schema),
+});
+
 export const Repost_Item_Schema = z.object({
   Date: z.string(),
   Link: z.string(),
@@ -765,12 +848,12 @@ export const Your_Activity_Schema = z.object({
   "Share History": Share_History_Schema,
   Status: Status_Schema,
   "Watch History": Watch_History_Schema,
-  /** Newer exports add the subsections below; the app doesn't read them. The two with drama were seen only empty. */
+  /** Newer exports add the subsections below. The app reads only Reposts. */
   "Ads Visit History": Ads_Visit_History_Schema.optional(),
-  "Favorite Drama": z.record(z.string(), z.unknown()).optional(),
+  "Favorite Drama": Favorite_Drama_Schema.optional(),
   "Favorite Movies and TV": Favorite_Movies_And_TV_Schema.optional(),
   "Favorite Playlists": Favorite_Playlists_Schema.optional(),
-  "Mini Drama Watch History": z.record(z.string(), z.unknown()).optional(),
+  "Mini Drama Watch History": Mini_Drama_Watch_History_Schema.optional(),
   Reposts: Reposts_Schema.optional(),
   Stickers: Stickers_Schema.optional(),
 });

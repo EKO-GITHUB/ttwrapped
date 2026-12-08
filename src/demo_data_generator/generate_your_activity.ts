@@ -42,7 +42,7 @@ export function generate_your_activity(demo_year: Demo_Year) {
       FavoriteLocationList: [],
     },
     "Favorite Sounds": {
-      FavoriteSoundList: null,
+      FavoriteSoundList: [],
     },
     "Favorite Videos": {
       App: 1,
@@ -96,10 +96,10 @@ export function generate_your_activity(demo_year: Demo_Year) {
     },
     Purchases: {
       SendGifts: {
-        SendGifts: null,
+        SendGifts: [],
       },
       BuyGifts: {
-        BuyGifts: null,
+        BuyGifts: [],
       },
     },
     Searches: {

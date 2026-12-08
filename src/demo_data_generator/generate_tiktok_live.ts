@@ -35,7 +35,7 @@ export function generate_tiktok_live() {
 
   const tiktok_live: TikTok_Data["Tiktok Live"] = {
     "Go Live History": {
-      GoLiveList: null,
+      GoLiveList: [],
     },
     "Go Live Settings": {
       SettingsMap: {

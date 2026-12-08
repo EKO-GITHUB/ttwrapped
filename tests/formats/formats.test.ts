@@ -17,7 +17,8 @@ const FORMATS_DIR = join("tests", "formats");
  * each list the format could have. When TikTok changes something, add a file here instead of editing one, so a change
  * that supports the new format can't break an older one.
  *
- * 2025-11 and 2026-12 are the formats this app was built on. The older ones follow the structure published in
+ * 2025-11 and 2026-12 are the formats this app was built on. 2026-12-08 is 2026-12 with contents in lists that had been
+ * empty in every export before, from the report in issue #6. The older ones follow the structure published in
  * hestiaAI/data-catalog (2022-08), markses/tiktokWrapped (2024-01) and william-spongberg/my-stats (2025-02) on GitHub.
  */
 const SKIPPED_SLIDES: Record<string, string[]> = {
@@ -26,6 +27,7 @@ const SKIPPED_SLIDES: Record<string, string[]> = {
   "2025-02": [],
   "2025-11": [],
   "2026-12": [],
+  "2026-12-08": [],
 };
 
 /** The same for TXT exports, which are in txt_exports.ts. */

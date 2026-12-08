@@ -282,7 +282,13 @@ describe("validate_sections", () => {
       "Favorite Playlists": { FavoritePlaylistList: [] },
     });
 
-    assert.deepEqual(validate_sections(newer).schema_issues, []);
+    assert.deepEqual(
+      validate_sections(newer).schema_issues.map(({ kind, path }) => [kind, path]),
+      [
+        ["empty_subsection", ["Favorite Drama"]],
+        ["empty_subsection", ["Mini Drama Watch History"]],
+      ],
+    );
   });
 
   test("describes contents of lists and maps the schema accepts without describing them", () => {
