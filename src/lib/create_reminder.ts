@@ -2,6 +2,7 @@ import { localize_path } from "@/i18n/languages";
 import { get_language, t } from "@/i18n/texts";
 import { DOWNLOAD_PAGE } from "@/lib/file_request";
 import { SITE_URL } from "@/lib/site_url";
+import { Friend_Numbers, create_friend_hash } from "@/stores/story/friend_numbers";
 
 const MINUTE = 60_000;
 const REMINDER_HOUR = 18;
@@ -10,8 +11,11 @@ const MOST_BYTES = 75;
 
 export type Reminder_Wait = { hours: number } | { days: number };
 
-/** A calendar file with one event, after some hours or in the evening of a later day, local time. */
-export function create_reminder(now: Date, wait: Reminder_Wait) {
+/**
+ * A calendar file with one event, after some hours or in the evening of a later day, local time. Whoever came through a
+ * friend's link gets that link again, because the numbers in it are nowhere else.
+ */
+export function create_reminder(now: Date, wait: Reminder_Wait, friend: Friend_Numbers | null = null) {
   const start =
     "hours" in wait
       ? new Date(now.getTime() + wait.hours * 60 * MINUTE)
@@ -21,7 +25,7 @@ export function create_reminder(now: Date, wait: Reminder_Wait) {
   const text = escape_text(
     t("page.reminder_text", {
       download_address: DOWNLOAD_PAGE.replace("https://www.", ""),
-      address: SITE_URL + localize_path(get_language(), "/"),
+      address: SITE_URL + localize_path(get_language(), "/") + (friend ? create_friend_hash(friend) : ""),
     }),
   );
   const lines = [

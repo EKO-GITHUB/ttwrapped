@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { useTexts } from "@/i18n/Texts_Provider";
 import type { Text_Key } from "@/i18n/messages";
 import { list_dropped_files, list_input_files } from "@/lib/chosen_files";
+import { INSTRUCTIONS_ID, show_instructions } from "@/lib/show_instructions";
 import { get_tiktok_names } from "@/lib/tiktok_names";
 import { cn } from "@/lib/utils";
 import type { Chosen_File, Upload_Phase } from "@/stores/types";
@@ -23,6 +24,7 @@ export default function File_Upload() {
   const is_loading = useData_store((state) => state.is_loading);
   const upload_phase = useData_store((state) => state.upload_phase);
   const handle_file_load = useData_store((state) => state.handle_file_load);
+  const friend = useData_store((state) => state.friend);
 
   const phase_text = get_phase_text(upload_phase, file_name);
 
@@ -60,6 +62,13 @@ export default function File_Upload() {
     const files = list_input_files(e.target);
     name_files(files);
     void handle_file_load(files);
+  };
+
+  const handle_instructions_click = (e: React.MouseEvent) => {
+    // The link would replace the friend's numbers in the address, and a reload would lose them.
+    if (!friend) return;
+    e.preventDefault();
+    show_instructions();
   };
 
   return (
@@ -139,7 +148,8 @@ export default function File_Upload() {
         {t_rich("page.upload_no_file", {
           link: (children) => (
             <a
-              href="#instructions"
+              href={`#${INSTRUCTIONS_ID}`}
+              onClick={handle_instructions_click}
               className="relative font-medium text-primary underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3"
             >
               {children}

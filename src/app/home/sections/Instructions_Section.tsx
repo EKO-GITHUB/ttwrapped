@@ -16,6 +16,7 @@ import {
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useTexts } from "@/i18n/Texts_Provider";
 import { LANGUAGES } from "@/i18n/languages";
+import { INSTRUCTIONS_ID } from "@/lib/show_instructions";
 import { get_tiktok_names } from "@/lib/tiktok_names";
 import { Request_Steps } from "./Request_Steps";
 
@@ -106,8 +107,9 @@ export default function Instructions_Section() {
 
   return (
     <section
-      id="instructions"
-      className="rounded-xl border border-border bg-card p-4 sm:p-6"
+      id={INSTRUCTIONS_ID}
+      tabIndex={-1}
+      className="rounded-xl border border-border bg-card p-4 outline-none sm:p-6"
     >
       <h2 className="mb-6 text-xl font-semibold text-foreground">{t("page.instructions_title")}</h2>
 

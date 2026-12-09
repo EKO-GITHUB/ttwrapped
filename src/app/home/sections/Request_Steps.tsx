@@ -9,6 +9,7 @@ import { Reminder_Wait, create_reminder } from "@/lib/create_reminder";
 import { DOWNLOAD_PAGE, remember_file_request } from "@/lib/file_request";
 import { save_file } from "@/lib/save_file";
 import { get_tiktok_names } from "@/lib/tiktok_names";
+import { useData_store } from "@/stores/useData_store";
 
 const REMINDERS: { label: Text_Key<"page">; wait: Reminder_Wait }[] = [
   { label: "page.remind_in_an_hour", wait: { hours: 1 } },
@@ -20,10 +21,11 @@ const REMINDERS: { label: Text_Key<"page">; wait: Reminder_Wait }[] = [
 export function Request_Steps() {
   const { t } = useTexts();
   const tiktok_names = get_tiktok_names(t);
+  const friend = useData_store((state) => state.friend);
   const [did_save, set_did_save] = useState(false);
 
   const handle_remind = (wait: Reminder_Wait) => {
-    save_file(create_reminder(new Date(), wait), "tiktok-file.ics");
+    save_file(create_reminder(new Date(), wait, friend), "tiktok-file.ics");
     remember_file_request();
     set_did_save(true);
   };

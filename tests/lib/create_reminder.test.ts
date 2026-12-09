@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
 import { set_texts } from "@/i18n/texts";
 import { create_reminder } from "@/lib/create_reminder";
+import { Friend_Numbers, read_friend_hash } from "@/stores/story/friend_numbers";
 import { read_messages, use_language } from "../use_language";
 
 const NOW = new Date(2026, 11, 30, 23, 40);
@@ -28,6 +29,19 @@ describe("create_reminder", () => {
     );
   });
 
+  test("leads back to the friend whose link somebody opened", async () => {
+    const friend: Friend_Numbers = { character: "octopus", videos: 240, hearts: 12 };
+    const { lines, unfolded } = await read_lines(friend);
+    assert.ok(lines.every(is_short), lines.join("\n"));
+    const address =
+      unfolded
+        .find((line) => line.startsWith("DESCRIPTION:Download"))
+        ?.split(" ")
+        .at(-1) ?? "";
+    assert.equal(new URL(address).origin, "https://ttwrapped.com");
+    assert.deepEqual(read_friend_hash(new URL(address).hash), friend);
+  });
+
   test("keeps every character of other scripts, and addresses that can be opened", async () => {
     const reminder_title = "قد يكون ملفك من TikTok جاهزًا 🎉 ".repeat(3).trim();
     const reminder_text = "أولًا, ثانيًا; \\ ثالثًا\n{download_address} {address}";
@@ -44,8 +58,8 @@ describe("create_reminder", () => {
   });
 });
 
-async function read_lines() {
-  const text = await create_reminder(NOW, { days: 1 }).text();
+async function read_lines(friend?: Friend_Numbers) {
+  const text = await create_reminder(NOW, { days: 1 }, friend).text();
   return { lines: text.split("\r\n"), unfolded: text.replaceAll("\r\n ", "").split("\r\n") };
 }
 

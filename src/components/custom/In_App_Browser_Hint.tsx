@@ -8,11 +8,14 @@ import { localize_path } from "@/i18n/languages";
 import { is_in_app_browser } from "@/lib/is_in_app_browser";
 import { SITE_URL } from "@/lib/site_url";
 import { cn } from "@/lib/utils";
+import { create_friend_hash } from "@/stores/story/friend_numbers";
+import { useData_store } from "@/stores/useData_store";
 
 const COPY_MESSAGES = { copied: "page.in_app_copied", failed: "page.in_app_copy_failed" } as const;
 
 export function In_App_Browser_Hint({ className }: { className?: string }) {
   const { language, t } = useTexts();
+  const friend = useData_store((state) => state.friend);
   const is_in_app = useSyncExternalStore(
     () => () => undefined,
     is_in_app_browser,
@@ -23,7 +26,9 @@ export function In_App_Browser_Hint({ className }: { className?: string }) {
 
   const handle_copy = async () => {
     try {
-      await navigator.clipboard.writeText(SITE_URL + localize_path(language, "/"));
+      await navigator.clipboard.writeText(
+        SITE_URL + localize_path(language, "/") + (friend ? create_friend_hash(friend) : ""),
+      );
       set_copy_result("copied");
     } catch {
       set_copy_result("failed");

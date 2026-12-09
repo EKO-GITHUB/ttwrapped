@@ -50,6 +50,7 @@ export default function TTWrapped({ info_cards, about }: TTWrapped_Props) {
   const error = useData_store((state) => state.error);
   const view_state = useData_store((state) => state.view_state);
   const is_loading = useData_store((state) => state.is_loading);
+  const is_demo_mode = useData_store((state) => state.is_demo_mode);
   const set_friend = useData_store((state) => state.set_friend);
   const location_hash = useLocation_Hash();
   const shown_view = useRef(view_state);
@@ -77,8 +78,14 @@ export default function TTWrapped({ info_cards, about }: TTWrapped_Props) {
     const friend = read_friend_hash(location_hash);
     if (friend === undefined) return;
     set_friend(friend);
-    window.history.replaceState(window.history.state, "", window.location.pathname);
+    if (!friend) leave_hash_out_of_address();
   }, [location_hash, set_friend]);
+
+  // Until then, a reload keeps the friend's numbers. Afterwards, whoever copies the address would pass them on as their own.
+  const has_own_results = !is_demo_mode && (view_state === "complete" || view_state === "dashboard");
+  useEffect(() => {
+    if (has_own_results && read_friend_hash(window.location.hash)) leave_hash_out_of_address();
+  }, [has_own_results]);
 
   useEffect(() => {
     if (card_for_hash(location_hash)) {
@@ -189,6 +196,10 @@ async function load_friend_bar_if_online(): Promise<{ default: ComponentType }> 
     if (!is_connection_error(error)) throw error;
     return { default: () => null };
   }
+}
+
+function leave_hash_out_of_address() {
+  window.history.replaceState(window.history.state, "", window.location.pathname);
 }
 
 function Story_Placeholder() {

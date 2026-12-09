@@ -342,9 +342,10 @@ something changes. The same function draws the slide, the tile in the finish vie
   with a large text size
 
 **Comparing with a friend** (`friend_numbers.ts`, `Friend_Section.tsx`): a link holds a few rounded numbers after the "#",
-which browsers never send to a server. `TTWrapped.tsx` reads them and takes them out of the address, and `Site_Analytics`
-cuts off everything after a "#". Never put usernames, words, dates or times of day into the link, and list on the page
-everything it holds.
+which browsers never send to a server. `TTWrapped.tsx` reads them and leaves them in the address until the visitor's own
+results are shown, so a reload keeps them; the calendar reminder and "Copy the address" in apps hand them on too.
+`Site_Analytics` cuts off everything after a "#". Never put usernames, words, dates or times of day into the link, and
+list on the page everything it holds.
 
 **Reduced motion**: pictures are drawn finished (`is_still`). Respect `prefers-reduced-motion` in every animation you add;
 in CSS, use Tailwind's `motion-safe:` / `motion-reduce:` variants.
