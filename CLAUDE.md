@@ -123,7 +123,7 @@ pnpm test
 ### Application Flow
 
 1. **Upload**: User uploads TikTok data export (the ZIP, or JSON or TXT files from it; also several exports or a
-   folder), or opens the demo
+   folder), or opens the demo, also through a link to `/#demo`
 2. **Validation**: File parsed, what the app shows is read, and the rest is checked for format changes
 3. **Story** (`slideshow`): plays by itself up to its last slide, which waits
 4. **Finish view** (`complete`): cards and pictures to share, a link to compare with a friend, watch again, how the

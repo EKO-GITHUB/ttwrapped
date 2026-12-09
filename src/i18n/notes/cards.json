@@ -12,6 +12,7 @@
   "card_share_failed": "Under a card, when sharing it failed. Tapping the card itself opens a window where it can be saved",
   "card_not_drawn": "Under an empty card: the app couldn't make the picture. The button \"Try again\" is above it",
   "try_again": "Button: draws the card or picture again",
+  "get_file": "Large button at the end of the demo: leads to how the visitor gets their own file from TikTok",
   "use_own_file": "Button on the demo: leads to where the visitor opens the file they got from TikTok",
   "open_dashboard": "Button. The dashboard is the page with all numbers, charts and lists",
   "choose_animal": "Button. Opens a window with two or three animals that fit the visitor's habits (\"scroll animal\")",

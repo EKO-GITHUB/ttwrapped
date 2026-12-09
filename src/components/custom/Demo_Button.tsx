@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, Play, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useTexts } from "@/i18n/Texts_Provider";
@@ -23,6 +23,7 @@ const PICTURES = [
 export default function Demo_Button() {
   const { t, language } = useTexts();
   const is_loading = useData_store((state) => state.is_loading);
+  const is_demo_loading = useData_store((state) => state.is_loading && state.upload_phase === null);
   const load_demo_data = useData_store((state) => state.load_demo_data);
 
   return (
@@ -33,9 +34,14 @@ export default function Demo_Button() {
         <div className="h-px flex-1 bg-border" />
       </div>
 
-      <div
+      {/* Does the same as the button below, which is the one for keyboards and screen readers. */}
+      <button
+        type="button"
         aria-hidden
-        className="-mt-2 flex w-full max-w-4xl items-center justify-center gap-2 justify-self-center max-sm:max-w-[min(100%,52svh)] max-sm:group-not-has-data-bar/start:-order-1 max-sm:group-not-has-data-bar/start:mt-0 sm:gap-4"
+        tabIndex={-1}
+        onClick={load_demo_data}
+        disabled={is_loading}
+        className="group/pictures relative -mt-2 flex w-full max-w-4xl cursor-pointer items-center justify-center gap-2 justify-self-center disabled:cursor-wait max-sm:max-w-[min(100%,52svh)] max-sm:group-not-has-data-bar/start:-order-1 max-sm:group-not-has-data-bar/start:mt-0 sm:gap-4"
       >
         {PICTURES.map(({ name, is_extra }) => (
           <Image
@@ -53,7 +59,14 @@ export default function Demo_Button() {
             )}
           />
         ))}
-      </div>
+        <span className="absolute inset-x-0 -bottom-3 mx-auto grid size-12 place-items-center rounded-full border-3 border-white bg-black text-white transition-transform group-hover/pictures:scale-110 motion-reduce:transition-none sm:size-14">
+          {is_demo_loading ? (
+            <Loader2 className="size-5 animate-spin motion-reduce:animate-none sm:size-6" />
+          ) : (
+            <Play className="size-5 translate-x-px fill-current sm:size-6" />
+          )}
+        </span>
+      </button>
 
       <div className="-mt-2 flex flex-col items-center gap-4">
         <Button
@@ -63,7 +76,7 @@ export default function Demo_Button() {
           disabled={is_loading}
           className="gap-2 pointer-coarse:h-11"
         >
-          {is_loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+          {is_demo_loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
           {t("page.demo_button")}
         </Button>
 

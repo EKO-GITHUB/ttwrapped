@@ -27,9 +27,10 @@ export default function File_Upload() {
   const handle_file_load = useData_store((state) => state.handle_file_load);
 
   const phase_text = get_phase_text(upload_phase, file_name);
-
-  // A file can be chosen further down the page too, and the steps of reading it are shown here.
+  // Not while the demo is loading.
   const is_reading = phase_text !== null;
+
+  // A file can be chosen further down the page too.
   useEffect(() => {
     if (is_reading) label_ref.current?.scrollIntoView({ block: "nearest" });
   }, [is_reading]);
@@ -72,7 +73,7 @@ export default function File_Upload() {
 
   return (
     <div className="grid gap-3">
-      {!is_loading && <Get_File_Link is_button />}
+      {!is_reading && <Get_File_Link is_button />}
 
       <label
         ref={label_ref}
@@ -85,12 +86,12 @@ export default function File_Upload() {
         className={cn(
           "relative flex flex-col items-center rounded-xl border-dashed border-input text-center transition-colors duration-150",
           "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-solid",
-          is_loading
+          is_reading
             ? "cursor-wait gap-4 border-2 bg-muted p-6 sm:p-8"
             : "cursor-pointer gap-3 data-[dragging=true]:border-primary data-[dragging=true]:bg-primary/5 sm:gap-4 sm:border-2 sm:bg-card sm:p-8 sm:hover:border-muted-foreground sm:hover:bg-muted",
         )}
       >
-        {is_loading ? (
+        {is_reading ? (
           <Loader2
             aria-hidden
             className="size-12 animate-spin text-muted-foreground motion-reduce:animate-none"
@@ -102,25 +103,25 @@ export default function File_Upload() {
           />
         )}
 
-        <span className={cn("grid max-w-full min-w-0 gap-1", !is_loading && "max-sm:contents")}>
+        <span className={cn("grid max-w-full min-w-0 gap-1", !is_reading && "max-sm:contents")}>
           <span
             id={title_id}
             className={cn(
               "text-foreground",
-              is_loading ? "text-base font-medium break-all" : "text-lg font-semibold text-balance max-sm:sr-only",
+              is_reading ? "text-base font-medium break-all" : "text-lg font-semibold text-balance max-sm:sr-only",
             )}
           >
-            <bdi>{is_loading ? (file_name ?? t("page.upload_processing")) : t("page.upload_title")}</bdi>
+            <bdi>{is_reading ? (file_name ?? t("page.upload_processing")) : t("page.upload_title")}</bdi>
           </span>
           <span
             id={hint_id}
             className="text-sm text-pretty text-muted-foreground max-sm:order-last"
           >
-            {is_loading ? t(phase_text ?? "page.upload_wait") : t("page.upload_hint", get_tiktok_names(t))}
+            {phase_text ? t(phase_text) : t("page.upload_hint", get_tiktok_names(t))}
           </span>
         </span>
 
-        {!is_loading && (
+        {!is_reading && (
           <span className="grid justify-items-center gap-2 max-sm:w-full">
             <span
               id={choose_id}

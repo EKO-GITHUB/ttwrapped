@@ -22,6 +22,7 @@ import {
 import { useCharacter_Art } from "@/components/slideshow/useCharacter_Art";
 import { useImage_Context, useStory_Image } from "@/components/slideshow/useStory_Image";
 import { t } from "@/i18n/texts";
+import { show_instructions } from "@/lib/show_instructions";
 import { cn } from "@/lib/utils";
 import { Card_Kind, get_card_name } from "@/stores/story/card_facts";
 import { Story_Stats } from "@/stores/story/story_types";
@@ -50,6 +51,12 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
 
   useEffect(() => heading_ref.current?.focus({ preventScroll: true }), []);
 
+  const handle_get_file = () => {
+    reset();
+    // Once the home page is there.
+    requestAnimationFrame(show_instructions);
+  };
+
   return (
     <div
       className="-mb-16 grow px-4 py-8 text-black sm:py-12"
@@ -69,8 +76,17 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
             >
               {get_heading(is_demo_mode, was_story_closed, card_kinds.length)}
             </h1>
-            <p className="font-medium">{t("cards.finish_text")}</p>
+            {!is_demo_mode && <p className="font-medium">{t("cards.finish_text")}</p>}
           </div>
+
+          {is_demo_mode && (
+            <Story_Button
+              variant="ink"
+              onClick={handle_get_file}
+            >
+              {t("cards.get_file")}
+            </Story_Button>
+          )}
 
           <ul
             className={cn(
@@ -95,16 +111,13 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
 
           <div className="flex w-full max-w-xl flex-col gap-3 sm:flex-row sm:justify-center">
             {is_demo_mode && (
-              <Story_Button
-                variant="ink"
-                onClick={reset}
-              >
+              <Story_Button onClick={reset}>
                 <Upload aria-hidden="true" />
                 {t("cards.use_own_file")}
               </Story_Button>
             )}
             <Story_Button
-              variant={is_demo_mode ? "paper" : "ink"}
+              variant="ink"
               onClick={go_to_dashboard}
             >
               <BarChart3 aria-hidden="true" />

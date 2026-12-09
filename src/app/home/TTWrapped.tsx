@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import {
   type ComponentType,
   type ReactElement,
@@ -27,7 +27,7 @@ import { load_complete, load_dashboard, load_friend_bar, load_slideshow, preload
 import { cn, page_container } from "@/lib/utils";
 import { is_connection_error } from "@/stores/load_error";
 import { read_friend_hash } from "@/stores/story/friend_numbers";
-import { useData_store } from "@/stores/useData_store";
+import { has_results, useData_store } from "@/stores/useData_store";
 import Header from "./Header";
 import Instructions_Section from "./sections/Instructions_Section";
 
@@ -37,6 +37,8 @@ const view_container = cn(page_container, "grid grid-cols-1 gap-4 py-8");
 const info_column = "mx-auto grid w-full max-w-[calc(65ch+3.125rem)] gap-4";
 
 const PRIVACY_CARD = "privacy";
+/** ttwrapped.com/#demo opens the demo at once, for links from elsewhere. */
+const DEMO_HASH = "#demo";
 
 type Card_Choice = { hash: string; value: string };
 
@@ -87,6 +89,8 @@ export default function TTWrapped({ info_cards, about }: TTWrapped_Props) {
     if (has_own_results && read_friend_hash(window.location.hash)) leave_hash_out_of_address();
   }, [has_own_results]);
 
+  const is_demo_opening = useDemo_Link(location_hash);
+
   useEffect(() => {
     if (card_for_hash(location_hash)) {
       document.getElementById(PRIVACY_CARD)?.scrollIntoView({ block: "start" });
@@ -107,6 +111,14 @@ export default function TTWrapped({ info_cards, about }: TTWrapped_Props) {
 
   if (view_state === "slideshow") {
     return story ?? <Story_Placeholder />;
+  }
+
+  if (is_demo_opening) {
+    return (
+      <Story_Placeholder>
+        <Demo_Loading />
+      </Story_Placeholder>
+    );
   }
 
   if (view_state === "complete") {
@@ -208,15 +220,53 @@ async function load_friend_bar_if_online(): Promise<{ default: ComponentType }> 
   }
 }
 
+/** Opens the demo for a link with DEMO_HASH, but never in place of results that are open. True until the demo is there. */
+function useDemo_Link(location_hash: string) {
+  const load_demo_data = useData_store((state) => state.load_demo_data);
+  const [is_opening, set_is_opening] = useState(false);
+
+  useEffect(() => {
+    if (location_hash !== DEMO_HASH) return;
+    leave_hash_out_of_address();
+    const state = useData_store.getState();
+    if (state.is_loading || has_results(state)) return;
+
+    const open_demo = async () => {
+      set_is_opening(true);
+      await load_demo_data();
+      set_is_opening(false);
+    };
+    void open_demo();
+  }, [location_hash, load_demo_data]);
+
+  return is_opening;
+}
+
 function leave_hash_out_of_address() {
   window.history.replaceState(window.history.state, "", window.location.pathname);
 }
 
-function Story_Placeholder() {
+function Story_Placeholder({ children }: { children?: ReactNode }) {
   return (
     <div className="h-[100dvh]">
-      <div className="fixed inset-0 z-[60] bg-[#FFE03A] story-frame:bg-black" />
+      <div className="fixed inset-0 z-[60] grid place-items-center bg-[#FFE03A] story-frame:bg-black">{children}</div>
     </div>
+  );
+}
+
+function Demo_Loading() {
+  const { t } = useTexts();
+  return (
+    <p
+      role="status"
+      className="grid justify-items-center gap-3 p-6 text-center font-medium text-black story-frame:text-white"
+    >
+      <Loader2
+        aria-hidden
+        className="size-10 animate-spin motion-reduce:animate-none"
+      />
+      {t("page.upload_wait")}
+    </p>
   );
 }
 

@@ -11,7 +11,7 @@ export const load_dashboard = () => with_texts(() => import("@/components/analyt
 
 /**
  * Everything loaded on demand between choosing a file and saving the story's images, in the order it is needed. When
- * such an `import()` is added elsewhere, add it here too. The demo isn't here: it is large, and most visitors have a file.
+ * such an `import()` is added elsewhere, add it here too. The demo isn't here: it is large, and only needed without a file.
  * Neither is the friend bar: whoever comes with a friend's link needs it at once, and nobody else does.
  */
 const PARTS: Load_Part[] = [

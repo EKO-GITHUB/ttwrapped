@@ -9,6 +9,8 @@ TTWrapped processes your TikTok data export to show you:
 - **Story**: Up to 15 slides, each with a picture drawn from your own numbers: how many videos came up and how old they were, how long you stayed, your hours, your busiest day, a video that kept coming back, your searches, comments and chats, a scroll title for your strongest habits, and the animal that goes with it. Every slide can be shared as a picture, two cards sum it up with the facts you choose, and a link lets a friend see their numbers beside yours
 - **Analytics Dashboard**: When you watched by month, hour and weekday, your busiest days and longest sittings, one search over your searches, comments and messages, every chat person by person, and more. Any list can be saved as a CSV file, made in your browser
 
+[ttwrapped.com/#demo](https://ttwrapped.com/#demo) shows all of it with made-up data.
+
 Your export is analyzed entirely in your browser and is never uploaded to any server. If part of it can't be read or is new to the app, you can optionally send the developer an anonymous format report (field names, data types and counts only), which is published as a public GitHub issue. You can also choose to share rough ranges of how far you go with each habit, which are only counted, so people can see how they compare.
 
 ## Getting Started
