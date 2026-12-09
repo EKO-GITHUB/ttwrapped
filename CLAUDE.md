@@ -22,6 +22,7 @@ pnpm build        # production build; fails when a translation is missing
 pnpm start        # serve the production build
 pnpm lint         # ESLint
 pnpm typecheck    # tsc --noEmit
+pnpm habits:show  # print and evaluate what people shared about their habits
 pnpm habits:update # copy the habit counts of production into the app
 pnpm test         # unit tests
 pnpm exec prettier --write .
@@ -524,11 +525,14 @@ others, without collecting anybody's numbers.
   Blob, which is only overwritten if nobody else did since it was read. The counts are in batches of about a month, so
   that one can be left out, and a batch only ends with `MIN_BATCH` people: one with a single person would be that
   person's steps. At most `MAX_PEOPLE_PER_DAY`, which needs Vercel's Pro plan. Logs have fixed codes only
+- **Looking at them**: `pnpm habits:show` prints how many people are on each step, how many get 3 or 5 bars with the fixed
+  limits, where the limits would be if people were compared with each other, and what `check_batches.ts` finds. It changes
+  nothing. `--preview` is for what was counted on previews
 - **Totals**: `pnpm habits:update` copies production's counts into `src/stores/story/habit_totals.json`, but only once
   every scale has `MIN_PEOPLE`: the repository is public. Never write that file by hand. The command compares every
   batch with the ones before (`check_batches.ts`). That finds what a single file can't show, such as a list TikTok
   leaves empty. It then writes nothing until you use `--without=<month>` (needed every time from then on) or `--anyway`.
-  It needs `BLOB_STORE_ID` in `.env.local`, `vercel login` and `vercel link`, and the store connected to the Development
+  Both commands need `BLOB_STORE_ID` in `.env.local`, `vercel login` and `vercel link`, and the store connected to the Development
   environment. Link an empty folder and copy its `.vercel` here: `vercel link --yes` replaces `.env.local`. Don't pull
   production's variables: they include the GitHub App's key
 - **Comparison** (`compare_habits.ts`): with totals, three bars mean that at most a quarter of the people go further,

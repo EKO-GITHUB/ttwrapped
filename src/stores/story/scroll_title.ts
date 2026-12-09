@@ -4,7 +4,7 @@ import { Habit_Scale } from "@/stores/story/compare_habits";
 import { Scroll_Title_Copy, Story_Stats } from "@/stores/story/story_types";
 
 /** The animals that stand for a habit. */
-type Habit_Id = {
+export type Habit_Id = {
   [Id in Character_Id]: (typeof CHARACTERS)[Id] extends { habit: Habit_Scale } ? Id : never;
 }[Character_Id];
 

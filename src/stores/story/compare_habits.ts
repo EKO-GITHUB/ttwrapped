@@ -10,8 +10,8 @@ export type Habit_Scale = { scale: Scale_Id; end: "more" | "less" };
 export const HABIT_TOTALS: { people: number; counts: Habit_Counts | null } = totals;
 
 /** The part of all people who go further: a quarter where a habit starts to stand out, 5% where it is full. */
-const STANDS_OUT = 0.25;
-const FULL = 0.05;
+export const STANDS_OUT = 0.25;
+export const FULL = 0.05;
 const SMALLEST_SHARE = 0.001;
 
 /** 0 where a habit starts to stand out among the people who shared their numbers, 1 where it is full. */

@@ -1,11 +1,10 @@
 import { writeFile } from "node:fs/promises";
-import { loadEnvFile } from "node:process";
 import { parseArgs } from "node:util";
 import { format, resolveConfig } from "prettier";
 import { MIN_PEOPLE, SCALE_IDS } from "@/lib/habit_counts/scales";
-import { Shift, add_up, count, count_people, find_shifts } from "@/lib/habit_counts/server/check_batches";
-import { get_counts_path } from "@/lib/habit_counts/server/counts_config";
-import { open_blob, parse_counts } from "@/lib/habit_counts/server/counts_file";
+import { add_up, count, count_people, find_shifts } from "@/lib/habit_counts/server/check_batches";
+import { describe_shift } from "@/lib/habit_counts/server/describe_counts";
+import { read_habit_counts } from "./read_habit_counts";
 
 const TOTALS_PATH = "src/stores/story/habit_totals.json";
 
@@ -23,11 +22,10 @@ async function update_habit_totals() {
   const { values } = parseArgs({
     options: { without: { type: "string", multiple: true, default: [] }, anyway: { type: "boolean", default: false } },
   });
-  loadEnvFile(".env.local");
-  const file = await open_blob(get_counts_path(true)).read();
-  if (!file) return console.log("Nobody has shared their habits yet.");
+  const content = await read_habit_counts(true);
+  if (!content) return console.log("Nobody has shared their habits yet.");
 
-  const all = parse_counts(file.text).batches;
+  const all = content.batches;
   const unknown = values.without.filter((month) => !all.some(({ from }) => from === month));
   if (unknown.length > 0) throw new Error(`There is no batch from ${unknown.join(", ")}`);
   const batches = all.filter(({ from }) => !values.without.includes(from));
@@ -48,11 +46,4 @@ async function update_habit_totals() {
   const options = await resolveConfig(TOTALS_PATH);
   await writeFile(TOTALS_PATH, await format(JSON.stringify({ people, counts }), { ...options, filepath: TOTALS_PATH }));
   console.log(`Wrote ${TOTALS_PATH}. People are compared with them once it is committed and deployed.`);
-}
-
-function describe_shift({ kind, from, scale, before, now }: Shift) {
-  const [share_before, share_now] = [before, now].map((share) => `${Math.round(share * 100)}%`);
-  return kind === "steps"
-    ? `${scale}: people from ${from} are unlike those before, ${share_now} on the lowest step instead of ${share_before}.`
-    : `${scale}: only ${share_now} of the people from ${from} could be counted, ${share_before} before.`;
 }
