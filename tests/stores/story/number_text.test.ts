@@ -3,6 +3,7 @@ import { describe, test } from "node:test";
 import { format_minutes } from "@/lib/format";
 import {
   Landmark_Id,
+  fit_stack,
   format_age,
   format_ratio,
   get_block_unit,
@@ -93,6 +94,18 @@ describe("number forms", () => {
     for (let videos = 20; videos < 500_000; videos = Math.ceil(videos * 1.01)) {
       assert.ok(get_landmark(videos).share_of_stack <= 0.82, `${videos} videos`);
     }
+  });
+
+  test("the landmark never reaches the text above it, and the stack is only smaller when it has to be", () => {
+    for (const room of [350, 500, 700]) {
+      for (let videos = 100; videos < 500_000; videos = Math.ceil(videos * 1.01)) {
+        const { share_of_stack } = get_landmark(videos);
+        const height = fit_stack(share_of_stack, 1000, room);
+        assert.ok(height * share_of_stack < room, `${videos} videos, ${room} px`);
+        if (share_of_stack * 1000 < room * 0.9) assert.equal(height, 1000, `${videos} videos, ${room} px`);
+      }
+    }
+    assert.ok(fit_stack(0.8, 1000, -50) > 0);
   });
 
   test("a drawing never has more pieces than fit", () => {

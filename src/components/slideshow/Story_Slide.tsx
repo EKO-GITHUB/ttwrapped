@@ -58,6 +58,7 @@ export function Story_Slide({
   const text_ref = useRef<HTMLDivElement>(null);
   const slot_ref = useRef<HTMLDivElement>(null);
   const note_ref = useRef<HTMLParagraphElement>(null);
+  const overlay_ref = useRef<HTMLDivElement>(null);
   const prefers_reduced_motion = useReduced_Motion();
   const [is_still_from_start] = useState(starts_still);
   const [was_paused, set_was_paused] = useState(starts_still);
@@ -67,6 +68,7 @@ export function Story_Slide({
     slot_ref,
     definition.box_padding,
     note_ref,
+    overlay_ref,
   );
 
   if (is_paused && !was_paused) set_was_paused(true);
@@ -83,6 +85,8 @@ export function Story_Slide({
 
   const headline_block = (
     <div
+      ref={definition.layout === "overlay" ? overlay_ref : undefined}
+      className={cn(is_overlay && "self-start")}
       style={is_overlay ? { width: "calc(66cqw - 1.5 * var(--rem) * var(--unit))", paddingTop: "0.25rem" } : undefined}
     >
       {copy.kicker && (
@@ -156,6 +160,7 @@ export function Story_Slide({
           draw={definition.draw}
           frame={layout.frame}
           box={layout.box}
+          text_bottom={layout.text_bottom}
           unit={layout.unit}
           stats={stats}
           labels={copy.labels ?? NO_LABELS}

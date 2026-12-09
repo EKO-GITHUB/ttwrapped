@@ -9,6 +9,8 @@ export type Picture_Input = {
   frame: { w: number; h: number };
   /** The part of it that text leaves to the picture. */
   box: Box;
+  /** Where text that lies over the picture ends, so nothing is drawn through it. */
+  text_bottom?: number;
   /** Size of text and spacing: 1 on a 390 px phone, 2.5 on an image. */
   unit: number;
   stats: Story_Stats;

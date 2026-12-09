@@ -176,6 +176,7 @@ export function draw_slide_image(ctx: CanvasRenderingContext2D, { id, copy, stat
   definition.draw(ctx, {
     frame: { w: IMAGE_WIDTH, h: IMAGE_HEIGHT },
     box,
+    text_bottom: definition.layout === "overlay" ? upper_top + get_height(upper) : undefined,
     unit: UNIT,
     stats,
     labels: copy.labels ?? [],

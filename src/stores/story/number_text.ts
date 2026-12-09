@@ -105,6 +105,15 @@ export function get_landmark(video_count: number) {
   };
 }
 
+/**
+ * How tall the stack is drawn. It has its side of the picture to itself, but the landmark stands below the text: when it would
+ * reach that, both are smaller.
+ */
+export function fit_stack(share_of_stack: number, picture_height: number, room_below_text: number) {
+  const height = Math.min(picture_height, (0.95 * room_below_text) / share_of_stack);
+  return Math.max(0.2 * picture_height, height);
+}
+
 /** Videos in one block of the feed's stack. */
 export function get_block_unit(video_count: number) {
   return [10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((unit) => video_count / unit <= 42) ?? 10_000;

@@ -1,4 +1,4 @@
-import { get_block_unit, get_landmark } from "@/stores/story/number_text";
+import { fit_stack, get_block_unit, get_landmark } from "@/stores/story/number_text";
 import {
   clamp,
   ease_out,
@@ -15,7 +15,7 @@ const BLOCK_COLORS = [PALETTE.paper, PALETTE.yellow, PALETTE.pink, PALETTE.blue,
 const START_ZOOM = 60;
 
 /** All videos stacked as phone screens, next to a landmark at the same scale. The camera pulls back once. */
-export const draw_feed = follow_reading_direction((ctx, { frame, box, stats, t }) => {
+export const draw_feed = follow_reading_direction((ctx, { frame, box, text_bottom, stats, t }) => {
   const count = stats.watch?.count ?? 0;
   if (count === 0) return;
 
@@ -23,13 +23,14 @@ export const draw_feed = follow_reading_direction((ctx, { frame, box, stats, t }
   const outline = get_outline_width(frame.w);
   const zoom = START_ZOOM ** (1 - ease_out(t));
   const landmark = get_landmark(count);
+  const stack_height = fit_stack(landmark.share_of_stack, box.h, ground - (text_bottom ?? box.y));
 
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, frame.w, ground + 1);
   ctx.clip();
 
-  const landmark_height = Math.max(frame.w * 0.036, box.h * landmark.share_of_stack * zoom);
+  const landmark_height = Math.max(frame.w * 0.036, stack_height * landmark.share_of_stack * zoom);
   ctx.save();
   ctx.translate(frame.w * 0.33, ground);
   turn_back(ctx);
@@ -40,9 +41,9 @@ export const draw_feed = follow_reading_direction((ctx, { frame, box, stats, t }
     x: frame.w * 0.7,
     width: frame.w * 0.24,
     ground,
-    height: box.h * zoom,
+    height: stack_height * zoom,
     visible_height: box.h * 3,
-    block_height: (box.h / (count / get_block_unit(count))) * zoom,
+    block_height: (stack_height / (count / get_block_unit(count))) * zoom,
     outline,
   });
   ctx.restore();
