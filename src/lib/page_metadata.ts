@@ -15,7 +15,7 @@ export async function page_metadata(language: Language, page: Page_Name): Promis
   const { t } = await get_texts(language);
   const title = t(`page.${page}_title`);
   const description = t(`page.${page}_description`);
-  const image = { url: "/og-image.png", width: 1200, height: 630, alt: t("page.preview_image") };
+  const image = { url: `/story_preview/${language}/link.jpg`, width: 1200, height: 630, alt: t("page.hero_title") };
   const url = localize_path(language, PATHS[page]);
 
   return {

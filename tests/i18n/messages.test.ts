@@ -47,8 +47,8 @@ describe("languages", () => {
     assert.equal(localize_path("de", "/#privacy"), "/de#privacy");
   });
 
-  test("have their own pictures on the home page", () => {
-    const pictures = ["card.webp", "feed.webp", "hours.webp", "likes.webp", "video_age.webp"];
+  test("have their own pictures on the home page and for links to it", () => {
+    const pictures = ["card.webp", "feed.webp", "hours.webp", "likes.webp", "link.jpg", "video_age.webp"];
     for (const language of LANGUAGE_CODES) {
       assert.deepEqual(readdirSync(`public/story_preview/${language}`).sort(), pictures, language);
     }

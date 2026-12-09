@@ -655,7 +655,8 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 - `/public/animals/`: the 18 animals, one SVG per id in `characters.ts`, in the colors of `pictures/palette.ts`. Each fills
   its square, because it is shown in a circle
 - `/public/story_preview/<language>/`: pictures of the demo's story on the home page, 480×693 from the middle of the
-  pictures to share. Save them again, in every language, when those slides or their texts change
+  pictures to share, and `link.jpg` (1200×630), which apps show for a link to the site. Save them again, in every language,
+  when those slides or their texts change
 
 ## Important Instruction Reminders
 

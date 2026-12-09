@@ -7,7 +7,6 @@
   "usage_description": "Shown in search results.",
   "impressum_title": "Title of the browser tab and in search results. The name of the page is the one in footer_impressum.",
   "impressum_description": "Shown in search results.",
-  "preview_image": "Describes the picture that is shown when somebody shares a link to the site.",
   "tiktok_profile": "The tab in the TikTok app. Use the word the TikTok app shows in this language; if you aren't sure, the English one. The same goes for all keys that start with \"tiktok_\". They are put into the instructions and error messages.",
   "tiktok_settings": "The menu entry in the TikTok app, as TikTok calls it in this language; if you aren't sure, in English.",
   "tiktok_account": "The entry in TikTok's settings, as TikTok calls it in this language; if you aren't sure, in English.",
