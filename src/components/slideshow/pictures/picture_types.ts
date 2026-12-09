@@ -24,6 +24,8 @@ export type Picture_Input = {
   terms?: string[];
   /** The time question is still open, so the picture mustn't give the answer away. */
   is_question?: boolean;
+  /** What the person guessed, in minutes. Only on the slide, never on a picture to share. */
+  guess?: number;
 };
 
 export type Draw_Picture = (ctx: CanvasRenderingContext2D, input: Picture_Input) => void;

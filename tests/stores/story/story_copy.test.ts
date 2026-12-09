@@ -224,11 +224,14 @@ describe("what the slides say", () => {
   });
 
   test("after a guess, on screen only", () => {
-    assert.match(story.say("time", "you", 20), /went to videos\. You said 20 min\. That's about 30 hours/);
+    assert.match(story.say("time", "you", 20), /went to videos\. That's about 30 hours in all\. You said 20 min\./);
     assert.match(story.say("time", "you", 10), /went to videos\. Just what you said\. That's about 30 hours/);
     for (const guess of [20, 10, "shown"] as const) {
       assert.equal(story.say("time", "me", guess), story.say("time", "me"));
+      assert.equal(story.copy("time", "me", guess).read_aloud, story.copy("time", "me").read_aloud);
     }
+    assert.match(tidy(story.copy("time", "you", 20).read_aloud), /^You said 20 min\. On a day with TikTok/);
+    assert.match(tidy(story.copy("time", "you", 10).read_aloud), /^Just what you said\. On a day with TikTok/);
     assert.equal(story.say("time", "you", "shown"), story.say("time"));
   });
 

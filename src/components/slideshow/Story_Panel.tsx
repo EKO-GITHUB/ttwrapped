@@ -59,7 +59,7 @@ export function Story_Panel({
   on_see_others,
 }: Story_Panel_Props) {
   const is_demo_mode = useData_store((state) => state.is_demo_mode);
-  const { copy, time_options, is_revealed, is_choice } = useOpen_Slide(id, stats);
+  const { copy, time_options, guess, is_revealed, is_choice } = useOpen_Slide(id, stats);
   const definition = SLIDE_REGISTRY[id];
 
   return (
@@ -83,6 +83,7 @@ export function Story_Panel({
           stats={stats}
           art={art}
           terms={is_revealed && id === "searches" ? stats.searches?.top.map(({ term }) => term) : undefined}
+          guess={guess}
           is_ahead={is_ahead}
           is_paused={is_paused}
           starts_still={starts_still}

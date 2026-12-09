@@ -29,6 +29,7 @@ export function Slide_Picture({
   art,
   terms,
   is_question,
+  guess,
   is_still,
   is_paused,
 }: Slide_Picture_Props) {
@@ -48,7 +49,7 @@ export function Slide_Picture({
       const t = is_still ? 1 : Math.min(1, Math.max(0, (elapsed_ref.current - MOVE_STARTS_AT) / MOVE_LASTS));
       ctx.setTransform(pixel_ratio, 0, 0, pixel_ratio, 0, 0);
       ctx.clearRect(0, 0, frame.w, frame.h);
-      draw(ctx, { frame, box, text_bottom, unit, stats, labels, art, terms, is_question, t, variant: "slide" });
+      draw(ctx, { frame, box, text_bottom, unit, stats, labels, art, terms, is_question, guess, t, variant: "slide" });
       return t;
     };
 
@@ -61,7 +62,7 @@ export function Slide_Picture({
       if (draw_frame() < 1) animation_frame = requestAnimationFrame(animate);
     });
     return () => cancelAnimationFrame(animation_frame);
-  }, [draw, frame, box, text_bottom, unit, stats, labels, art, terms, is_question, is_still, is_paused]);
+  }, [draw, frame, box, text_bottom, unit, stats, labels, art, terms, is_question, guess, is_still, is_paused]);
 
   return (
     <canvas

@@ -21,6 +21,7 @@ type Story_Slide_Props = {
   stats: Story_Stats;
   art?: HTMLImageElement;
   terms?: string[];
+  guess?: number;
   /** On screen before its turn: nothing moves or fades in yet. */
   is_ahead: boolean;
   is_paused: boolean;
@@ -49,6 +50,7 @@ export function Story_Slide({
   stats,
   art,
   terms,
+  guess,
   is_ahead,
   is_paused,
   starts_still,
@@ -170,6 +172,7 @@ export function Story_Slide({
           labels={copy.labels ?? NO_LABELS}
           art={art}
           terms={terms}
+          guess={guess}
           is_still={is_still_from_start || prefers_reduced_motion}
           is_paused={is_paused || is_ahead}
         />

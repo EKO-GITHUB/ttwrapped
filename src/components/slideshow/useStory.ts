@@ -38,6 +38,7 @@ export function useOpen_Slide(id: Slide_Id, stats: Story_Stats) {
     copy,
     /** Not null while the slide asks for a guess. */
     time_options: id === "time" && time_guess === null && stats.watch ? get_time_options(stats.watch) : null,
+    guess: id === "time" && typeof time_guess === "number" ? time_guess : undefined,
     private_texts,
     is_revealed,
     is_choice: private_texts.length > 0 && !is_revealed && !keeps_covered,

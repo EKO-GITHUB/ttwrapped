@@ -306,12 +306,10 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
   time: with_watch((watch, { period }, { voice, guess }) => {
     const minutes = round_minutes(watch.minutes_per_day);
     const values = { duration: format_minutes(minutes), hours: round_hours(watch.total_hours) };
-    const answer =
-      voice === "you" &&
-      typeof guess === "number" &&
-      (guess === minutes
-        ? t("story.time_guess_right")
-        : t("story.time_guess_other", { duration: format_minutes(guess) }));
+    const told_guess = voice === "you" && typeof guess === "number" ? guess : null;
+    const right = told_guess === minutes ? t("story.time_guess_right") : "";
+    const other =
+      told_guess !== null && !right ? t("story.time_guess_other", { duration: format_minutes(told_guess) }) : "";
     const sitting = Math.floor(watch.longest_sitting.minutes);
     const longest =
       voice === "you" && sitting >= MIN_SITTING
@@ -323,9 +321,9 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
     return {
       kicker: t("story.time_kicker", values),
       headline: t("story.time_headline", values),
-      sentences: [join_sentences([t("story.time_text", values), answer]), t("story.time_total", values), longest],
+      sentences: [join_sentences([t("story.time_text", values), right]), t("story.time_total", values), other, longest],
       note: t("story.time_note"),
-      read_aloud: t("story.time_read_aloud", values),
+      read_aloud: join_sentences([right || other, t("story.time_read_aloud", values)]),
     };
   }),
 
