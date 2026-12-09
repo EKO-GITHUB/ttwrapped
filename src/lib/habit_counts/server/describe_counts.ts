@@ -23,8 +23,8 @@ export function describe_counts({ day, people_on_day, batches }: Counts): string
     `${say_people(people)} shared their habits. Last on ${day} (UTC), ${format_count(people_on_day)} that day.`,
     ...batches.map((batch) => `  From ${batch.from}: ${say_people(batch.people)}`),
     "",
-    "Below each scale: how many get 3 or 5 bars with the fixed limits of the app, and where the limits would be if",
-    "people were compared with each other, so that 25% get 3 bars or more and 5% get 5.",
+    "Below each scale: how many get 3 or 5 bars with the fixed limits of the app. From 500 people on, also where the",
+    "limits would be if people were compared with each other, so that 25% get 3 bars or more and 5% get 5.",
     ...SCALE_IDS.flatMap((id) => ["", ...describe_scale(id, counts[id])]),
     "",
     ...find_shifts(batches).map(describe_shift),
@@ -61,7 +61,10 @@ function describe_scale(id: Scale_Id, steps: readonly number[]) {
   ];
 }
 
-/** How many people the app's fixed limits call strong, and which limits would be right for these people. */
+/**
+ * How many people the app's fixed limits call strong, and which limits would be right for these people. Those limits only
+ * once the app would use them too.
+ */
 function describe_habit(habit: Habit_Id, steps: readonly number[]) {
   const { at, full, habit: place } = CHARACTERS[habit];
   const { scale, end } = place;
@@ -69,10 +72,10 @@ function describe_habit(habit: Habit_Id, steps: readonly number[]) {
   const describe_bars = (bars: number, limit: number, aim: number) => {
     const value = to_scale(place, limit);
     const below = get_share_below(scale, value, steps);
-    const share = format_percent(end === "more" ? 1 - below : below);
+    const line = `    ${bars} bars ${from} ${say_value(scale, value)}: ${format_percent(end === "more" ? 1 - below : below)} of them`;
+    if (count(steps) < MIN_PEOPLE) return line;
     const better = find_value(scale, end === "more" ? 1 - aim : aim, steps);
-    const [now, then] = [value, better].map((edge) => `${from} ${say_value(scale, edge)}`);
-    return `    ${bars} bars ${now}: ${share} of them. ${format_percent(aim)} would be ${then}`;
+    return `${line}. ${format_percent(aim)} would be ${from} ${say_value(scale, better)}`;
   };
   return [`  ${t(`story.${habit}_phrase`)}`, describe_bars(3, at, STANDS_OUT), describe_bars(5, full, FULL)];
 }

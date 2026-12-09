@@ -36,13 +36,18 @@ describe("pnpm habits:show", () => {
     assert.ok(lines.includes("  Picky with hearts"));
   });
 
-  test("says whether there are enough people", () => {
+  test("says whether there are enough people, and where the limits would be only from 500 on", () => {
     assert.match(lines.at(-1) ?? "", /^There are enough .* pnpm habits:update$/);
     const few = { from: "2027-01", people: 1, counts: { likes: spread("likes", 3).map((people) => people / 100) } };
     const about_few = describe_counts({ day: "2027-01-02", people_on_day: 1, batches: [few] });
     assert.match(about_few[0] ?? "", /^1 person shared/);
     assert.ok(about_few.includes("Posts (posts): 0 people"));
     assert.match(about_few.at(-1) ?? "", /^Nobody is compared with them yet: .* 0 of 500 people\.$/);
+    const picky = about_few.indexOf("  Picky with hearts");
+    assert.deepEqual(about_few.slice(picky + 1, picky + 3), [
+      "    3 bars up to 1 in 33 videos: 100% of them",
+      "    5 bars up to 1 in 500 videos: 0% of them",
+    ]);
   });
 
   test("finds the value that a part of the people are below", () => {
