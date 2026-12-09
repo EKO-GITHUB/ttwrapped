@@ -22,9 +22,9 @@ export type Picture_Input = {
   art?: CanvasImageSource;
   /** Search terms, only once the person asked to see them. */
   terms?: string[];
-  /** The time question is still open, so the picture mustn't give the answer away. */
+  /** The slide's question is still open, so the picture mustn't give the answer away. */
   is_question?: boolean;
-  /** What the person guessed, in minutes. Only on the slide, never on a picture to share. */
+  /** What the person guessed. Only on the slide, never on a picture to share. */
   guess?: number;
 };
 

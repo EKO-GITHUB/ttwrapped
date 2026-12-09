@@ -18,7 +18,7 @@ import { HABIT_TOTALS } from "@/stores/story/compare_habits";
 import { round_minutes } from "@/stores/story/number_text";
 import { get_scroll_title } from "@/stores/story/scroll_title";
 import { get_private_texts, get_slide_copy } from "@/stores/story/slide_copy";
-import { Slide_Copy, Time_Guess, Voice } from "@/stores/story/story_types";
+import { Guess, Slide_Copy, Voice } from "@/stores/story/story_types";
 import { validate_sections } from "@/stores/validate_sections";
 
 export const SECOND = 1000;
@@ -229,7 +229,7 @@ export function tell_story_of(file: unknown, now = NOW) {
   const slides = generate_slides(sections.schema_issues, stats);
   const characters = get_characters(stats);
 
-  const copy = (id: Slide_Id, voice: Voice = "you", guess: Time_Guess = null, character = characters[0]!) =>
+  const copy = (id: Slide_Id, voice: Voice = "you", guess: Guess = null, character = characters[0]!) =>
     get_slide_copy(id, stats, { voice, guess, characters, character });
 
   const card = (kind: Card_Kind, character: Character_Id, fact_ids = get_default_card_facts(kind, stats, slides)) => {
@@ -243,12 +243,15 @@ export function tell_story_of(file: unknown, now = NOW) {
     return [...(scroll_title ? [scroll_title.title, ...scroll_title.habits] : []), ...strings].map(tidy);
   };
 
-  /** Every string of the slides, with each character and some guesses at the time. */
+  /** Every string of the slides, with each character and some guesses. */
   const slide_strings = (voice: Voice) => {
-    const guesses = [null, 5, 30, round_minutes(stats.watch?.minutes_per_day ?? 0)];
+    const guesses: Partial<Record<Slide_Id, Guess[]>> = {
+      time: [null, 5, 30, round_minutes(stats.watch?.minutes_per_day ?? 0)],
+      likes: [null, 10 / 3, 22, 1500, stats.likes?.ratio ?? null],
+    };
     return slides.flatMap((id) => {
       if (id === "character") return characters.flatMap((character) => get_strings(copy(id, voice, null, character)));
-      return (id === "time" ? guesses : [null]).flatMap((guess) => get_strings(copy(id, voice, guess)));
+      return (guesses[id] ?? [null]).flatMap((guess) => get_strings(copy(id, voice, guess)));
     });
   };
 

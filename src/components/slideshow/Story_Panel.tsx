@@ -1,7 +1,7 @@
 "use client";
 
+import { Slide_Question } from "@/components/slideshow/Slide_Question";
 import { Slide_Button, Slide_Link, Story_Slide } from "@/components/slideshow/Story_Slide";
-import { Time_Question } from "@/components/slideshow/Time_Question";
 import { get_tiktok_link } from "@/components/slideshow/get_tiktok_link";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
 import { SLIDE_REGISTRY } from "@/components/slideshow/slide_registry";
@@ -10,7 +10,7 @@ import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import { Slide_Id } from "@/stores/slide_sources";
 import { get_private_texts, get_search_ends_sentence, get_top_chat_sentence } from "@/stores/story/slide_copy";
-import { Slide_Copy, Story_Stats, Time_Guess } from "@/stores/story/story_types";
+import { Guess, Slide_Copy, Story_Stats } from "@/stores/story/story_types";
 import { USAGE_STUDY } from "@/stores/story/usage_study";
 import { useData_store } from "@/stores/useData_store";
 
@@ -27,7 +27,7 @@ type Story_Panel_Props = {
   /** Opened while the story was paused or by going back: everything is there at once. */
   starts_still: boolean;
   font_state: string;
-  on_answer: (guess: Time_Guess) => void;
+  on_answer: (guess: Guess) => void;
   on_private_choice: (is_uncovered: boolean) => void;
   /** null before the last slide. */
   on_finish: (() => void) | null;
@@ -59,7 +59,7 @@ export function Story_Panel({
   on_see_others,
 }: Story_Panel_Props) {
   const is_demo_mode = useData_store((state) => state.is_demo_mode);
-  const { copy, time_options, guess, is_revealed, is_choice } = useOpen_Slide(id, stats);
+  const { copy, question, guess, is_revealed, is_choice } = useOpen_Slide(id, stats);
   const definition = SLIDE_REGISTRY[id];
 
   return (
@@ -69,9 +69,10 @@ export function Story_Panel({
       // Otherwise the frame has the color, so the focus rings of the tap zones below can be seen.
       style={is_moving ? { backgroundColor: definition.ground } : undefined}
     >
-      {time_options ? (
-        <Time_Question
-          options={time_options}
+      {question ? (
+        <Slide_Question
+          id={id}
+          copy={question}
           stats={stats}
           on_answer={on_answer}
         />

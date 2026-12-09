@@ -3,7 +3,7 @@ import { App_State } from "./types";
 export const initial_state: App_State = {
   story_stats: null,
   slide_ids: [],
-  time_guess: null,
+  guesses: { time: null, likes: null },
   uncovered_slides: [],
   keeps_covered: false,
   shows_name: false,

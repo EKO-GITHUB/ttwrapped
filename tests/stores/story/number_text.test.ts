@@ -8,6 +8,7 @@ import {
   format_ratio,
   get_block_unit,
   get_landmark,
+  get_like_options,
   get_pile_unit,
   get_tile_unit,
   get_time_options,
@@ -15,7 +16,7 @@ import {
   round_minutes,
   share_out,
 } from "@/stores/story/number_text";
-import { Watch_Facts } from "@/stores/story/story_types";
+import { Like_Facts, Watch_Facts } from "@/stores/story/story_types";
 import { DAY, HOUR, MINUTE, tidy, times } from "./made_up_people";
 
 describe("number forms", () => {
@@ -133,6 +134,31 @@ describe("share_out", () => {
       );
       values.forEach((value, index) => assert.ok(value > 0 || shares[index] === 0, String(values)));
     }
+  });
+});
+
+describe("get_like_options", () => {
+  const get_labels = (ratio: number, count: number) =>
+    (get_like_options({ count, ratio } as Like_Facts) ?? []).map((option) => format_ratio(option));
+
+  test("has the real ratio among three different ones, all said in the same way", () => {
+    assert.deepEqual(get_labels(11.2, 0), ["1 in 11", "1 in 22", "1 in 44"]);
+    assert.deepEqual(get_labels(11.2, 1), ["1 in 6", "1 in 11", "1 in 22"]);
+    assert.deepEqual(get_labels(1.6, 0), ["3 in 10", "6 in 10", "9 in 10"]);
+
+    for (let ratio = 1; ratio <= 9000; ratio *= 1.03) {
+      for (const count of [20, 21, 22]) {
+        const labels = get_labels(ratio, count);
+        const message = `${ratio}: ${labels}`;
+        assert.equal(new Set(labels).size, 3, message);
+        assert.ok(labels.includes(format_ratio(ratio)), message);
+        assert.equal(new Set(labels.map((label) => label.startsWith("1 in "))).size, 1, message);
+      }
+    }
+  });
+
+  test("gives none without a watch history to compare with", () => {
+    assert.equal(get_like_options({ count: 400, ratio: null } as Like_Facts), null);
   });
 });
 

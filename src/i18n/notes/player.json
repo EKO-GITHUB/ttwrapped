@@ -2,7 +2,7 @@
   "title": "Only read aloud by screen readers: the name of the story, a slideshow of up to 15 slides about the visitor's TikTok data. \"Wrapped\" is the kind of yearly review Spotify made known; leave the word as it is.",
   "slide_position": "Only read aloud, before the text of the slide: \"Slide 3 of 14.\" It is a sentence of its own, so end it the way sentences end in your language.",
   "keys": "Only read aloud, after the text of the first slide. Space is the space bar, the arrow keys are the ones that point left and right.",
-  "question": "Only read aloud. Joins two texts of the slide that asks for a guess: {kicker} is \"Take a guess\", {question} is \"How long are you on TikTok, on a day you open it?\". Change only the punctuation between them.",
+  "question": "Only read aloud. Joins two texts of a slide that asks for a guess: {kicker} is, for example, \"Take a guess\", {question} is \"How long are you on TikTok, on a day you open it?\". Change only the punctuation between them.",
   "share_slide": "Only read aloud: a button with an icon that opens a picture of the slide to send or save.",
   "pause": "Only read aloud: a button with an icon. The story goes on by itself, this stops it.",
   "resume": "Only read aloud: the same button once the story is stopped. Lets it go on from where it is.",

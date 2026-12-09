@@ -4,6 +4,7 @@ import { PALETTE } from "./palette";
 import { Box, Draw_Picture } from "./picture_types";
 
 const PHONE_SHAPE = 1.78;
+const QUESTION_TILE_SHAPE = 1.4;
 const MAX_COLUMNS = 90;
 /** A single heart among many tiles still has to be seen in a small preview, so it is drawn larger than its tile. */
 const SMALL_TILE_WIDTH = 0.12;
@@ -13,8 +14,16 @@ const FULL_ROWS_BONUS = 1.3;
 /** The order in which up to 10 tiles get hearts, so they don't fill up from a corner. */
 const HEART_ORDER = [1, 5, 6, 8, 3, 0, 9, 4, 2, 7];
 
-/** One tile for each video it took to get a like, and the one that got it. Without watch history, hearts only. */
-export const draw_likes: Draw_Picture = (ctx, { box, stats, t }) => {
+/**
+ * One tile for each video it took to get a like, and the one that got it. Without watch history, hearts only. An open question
+ * shows a single tile.
+ */
+export const draw_likes: Draw_Picture = (ctx, { box, stats, t, is_question = false }) => {
+  if (is_question) {
+    const w = Math.min(box.w, box.h / QUESTION_TILE_SHAPE);
+    draw_tiles(ctx, { ...box, x: box.x + (box.w - w) / 2, w }, 1, [0], 1);
+    return;
+  }
   if (!stats.likes) return;
   const { count, ratio } = stats.likes;
 

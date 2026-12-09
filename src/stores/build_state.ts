@@ -12,7 +12,7 @@ export function build_state(section_state: Validated_Sections, watch_gaps: Watch
   return {
     story_stats,
     slide_ids: story_stats ? generate_slides(section_state.schema_issues, story_stats) : [],
-    time_guess: initial_state.time_guess,
+    guesses: initial_state.guesses,
     uncovered_slides: initial_state.uncovered_slides,
     keeps_covered: initial_state.keeps_covered,
     shows_name: initial_state.shows_name,

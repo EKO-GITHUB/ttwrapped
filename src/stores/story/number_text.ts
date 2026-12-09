@@ -1,8 +1,13 @@
 import { t } from "@/i18n/texts";
-import { Watch_Facts } from "@/stores/story/story_types";
+import { Like_Facts, Watch_Facts } from "@/stores/story/story_types";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
+const TENTHS_OPTIONS = [
+  [3, 6, 9],
+  [4, 7, 10],
+  [3, 5, 8],
+];
 
 /** Shares `total` out in whole numbers that add up exactly: largest remainder first, the earlier one on a tie. */
 export function share_out(values: readonly number[], total: number): number[] {
@@ -131,21 +136,38 @@ export function get_pile_unit(count: number) {
   }
 }
 
+/** Three answers to "how long?". */
+export function get_time_options({ count, minutes_per_day }: Watch_Facts) {
+  return get_options(round_minutes(minutes_per_day), count, round_minutes, { min: 5, max: 600 });
+}
+
+/** Three answers to "how many get a heart?", as ratios: all of them are said as "1 in n" or all as "n in 10". */
+export function get_like_options({ count, ratio }: Like_Facts) {
+  if (ratio === null) return null;
+  const tenths = get_tenths(ratio);
+  if (tenths === null) return get_options(round_ratio(ratio), count, round_ratio, { min: 4, max: 10_000 });
+  return TENTHS_OPTIONS.find((options) => options.includes(tenths))?.map((option) => 10 / option) ?? null;
+}
+
 /**
- * Three answers to "how long?": the real one and others that are half, double or further away, so they stay wrong
- * however the estimate is made. The real one's place depends on the file. Null when the values get too small or large.
+ * The real value and others that are half, double or further away, so they stay wrong however an estimate is made. The real
+ * one's place depends on the file. Null when the values get too small or large.
  */
-export function get_time_options({ count, minutes_per_day }: Watch_Facts): number[] | null {
-  const real = round_minutes(minutes_per_day);
+function get_options(
+  real: number,
+  seed: number,
+  round: (value: number) => number,
+  { min, max }: { min: number; max: number },
+): number[] | null {
   const factor_sets = [
     [1, 2, 4],
     [0.5, 1, 2],
     [0.25, 0.5, 1],
   ];
   for (let attempt = 0; attempt < factor_sets.length; attempt += 1) {
-    const factors = factor_sets[(count + attempt) % factor_sets.length]!;
-    const options = factors.map((factor) => (factor === 1 ? real : round_minutes(real * factor)));
-    const is_in_range = options.every((option) => option >= 5 && option <= 600);
+    const factors = factor_sets[(seed + attempt) % factor_sets.length]!;
+    const options = factors.map((factor) => (factor === 1 ? real : round(real * factor)));
+    const is_in_range = options.every((option) => option >= min && option <= max);
     if (is_in_range && new Set(options).size === options.length) return options;
   }
   return null;

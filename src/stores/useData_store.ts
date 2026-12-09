@@ -79,7 +79,7 @@ export const useData_store = create<UseData_store>((set, get) => ({
   reset: () => set({ ...initial_state, friend: get().friend }),
   set_friend: (friend) => set({ friend, is_friend_link_damaged: friend === null }),
 
-  set_time_guess: (time_guess) => set({ time_guess }),
+  set_guess: (id, guess) => set({ guesses: { ...get().guesses, [id]: guess } }),
   set_uncovered: (id, is_uncovered) =>
     set(({ uncovered_slides }) => {
       const others = uncovered_slides.filter((other) => other !== id);

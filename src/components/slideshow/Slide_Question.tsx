@@ -7,31 +7,32 @@ import { PALETTE } from "@/components/slideshow/pictures/palette";
 import { SLIDE_REGISTRY } from "@/components/slideshow/slide_registry";
 import { useStory_Layout } from "@/components/slideshow/useStory_Layout";
 import { cn } from "@/lib/utils";
-import { get_time_question } from "@/stores/story/slide_copy";
-import { Story_Stats, Time_Guess } from "@/stores/story/story_types";
+import { Slide_Id } from "@/stores/slide_sources";
+import { Guess, Slide_Question_Copy, Story_Stats } from "@/stores/story/story_types";
 
-type Time_Question_Props = {
-  options: number[];
+type Slide_Question_Props = {
+  id: Slide_Id;
+  copy: Slide_Question_Copy;
   stats: Story_Stats;
-  on_answer: (guess: Time_Guess) => void;
+  on_answer: (guess: Guess) => void;
 };
 
 /** Someone tapping quickly through the story would otherwise answer by accident. */
 const IGNORE_TAPS_FOR = 600;
 const NO_LABELS: string[] = [];
-const { draw, box_padding } = SLIDE_REGISTRY.time;
 
 const focus_class =
   "pointer-events-auto cursor-pointer rounded-full outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-current";
 
-/** The story's only question, asked before the answer is anywhere on the page. It waits as long as the person likes. */
-export function Time_Question({ options, stats, on_answer }: Time_Question_Props) {
+/** Asked before the answer is anywhere on the page. It waits as long as the person likes. */
+export function Slide_Question({ id, copy, stats, on_answer }: Slide_Question_Props) {
+  const { kicker, question, options, skip } = copy;
+  const { draw, box_padding } = SLIDE_REGISTRY[id];
   const text_ref = useRef<HTMLDivElement>(null);
   const slot_ref = useRef<HTMLDivElement>(null);
   const [takes_taps, set_takes_taps] = useState(false);
   const { layout, has_room_for_picture } = useStory_Layout(text_ref, slot_ref, box_padding);
   const is_sideways = layout?.is_sideways ?? false;
-  const { kicker, question, skip, format_option } = get_time_question();
 
   useEffect(() => {
     const timeout = setTimeout(() => set_takes_taps(true), IGNORE_TAPS_FOR);
@@ -82,15 +83,15 @@ export function Time_Question({ options, stats, on_answer }: Time_Question_Props
             </h2>
           </div>
           <div className={cn("grid gap-2", !takes_taps && "*:pointer-events-none")}>
-            {options.map((minutes) => (
+            {options.map(({ guess, label }) => (
               <button
-                key={minutes}
+                key={guess}
                 type="button"
-                onClick={() => on_answer(minutes)}
+                onClick={() => on_answer(guess)}
                 className={cn("min-h-12 w-full border-3 px-4 font-bold", focus_class)}
                 style={{ backgroundColor: PALETTE.paper, borderColor: PALETTE.ink }}
               >
-                {format_option(minutes)}
+                {label}
               </button>
             ))}
             <button

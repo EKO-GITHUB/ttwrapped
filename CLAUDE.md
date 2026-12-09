@@ -200,7 +200,7 @@ those change.
 The store (`src/stores/useData_store.ts`, types in `src/stores/types.ts`) holds:
 
 - One field per data section plus `<section>_is_valid` (e.g. `your_activity`, `your_activity_is_valid`)
-- `story_stats` (every number of the story), `slide_ids`, and what the person chose in it: `time_guess`,
+- `story_stats` (every number of the story), `slide_ids`, and what the person chose in it: `guesses`,
   `picked_character`, `card_facts`, `shows_name`, `uncovered_slides`, `keeps_covered`
 - `schema_issues`, `schema_report_status` / `schema_report_result`
 - `watch_gaps`: days between joined exports that none of them covers
@@ -297,8 +297,8 @@ The pieces, in the order data goes through them:
 
 To add a slide, add it to `slide_sources.ts`; TypeScript then asks for the other three.
 
-**Slides**: cover, feed, video age, time (with a guess first), hours, days, busiest day, likes, comeback, comments, searches,
-chats, you and others (`usage_study.ts`), animal (`character` in the code), scroll title.
+**Slides**: cover, feed, video age, time (with a guess first), hours, days, busiest day, likes (with a guess first), comeback,
+comments, searches, chats, you and others (`usage_study.ts`), animal (`character` in the code), scroll title.
 
 **Numbers**
 

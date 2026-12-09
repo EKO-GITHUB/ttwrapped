@@ -8,12 +8,15 @@ import { CHARACTERS, Character_Id, get_character_copy } from "@/stores/story/cha
 import { HABIT_TOTALS } from "@/stores/story/compare_habits";
 import {
   format_age,
+  format_ratio,
   get_block_unit,
   get_landmark,
+  get_like_options,
   get_pile_unit,
   get_ratio_values,
   get_tenths,
   get_tile_unit,
+  get_time_options,
   round_hours,
   round_minutes,
   round_ratio,
@@ -38,16 +41,18 @@ import {
 import {
   Chat_Facts,
   Comment_Facts,
+  Guess,
   Outside_Shares,
   Slide_Copy,
+  Slide_Question_Copy,
   Story_Stats,
-  Time_Guess,
   Voice,
   Watch_Facts,
 } from "@/stores/story/story_types";
 import { describe_study_place, get_study_place } from "@/stores/story/usage_study";
 
-export type Copy_Options = { voice: Voice; guess: Time_Guess; characters: Character_Id[]; character: Character_Id };
+/** `guess` is the answer to the slide's own question. */
+export type Copy_Options = { voice: Voice; guess: Guess; characters: Character_Id[]; character: Character_Id };
 
 type Write_Slide = (stats: Story_Stats, options: Copy_Options) => Slide_Copy;
 
@@ -100,14 +105,28 @@ export function get_slide_label(id: Slide_Id) {
   return t(`story.slide_label_${id}`);
 }
 
-export function get_time_question() {
-  return {
-    kicker: t("story.time_question_kicker"),
-    question: t("story.time_question"),
-    skip: t("story.time_question_skip"),
-    format_option: (minutes: number) =>
-      keep_together(t("story.time_question_option", { duration: format_minutes(minutes) })),
-  };
+/** What a slide asks before it tells, or null. */
+export function get_question(id: Slide_Id, { watch, likes }: Story_Stats): Slide_Question_Copy | null {
+  const ask = (question: string, guesses: number[] | null, format: (guess: number) => string) =>
+    guesses && {
+      kicker: t("story.question_kicker"),
+      question,
+      options: guesses.map((guess) => ({ guess, label: keep_together(format(guess)) })),
+      skip: t("story.question_skip"),
+    };
+
+  if (id === "time" && watch) {
+    return ask(t("story.time_question"), get_time_options(watch), (minutes) =>
+      t("story.time_question_option", { duration: format_minutes(minutes) }),
+    );
+  }
+  if (id === "likes" && likes) return ask(t("story.likes_question"), get_like_options(likes), format_ratio);
+  return null;
+}
+
+/** Pictures to share never tell what somebody guessed. */
+function get_told_guess({ voice, guess }: Copy_Options) {
+  return voice === "you" && typeof guess === "number" ? guess : null;
 }
 
 export function is_short_story({ count, days_opened }: Watch_Facts) {
@@ -303,10 +322,11 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
     };
   },
 
-  time: with_watch((watch, { period }, { voice, guess }) => {
+  time: with_watch((watch, { period }, options) => {
+    const { voice } = options;
     const minutes = round_minutes(watch.minutes_per_day);
     const values = { duration: format_minutes(minutes), hours: round_hours(watch.total_hours) };
-    const told_guess = voice === "you" && typeof guess === "number" ? guess : null;
+    const told_guess = get_told_guess(options);
     const right = told_guess === minutes ? t("story.time_guess_right") : "";
     const other =
       told_guess !== null && !right ? t("story.time_guess_other", { duration: format_minutes(told_guess) }) : "";
@@ -357,7 +377,8 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
     };
   },
 
-  likes: (stats, { voice }) => {
+  likes: (stats, options) => {
+    const { voice } = options;
     const { likes } = stats;
     const count = likes?.count ?? 0;
     const ratio = likes?.ratio ?? null;
@@ -393,14 +414,21 @@ const WRITERS: Record<Slide_Id, Write_Slide> = {
     const { kicker, headline, text } = tell("likes", voice, values);
     const unit = get_tenths(ratio) === null ? get_tile_unit(round_ratio(ratio)) : 1;
     const delay = likes?.seconds != null && t("story.likes_delay", { seconds: Math.max(1, Math.round(likes.seconds)) });
+    const told_guess = get_told_guess(options);
+    const is_right = told_guess !== null && format_ratio(told_guess) === format_ratio(ratio);
+    const right = is_right ? t("story.likes_guess_right") : "";
+    const other =
+      told_guess !== null && !is_right
+        ? t("story.likes_guess_other", { ratio: keep_together(format_ratio(told_guess)) })
+        : "";
     return {
       kicker,
       headline,
-      sentences: [join_sentences([text, get_like_remark(ratio), delay])],
+      sentences: [join_sentences([text, right, get_like_remark(ratio), other, delay])],
       below,
       note: unit > 1 ? t("story.likes_note", { count: unit }) : undefined,
       actions,
-      read_aloud: join_sentences([t(`story.likes_read_aloud_${voice}`, values), delay]),
+      read_aloud: join_sentences([right || other, t(`story.likes_read_aloud_${voice}`, values), delay]),
     };
   },
 

@@ -28,9 +28,9 @@ import { is_rtl, t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import { get_areas_with_loss, get_empty_areas } from "@/stores/schema_drift";
 import { STAT_SLIDE_SUBSECTIONS, Slide_Id } from "@/stores/slide_sources";
-import { count_words, get_time_question } from "@/stores/story/slide_copy";
+import { count_words } from "@/stores/story/slide_copy";
 import { join_sentences } from "@/stores/story/story_text";
-import { Slide_Copy, Story_Stats, Time_Guess } from "@/stores/story/story_types";
+import { Guess, Slide_Copy, Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
 import { Slideshow_Validation_Error } from "./Slideshow_Validation_Error";
 
@@ -100,8 +100,8 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
   const elapsed_ref = useRef(0);
   const text_id = useId();
 
-  const time_guess = useData_store((state) => state.time_guess);
-  const set_time_guess = useData_store((state) => state.set_time_guess);
+  const guesses = useData_store((state) => state.guesses);
+  const set_guess = useData_store((state) => state.set_guess);
   const uncovered_slides = useData_store((state) => state.uncovered_slides);
   const keeps_covered = useData_store((state) => state.keeps_covered);
   const set_uncovered = useData_store((state) => state.set_uncovered);
@@ -109,11 +109,11 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
   const close_story = useData_store((state) => state.close_story);
 
   const id = slide_ids[current_index] ?? "cover";
-  const { copy, time_options, private_texts, is_revealed, is_choice } = useOpen_Slide(id, stats);
+  const { copy, question, private_texts, is_revealed, is_choice } = useOpen_Slide(id, stats);
   const { characters, character } = useCharacter(stats);
   const art = useCharacter_Art(character);
   const font_state = useHeadline_Font();
-  const is_question = time_options !== null;
+  const is_question = question !== null;
   const is_last = current_index === slide_ids.length - 1;
   const is_waiting = is_question || is_last;
   const is_paused = pause_state !== "running";
@@ -123,9 +123,9 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
 
   const end_hold = () => set_pause_state((previous) => (previous === "held" ? "running" : previous));
 
-  const handle_answer = (guess: Time_Guess) => {
+  const handle_answer = (guess: Guess) => {
     elapsed_ref.current = 0;
-    set_time_guess(guess);
+    set_guess(id, guess);
     end_hold();
   };
 
@@ -234,7 +234,7 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
     // What had the focus is gone, or on a slide that is leaving.
     const { activeElement } = document;
     if (activeElement === document.body || activeElement?.closest("[inert]")) container_ref.current?.focus();
-  }, [current_index, time_guess, uncovered_slides, keeps_covered]);
+  }, [current_index, guesses, uncovered_slides, keeps_covered]);
 
   useEffect(() => {
     const show_progress = () => {
@@ -259,7 +259,7 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
 
   const announcement = join_sentences([
     t("player.slide_position", { number: current_index + 1, total: slide_ids.length }),
-    is_question ? read_question_aloud() : copy.read_aloud,
+    question ? t("player.question", { kicker: question.kicker, question: question.question }) : copy.read_aloud,
     current_index === 0 && t("player.keys"),
   ]);
 
@@ -556,11 +556,6 @@ function get_colors(slide: "current" | "neighbor", id: Slide_Id) {
     [`--${slide}-disc`]: controls === "ink" ? PALETTE.ink : PALETTE.paper,
     [`--${slide}-icon`]: controls === "ink" ? PALETTE.paper : icon_on_paper,
   };
-}
-
-function read_question_aloud() {
-  const { kicker, question } = get_time_question();
-  return t("player.question", { kicker, question });
 }
 
 function get_duration(copy: Slide_Copy, more_texts?: string[]) {

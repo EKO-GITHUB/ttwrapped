@@ -8,7 +8,7 @@ import { Slide_Id } from "@/stores/slide_sources";
 import { Card_Fact_Id, Card_Kind } from "@/stores/story/card_facts";
 import { Character_Id } from "@/stores/story/characters";
 import type { Friend_Numbers } from "@/stores/story/friend_numbers";
-import { Story_Stats, Time_Guess } from "@/stores/story/story_types";
+import { Guess, Question_Id, Story_Stats } from "@/stores/story/story_types";
 import {
   Ads_And_Data,
   App_Settings,
@@ -56,8 +56,8 @@ export type Data_Section_Key =
 export type App_State = {
   story_stats: Story_Stats | null;
   slide_ids: Slide_Id[];
-  /** The answer to the story's question, "shown" when the person skipped it. */
-  time_guess: Time_Guess;
+  /** The answers to the story's questions. */
+  guesses: Record<Question_Id, Guess>;
   /** The slides whose comments, searches or top chat the person chose to see. */
   uncovered_slides: Slide_Id[];
   /** Somebody who keeps one thing covered isn't asked about the next. */
@@ -127,7 +127,7 @@ export type App_Actions = {
   reset: () => void;
   /** null for a damaged link. */
   set_friend: (friend: Friend_Numbers | null) => void;
-  set_time_guess: (guess: Time_Guess) => void;
+  set_guess: (id: Slide_Id, guess: Guess) => void;
   set_uncovered: (id: Slide_Id, is_uncovered: boolean) => void;
   pick_character: (id: Character_Id) => void;
   set_shows_name: (shows_name: boolean) => void;

@@ -80,7 +80,7 @@
 
   "about_title": "Title of the last text on the first page. People and search engines read it to find out what TTWrapped is, so use the words people in your language would search for.",
   "about_story": "Spotify Wrapped is the yearly review by Spotify; \"TikTok Wrapped\" is what people call the same for TikTok. Keep both names. Videos \"came up\" in the feed; don't write \"watched\". \"How long you stayed\": the time on TikTok. \"Your hours\": the times of day.",
-  "about_features_text": "{slides} is 15, {animals} is 18 and {languages} is 40 at the moment. \"A guess to make\": the story asks the visitor to guess their time on TikTok. A sitting is the time somebody watched without a break.",
+  "about_features_text": "{slides} is 15, {animals} is 18 and {languages} is 40 at the moment. \"Two guesses to make\": the story asks the visitor to guess their time on TikTok and how many videos they like. A sitting is the time somebody watched without a break.",
   "about_privacy_text": "\"Client-side\": on the visitor's own device. Write 100% the way your language does.",
   "about_how_text": "English and Dutch are the languages of TikTok's TXT files that TTWrapped can read, not the languages of this site. Don't replace them with yours.",
 

@@ -9,7 +9,7 @@ import { SCALES, map_scales } from "@/lib/habit_counts/scales";
 import { CARD_FACT_IDS, get_card_fact_label, get_card_name, get_image_footer } from "@/stores/story/card_facts";
 import { get_friend_numbers, list_numbers } from "@/stores/story/friend_numbers";
 import { HABIT_IDS, TITLE_IDS, get_title_text } from "@/stores/story/scroll_title";
-import { count_words, get_slide_label, get_time_question } from "@/stores/story/slide_copy";
+import { count_words, get_question, get_slide_label } from "@/stores/story/slide_copy";
 import { format_story_period } from "@/stores/story/story_text";
 import { read_messages, use_language } from "../../use_language";
 import {
@@ -164,12 +164,15 @@ test("every text of the story is said to somebody", () => {
 
 /** Everything the app says about somebody's story, with what they have to ask for and what goes to a friend. */
 function list_strings({ stats, slides, characters, uncover, all_strings }: ReturnType<typeof tell_story>) {
-  const { kicker, question, skip, format_option } = get_time_question();
+  const questions = slides.flatMap((id) => get_question(id, stats) ?? []);
   return [
     ...all_strings(),
     ...slides.flatMap(uncover).filter(Boolean),
     ...slides.map(get_slide_label),
-    ...[kicker, question, skip, format_option(75)],
+    ...questions.flatMap(({ kicker, question, options, skip }) => [
+      ...[kicker, question, skip],
+      ...options.map(({ label }) => label),
+    ]),
     ...[get_card_name("with_totals"), get_card_name("without_totals"), ...CARD_FACT_IDS.map(get_card_fact_label)],
     ...[get_image_footer(stats, true), get_image_footer(stats, false, "some.one")],
     ...list_numbers(get_friend_numbers({ stats, character: characters[0]!, slide_ids: slides }, true)).flatMap(

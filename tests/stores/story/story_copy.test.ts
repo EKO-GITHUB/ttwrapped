@@ -233,6 +233,17 @@ describe("what the slides say", () => {
     assert.match(tidy(story.copy("time", "you", 20).read_aloud), /^You said 20 min\. On a day with TikTok/);
     assert.match(tidy(story.copy("time", "you", 10).read_aloud), /^Just what you said\. On a day with TikTok/);
     assert.equal(story.say("time", "you", "shown"), story.say("time"));
+
+    assert.match(
+      story.say("likes", "you", 30),
+      /1 in 15 videos\. Picky, but fair\. You said 1 in 30\. A typical heart/,
+    );
+    assert.match(
+      story.say("likes", "you", 15),
+      /1 in 15 videos\. Just what you said\. Picky, but fair\. A typical heart/,
+    );
+    assert.match(tidy(story.copy("likes", "you", 30).read_aloud), /^You said 1 in 30\. You liked 1 in 15 videos\./);
+    assert.equal(story.say("likes", "me", 30), story.say("likes", "me"));
   });
 
   test("notes say what one piece of the drawing is", () => {

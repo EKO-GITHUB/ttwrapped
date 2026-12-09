@@ -116,7 +116,18 @@ export type Story_Stats = {
   posts: number | null;
 };
 
-export type Time_Guess = number | "shown" | null;
+/** The slides that ask before they tell. */
+export type Question_Id = "time" | "likes";
+
+/** Minutes a day, or the n of "1 in n" videos that got a like. "shown" when the person skipped the question. */
+export type Guess = number | "shown" | null;
+
+export type Slide_Question_Copy = {
+  kicker: string;
+  question: string;
+  options: { guess: number; label: string }[];
+  skip: string;
+};
 
 export type Voice = "you" | "me";
 
