@@ -1,7 +1,7 @@
-import { clamp, ease_out, follow_reading_direction, get_outline_width, paint, trace_round_rect } from "./draw_helpers";
+import { clamp, ease_out, follow_reading_direction, get_outline_width, paint, trace_line } from "./draw_helpers";
 import { AMOUNT_RAMP, PALETTE } from "./palette";
 
-/** One streamer for each week or day, hanging from an ink bar. Length and colour show the videos a day. */
+/** One streamer for each week or day, hanging from a line. Length and colour show the videos a day. */
 export const draw_cover = follow_reading_direction((ctx, { frame, box, stats, t, variant }) => {
   const { items, busiest } = stats.buckets;
   const most = stats.buckets.most || 1;
@@ -13,13 +13,15 @@ export const draw_cover = follow_reading_direction((ctx, { frame, box, stats, t,
     const share = count / most;
     const progress = ease_out(t * 1.5 - (index / items.length) * 0.5);
     const length = Math.max(pitch * 0.5, box.h * share) * progress;
-    trace_round_rect(ctx, (index + 0.08) * pitch, box.y - pitch, pitch * 0.84, length + pitch, pitch * 0.42);
+    const radius = pitch * 0.42;
+    ctx.beginPath();
+    ctx.roundRect((index + 0.08) * pitch, box.y, radius * 2, length, [0, 0, radius, radius]);
     paint(ctx, index === busiest ? PALETTE.red : get_amount_color(share), outline);
   }
 
   if (variant === "tile") return;
-  ctx.fillStyle = PALETTE.ink;
-  ctx.fillRect(0, 0, frame.w, box.y);
+  trace_line(ctx, 0, box.y, frame.w, box.y);
+  paint(ctx, null, get_outline_width(frame.w) * 1.5);
 });
 
 function get_amount_color(share: number) {

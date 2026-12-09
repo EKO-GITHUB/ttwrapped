@@ -42,7 +42,6 @@ export const SLIDE_REGISTRY: Record<Slide_Id, Slide_Definition> = {
   cover: {
     ...IN_INK,
     ground: PALETTE.yellow,
-    controls: "paper",
     layout: "bottom",
     max_headline: 88,
     box_padding: 0,

@@ -155,12 +155,6 @@ export function Story_Slide({
 
   return (
     <>
-      {is_sideways && id === "cover" && (
-        <div
-          className="absolute inset-x-0 top-0 h-[72px]"
-          style={{ backgroundColor: PALETTE.ink }}
-        />
-      )}
       {layout && has_room_for_picture && (
         <Slide_Picture
           draw={definition.draw}

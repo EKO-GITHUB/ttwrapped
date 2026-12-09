@@ -43,7 +43,7 @@ const TEXT_SIZE = 56;
 const NOTE_SIZE = 40;
 const FOOTER_SIZE = 34;
 
-const COVER_BAR_BOTTOM = 230;
+const COVER_TOP = 230;
 const PICTURE_GAP = 12 * UNIT;
 /** Below the layers of `age`: the rock with the fossil and the text beside it. */
 const ROCK_HEIGHT = 104 * UNIT;
@@ -158,7 +158,7 @@ export function draw_slide_image(ctx: CanvasRenderingContext2D, { id, copy, stat
 
   if (definition.layout === "bottom") {
     upper_top = lower_top - (lower.length > 0 ? 4 * UNIT : 0) - get_height(upper);
-    const top = id === "cover" ? COVER_BAR_BOTTOM : CONTENT_TOP;
+    const top = id === "cover" ? COVER_TOP : CONTENT_TOP;
     box = { ...place, y: top, h: upper_top - PICTURE_GAP * 1.4 - top };
   } else if (definition.layout === "overlay") {
     box = { ...place, y: CONTENT_TOP, h: lower_top - PICTURE_GAP - CONTENT_TOP };
