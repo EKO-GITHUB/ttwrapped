@@ -534,8 +534,8 @@ others, without collecting anybody's numbers.
   batch with the ones before (`check_batches.ts`). That finds what a single file can't show, such as a list TikTok
   leaves empty. It then writes nothing until you use `--without=<month>` (needed every time from then on) or `--anyway`.
   Both commands need `BLOB_STORE_ID` in `.env.local`, `vercel login` and `vercel link`, and the store connected to the Development
-  environment. Link an empty folder and copy its `.vercel` here: `vercel link --yes` replaces `.env.local`. Don't pull
-  production's variables: they include the GitHub App's key
+  environment. When `vercel link` offers to pull the environment variables, answer no: they would replace `.env.local`,
+  and `--yes` pulls them without asking. Don't pull production's variables: they include the GitHub App's key
 - **Comparison** (`compare_habits.ts`): with totals, three bars mean that at most a quarter of the people go further,
   five at most 5%, for titles and animals alike. Without totals, the limits in `characters.ts` count. It all happens in
   the browser. Texts must say that these are people who use TTWrapped and chose to share
