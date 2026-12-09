@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
 import { set_texts } from "@/i18n/texts";
 import { create_reminder } from "@/lib/create_reminder";
-import { Friend_Numbers, read_friend_hash } from "@/stores/story/friend_numbers";
+import { type Friend_Numbers, read_friend_hash } from "@/stores/story/friend_numbers";
 import { read_messages, use_language } from "../use_language";
 
 const NOW = new Date(2026, 11, 30, 23, 40);
@@ -24,27 +24,25 @@ describe("create_reminder", () => {
     assert.ok(unfolded.includes("SUMMARY:Your TikTok file may be ready"));
     assert.ok(
       unfolded.includes(
-        String.raw`DESCRIPTION:Download it at tiktok.com/setting/download-your-data within 4 days\, then open it on https://ttwrapped.com/`,
+        String.raw`DESCRIPTION:In the TikTok app: Profile > ☰ > Settings and privacy > Account > Download your data > Download data. Download the file within 4 days\, then open it on https://ttwrapped.com/`,
       ),
     );
+    assert.ok(unfolded.includes("URL:https://ttwrapped.com/"));
   });
 
   test("leads back to the friend whose link somebody opened", async () => {
     const friend: Friend_Numbers = { character: "octopus", videos: 240, hearts: 12 };
     const { lines, unfolded } = await read_lines(friend);
+    const address = unfolded.find((line) => line.startsWith("URL:"))?.slice("URL:".length) ?? "";
     assert.ok(lines.every(is_short), lines.join("\n"));
-    const address =
-      unfolded
-        .find((line) => line.startsWith("DESCRIPTION:Download"))
-        ?.split(" ")
-        .at(-1) ?? "";
+    assert.ok(unfolded.some((line) => line.startsWith("DESCRIPTION:") && line.endsWith(address)));
     assert.equal(new URL(address).origin, "https://ttwrapped.com");
     assert.deepEqual(read_friend_hash(new URL(address).hash), friend);
   });
 
   test("keeps every character of other scripts, and addresses that can be opened", async () => {
     const reminder_title = "قد يكون ملفك من TikTok جاهزًا 🎉 ".repeat(3).trim();
-    const reminder_text = "أولًا, ثانيًا; \\ ثالثًا\n{download_address} {address}";
+    const reminder_text = "أولًا, ثانيًا; \\ ثالثًا\n{path} {address}";
     set_texts("ar", { page: { ...read_messages("en").page, reminder_title, reminder_text } });
 
     const { lines, unfolded } = await read_lines();
@@ -52,7 +50,7 @@ describe("create_reminder", () => {
     assert.ok(unfolded.includes(`SUMMARY:${reminder_title}`));
     assert.ok(
       unfolded.includes(
-        String.raw`DESCRIPTION:أولًا\, ثانيًا\; \\ ثالثًا\ntiktok.com/setting/download-your-data https://ttwrapped.com/ar`,
+        String.raw`DESCRIPTION:أولًا\, ثانيًا\; \\ ثالثًا\nProfile > ☰ > Settings and privacy > Account > Download your data > Download data https://ttwrapped.com/ar`,
       ),
     );
   });

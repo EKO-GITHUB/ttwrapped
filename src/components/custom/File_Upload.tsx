@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2, Upload } from "lucide-react";
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { useTexts } from "@/i18n/Texts_Provider";
 import type { Text_Key } from "@/i18n/messages";
@@ -20,6 +20,7 @@ export default function File_Upload() {
   const title_id = useId();
   const choose_id = useId();
   const hint_id = useId();
+  const label_ref = useRef<HTMLLabelElement>(null);
 
   const is_loading = useData_store((state) => state.is_loading);
   const upload_phase = useData_store((state) => state.upload_phase);
@@ -27,6 +28,12 @@ export default function File_Upload() {
   const friend = useData_store((state) => state.friend);
 
   const phase_text = get_phase_text(upload_phase, file_name);
+
+  // A file can be chosen further down the page too, and the steps of reading it are shown here.
+  const is_reading = phase_text !== null;
+  useEffect(() => {
+    if (is_reading) label_ref.current?.scrollIntoView({ block: "nearest" });
+  }, [is_reading]);
 
   const name_files = (files: Chosen_File[]) => {
     const [first] = files;
@@ -74,6 +81,7 @@ export default function File_Upload() {
   return (
     <div>
       <label
+        ref={label_ref}
         htmlFor={input_id}
         data-dragging={is_dragging}
         aria-busy={is_loading}

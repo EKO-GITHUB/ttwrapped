@@ -1,7 +1,7 @@
 import { localize_path } from "@/i18n/languages";
 import { get_language, t } from "@/i18n/texts";
-import { DOWNLOAD_PAGE } from "@/lib/file_request";
 import { SITE_URL } from "@/lib/site_url";
+import { list_tiktok_taps } from "@/lib/tiktok_names";
 import { Friend_Numbers, create_friend_hash } from "@/stores/story/friend_numbers";
 
 const MINUTE = 60_000;
@@ -22,12 +22,8 @@ export function create_reminder(now: Date, wait: Reminder_Wait, friend: Friend_N
       : new Date(now.getFullYear(), now.getMonth(), now.getDate() + wait.days, REMINDER_HOUR);
   const end = new Date(start.getTime() + 15 * MINUTE);
   const title = escape_text(t("page.reminder_title"));
-  const text = escape_text(
-    t("page.reminder_text", {
-      download_address: DOWNLOAD_PAGE.replace("https://www.", ""),
-      address: SITE_URL + localize_path(get_language(), "/") + (friend ? create_friend_hash(friend) : ""),
-    }),
-  );
+  const address = SITE_URL + localize_path(get_language(), "/") + (friend ? create_friend_hash(friend) : "");
+  const text = escape_text(t("page.reminder_text", { path: list_tiktok_taps(t, "file").join(" > "), address }));
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -39,7 +35,7 @@ export function create_reminder(now: Date, wait: Reminder_Wait, friend: Friend_N
     `DTEND:${format_time(end)}`,
     `SUMMARY:${title}`,
     `DESCRIPTION:${text}`,
-    `URL:${DOWNLOAD_PAGE}`,
+    `URL:${address}`,
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
     `DESCRIPTION:${title}`,

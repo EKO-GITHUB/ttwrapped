@@ -21,13 +21,20 @@ export function forget_file_request() {
 }
 
 export function get_file_request(): number | null {
-  requested_at ??= use_storage((storage) => read_time(storage.getItem(STORAGE_KEY), Date.now())) ?? null;
+  requested_at ??= use_storage(read_request) ?? null;
   return requested_at;
 }
 
 export function subscribe_to_file_request(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/** Deletes a date that is too old, because the privacy texts say that the browser keeps it for two weeks. */
+function read_request(storage: Storage) {
+  const time = read_time(storage.getItem(STORAGE_KEY), Date.now());
+  if (time === null) storage.removeItem(STORAGE_KEY);
+  return time;
 }
 
 export function read_time(text: string | null, now: number) {

@@ -2,6 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { TikTok_Path } from "@/components/custom/TikTok_Path";
 import { Button } from "@/components/ui/button";
 import { useTexts } from "@/i18n/Texts_Provider";
 import { DOWNLOAD_PAGE, forget_file_request, get_file_request, subscribe_to_file_request } from "@/lib/file_request";
@@ -24,10 +25,14 @@ export default function Request_Bar() {
           {t("page.request_bar_text", { date: format_weekday_date(requested_at) })}
         </p>
       </div>
+      <div className="hidden gap-2 pointer-coarse:grid">
+        <p className="text-sm text-muted-foreground">{t("page.instructions_path")}</p>
+        <TikTok_Path goal="file" />
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button
           asChild
-          className="h-11"
+          className="h-11 pointer-coarse:hidden"
         >
           <a
             href={DOWNLOAD_PAGE}

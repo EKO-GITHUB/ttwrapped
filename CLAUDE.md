@@ -134,9 +134,12 @@ Every view has its own entry in the browser's history (`useBack_Button`), so Bac
 when somebody opens a view, never in answer to Back: Chrome skips entries a page adds on its own. The logo goes home and
 keeps the file, where `Resume_Bar` leads back to the results.
 
-`src/lib/file_request.ts` remembers in `localStorage` for two weeks that somebody went to TikTok's download page, so
-`Request_Bar` can ask on a later visit whether the file is ready. Apart from that, the app only stores the language
-somebody picked (see Languages).
+`src/lib/file_request.ts` remembers in `localStorage` for two weeks that somebody went to TikTok's download page or tapped
+"I've requested it", so `Request_Bar` can ask on a later visit whether the file is ready. Apart from that, the app only
+stores the language somebody picked (see Languages).
+
+TikTok sends phones that aren't logged in from its download page to its video feed. So lead people on phones through the
+TikTok app (`TikTok_Path`), and never only to that address.
 
 ### Languages
 
