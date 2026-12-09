@@ -18,7 +18,7 @@ is no `package-lock.json`.
 ```bash
 pnpm install
 pnpm dev          # http://localhost:3000
-pnpm build        # production build
+pnpm build        # production build; fails when a translation is missing
 pnpm start        # serve the production build
 pnpm lint         # ESLint
 pnpm typecheck    # tsc --noEmit
@@ -167,7 +167,8 @@ To add or change a text:
 1. Put it into `src/messages/en/<file>.json` (`src/i18n/messages.ts` says what each file is for), and a note into
    `src/i18n/notes/<file>.json` when the text alone doesn't say where it stands, what its values look like or how long it can be
 2. Put it into the other 39 languages, at the same place in the file. A change of meaning in English needs one in all of them
-3. Run the tests: they compare keys, values and plural forms, and find texts nothing uses
+3. Run the tests: they compare keys, values and plural forms, and find texts nothing uses. `pnpm build` runs the comparison
+   (`tests/i18n/translations.test.ts`) first, so nothing is deployed while a language lacks a text
 
 A message is a whole sentence or label. Never join sentences from pieces or add an "s": other languages have another order and
 other plurals. `src/i18n/format_message.ts` knows `{name}`, `{count, plural, one {# video} other {# videos}}`,
