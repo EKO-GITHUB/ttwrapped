@@ -298,7 +298,7 @@ The pieces, in the order data goes through them:
 To add a slide, add it to `slide_sources.ts`; TypeScript then asks for the other three.
 
 **Slides**: cover, feed, video age, time (with a guess first), hours, days, busiest day, likes, comeback, comments, searches,
-chats, you and others (`usage_study.ts`), scroll title, animal (`character` in the code).
+chats, you and others (`usage_study.ts`), animal (`character` in the code), scroll title.
 
 **Numbers**
 
@@ -319,8 +319,8 @@ chats, you and others (`usage_study.ts`), scroll title, animal (`character` in t
 - No text may make a light or a heavy user feel bad
 
 **Animals** (`characters.ts`): 18, each from one number in the export. The story reveals the one that stands out most and
-offers up to two others. The first is never about the time of day or the days opened, so nobody's nights end up on a card
-unless they choose that.
+offers up to two others. It comes before the scroll title, whose first bar would give it away. The first is never about the
+time of day or the days opened, so nobody's nights end up on a card unless they choose that.
 
 **Scroll title** (`scroll_title.ts`): the same scores as bars from 1 to 5, and a title for the two strongest habits, like
 "Secret Admirer" for lots of hearts and few comments. Every two habits that can go together have one, 73 in all, so a new

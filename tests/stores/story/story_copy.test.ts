@@ -188,14 +188,14 @@ describe("what the slides say", () => {
       "On a day with TikTok 61 videos came up in my feed on average. A quarter of 347 people in a 2022 study had fewer, half had more.",
     ],
     [
-      "title",
-      "Your scroll title Straight Talker The title for many comments above all.",
-      "My scroll title Straight Talker The title for many comments above all.",
-    ],
-    [
       "character",
       "Your scroll animal Parrot You left a comment for every 130 videos. You talk back to the screen.",
       "My scroll animal Parrot I left a comment for every 130 videos. I talk back to the screen.",
+    ],
+    [
+      "title",
+      "Your scroll title Straight Talker The title for many comments above all.",
+      "My scroll title Straight Talker The title for many comments above all.",
     ],
   ];
 

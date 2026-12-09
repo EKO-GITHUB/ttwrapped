@@ -180,16 +180,18 @@ function Slide_Action({
       </div>
     );
   }
-  if (on_finish) {
+  if (on_finish || actions.others) {
     return (
       <div className="flex flex-wrap gap-2">
-        <Slide_Button
-          color={color}
-          text_color={text_color}
-          on_use={on_finish}
-        >
-          {t("player.see_cards")}
-        </Slide_Button>
+        {on_finish && (
+          <Slide_Button
+            color={color}
+            text_color={text_color}
+            on_use={on_finish}
+          >
+            {t("player.see_cards")}
+          </Slide_Button>
+        )}
         {actions.others && (
           <Slide_Button
             color={PALETTE.paper}

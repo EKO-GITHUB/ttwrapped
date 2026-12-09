@@ -35,7 +35,7 @@
   "usage_sharing_friend_link": "The scroll title is the playful title somebody gets for their habits: use the same word as in story.json. \"Side by side\": their own numbers next to the friend's.",
   "usage_data_estimates": "Videos \"came up\" in the feed. The export doesn't say whether somebody watched them, so don't write \"watched\" for it.",
   "usage_data_unknown_videos": "\"By number\": the list has only a long number for each video.",
-  "usage_data_for_fun": "The animal is the drawing on the last slide that goes with the scroll title.",
+  "usage_data_for_fun": "The animal is the drawing on the slide before the scroll title.",
   "usage_prohibited_affiliation": "\"Claiming false affiliation\": saying that TTWrapped belongs to TikTok.",
   "usage_troubleshooting_lead": "Starts the list of the next six texts. Each begins with a short question in bold.",
   "usage_troubleshooting_file": "English and Dutch are the languages of TikTok's TXT files that TTWrapped can read, not the languages of this site. Don't replace them with yours.",

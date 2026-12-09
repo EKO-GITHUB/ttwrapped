@@ -54,7 +54,7 @@ export type Slide_Image = {
   /** The slide's copy in the "me" voice. */
   copy: Slide_Copy;
   stats: Story_Stats;
-  /** The character's picture; only the last slide needs it. */
+  /** The character's picture; only its own slide needs it. */
   art?: CanvasImageSource;
   /** The line at the bottom, across from the address. */
   footer: string;

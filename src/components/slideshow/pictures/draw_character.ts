@@ -9,6 +9,8 @@ type Buckets = Story_Stats["buckets"];
 const HALF_FAN = (115 / 360) * FULL_TURN;
 const MIN_RAYS = 4;
 const MAX_RAY_LENGTH = 1.1;
+/** The disc stays empty until then, so the animal comes as a surprise, together with its name. */
+const OPENS_AT = 0.7;
 
 export type Character_Fan = {
   x: number;
@@ -59,18 +61,21 @@ export function fit_rays(buckets: Buckets, disc_radius: number, room: { side: nu
 }
 
 export function draw_character_fan(ctx: CanvasRenderingContext2D, fan: Character_Fan) {
-  const { x, y, disc_radius, art } = fan;
+  const { x, y, disc_radius, art, t } = fan;
+  const opening = ease_out((t - OPENS_AT) / (1 - OPENS_AT));
+  const outline = get_outline_width(disc_radius * 2) * 2;
   if (has_rays(fan.buckets)) draw_rays(ctx, fan);
 
   trace_circle(ctx, x, y, disc_radius);
   paint(ctx, PALETTE.paper);
-  if (art) {
+  if (art && opening > 0) {
+    trace_circle(ctx, x, y, disc_radius * opening);
     ctx.save();
     ctx.clip();
     ctx.drawImage(art, x - disc_radius, y - disc_radius, disc_radius * 2, disc_radius * 2);
     ctx.restore();
+    if (opening < 1) paint(ctx, null, outline / 2);
   }
-  const outline = get_outline_width(disc_radius * 2) * 2;
   trace_circle(ctx, x, y, disc_radius - outline / 2);
   paint(ctx, null, outline);
 }

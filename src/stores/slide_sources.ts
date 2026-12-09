@@ -40,12 +40,6 @@ export const STAT_SLIDE_SOURCES = [
   { id: "chats", label: "Chats", needs: [DIRECT_MESSAGES], uses: [PROFILE_INFO, WATCH_HISTORY, SHARE_HISTORY] },
   { id: "crowd", label: "You and others", needs: [WATCH_HISTORY] },
   {
-    id: "title",
-    label: "Scroll title",
-    needs: [WATCH_HISTORY],
-    uses: [LIKE_LIST, FAVORITE_VIDEOS, COMMENTS, SHARE_HISTORY, SEARCHES, POSTS, DIRECT_MESSAGES],
-  },
-  {
     id: "character",
     label: "Scroll animal",
     needs: [],
@@ -59,6 +53,12 @@ export const STAT_SLIDE_SOURCES = [
       POSTS,
       DIRECT_MESSAGES,
     ],
+  },
+  {
+    id: "title",
+    label: "Scroll title",
+    needs: [WATCH_HISTORY],
+    uses: [LIKE_LIST, FAVORITE_VIDEOS, COMMENTS, SHARE_HISTORY, SEARCHES, POSTS, DIRECT_MESSAGES],
   },
 ] as const satisfies readonly Stat_Slide_Source[];
 
