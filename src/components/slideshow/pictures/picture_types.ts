@@ -26,6 +26,8 @@ export type Picture_Input = {
   is_question?: boolean;
   /** What the person guessed. Only on the slide, never on a picture to share. */
   guess?: number;
+  /** Called once the picture is finished, with the part of it that the next slide can open from. */
+  mark_spot?: (spot: Box) => void;
 };
 
 export type Draw_Picture = (ctx: CanvasRenderingContext2D, input: Picture_Input) => void;

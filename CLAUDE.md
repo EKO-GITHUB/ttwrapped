@@ -342,6 +342,8 @@ something changes. The same function draws the slide, the tile in the finish vie
 - Swiping or scrolling up leads to the next slide, down to the previous one (`useSlide_Motion.ts`, rules in `swipe.ts`). While
   slides move, two `Story_Panel`s are there, and only the current one can be used. The page must never take over a finger that
   moves up or down: pulling it down would reload it, and the file would be gone
+- After a tap, a key, the wheel or when the calendar's time is up, the slide about the busiest day opens from its red bar, which
+  `draw_days` marks with `mark_spot`. Without a finished picture, with several busiest days or a finger, it moves like the others
 - "Next" at a question shows the answer. Going back shows the slide finished
 - The story is a modal `role="dialog"`: it takes focus on open, keeps Tab inside, and reads each slide's `read_aloud`
   through an `aria-live` region. Dialogs without a trigger need `useReturn_Focus`

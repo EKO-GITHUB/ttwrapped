@@ -141,7 +141,8 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
     elapsed_ref.current = 0;
     end_hold();
     if (direction === -1 && current_index === 0) return;
-    leave_slide(direction);
+    // The red day in the calendar becomes the slide about it.
+    leave_slide(direction, direction === 1 && slide_ids[current_index + 1] === "day");
     set_came_back(direction === -1);
     set_current_index(current_index + direction);
   };
@@ -353,6 +354,7 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
                 art={art}
                 place={place}
                 is_moving={neighbor !== null}
+                is_opening={place === "current" && neighbor?.side === "behind"}
                 is_ahead={is_ahead}
                 is_paused={place === "current" && (is_paused || is_pressed || is_tab_hidden)}
                 starts_still={is_paused || (place === "current" ? came_back : place === "before")}

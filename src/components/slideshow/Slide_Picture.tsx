@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Draw_Picture, Picture_Input } from "@/components/slideshow/pictures/picture_types";
+import { Box, Draw_Picture, Picture_Input } from "@/components/slideshow/pictures/picture_types";
 
-type Slide_Picture_Props = Omit<Picture_Input, "t" | "variant"> & {
+type Slide_Picture_Props = Omit<Picture_Input, "t" | "variant" | "mark_spot"> & {
   draw: Draw_Picture;
   /** Draws the finished picture at once. */
   is_still: boolean;
@@ -45,11 +45,28 @@ export function Slide_Picture({
     canvas.width = Math.round(frame.w * pixel_ratio);
     canvas.height = Math.round(frame.h * pixel_ratio);
 
+    const mark_spot = (spot: Box) => {
+      canvas.dataset.spot = JSON.stringify(spot);
+    };
     const draw_frame = () => {
       const t = is_still ? 1 : Math.min(1, Math.max(0, (elapsed_ref.current - MOVE_STARTS_AT) / MOVE_LASTS));
       ctx.setTransform(pixel_ratio, 0, 0, pixel_ratio, 0, 0);
       ctx.clearRect(0, 0, frame.w, frame.h);
-      draw(ctx, { frame, box, text_bottom, unit, stats, labels, art, terms, is_question, guess, t, variant: "slide" });
+      draw(ctx, {
+        frame,
+        box,
+        text_bottom,
+        unit,
+        stats,
+        labels,
+        art,
+        terms,
+        is_question,
+        guess,
+        t,
+        variant: "slide",
+        mark_spot,
+      });
       return t;
     };
 

@@ -1,14 +1,16 @@
 "use client";
 
 import { RefObject, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { ease_out } from "@/components/slideshow/pictures/draw_helpers";
+import { clamp, ease_out } from "@/components/slideshow/pictures/draw_helpers";
+import { Box } from "@/components/slideshow/pictures/picture_types";
 import { Direction, create_wheel_steps, get_swipe_direction } from "@/components/slideshow/swipe";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
 
 /** The slide that is on screen together with the current one while they move. */
 export type Neighbor = {
   index: number;
-  side: "before" | "after";
+  /** "behind" while the new slide opens over it. */
+  side: "before" | "after" | "behind";
   /** A finger is pulling it in, so it hasn't been opened yet. Otherwise it was the current one until now. */
   is_ahead: boolean;
 };
@@ -28,6 +30,8 @@ type Gesture = { x: number; y: number; last_y: number; last_time: number; speed:
 /** In ms, for the whole height. The picture of the new slide starts to move after it. */
 const MOVE_TIME = 320;
 const MIN_MOVE_TIME = 160;
+/** In ms, for a slide that opens from a part of the one before. */
+const OPENING_TIME = 480;
 /** In px. A finger that moves less is still tapping. */
 const DRAG_STARTS_AT = 8;
 /** In ms. A finger that rested this long before it was lifted didn't flick. */
@@ -36,6 +40,7 @@ const REST = 80;
 const RESISTANCE = 0.2;
 /** The middle of the buttons at the top, in px. */
 const CONTROLS_AT = 40;
+const WINDOW_CORNER = 24;
 
 /**
  * Moves the slides up and down: with a finger, and by itself after a tap, a key, the wheel or when a slide's time is up.
@@ -54,6 +59,7 @@ export function useSlide_Motion({
   const [neighbor, set_neighbor] = useState<Neighbor | null>(null);
   const [is_touched, set_is_touched] = useState(false);
   const offset_ref = useRef(0);
+  const spot_ref = useRef<Box | null>(null);
   const animation_ref = useRef(0);
   const gesture_ref = useRef<Gesture | null>(null);
   const was_dragged_ref = useRef(false);
@@ -67,33 +73,57 @@ export function useSlide_Motion({
     frame.dataset.top = is_neighbor_at_top ? "neighbor" : "current";
   };
 
-  const settle = () => {
+  /** 1 is as small as the part the slide opens from, 0 as large as the frame. */
+  const place_window = (closed: number) => {
+    const frame = frame_ref.current;
+    if (!frame || !spot_ref.current) return;
+    const { x, y, w, h } = spot_ref.current;
+    const edges = [y, frame.clientWidth - x - w, frame.clientHeight - y - h, x].map((edge) => `${edge * closed}px`);
+    frame.style.setProperty("--slide-window", `inset(${edges.join(" ")} round ${WINDOW_CORNER * closed}px)`);
+    frame.style.setProperty("--slide-closed", `${closed}`);
+    frame.dataset.top = y * closed > CONTROLS_AT ? "neighbor" : "current";
+  };
+
+  const animate = (duration: number, show: (progress: number) => void) => {
     cancelAnimationFrame(animation_ref.current);
-    const from = offset_ref.current;
-    const part = Math.min(1, Math.abs(from) / (frame_ref.current?.clientHeight || 1));
-    const duration = MIN_MOVE_TIME + (MOVE_TIME - MIN_MOVE_TIME) * part;
     let start: number | null = null;
-    animation_ref.current = requestAnimationFrame(function animate(timestamp) {
+    animation_ref.current = requestAnimationFrame(function step(timestamp) {
       start ??= timestamp;
       const progress = Math.min(1, (timestamp - start) / duration);
-      place(from * (1 - ease_out(progress)));
-      if (progress < 1) animation_ref.current = requestAnimationFrame(animate);
+      show(progress);
+      if (progress < 1) animation_ref.current = requestAnimationFrame(step);
       else set_neighbor(null);
     });
   };
 
-  /** To be called together with the change of `current_index`. */
-  const leave_slide = (direction: Direction) => {
+  const settle = () => {
+    const from = offset_ref.current;
+    const part = Math.min(1, Math.abs(from) / (frame_ref.current?.clientHeight || 1));
+    const duration = MIN_MOVE_TIME + (MOVE_TIME - MIN_MOVE_TIME) * part;
+    animate(duration, (progress) => place(from * (1 - ease_out(progress))));
+  };
+
+  /** To be called together with the change of `current_index`. `can_open`: from the part its picture marked, if it did. */
+  const leave_slide = (direction: Direction, can_open = false) => {
     if (prefers_reduced_motion) return;
-    const start = gesture_ref.current?.is_drag ? offset_ref.current : 0;
-    offset_ref.current = start + direction * (frame_ref.current?.clientHeight ?? 0);
+    const is_drag = gesture_ref.current?.is_drag ?? false;
+    spot_ref.current = can_open && !is_drag && offset_ref.current === 0 ? find_spot(frame_ref.current) : null;
+    if (spot_ref.current) {
+      set_neighbor({ index: current_index, side: "behind", is_ahead: false });
+      return;
+    }
+    offset_ref.current = (is_drag ? offset_ref.current : 0) + direction * (frame_ref.current?.clientHeight ?? 0);
     set_neighbor({ index: current_index, side: direction === 1 ? "before" : "after", is_ahead: false });
   };
 
   const handle_slide_change = useEffectEvent(() => {
-    if (offset_ref.current === 0) return;
-    place(offset_ref.current);
-    settle();
+    if (spot_ref.current) {
+      place_window(1);
+      animate(OPENING_TIME, (progress) => place_window(1 - ease_in_out(progress)));
+    } else if (offset_ref.current !== 0) {
+      place(offset_ref.current);
+      settle();
+    }
   });
 
   useLayoutEffect(() => handle_slide_change(), [current_index]);
@@ -228,6 +258,19 @@ export function useSlide_Motion({
   }, [container_ref]);
 
   return { neighbor, is_touched, leave_slide };
+}
+
+/** Where the picture of the current slide has the part that the next one can open from. */
+function find_spot(frame: HTMLElement | null): Box | null {
+  const canvas = frame?.querySelector<HTMLElement>("[data-spot]");
+  if (!canvas?.dataset.spot) return null;
+  const spot: Box = JSON.parse(canvas.dataset.spot);
+  return { ...spot, x: spot.x + canvas.offsetLeft, y: spot.y + canvas.offsetTop };
+}
+
+function ease_in_out(value: number) {
+  const part = clamp(value);
+  return part * part * (3 - 2 * part);
 }
 
 /** Text that is longer than its slide scrolls first, and only at its end does the slide change. */

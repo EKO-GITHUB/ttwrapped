@@ -1,3 +1,4 @@
+import { is_rtl } from "@/i18n/texts";
 import { DAY } from "@/stores/story/calculate_story_stats";
 import { get_months } from "@/stores/story/story_text";
 import {
@@ -21,7 +22,7 @@ const MIN_BAR = 0.14;
 const COLORS = ["#6ED6E4", "#38B2DE", "#3D86E8", PALETTE.blue];
 
 /** A calendar with a row for each month and a bar for each day, higher and darker with more videos. */
-export const draw_days = follow_reading_direction((ctx, { box, stats, labels, t, variant, unit }) => {
+export const draw_days = follow_reading_direction((ctx, { frame, box, stats, labels, t, variant, unit, mark_spot }) => {
   if (!stats.watch) return;
   const { per_day, busiest_day } = stats.watch;
   const { start_day, end_day } = stats.period;
@@ -63,6 +64,9 @@ export const draw_days = follow_reading_direction((ctx, { box, stats, labels, t,
         is_busiest ? PALETTE.red : COLORS[clamp(Math.floor(share * COLORS.length), 0, COLORS.length - 1)]!,
         is_busiest ? get_outline_width(box.w) * 0.6 : 0,
       );
+      if (is_busiest && t >= 1) {
+        mark_spot?.({ x: is_rtl() ? frame.w - x - bar_width : x, y: ground - height, w: bar_width, h: height });
+      }
     }
   }
 });

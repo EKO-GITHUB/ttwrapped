@@ -18,9 +18,11 @@ type Story_Panel_Props = {
   id: Slide_Id;
   stats: Story_Stats;
   art?: HTMLImageElement;
-  /** Where it is while slides move: the current one, or the one before or after it. */
-  place: "current" | "before" | "after";
+  /** Where it is while slides move: the current one, or the one before, after or behind it. */
+  place: "current" | "before" | "after" | "behind";
   is_moving: boolean;
+  /** Seen through a window that grows from a part of the slide before. */
+  is_opening: boolean;
   /** Pulled in by a finger but not opened yet: its movement and its text wait. */
   is_ahead: boolean;
   is_paused: boolean;
@@ -39,6 +41,7 @@ const PLACES = {
   before: "translate-y-[calc(var(--slide-offset,0px)-100%)]",
   current: "translate-y-(--slide-offset)",
   after: "translate-y-[calc(var(--slide-offset,0px)+100%)]",
+  behind: "",
 };
 
 /** A slide or its question, as large as the frame. Only the current one can be used. */
@@ -48,6 +51,7 @@ export function Story_Panel({
   art,
   place,
   is_moving,
+  is_opening,
   is_ahead,
   is_paused,
   starts_still,
@@ -65,7 +69,12 @@ export function Story_Panel({
   return (
     <div
       inert={place !== "current"}
-      className={cn("pointer-events-none absolute inset-0", PLACES[place], is_moving && "will-change-transform")}
+      className={cn(
+        "pointer-events-none absolute inset-0",
+        PLACES[place],
+        is_moving && "will-change-transform",
+        is_opening && "[clip-path:var(--slide-window)]",
+      )}
       // Otherwise the frame has the color, so the focus rings of the tap zones below can be seen.
       style={is_moving ? { backgroundColor: definition.ground } : undefined}
     >
@@ -111,6 +120,12 @@ export function Story_Panel({
               on_see_others={on_see_others}
             />
           }
+        />
+      )}
+      {is_opening && (
+        <div
+          className="absolute inset-0 opacity-(--slide-closed)"
+          style={{ backgroundColor: PALETTE.red }}
         />
       )}
     </div>
