@@ -104,7 +104,8 @@ export function describe_expected(node: Schema_Node): string {
 /**
  * Re-validates one report item against the schema. "invalid" means the item could not have come from this app's
  * validation (unknown path, path into an `unknown` node, a name with words that aren't known export terms, ...).
- * "stale" means the app already reads it, i.e. the drift was fixed after the client loaded.
+ * "stale" means the app already reads it, i.e. the drift was fixed after the client loaded, or that it says nothing
+ * about TikTok's format (`is_left_out`).
  */
 export function check_report_item(
   item: Report_Item,
@@ -115,14 +116,16 @@ export function check_report_item(
     case "missing_section": {
       const node = resolve_path(item.section, [], root);
       if (!node) return "invalid";
-      return node_accepts(node, item.received) ? "stale" : "valid";
+      return is_left_out(item) || node_accepts(node, item.received) ? "stale" : "valid";
     }
     case "invalid_subsection": {
       const node = resolve_path(item.section, item.path, root);
       if (!node || unwrap_all(node).def.type === "unknown") return "invalid";
       if (item.share && !item.path.some((segment) => segment === "[]" || segment === DATA_KEY)) return "invalid";
       if (!is_shape_of(item.shape, item.received)) return "invalid";
-      return node_accepts(node, item.received) || (item.received === "null" && is_list_or_map(node))
+      return is_left_out(item) ||
+        node_accepts(node, item.received) ||
+        (item.received === "null" && is_list_or_map(node))
         ? "stale"
         : "valid";
     }
@@ -150,14 +153,23 @@ export function check_report_item(
       if (client_fp !== schema_fingerprint(root)) return "stale";
       return is_publishable_field(item) ? "valid" : "invalid";
     case "unrecognised_export":
-      return "valid";
+      // Tabs before REPORT_LOGIC_VERSION 4 also counted sections that aren't in the export.
+      return client_fp === schema_fingerprint(root) ? "valid" : "stale";
   }
 }
 
 /**
+ * A section or subsection that isn't in the export at all. TikTok lets people ask for only some of their data, so this
+ * says nothing about its format: what TikTok renamed or moved turns up as a new field or section, or as found elsewhere.
+ */
+function is_left_out(item: Extract<Report_Item, { kind: "missing_section" | "invalid_subsection" }>): boolean {
+  return item.received === "undefined" && (item.kind === "missing_section" || item.path.length === 1);
+}
+
+/**
  * 16 hex characters identifying the schema's structure, where the newer layout keeps each subsection, the other names
- * the app reads, the words new fields are named in, and REPORT_LOGIC_VERSION. A staleness signal for items about new or moved content, not a
- * security control. Synchronous and memoised.
+ * the app reads, the words new fields are named in, and REPORT_LOGIC_VERSION. A staleness signal for items about new
+ * or moved content and for an unrecognised export, not a security control. Synchronous and memoised.
  */
 export function schema_fingerprint(root: Root_Schema = TikTok_Data_Schema): string {
   const cached = fingerprints.get(root);

@@ -38,8 +38,9 @@ const KIND_ORDER: Report_Item["kind"][] = [
 /**
  * Converts the store's schema issues into the exact request body the server accepts. Pure.
  * New fields go by the name the store masked (`mask_field_name`), never by their key. Items the server would reject or
- * treat as stale are left out, so the preview equals what is sent. `items` may be empty, in which case there is nothing
- * to report.
+ * treat as stale are left out, so the preview equals what is sent; among them are parts that aren't in the export at
+ * all, which somebody who asked TikTok for only some of their data doesn't have. `items` may be empty, in which case
+ * there is nothing to report.
  */
 export function build_report(issues: Schema_Issue[], root?: Root_Schema): Report_Request {
   return build_report_details(issues, root).report;
@@ -58,12 +59,11 @@ export function build_report_details(issues: Schema_Issue[], root?: Root_Schema)
 }
 
 /**
- * A subsection found elsewhere is sent as one "missing, but found under ..." line instead of also as missing. The
- * key it was found under is named only when the app knows it.
+ * A subsection found elsewhere is a "missing, but found under ..." line, naming the key it was found under only when
+ * the app knows it. Its line as missing is left out with every other part that isn't in the export.
  */
 function map_direct_issues(issues: Schema_Issue[]): Report_Item[] {
   const items: Report_Item[] = [];
-  const moved = new Set<string>();
   for (const issue of issues) {
     const [subsection] = issue.path;
     if (issue.kind !== "found_elsewhere" || !is_section_name(issue.section) || subsection === undefined) continue;
@@ -76,13 +76,10 @@ function map_direct_issues(issues: Schema_Issue[]): Report_Item[] {
     const shape = issue.shape && { shape: issue.shape };
     const { section, fits, loss } = issue;
     items.push({ kind: "found_elsewhere", section, path: [subsection], found_in, fits, loss, ...shape });
-    moved.add(JSON.stringify([issue.section, subsection]));
   }
 
   for (const issue of issues) {
     if (!is_section_name(issue.section)) continue;
-    const is_moved = issue.path.length === 1 && moved.has(JSON.stringify([issue.section, issue.path[0]]));
-    if (issue.kind === "invalid_subsection" && issue.received === "undefined" && is_moved) continue;
 
     const is_missing = issue.kind === "missing_section" || (issue.kind === "invalid_subsection" && !issue.path.length);
     if (is_missing) {

@@ -99,8 +99,8 @@ describe("check_report_item accepts real drift", () => {
     assert.equal(check_report_item(chat_content, fp), "valid");
   });
 
-  test("a missing section", () => {
-    const item: Report_Item = { kind: "missing_section", section: "Comment", received: "undefined" };
+  test("a section that is there, but not as an object", () => {
+    const item: Report_Item = { kind: "missing_section", section: "Comment", received: "null" };
     assert.equal(check_report_item(item, fp), "valid");
   });
 });
@@ -347,6 +347,26 @@ describe("stale handling", () => {
     assert.equal(check_report_item(at("Post", ["Posts", "VideoList"]), fp), "stale");
     assert.equal(check_report_item(at("Direct Message", ["Direct Messages", "ChatHistory"]), fp), "stale");
     assert.equal(check_report_item(at("Post", ["Posts"]), fp), "valid");
+  });
+
+  test("a part that isn't in the export is stale, a field missing inside one isn't", () => {
+    const section: Report_Item = { kind: "missing_section", section: "Comment", received: "undefined" };
+    const subsection: Report_Item = {
+      kind: "invalid_subsection",
+      section: "Your Activity",
+      path: ["Like List"],
+      received: "undefined",
+    };
+    const field: Report_Item = { ...subsection, path: ["Watch History", "VideoList"] };
+    assert.equal(check_report_item(section, fp), "stale");
+    assert.equal(check_report_item(subsection, fp), "stale");
+    assert.equal(check_report_item(field, fp), "valid");
+  });
+
+  test("an unrecognised export is stale from a tab of an earlier version, which counted parts that aren't there", () => {
+    const item: Report_Item = { kind: "unrecognised_export", sections_found: "1-5" };
+    assert.equal(check_report_item(item, fp), "valid");
+    assert.equal(check_report_item(item, "0000000000000000"), "stale");
   });
 
   test("count-only items are stale when the client's fingerprint differs", () => {

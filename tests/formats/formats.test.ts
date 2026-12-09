@@ -40,6 +40,12 @@ const SKIPPED_SLIDES_OF_TXT: Record<keyof typeof TXT_EXPORTS, string[]> = {
 
 const WITHOUT_POSTS = ["2022-08", "2026-06 TXT in Dutch"];
 
+/**
+ * TikTok lets people ask for only some of their data, and a file of that kind lacks whole top-level keys. Every choice of
+ * them is tried in the formats of the last two layouts. Issue #7 was such a file.
+ */
+const PARTIAL_FORMATS = ["2025-11", "2026-12-08"];
+
 describe("export formats", () => {
   test("every format in the folder is tested", () => {
     const files = readdirSync(FORMATS_DIR).filter((file) => file.endsWith(".json"));
@@ -55,6 +61,19 @@ describe("export formats", () => {
     test(`reads an export from ${name}`, () => {
       const data: unknown = JSON.parse(readFileSync(join(FORMATS_DIR, `${name}.json`), "utf8"));
       check_export(name, validate_sections(data), skipped_slides);
+    });
+  }
+
+  for (const name of PARTIAL_FORMATS) {
+    test(`asks for no report about an export from ${name} with only some of the data`, () => {
+      const data: Record<string, unknown> = JSON.parse(readFileSync(join(FORMATS_DIR, `${name}.json`), "utf8"));
+      const keys = Object.keys(data);
+      for (let chosen = 1; chosen < 2 ** keys.length; chosen++) {
+        const part = Object.fromEntries(
+          keys.filter((_, index) => chosen & (1 << index)).map((key) => [key, data[key]]),
+        );
+        assert.deepEqual(build_report(validate_sections(part).schema_issues).items, [], Object.keys(part).join(", "));
+      }
     });
   }
 

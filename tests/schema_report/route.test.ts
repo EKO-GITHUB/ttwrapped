@@ -19,7 +19,7 @@ const ENV_KEYS = [
 ];
 
 const VALID_ITEMS: [Report_Item, Report_Item, Report_Item] = [
-  { kind: "missing_section", section: "Comment", received: "undefined" },
+  { kind: "missing_section", section: "Comment", received: "null" },
   { kind: "unknown_key", section: "Your Activity", path: ["Follower"], count: 2 },
   {
     kind: "invalid_subsection",
@@ -70,7 +70,7 @@ describe("POST /api/schema-report in dry-run mode", () => {
     assert.equal(body.would[0].action, "create");
     assert.equal(body.would[0].title, "Schema drift: Comment, Your Activity");
     assert.ok(body.would[0].body.startsWith("<!-- ttwrapped:schema-drift:v2 sections=comment,your-activity -->"));
-    assert.ok(body.would[0].body.includes("Comment: section missing"));
+    assert.ok(body.would[0].body.includes("Comment: section missing (got null)"));
     assert.ok(body.would[0].body.includes("Your Activity > Follower: 2 unrecognised fields"));
     assert.ok(body.would[0].body.includes("Your Activity > Watch History > VideoList > [] > Date: expected string"));
     assert.ok(body.would[0].body.includes("- Builds: dev"));

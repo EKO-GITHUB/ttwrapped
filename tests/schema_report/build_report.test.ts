@@ -35,7 +35,7 @@ describe("build_report", () => {
     }
 
     assert.deepEqual(report.items, [
-      { kind: "missing_section", section: "Comment", received: "undefined", loss: "all" },
+      { kind: "missing_section", section: "Comment", received: "array", loss: "all" },
       {
         kind: "invalid_subsection",
         section: "Direct Message",
@@ -86,7 +86,7 @@ describe("build_report", () => {
     assert.deepEqual(
       report.items.flatMap((item) => [render_row(item), ...render_shape_lines(item)]),
       [
-        "Comment: section missing",
+        "Comment: section missing (got array)",
         "Direct Message > Direct Messages > ChatHistory > * > [] > Content: expected string, got number in some items",
         "TikTok Shop > Current Payment Information > PayCard: expected array | object | null, got string",
         "Your Activity > Follower > FollowerGroups: new field",
@@ -251,13 +251,32 @@ describe("build_report", () => {
     assert.equal(kept("none"), MAX_REPORT_ITEMS - harmful.length);
   });
 
+  test("parts that aren't in the export are left out, since somebody may have asked TikTok for only some data", () => {
+    const data: Record<string, unknown> = generate_demo_data();
+    delete data.Comment;
+    delete get_object_at(data, "Your Activity")["Like List"];
+    delete get_object_at(data, "Your Activity", "Watch History", "VideoList", 0).Date;
+    const issues = validate_sections(data).schema_issues;
+
+    assert.deepEqual(
+      issues
+        .filter((issue) => issue.received === "undefined")
+        .map((issue) => [issue.section, ...issue.path].join(" > ")),
+      ["Comment", "Your Activity > Like List", "Your Activity > Watch History > VideoList > [] > Date"],
+    );
+    assert.deepEqual(
+      build_report(issues).items.map((item) => render_row(item)),
+      ["Your Activity > Watch History > VideoList > [] > Date: expected string, got missing in some items"],
+    );
+  });
+
   test("six or more missing sections collapse into unrecognised_export", () => {
     const all_missing = SECTION_NAMES.map((section): Schema_Issue => ({
       section,
       kind: "missing_section",
       path: [],
       expected: ["object"],
-      received: "undefined",
+      received: "null",
       loss: "all",
     }));
     const extra = unknown_key("Your Activity", ["Follower", "X"]);
@@ -326,7 +345,7 @@ function create_drifted_export() {
   const [first_chat] = Object.keys(chats);
   assert.ok(first_chat !== undefined, "the demo export has a chat");
   get_object_at(chats, first_chat, 0).Content = 3;
-  delete data.Comment;
+  data.Comment = [];
   data["Zorble Rewards"] = {};
   return data;
 }

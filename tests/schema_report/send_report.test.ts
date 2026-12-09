@@ -232,7 +232,7 @@ describe("client to route round trip (dry run)", () => {
       assert.ok(would);
       assert.equal(would.title, "Schema drift: Your Activity (new fields in 1 other section)");
       assert.ok(would.body.includes("Top level > New Top Level Section: new section, {}"));
-      assert.ok(would.body.includes("Your Activity > Fundraiser: expected object, got missing"));
+      assert.ok(would.body.includes("Your Activity > Fundraiser: expected object, got array"));
       assert.ok(would.body.includes("Your Activity > Follower > NewFollower?: new field, string"));
       assert.ok(!would.body.includes("Zorble"));
     } finally {
@@ -388,7 +388,7 @@ function capture_console() {
 function create_drifted_export() {
   const data: Record<string, unknown> = generate_demo_data();
   const activity = get_object_at(data, "Your Activity");
-  delete activity.Fundraiser;
+  activity.Fundraiser = [];
   get_object_at(activity, "Watch History", "VideoList", 0).Date = 1733000000;
   get_object_at(activity, "Follower").NewFollowerZorble = "x";
   data["New Top Level Section"] = {};

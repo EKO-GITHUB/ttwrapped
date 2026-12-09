@@ -460,7 +460,10 @@ without the user's click and confirmation, and nothing is sent in demo mode.
   lines with loss `none`. A subsection missing from its place but found under another top-level key (`validate_sections`
   scans for it) is one "missing, but found under ..." line: the key is named only when it is in `FOUND_IN_VALUES` (a
   top-level key either layout uses), otherwise "unrecognised_section" or "top_level", plus whether it still fits its
-  schema. `Schema_Report_Dialog` previews the exact payload; `send_report.ts` POSTs it only on "Send report". One send
+  schema. A section or subsection that isn't in the export at all is never sent: TikTok lets people ask for only some of
+  their data, so it says nothing about the format, and what TikTok renamed or moved turns up as new content or as found
+  elsewhere. `check_report_item` reads such a line as stale, on the server too. `schema:check` still lists them, since
+  a fresh export of your own has all data. `Schema_Report_Dialog` previews the exact payload; `send_report.ts` POSTs it only on "Send report". One send
   per upload, and the only retry is a single user-initiated one after a network error.
 - **Route** (`src/app/api/schema-report/route.ts`): checks Content-Type, Origin/Sec-Fetch-Site, a 16 KiB ASCII-only
   body and the strict wire schema (`report_wire_schema.ts`), then re-validates every item against `TikTok_Data_Schema`
