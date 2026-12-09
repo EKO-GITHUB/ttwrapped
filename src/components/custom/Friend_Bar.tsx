@@ -13,7 +13,10 @@ export default function Friend_Bar() {
 
   if (is_link_damaged) {
     return (
-      <p className="rounded-xl border border-border bg-card p-4 font-medium text-foreground">
+      <p
+        data-bar
+        className="rounded-xl border border-border bg-card p-4 font-medium text-foreground"
+      >
         {t("cards.friend_bar_damaged")}
       </p>
     );
@@ -27,6 +30,7 @@ export default function Friend_Bar() {
 
   return (
     <section
+      data-bar
       aria-labelledby="friend-bar-heading"
       className="grid gap-3 rounded-xl border border-border bg-card p-4"
     >

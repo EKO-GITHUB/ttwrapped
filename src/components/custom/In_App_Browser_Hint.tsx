@@ -37,6 +37,7 @@ export function In_App_Browser_Hint({ className }: { className?: string }) {
 
   return (
     <div
+      data-bar
       className={cn(
         "grid justify-items-start gap-2 rounded-lg bg-warning-subtle p-3 text-sm text-warning-subtle-foreground",
         className,

@@ -16,7 +16,10 @@ export default function Resume_Bar() {
   if (!is_open || is_loading) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+    <div
+      data-bar
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"
+    >
       <p className="font-medium text-foreground">{is_demo_mode ? t("page.resume_demo") : t("page.resume_results")}</p>
       <div className="flex flex-wrap gap-2">
         <Button

@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2, Upload } from "lucide-react";
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { MouseEvent, useEffect, useId, useRef, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { useTexts } from "@/i18n/Texts_Provider";
 import type { Text_Key } from "@/i18n/messages";
@@ -13,7 +13,7 @@ import type { Chosen_File, Upload_Phase } from "@/stores/types";
 import { useData_store } from "@/stores/useData_store";
 
 export default function File_Upload() {
-  const { t, t_rich } = useTexts();
+  const { t } = useTexts();
   const [is_dragging, set_is_dragging] = useState(false);
   const [file_name, set_file_name] = useState<string | null>(null);
   const input_id = useId();
@@ -25,7 +25,6 @@ export default function File_Upload() {
   const is_loading = useData_store((state) => state.is_loading);
   const upload_phase = useData_store((state) => state.upload_phase);
   const handle_file_load = useData_store((state) => state.handle_file_load);
-  const friend = useData_store((state) => state.friend);
 
   const phase_text = get_phase_text(upload_phase, file_name);
 
@@ -71,15 +70,10 @@ export default function File_Upload() {
     void handle_file_load(files);
   };
 
-  const handle_instructions_click = (e: React.MouseEvent) => {
-    // The link would replace the friend's numbers in the address, and a reload would lose them.
-    if (!friend) return;
-    e.preventDefault();
-    show_instructions();
-  };
-
   return (
-    <div>
+    <div className="grid gap-3">
+      {!is_loading && <Get_File_Link is_button />}
+
       <label
         ref={label_ref}
         htmlFor={input_id}
@@ -89,11 +83,11 @@ export default function File_Upload() {
         onDragLeave={handle_drag_leave}
         onDrop={handle_drop}
         className={cn(
-          "relative flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-input p-6 text-center transition-colors duration-150 sm:p-8",
+          "relative flex flex-col items-center rounded-xl border-dashed border-input text-center transition-colors duration-150",
           "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-solid",
           is_loading
-            ? "cursor-wait bg-muted"
-            : "cursor-pointer bg-card hover:border-muted-foreground hover:bg-muted data-[dragging=true]:border-primary data-[dragging=true]:bg-primary/5",
+            ? "cursor-wait gap-4 border-2 bg-muted p-6 sm:p-8"
+            : "cursor-pointer gap-3 data-[dragging=true]:border-primary data-[dragging=true]:bg-primary/5 sm:gap-4 sm:border-2 sm:bg-card sm:p-8 sm:hover:border-muted-foreground sm:hover:bg-muted",
         )}
       >
         {is_loading ? (
@@ -104,38 +98,42 @@ export default function File_Upload() {
         ) : (
           <Upload
             aria-hidden
-            className={cn("size-12", is_dragging ? "text-primary" : "text-muted-foreground")}
+            className={cn("size-12 max-sm:hidden", is_dragging ? "text-primary" : "text-muted-foreground")}
           />
         )}
 
-        <span className="grid max-w-full min-w-0 gap-1">
+        <span className={cn("grid max-w-full min-w-0 gap-1", !is_loading && "max-sm:contents")}>
           <span
             id={title_id}
             className={cn(
               "text-foreground",
-              is_loading ? "text-base font-medium break-all" : "text-lg font-semibold text-balance",
+              is_loading ? "text-base font-medium break-all" : "text-lg font-semibold text-balance max-sm:sr-only",
             )}
           >
             <bdi>{is_loading ? (file_name ?? t("page.upload_processing")) : t("page.upload_title")}</bdi>
           </span>
           <span
             id={hint_id}
-            className="text-sm text-muted-foreground"
+            className="text-sm text-pretty text-muted-foreground max-sm:order-last"
           >
             {is_loading ? t(phase_text ?? "page.upload_wait") : t("page.upload_hint", get_tiktok_names(t))}
           </span>
         </span>
 
         {!is_loading && (
-          <span className="grid justify-items-center gap-2">
+          <span className="grid justify-items-center gap-2 max-sm:w-full">
             <span
               id={choose_id}
-              className={cn(buttonVariants({ variant: "outline" }), "pointer-coarse:h-11")}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "pointer-coarse:h-11",
+                "max-sm:h-auto max-sm:min-h-12 max-sm:w-full max-sm:text-base max-sm:whitespace-normal",
+              )}
             >
               {t("page.choose_file")}
             </span>
             <span className="text-sm text-muted-foreground pointer-coarse:hidden">{t("page.upload_drop")}</span>
-            <span className="text-sm text-muted-foreground">{t("page.upload_promise")}</span>
+            <span className="text-sm text-pretty text-muted-foreground">{t("page.upload_promise")}</span>
           </span>
         )}
 
@@ -152,19 +150,7 @@ export default function File_Upload() {
         />
       </label>
 
-      <p className="mt-3 text-center text-sm text-pretty text-muted-foreground">
-        {t_rich("page.upload_no_file", {
-          link: (children) => (
-            <a
-              href={`#${INSTRUCTIONS_ID}`}
-              onClick={handle_instructions_click}
-              className="relative font-medium text-primary underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3"
-            >
-              {children}
-            </a>
-          ),
-        })}
-      </p>
+      <Get_File_Link />
 
       <p
         role="status"
@@ -173,6 +159,49 @@ export default function File_Upload() {
         {is_loading ? t(phase_text ?? "page.upload_processing") : ""}
       </p>
     </div>
+  );
+}
+
+/**
+ * Most people who come here on a phone have no file yet, so the way to one is a button there, above the one to choose a file.
+ * On computers and for somebody who has requested a file, it is a line of text below.
+ */
+function Get_File_Link({ is_button = false }: { is_button?: boolean }) {
+  const { t_rich } = useTexts();
+  const friend = useData_store((state) => state.friend);
+
+  const handle_click = (event: MouseEvent) => {
+    // The link would replace the friend's numbers in the address, and a reload would lose them.
+    if (!friend) return;
+    event.preventDefault();
+    show_instructions();
+  };
+
+  return (
+    <p
+      className={cn(
+        "text-center text-sm text-pretty text-muted-foreground",
+        is_button
+          ? "grid gap-2 group-has-data-requested/start:hidden sm:hidden"
+          : "max-sm:group-not-has-data-requested/start:hidden",
+      )}
+    >
+      {t_rich("page.upload_no_file", {
+        link: (children) => (
+          <a
+            href={`#${INSTRUCTIONS_ID}`}
+            onClick={handle_click}
+            className={
+              is_button
+                ? cn(buttonVariants(), "h-auto min-h-12 text-base whitespace-normal")
+                : "relative font-medium text-primary underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3"
+            }
+          >
+            {children}
+          </a>
+        ),
+      })}
+    </p>
   );
 }
 

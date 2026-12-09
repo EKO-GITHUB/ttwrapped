@@ -18,7 +18,11 @@ export default function Request_Bar() {
   if (requested_at === null || is_hidden) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+    <div
+      data-bar
+      data-requested
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"
+    >
       <div className="grid gap-1">
         <p className="font-medium text-foreground">{t("page.request_bar_title")}</p>
         <p className="text-sm text-muted-foreground">

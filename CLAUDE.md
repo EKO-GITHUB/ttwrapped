@@ -141,6 +141,9 @@ stores the language somebody picked (see Languages).
 TikTok sends phones that aren't logged in from its download page to its video feed. So lead people on phones through the
 TikTok app (`TikTok_Path`), and never only to that address.
 
+Below `sm`, the home page starts with the story pictures and the way to the file. With a bar for somebody who was here
+before or came through a friend, the pictures stay further down: give every such bar `data-bar`.
+
 ### Languages
 
 **Location**: `src/messages/<language>/*.json` (texts), `src/i18n/` (code and `notes/` for translators)

@@ -124,8 +124,11 @@ export default function TTWrapped({ info_cards, about }: TTWrapped_Props) {
 
   return (
     <div className={cn(page_container, "grid grid-cols-1 gap-12 py-8 md:gap-16")}>
-      <section className="grid gap-6">
-        <Header variant="hero" />
+      <section className="group/start grid grid-cols-1 gap-6 max-sm:gap-5">
+        <Header
+          variant="hero"
+          className="max-sm:-order-2"
+        />
         <In_App_Browser_Hint />
         <Friend_Link />
         <Resume_Bar />
@@ -185,7 +188,14 @@ function Friend_Link() {
   const friend_bar = useView(load_friend_bar_if_online, has_link, false);
 
   if (!has_link) return null;
-  return friend_bar ?? <div className={friend ? "h-93.5 sm:h-50.5" : "h-20.5 sm:h-14.5"} />;
+  return (
+    friend_bar ?? (
+      <div
+        data-bar
+        className={friend ? "h-93.5 sm:h-50.5" : "h-20.5 sm:h-14.5"}
+      />
+    )
+  );
 }
 
 /** The page works without it, so a failed connection isn't a reason for an error page. */

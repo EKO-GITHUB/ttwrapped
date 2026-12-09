@@ -4,7 +4,8 @@ import { useTexts } from "@/i18n/Texts_Provider";
 import { cn } from "@/lib/utils";
 
 type Header_Props =
-  { variant: "hero" } | { variant: "compact"; title: string; description?: string; className?: string };
+  | { variant: "hero"; className?: string }
+  | { variant: "compact"; title: string; description?: string; className?: string };
 
 export default function Header(props: Header_Props) {
   const { t } = useTexts();
@@ -18,7 +19,7 @@ export default function Header(props: Header_Props) {
   }
 
   return (
-    <div className="grid gap-2 text-center">
+    <div className={cn("grid gap-2 text-center", props.className)}>
       <h1 className="text-4xl font-bold tracking-tight text-balance text-foreground sm:text-5xl">
         {t("page.hero_title")}
       </h1>
