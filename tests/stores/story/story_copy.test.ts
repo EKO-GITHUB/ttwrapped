@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { create_random } from "@/demo_data_generator/create_random";
 import { Slide_Id } from "@/stores/slide_sources";
-import { get_search_ends_sentence, get_top_chat_sentence } from "@/stores/story/slide_copy";
+import { get_private_sentences, get_search_ends_sentence, get_top_chat_sentence } from "@/stores/story/slide_copy";
 import {
   DAY,
   Person,
@@ -262,7 +262,7 @@ describe("what the slides say", () => {
   test("the top chat is only named when asked", () => {
     assert.deepEqual(get_top_chat_sentence(story.stats), {
       before: "Your top chat: ",
-      username: "tom_w",
+      words: "tom_w",
       after: ", 120 messages.",
     });
     assert.ok(!story.say("chats").includes("tom_w"));
@@ -343,6 +343,15 @@ describe("what they say to others", () => {
       "You commented on @some.one the most, 1,200 times.",
       "You wrote “wow 💀” 1,200 times.",
     ]);
+  });
+
+  test("a name or a quote can be set apart from the sentence around it", () => {
+    const comments = times(30, (index) => ({ time: at(2026, 12, 1, 12, index), text: "wow 💀", on: "some.one" }));
+    const sentences = get_private_sentences("comments", tell_story({ views: scroll(), comments }).stats);
+    assert.deepEqual(
+      sentences.map(({ words }) => words),
+      ["@some.one", "wow 💀"],
+    );
   });
 
   test("the first and latest search, only for people who ask", () => {

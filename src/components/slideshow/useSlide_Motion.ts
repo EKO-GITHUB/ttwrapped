@@ -1,7 +1,7 @@
 "use client";
 
 import { RefObject, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { clamp, ease_out } from "@/components/slideshow/pictures/draw_helpers";
+import { ease_in_out, ease_out } from "@/components/slideshow/pictures/draw_helpers";
 import { Box } from "@/components/slideshow/pictures/picture_types";
 import { Direction, create_wheel_steps, get_swipe_direction } from "@/components/slideshow/swipe";
 import { useReduced_Motion } from "@/hooks/useReduced_Motion";
@@ -266,11 +266,6 @@ function find_spot(frame: HTMLElement | null): Box | null {
   if (!canvas?.dataset.spot) return null;
   const spot: Box = JSON.parse(canvas.dataset.spot);
   return { ...spot, x: spot.x + canvas.offsetLeft, y: spot.y + canvas.offsetTop };
-}
-
-function ease_in_out(value: number) {
-  const part = clamp(value);
-  return part * part * (3 - 2 * part);
 }
 
 /** Text that is longer than its slide scrolls first, and only at its end does the slide change. */

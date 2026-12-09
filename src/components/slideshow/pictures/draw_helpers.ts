@@ -1,7 +1,7 @@
 import { is_rtl } from "@/i18n/texts";
 import { PALETTE } from "./palette";
 import { get_text_font } from "./picture_fonts";
-import { Draw_Picture, Picture_Variant } from "./picture_types";
+import { Box, Draw_Picture, Picture_Input, Picture_Variant } from "./picture_types";
 
 const EMOJI_FONTS = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 
@@ -18,6 +18,11 @@ export function clamp(value: number, min = 0, max = 1) {
 
 export function ease_out(value: number) {
   return 1 - (1 - clamp(value)) ** 3;
+}
+
+export function ease_in_out(value: number) {
+  const part = clamp(value);
+  return part * part * (3 - 2 * part);
 }
 
 export function get_outline_width(picture_width: number) {
@@ -133,6 +138,22 @@ export function draw_text(
   ctx.textAlign = align;
   ctx.fillText(text, 0, 0);
   ctx.restore();
+}
+
+export function mix(from: number, to: number, share: number) {
+  return from + (to - from) * share;
+}
+
+/** Where the picture is while it makes room for speech bubbles. */
+export function get_moved_box({ box, room }: Picture_Input): Box {
+  if (!room) return box;
+  const { box: goal, moved } = room;
+  return {
+    x: mix(box.x, goal.x, moved),
+    y: mix(box.y, goal.y, moved),
+    w: mix(box.w, goal.w, moved),
+    h: mix(box.h, goal.h, moved),
+  };
 }
 
 type Label_Options = { size: number; color?: string; align?: "start" | "center" | "end" };

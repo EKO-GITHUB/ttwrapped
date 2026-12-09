@@ -26,6 +26,8 @@ export type Picture_Input = {
   is_question?: boolean;
   /** What the person guessed. Only on the slide, never on a picture to share. */
   guess?: number;
+  /** Speech bubbles with words the person asked for need a part of the box: what is left, and how far the picture has moved. */
+  room?: { box: Box; moved: number };
   /** Called once the picture is finished, with the part of it that the next slide can open from. */
   mark_spot?: (spot: Box) => void;
 };

@@ -3,6 +3,7 @@
 import { ExternalLink } from "lucide-react";
 import { CSSProperties, Fragment, MouseEvent, ReactNode, RefObject, useLayoutEffect, useRef, useState } from "react";
 import { Slide_Picture } from "@/components/slideshow/Slide_Picture";
+import { Private_Words, Speech_Bubbles, useBubble_Fit } from "@/components/slideshow/Speech_Bubbles";
 import { has_spaces, split_at_line_breaks } from "@/components/slideshow/pictures/line_breaks";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
 import { get_headline_rise, get_line_heights } from "@/components/slideshow/pictures/picture_fonts";
@@ -12,7 +13,7 @@ import { useReduced_Motion } from "@/hooks/useReduced_Motion";
 import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import { Slide_Id } from "@/stores/slide_sources";
-import { Slide_Copy, Story_Stats } from "@/stores/story/story_types";
+import { Private_Sentence, Slide_Copy, Story_Stats } from "@/stores/story/story_types";
 
 type Story_Slide_Props = {
   id: Slide_Id;
@@ -29,8 +30,13 @@ type Story_Slide_Props = {
   starts_still: boolean;
   /** Changes when the headline font arrives, so the size is measured again. */
   font_state: string;
-  /** An extra line the person asked for. */
+  /** What the person asked to see, in speech bubbles over the picture or, where they don't fit, below the sentences. */
+  private_sentences?: Private_Sentence[];
+  /** Takes the place of the note once the person asked for it. */
+  private_note?: string;
+  /** Only read aloud when there is a picture, which shows the same. */
   revealed?: ReactNode;
+  is_revealed: boolean;
   action?: ReactNode;
 };
 
@@ -55,16 +61,21 @@ export function Story_Slide({
   is_paused,
   starts_still,
   font_state,
+  private_sentences,
+  private_note,
   revealed,
+  is_revealed,
   action,
 }: Story_Slide_Props) {
   const text_ref = useRef<HTMLDivElement>(null);
   const slot_ref = useRef<HTMLDivElement>(null);
   const note_ref = useRef<HTMLParagraphElement>(null);
   const overlay_ref = useRef<HTMLDivElement>(null);
+  const bubbles_ref = useRef<HTMLDivElement>(null);
   const prefers_reduced_motion = useReduced_Motion();
   const [is_still_from_start] = useState(starts_still);
   const [was_paused, set_was_paused] = useState(starts_still);
+  const [was_revealed] = useState(is_revealed);
   const { layout, has_room_for_picture } = useStory_Layout(
     text_ref,
     slot_ref,
@@ -73,11 +84,19 @@ export function Story_Slide({
     overlay_ref,
   );
 
+  const are_bubbles_at_top = id === "chats";
+  const can_have_bubbles = has_room_for_picture && private_sentences !== undefined;
+  const bubbles = useBubble_Fit(bubbles_ref, layout, can_have_bubbles, are_bubbles_at_top);
+  const has_bubbles = can_have_bubbles && bubbles.size !== "none";
+  const note_height = useNote_Height(note_ref, copy.note, private_note, font_state);
+
   if (is_paused && !was_paused) set_was_paused(true);
 
   const is_age = id === "age";
-  // The one about time says that it is an estimate.
-  const has_note_made_way = id !== "time" && layout !== null && !layout.has_room_for_note;
+  const shows_private_note = is_revealed && Boolean(private_note);
+  // The note about time says that it is an estimate.
+  const can_note_make_way = id !== "time" && (has_room_for_picture || !shows_private_note);
+  const has_note_made_way = can_note_make_way && layout !== null && !layout.has_room_for_note;
   const is_sideways = layout?.is_sideways ?? false;
   const is_overlay = definition.layout === "overlay" && !is_sideways;
   const is_text_on_picture = has_room_for_picture && !is_sideways;
@@ -117,6 +136,18 @@ export function Story_Slide({
           </p>
         ))}
         {revealed}
+        {private_sentences && !has_bubbles && (
+          <div role="status">
+            {private_sentences.map((sentence, index) => (
+              <p
+                key={index}
+                className="text-pretty wrap-anywhere"
+              >
+                <Private_Words sentence={sentence} />
+              </p>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -167,6 +198,8 @@ export function Story_Slide({
           art={art}
           terms={terms}
           guess={guess}
+          room={bubbles.room}
+          is_room_still={was_revealed || prefers_reduced_motion}
           is_still={is_still_from_start || prefers_reduced_motion}
           is_paused={is_paused || is_ahead}
         />
@@ -204,13 +237,14 @@ export function Story_Slide({
               ref={note_ref}
               data-made-way={has_note_made_way}
               className={cn(
-                "pt-1.5 text-pretty",
+                "pt-1.5 text-pretty break-words",
                 has_note_made_way && "invisible absolute inset-x-0 bottom-0",
+                is_revealed && private_note === "" && "invisible",
                 get_fade("delay-[1800ms]"),
               )}
-              style={{ fontSize: NOTE_SIZE }}
+              style={{ fontSize: NOTE_SIZE, minHeight: note_height }}
             >
-              <Slide_Words text={copy.note} />
+              {shows_private_note ? private_note : <Slide_Words text={copy.note} />}
             </p>
           )}
           {action && (
@@ -223,8 +257,53 @@ export function Story_Slide({
           )}
         </div>
       </Slide_Text_Layer>
+      {layout && has_bubbles && (
+        <Speech_Bubbles
+          ref={bubbles_ref}
+          sentences={private_sentences}
+          layout={layout}
+          size={bubbles.size === "small" ? "small" : "large"}
+          is_at_top={are_bubbles_at_top}
+          is_still={was_revealed || prefers_reduced_motion}
+        />
+      )}
     </>
   );
+}
+
+/** Room for the longer one of a note and the text that takes its place later, so that nothing moves then. */
+function useNote_Height(
+  note_ref: RefObject<HTMLElement | null>,
+  note_text: string | undefined,
+  private_note: string | undefined,
+  font_state: string,
+) {
+  const [height, set_height] = useState<number>();
+
+  useLayoutEffect(() => {
+    const note = note_ref.current;
+    if (!note?.parentElement || !note_text || !private_note) return;
+    const measure = () => set_height(Math.max(measure_note(note, note_text), measure_note(note, private_note)));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(note.parentElement);
+    return () => observer.disconnect();
+  }, [note_ref, note_text, private_note, font_state]);
+
+  return height;
+}
+
+/** With the text in a copy of the note, which is out of the page again before anybody can see or hear it. */
+function measure_note(note: HTMLElement, text: string) {
+  const copy = document.createElement("p");
+  copy.className = note.className;
+  copy.classList.add("invisible", "absolute", "inset-x-0");
+  copy.style.fontSize = note.style.fontSize;
+  copy.textContent = text;
+  note.after(copy);
+  const { height } = copy.getBoundingClientRect();
+  copy.remove();
+  return Math.ceil(height);
 }
 
 /**
@@ -328,6 +407,20 @@ export function Slide_Button({ children, color, text_color, on_use }: Slide_Acti
       >
         <span style={{ color: text_color }}>{children}</span>
       </button>
+    </span>
+  );
+}
+
+/** As large as the button, so that nothing moves when the button is gone or has a shorter text. */
+export function Button_Place({ children }: { children: ReactNode }) {
+  return (
+    <span>
+      <span
+        className={ACTION_CLASS}
+        style={{ fontSize: NOTE_SIZE }}
+      >
+        {children}
+      </span>
     </span>
   );
 }

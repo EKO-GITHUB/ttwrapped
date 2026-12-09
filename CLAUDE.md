@@ -316,6 +316,9 @@ comments, searches, chats, you and others (`usage_study.ts`), animal (`character
   person's own words are only in "you" strings
 - Search terms, the top chat and what somebody wrote are only in the page after a tap (`get_private_texts`). Those slides
   stay longer (`CHOICE_TIME`), then go on covered. "Keep covered" answers for the rest of the story
+- The tap must not move the slide's text or buttons. Comments and the top chat are said by `Speech_Bubbles` over the picture,
+  which makes `room` for them; search terms replace their bars, and the first and latest search the note, whose place is kept.
+  Only where bubbles don't fit (large text on a small phone) do the words go below the sentences
 - No text may make a light or a heavy user feel bad
 
 **Animals** (`characters.ts`): 18, each from one number in the export. The story reveals the one that stands out most and

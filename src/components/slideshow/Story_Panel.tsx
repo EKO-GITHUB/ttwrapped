@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { Slide_Question } from "@/components/slideshow/Slide_Question";
-import { Slide_Button, Slide_Link, Story_Slide } from "@/components/slideshow/Story_Slide";
+import { Button_Place, Slide_Button, Slide_Link, Story_Slide } from "@/components/slideshow/Story_Slide";
 import { get_tiktok_link } from "@/components/slideshow/get_tiktok_link";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
 import { SLIDE_REGISTRY } from "@/components/slideshow/slide_registry";
@@ -9,7 +10,7 @@ import { useOpen_Slide } from "@/components/slideshow/useStory";
 import { t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import { Slide_Id } from "@/stores/slide_sources";
-import { get_private_texts, get_search_ends_sentence, get_top_chat_sentence } from "@/stores/story/slide_copy";
+import { get_private_sentences, get_search_ends_sentence } from "@/stores/story/slide_copy";
 import { Guess, Slide_Copy, Story_Stats } from "@/stores/story/story_types";
 import { USAGE_STUDY } from "@/stores/story/usage_study";
 import { useData_store } from "@/stores/useData_store";
@@ -89,7 +90,7 @@ export function Story_Panel({
         <Story_Slide
           id={id}
           definition={definition}
-          copy={is_revealed && id === "searches" ? { ...copy, note: undefined } : copy}
+          copy={copy}
           stats={stats}
           art={art}
           terms={is_revealed && id === "searches" ? stats.searches?.top.map(({ term }) => term) : undefined}
@@ -98,14 +99,12 @@ export function Story_Panel({
           is_paused={is_paused}
           starts_still={starts_still}
           font_state={font_state}
-          revealed={
-            is_revealed && (
-              <Revealed
-                id={id}
-                stats={stats}
-              />
-            )
+          private_sentences={is_revealed && id !== "searches" ? get_private_sentences(id, stats) : undefined}
+          private_note={
+            id === "searches" && copy.actions?.private ? (get_search_ends_sentence(stats) ?? "") : undefined
           }
+          revealed={is_revealed && id === "searches" && <Revealed_Searches stats={stats} />}
+          is_revealed={is_revealed}
           action={
             <Slide_Action
               id={id}
@@ -157,6 +156,7 @@ function Slide_Action({
   on_open_link: () => void;
   on_see_others: () => void;
 }) {
+  const [had_choice] = useState(is_choice);
   const color = "var(--action)";
   const text_color = "var(--action-text)";
   const actions = copy.actions ?? {};
@@ -177,23 +177,29 @@ function Slide_Action({
   if (actions.private) {
     const { show, keep, hide } = actions.private;
     return (
-      <div className="flex flex-wrap gap-2">
-        <Slide_Button
-          color={color}
-          text_color={text_color}
-          on_use={() => on_private_choice(!is_revealed)}
-        >
-          {is_revealed ? hide : show}
-        </Slide_Button>
-        {is_choice && (
+      <div className="grid *:col-start-1 *:row-start-1">
+        <div className="flex flex-wrap content-start gap-2">
           <Slide_Button
-            color={PALETTE.paper}
-            text_color={PALETTE.ink}
-            on_use={() => on_private_choice(false)}
+            color={color}
+            text_color={text_color}
+            on_use={() => on_private_choice(!is_revealed)}
           >
-            {keep}
+            {is_revealed ? hide : show}
           </Slide_Button>
-        )}
+          {is_choice && (
+            <Slide_Button
+              color={PALETTE.paper}
+              text_color={PALETTE.ink}
+              on_use={() => on_private_choice(false)}
+            >
+              {keep}
+            </Slide_Button>
+          )}
+        </div>
+        <div className="invisible flex flex-wrap gap-2">
+          <Button_Place>{show}</Button_Place>
+          {had_choice && <Button_Place>{keep}</Button_Place>}
+        </div>
       </div>
     );
   }
@@ -224,50 +230,14 @@ function Slide_Action({
   return null;
 }
 
-/** Names, search terms and what somebody wrote are only in the page once they asked for them. */
-function Revealed({ id, stats }: { id: Slide_Id; stats: Story_Stats }) {
-  if (id === "comments") {
-    return (
-      <div role="status">
-        {get_private_texts(id, stats).map((text, index) => (
-          <p
-            key={index}
-            className="text-pretty break-words"
-          >
-            {text}
-          </p>
-        ))}
-      </div>
-    );
-  }
-  if (id === "chats") {
-    const sentence = get_top_chat_sentence(stats);
-    return (
-      sentence && (
-        <p
-          role="status"
-          className="break-words"
-        >
-          {sentence.before}
-          <strong className="font-extrabold">{sentence.username}</strong>
-          {sentence.after}
-        </p>
-      )
-    );
-  }
-  if (id === "searches") {
-    return (
-      <>
-        <p className="break-words">{get_search_ends_sentence(stats)}</p>
-        <ol className="sr-only group-data-[has-picture=false]/slide:not-sr-only">
-          {stats.searches?.top.map(({ term, days }) => (
-            <li key={term}>{t("player.search_term", { term, count: days })}</li>
-          ))}
-        </ol>
-      </>
-    );
-  }
-  return null;
+function Revealed_Searches({ stats }: { stats: Story_Stats }) {
+  return (
+    <ol className="sr-only group-data-[has-picture=false]/slide:not-sr-only">
+      {stats.searches?.top.map(({ term, days }) => (
+        <li key={term}>{t("player.search_term", { term, count: days })}</li>
+      ))}
+    </ol>
+  );
 }
 
 function get_slide_link(id: Slide_Id, { watch, likes }: Story_Stats) {

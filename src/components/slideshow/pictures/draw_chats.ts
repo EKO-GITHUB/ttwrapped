@@ -1,5 +1,13 @@
 import { get_chat_view } from "@/stores/story/slide_copy";
-import { draw_label, ease_out, fit_labels, follow_reading_direction, get_label_size, paint } from "./draw_helpers";
+import {
+  draw_label,
+  ease_out,
+  fit_labels,
+  follow_reading_direction,
+  get_label_size,
+  get_moved_box,
+  paint,
+} from "./draw_helpers";
 import { PALETTE } from "./palette";
 
 const SPLIT_COLUMNS = 4;
@@ -7,7 +15,9 @@ const SINGLE_COLUMNS = 6;
 const ROW_HEIGHT = 0.8;
 
 /** Piles of speech bubbles: to and from the person when both sent a similar amount, otherwise one for everything. */
-export const draw_chats = follow_reading_direction((ctx, { box, stats, labels, t, variant, unit }) => {
+export const draw_chats = follow_reading_direction((ctx, input) => {
+  const { stats, labels, t, variant, unit } = input;
+  const box = get_moved_box(input);
   if (!stats.chats) return;
   const { videos_received, videos_sent } = stats.chats;
   const view = get_chat_view(stats.chats);

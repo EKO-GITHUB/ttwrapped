@@ -1,10 +1,20 @@
 import { has_favorite_emoji } from "@/stores/story/slide_copy";
 import { Comment_Facts } from "@/stores/story/story_types";
-import { FULL_TURN, draw_emoji, ease_out, follow_reading_direction, get_outline_width, paint } from "./draw_helpers";
+import {
+  FULL_TURN,
+  draw_emoji,
+  ease_out,
+  follow_reading_direction,
+  get_moved_box,
+  get_outline_width,
+  mix,
+  paint,
+} from "./draw_helpers";
 import { PALETTE } from "./palette";
 import { Box, Draw_Picture } from "./picture_types";
 
 type Bubble = { glyph: string; radius: number; x: number; y: number };
+type Placed_Bubble = Bubble & { is_tail_left: boolean };
 
 const LARGEST_RADIUS = 100;
 const SMALLEST_RADIUS = 20;
@@ -25,7 +35,9 @@ export const draw_comments: Draw_Picture = (ctx, input) => {
 };
 
 /** One bubble for each comment, as wide as the comment is long, with the latest at the bottom. */
-const draw_latest_comments = follow_reading_direction((ctx, { box, stats, t }) => {
+const draw_latest_comments = follow_reading_direction((ctx, input) => {
+  const { stats, t } = input;
+  const box = get_moved_box(input);
   const lengths = stats.comments?.latest_lengths ?? [];
   const row = Math.min(box.h / lengths.length, box.w * 0.15);
   const height = row * 0.66;
@@ -60,27 +72,44 @@ function trace_comment(ctx: CanvasRenderingContext2D, x: number, y: number, widt
 }
 
 /** The area of a bubble is the number of comments with its emoji. */
-const draw_emoji_bubbles: Draw_Picture = (ctx, { box, stats, t }) => {
-  const bubbles = place_bubbles(stats.comments?.emoji ?? [], box);
-  if (bubbles.length === 0) return;
-
+const draw_emoji_bubbles: Draw_Picture = (ctx, { box, room, stats, t }) => {
+  const emoji = stats.comments?.emoji ?? [];
   const outline = get_outline_width(box.w);
-  const { scale, to_x, to_y } = fit_bubbles(bubbles, box, outline);
+  const bubbles = place_bubbles(emoji, box, outline);
+  // Another box can have them in another order, so each one moves from its place to its new place.
+  const goals = room ? place_bubbles(emoji, room.box, outline) : bubbles;
+  const moved = room?.moved ?? 0;
 
   for (const [index, bubble] of bubbles.entries()) {
+    const goal = goals[index] ?? bubble;
     const growth = ease_out(t * 1.6 - index * 0.12);
     if (growth <= 0) continue;
-    const radius = bubble.radius * scale * growth;
-    const x = to_x(bubble.x);
-    const y = to_y(bubble.y);
-    trace_bubble(ctx, x, y, radius, bubble.x < -10);
+    const full_radius = mix(bubble.radius, goal.radius, moved);
+    const radius = full_radius * growth;
+    const x = mix(bubble.x, goal.x, moved);
+    const y = mix(bubble.y, goal.y, moved);
+    const drawn_radius = moved === 1 ? goal.radius : bubble.radius;
+    trace_bubble(ctx, x, y, radius, (moved < 0.5 ? bubble : goal).is_tail_left);
     paint(ctx, PALETTE.paper, outline);
-    draw_emoji(ctx, bubble.glyph, x, y + radius * 0.07, bubble.radius * scale * 1.12, growth);
+    draw_emoji(ctx, bubble.glyph, x, y + radius * 0.07, drawn_radius * 1.12, radius / drawn_radius);
   }
 };
 
+function place_bubbles(emoji: Comment_Facts["emoji"], box: Box, outline: number): Placed_Bubble[] {
+  const bubbles = gather_bubbles(emoji, box);
+  if (bubbles.length === 0) return [];
+  const { scale, to_x, to_y } = fit_bubbles(bubbles, box, outline);
+  return bubbles.map(({ glyph, radius, x, y }) => ({
+    glyph,
+    radius: radius * scale,
+    x: to_x(x),
+    y: to_y(y),
+    is_tail_left: x < -10,
+  }));
+}
+
 /** Puts each bubble as close to the middle as it fits without touching another, in a shape like the box. */
-function place_bubbles(emoji: Comment_Facts["emoji"], box: Box): Bubble[] {
+function gather_bubbles(emoji: Comment_Facts["emoji"], box: Box): Bubble[] {
   const most = emoji[0]?.comments ?? 1;
   const bubbles: Bubble[] = [];
 

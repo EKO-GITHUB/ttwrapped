@@ -43,6 +43,7 @@ import {
   Comment_Facts,
   Guess,
   Outside_Shares,
+  Private_Sentence,
   Slide_Copy,
   Slide_Question_Copy,
   Story_Stats,
@@ -82,8 +83,8 @@ const FULL_DATE = { month: "long", day: "numeric", year: "numeric" } as const;
 
 const NOTHING: Slide_Copy = { headline: "", sentences: [], read_aloud: "" };
 
-/** Stands for a name until the sentence around it is cut in two. */
-const NAME_MARK = "\uE000";
+/** Stands for a name or a quote until the sentence around it is cut in two. */
+const WORDS_MARK = "\uE000";
 
 /**
  * Everything the slides and their images say. Entries of a watch history are videos that were shown, so they "came up"
@@ -148,17 +149,20 @@ export function has_favorite_emoji({ count, with_emoji, emoji }: Comment_Facts) 
  * only be another date. Each is a function that writes it, because the store counts them before the texts are loaded.
  */
 export function get_comment_facts({ creator, oldest, repeated }: Comment_Facts, period: Story_Stats["period"]) {
-  const facts: (() => string)[] = [];
+  const facts: (() => Private_Sentence)[] = [];
   if (creator) {
-    facts.push(() => t("story.comments_creator", { username: `@${creator.username}`, count: creator.comments }));
+    const { username, comments: count } = creator;
+    facts.push(() => cut_around(`@${username}`, (mark) => t("story.comments_creator", { username: mark, count })));
   }
   if (oldest && is_from_before(oldest.time, period)) {
-    facts.push(() =>
-      t("story.comments_oldest", { date: format_moment(oldest.time, FULL_DATE), text: shorten(oldest.text) }),
-    );
+    facts.push(() => {
+      const date = format_moment(oldest.time, FULL_DATE);
+      return cut_around(shorten(oldest.text), (mark) => t("story.comments_oldest", { date, text: mark }));
+    });
   }
   if (repeated) {
-    facts.push(() => t("story.comments_repeated", { text: shorten(repeated.text), count: repeated.count }));
+    const { text, count } = repeated;
+    facts.push(() => cut_around(shorten(text), (mark) => t("story.comments_repeated", { text: mark, count })));
   }
   return facts.slice(0, MAX_COMMENT_FACTS);
 }
@@ -169,13 +173,10 @@ export function get_search_ends_sentence({ searches }: Story_Stats) {
   return t("story.searches_ends", { first: shorten(first), latest: shorten(latest) });
 }
 
-/** In three parts, because the name is set in bold. */
 export function get_top_chat_sentence({ chats }: Story_Stats) {
-  const top = chats?.top;
-  if (!top) return null;
-  const sentence = t("story.chats_top", { username: NAME_MARK, count: top.messages });
-  const [before = "", after = ""] = sentence.split(NAME_MARK);
-  return { before, username: top.username, after };
+  if (!chats?.top) return null;
+  const { username, messages } = chats.top;
+  return cut_around(username, (mark) => t("story.chats_top", { username: mark, count: messages }));
 }
 
 /** Messages when hardly any videos were sent; two piles only when neither side would look bad. */
@@ -190,13 +191,18 @@ export function get_chat_view({ videos_received, videos_sent, messages }: Chat_F
 
 /** What the slide shows once the person chose to see it. */
 export function get_private_texts(id: Slide_Id, stats: Story_Stats): string[] {
-  if (id === "comments") {
-    return stats.comments ? get_comment_facts(stats.comments, stats.period).map((write) => write()) : [];
-  }
   if (id === "searches")
     return [...(stats.searches?.top.map(({ term }) => term) ?? []), get_search_ends_sentence(stats) ?? ""];
+  return get_private_sentences(id, stats).map(({ before, words, after }) => `${before}${words}${after}`);
+}
+
+/** The part of it that is said by speech bubbles over the picture. */
+export function get_private_sentences(id: Slide_Id, stats: Story_Stats): Private_Sentence[] {
+  if (id === "comments" && stats.comments) {
+    return get_comment_facts(stats.comments, stats.period).map((write) => write());
+  }
   const chat = id === "chats" ? get_top_chat_sentence(stats) : null;
-  return chat ? [`${chat.before}${chat.username}${chat.after}`] : [];
+  return chat ? [chat] : [];
 }
 
 /** The words on screen, for the time a slide stays. Notes explain the drawing and aren't counted. */
@@ -714,6 +720,11 @@ function write_outside_shares({ count, top }: Outside_Shares) {
 /** The oldest of something is only worth a sentence when the rest of the story doesn't reach back that far. */
 function is_from_before(time: number, period: Story_Stats["period"]) {
   return get_story_day(time) < period.start_day - MIN_DAYS_BEFORE;
+}
+
+function cut_around(words: string, write: (mark: string) => string): Private_Sentence {
+  const [before = "", after = ""] = write(WORDS_MARK).split(WORDS_MARK);
+  return { before, words, after };
 }
 
 function shorten(text: string) {

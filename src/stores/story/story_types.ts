@@ -78,6 +78,9 @@ export type Comment_Facts = {
   creator: { username: string; comments: number } | null;
 };
 
+/** A sentence that is only shown to people who asked, cut around the words it is about: a name or what they wrote. */
+export type Private_Sentence = { before: string; words: string; after: string };
+
 export type Search_Facts = {
   count: number;
   top: { term: string; days: number }[];
