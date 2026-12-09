@@ -1,6 +1,6 @@
 {
   "home_title": "Title of the browser tab and in search results: at most about 60 characters. \"Wrapped\" is Spotify's yearly recap, which people know by that name.",
-  "home_description": "Shown under the title in search results: at most about 160 characters if possible. A \"data export\" is the file with all their data that people can request from TikTok. The \"scroll title\" is a playful title the app gives somebody for how they scroll.",
+  "home_description": "Shown under the title in search results: at most about 160 characters if possible. A \"data export\" is the file with all their data that people can request from TikTok. The \"TikTok personality\" is the playful type the app gives somebody for their habits: use the same term as in story.json.",
   "terms_title": "Title of the browser tab and in search results.",
   "terms_description": "Shown in search results.",
   "usage_title": "Title of the browser tab and in search results.",

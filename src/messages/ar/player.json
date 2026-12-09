@@ -11,7 +11,7 @@
   "next_slide": "الشريحة التالية",
   "search_term": "{term}، في {count, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
   "see_cards": "عرض بطاقاتي",
-  "card_label_title": "لقبي في السكرول على TikTok",
+  "card_label_title": "شخصيتي على TikTok",
   "card_label_animal": "حيوان السكرول الذي يمثّلني على TikTok",
   "card_animal": "{animal}: {habits}"
 }

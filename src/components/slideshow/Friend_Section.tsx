@@ -65,7 +65,7 @@ function Comparison({ own, friend }: { own: Friend_Numbers; friend: Friend_Numbe
     ...list_numbers(own, friend),
   ];
   return (
-    <table className="w-full max-w-2xl">
+    <table className="w-full max-w-2xl hyphens-auto">
       <caption className="sr-only">{t("cards.friend_table_caption")}</caption>
       <thead>
         <tr className="align-bottom">

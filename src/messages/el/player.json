@@ -11,7 +11,7 @@
   "next_slide": "Επόμενη διαφάνεια",
   "search_term": "{term}, σε {count, plural, one {# μέρα} other {# μέρες}}",
   "see_cards": "Οι κάρτες μου",
-  "card_label_title": "Ο τίτλος μου στο σκρολ του TikTok",
+  "card_label_title": "Η προσωπικότητά μου στο TikTok",
   "card_label_animal": "Το ζώο μου στο σκρολ του TikTok",
   "card_animal": "{animal}: {habits}"
 }

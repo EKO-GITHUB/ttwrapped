@@ -11,7 +11,7 @@
   "next_slide": "Næste slide",
   "search_term": "{term}, på {count, plural, one {# dag} other {# forskellige dage}}",
   "see_cards": "Se mine kort",
-  "card_label_title": "Min scrolltitel på TikTok",
+  "card_label_title": "Min TikTok-personlighed",
   "card_label_animal": "Mit scrolldyr på TikTok",
   "card_animal": "{animal}: {habits}"
 }

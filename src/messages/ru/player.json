@@ -11,7 +11,7 @@
   "next_slide": "Следующий слайд",
   "search_term": "{term}, {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
   "see_cards": "К моим карточкам",
-  "card_label_title": "Мой скролл-титул в TikTok",
+  "card_label_title": "Мой TikTok-характер",
   "card_label_animal": "Мой скролл-зверь в TikTok",
   "card_animal": "{animal}: {habits}"
 }

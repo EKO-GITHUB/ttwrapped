@@ -24,7 +24,7 @@
   "friend_table_caption": "你和朋友的數字",
   "friend_table_you": "你",
   "friend_table_friend": "朋友",
-  "friend_scroll_title": "滑影片稱號",
+  "friend_scroll_title": "TikTok 人格",
   "friend_scroll_animal": "靈魂動物",
   "friend_link_text": "傳一個連結給朋友，裡面有你的幾個數字。朋友打開連結，再打開自己的檔案，就能並排看到兩個人的數字。除了這個頁面的語言，連結裡關於你的就只有這些：",
   "friend_link_text_answer": "回傳一個連結，讓朋友也看得到兩個人的數字。朋友打開連結，再打開自己的檔案，就能並排比較。除了這個頁面的語言，連結裡關於你的就只有這些：",
@@ -37,8 +37,8 @@
   "friend_link_copy_failed": "這個瀏覽器不允許複製。",
 
   "share_habits_heading": "跟別人比起來呢？",
-  "share_habits_text": "TTWrapped 現在還不知道。等夠多人分享了自己每個習慣的程度（只有大致區間，沒有名字），滑影片稱號的格數就能拿來和大家比較。",
-  "share_habits_text_compared": "滑影片稱號的格數，是拿你和 {people, plural, other {# 個人}}比較的結果，他們都分享過自己每個習慣的程度。分享的人越多，比得越準。",
+  "share_habits_text": "TTWrapped 現在還不知道。等夠多人分享了自己每個習慣的程度（只有大致區間，沒有名字），TikTok 人格裡的格數就能拿來和大家比較。",
+  "share_habits_text_compared": "TikTok 人格裡的格數，是拿你和 {people, plural, other {# 個人}}比較的結果，他們都分享過自己每個習慣的程度。分享的人越多，比得越準。",
   "share_habits_open": "看看我會分享什麼",
   "share_habits_title": "要分享你每個習慣的程度嗎？",
   "share_habits_lines": "下面每一行，TTWrapped 都會把你算進去一次：",
@@ -102,8 +102,8 @@
   "method_hearts": "<strong>愛心：</strong>「{ratio}」把每支影片只算一次，不管它出現幾次，而且只算同一段期間的讚。",
   "method_study": "<strong>那項研究：</strong>有 {people} 個人把自己的 TikTok 檔案交給研究人員，和你在這裡打開的是同一種檔案。其中四分之一的人一天不到 41 支影片，一半不到 90 支，四分之三大約不到 170 支。他們是在 2022 年初看到推文或廣告後參加的，而且有領酬勞，所以不能代表所有人。<link>閱讀研究</link>",
   "method_creators": "<strong>創作者和音樂：</strong>TikTok 的檔案只用編號列出你滑到的影片，沒有寫是誰拍的、內容是什麼。要查的話，就得告訴別人你滑到了什麼，所以 TTWrapped 不查。",
-  "method_scroll_title": "<strong>滑影片稱號：</strong>每個習慣都有固定的標準：每 10 支影片送 1 顆愛心，「{phrase}」就有三格；送 4 顆就有五格。所以格數說的是你到什麼程度，不是別人有沒有超過你。每兩個習慣都有自己的稱號，一共 {titles} 個，由你最突出的兩個習慣決定你拿到哪一個。滑多少、什麼時候滑，都不列入計算。",
-  "method_scroll_title_compared": "<strong>滑影片稱號：</strong>格數是拿你和 {people, plural, other {# 個人}}比較的結果，他們都分享過自己的程度。三格表示其中最多四分之一的人比你更突出，五格表示最多二十分之一。他們都用 TTWrapped，而且自願分享，所以不能代表所有人。每兩個習慣都有自己的稱號，一共 {titles} 個，由你最突出的兩個習慣決定你拿到哪一個。滑多少、什麼時候滑，都不列入計算。",
+  "method_scroll_title": "<strong>TikTok 人格：</strong>每個習慣都有固定的標準：每 10 支影片送 1 顆愛心，「{phrase}」就有三格；送 4 顆就有五格。所以格數說的是你到什麼程度，不是別人有沒有超過你。每兩個習慣對應一種人格，一共 {titles} 種，由你最突出的兩個習慣決定你是哪一種。滑多少、什麼時候滑，都不列入計算。",
+  "method_scroll_title_compared": "<strong>TikTok 人格：</strong>格數是拿你和 {people, plural, other {# 個人}}比較的結果，他們都分享過自己的程度。三格表示其中最多四分之一的人比你更突出，五格表示最多二十分之一。他們都用 TTWrapped，而且自願分享，所以不能代表所有人。每兩個習慣對應一種人格，一共 {titles} 種，由你最突出的兩個習慣決定你是哪一種。滑多少、什麼時候滑，都不列入計算。",
   "method_scroll_animal": "<strong>靈魂動物：</strong>由你的檔案裡最突出的特點決定。",
 
   "image_title_card": "你的卡片",
@@ -144,7 +144,7 @@
   "no_story_empty_text": "沒有東西可以匯出時，TikTok 會讓那個部分空著。如果你覺得那裡應該有資料，請向 TikTok 申請一份新檔案。",
   "no_story_dashboard": "檔案裡讀得到的部分，還是都可以在儀表板上看。",
 
-  "friend_bar_heading_title": "你朋友的滑影片稱號：{title}。你的呢？",
+  "friend_bar_heading_title": "你朋友的 TikTok 人格：{title}。你的呢？",
   "friend_bar_heading": "朋友把自己的數字傳給你了。你的呢？",
   "friend_bar_text": "打開你自己的檔案，就能並排看到兩個人的數字。如果要先向 TikTok 拿檔案，拿到後請再打開一次朋友的連結。",
   "friend_bar_damaged": "朋友傳來的這個連結不完整。請朋友再傳一次。"

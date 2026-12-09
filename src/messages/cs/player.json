@@ -11,7 +11,7 @@
   "next_slide": "Další snímek",
   "search_term": "{term}, {count, plural, one {# den} few {# různé dny} many {# různého dne} other {# různých dní}}",
   "see_cards": "Ukázat moje karty",
-  "card_label_title": "Můj scrollovací titul z TikToku",
+  "card_label_title": "Moje povaha na TikToku",
   "card_label_animal": "Moje scrollovací zvíře z TikToku",
   "card_animal": "{animal}: {habits}"
 }

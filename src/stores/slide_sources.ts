@@ -56,7 +56,7 @@ export const STAT_SLIDE_SOURCES = [
   },
   {
     id: "title",
-    label: "Scroll title",
+    label: "TikTok personality",
     needs: [WATCH_HISTORY],
     uses: [LIKE_LIST, FAVORITE_VIDEOS, COMMENTS, SHARE_HISTORY, SEARCHES, POSTS, DIRECT_MESSAGES],
   },

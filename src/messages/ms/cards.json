@@ -24,7 +24,7 @@
   "friend_table_caption": "Angka anda dan angka kawan anda",
   "friend_table_you": "Anda",
   "friend_table_friend": "Kawan",
-  "friend_scroll_title": "Gelaran skrol",
+  "friend_scroll_title": "Personaliti TikTok",
   "friend_scroll_animal": "Haiwan skrol",
   "friend_link_text": "Hantar pautan dengan beberapa angka anda. Kawan anda membukanya, kemudian membuka fail sendiri, dan melihat kedua-duanya sebelah-menyebelah. Selain bahasa halaman ini, hanya inilah maklumat tentang anda dalam pautan itu:",
   "friend_link_text_answer": "Balas dengan pautan anda supaya kawan anda turut melihat kedua-duanya. Kawan anda membukanya, kemudian membuka fail sendiri, dan melihat kedua-duanya sebelah-menyebelah. Selain bahasa halaman ini, hanya inilah maklumat tentang anda dalam pautan itu:",
@@ -37,8 +37,8 @@
   "friend_link_copy_failed": "Pelayar ini tidak membenarkan penyalinan.",
 
   "share_habits_heading": "Tabiat orang lain lebih kuat?",
-  "share_habits_text": "TTWrapped belum tahu. Apabila cukup ramai orang berkongsi sekuat mana setiap tabiat mereka, dalam julat kasar dan tanpa nama, bar pada gelaran skrol boleh membandingkan mereka.",
-  "share_habits_text_compared": "Bar pada gelaran skrol membandingkan anda dengan {people, plural, other {# orang}} yang berkongsi sekuat mana setiap tabiat mereka. Makin ramai yang berkongsi, makin tepat perbandingannya.",
+  "share_habits_text": "TTWrapped belum tahu. Apabila cukup ramai orang berkongsi sekuat mana setiap tabiat mereka, dalam julat kasar dan tanpa nama, bar pada personaliti TikTok anda boleh membandingkan mereka.",
+  "share_habits_text_compared": "Bar pada personaliti TikTok anda membandingkan anda dengan {people, plural, other {# orang}} yang berkongsi sekuat mana setiap tabiat mereka. Makin ramai yang berkongsi, makin tepat perbandingannya.",
   "share_habits_open": "Lihat apa yang akan saya kongsi",
   "share_habits_title": "Kongsi sekuat mana tabiat anda?",
   "share_habits_lines": "TTWrapped akan mengira anda sekali pada setiap baris ini:",
@@ -102,8 +102,8 @@
   "method_hearts": "<strong>Hati.</strong> “{ratio}” mengira setiap video sekali sahaja, tidak kira berapa kerap video itu muncul, dan hanya suka dari tempoh yang sama.",
   "method_study": "<strong>Kajian.</strong> {people} orang memberi penyelidik fail yang sama seperti yang anda buka di sini. Satu perempat daripada mereka mendapat bawah 41 video sehari, separuh bawah 90, tiga perempat bawah kira-kira 170. Mereka menyertai kajian pada awal tahun 2022 selepas melihat tweet atau iklan, dan dibayar, jadi mereka tidak mewakili semua orang. <link>Baca kajian</link>",
   "method_creators": "<strong>Pencipta dan bunyi.</strong> Fail TikTok menyenaraikan video dalam suapan anda mengikut nombor, tanpa menyatakan siapa penciptanya atau apa kandungannya. Mencarinya bermakna memberitahu orang lain apa yang muncul dalam suapan anda, jadi TTWrapped tidak melakukannya.",
-  "method_scroll_title": "<strong>Gelaran skrol.</strong> Setiap tabiat ada had tetap: hati untuk 1 daripada 10 video bermakna tiga bar bagi “{phrase}”, 4 daripada 10 bermakna lima. Jadi, bar menunjukkan sekuat mana tabiat anda, bukan sama ada tabiat orang lain lebih kuat. Setiap gabungan dua tabiat ada gelaran sendiri, {titles} semuanya, dan dua tabiat terkuat anda menentukan gelaran anda. Berapa banyak dan bila anda menonton tidak diambil kira.",
-  "method_scroll_title_compared": "<strong>Gelaran skrol.</strong> Bar membandingkan anda dengan {people, plural, other {# orang}} yang berkongsi sekuat mana tabiat mereka. Dengan tiga bar, paling banyak satu perempat daripada mereka melebihi anda; dengan lima bar, paling banyak 1 daripada 20. Mereka menggunakan TTWrapped dan memilih untuk berkongsi, jadi mereka tidak mewakili semua orang. Setiap gabungan dua tabiat ada gelaran sendiri, {titles} semuanya, dan dua tabiat terkuat anda menentukan gelaran anda. Berapa banyak dan bila anda menonton tidak diambil kira.",
+  "method_scroll_title": "<strong>Personaliti TikTok.</strong> Setiap tabiat ada had tetap: hati untuk 1 daripada 10 video bermakna tiga bar bagi “{phrase}”, 4 daripada 10 bermakna lima. Jadi, bar menunjukkan sekuat mana tabiat anda, bukan sama ada tabiat orang lain lebih kuat. Setiap gabungan dua tabiat membentuk satu personaliti, {titles} semuanya, dan dua tabiat terkuat anda menentukan yang mana satu milik anda. Berapa banyak dan bila anda menonton tidak diambil kira.",
+  "method_scroll_title_compared": "<strong>Personaliti TikTok.</strong> Bar membandingkan anda dengan {people, plural, other {# orang}} yang berkongsi sekuat mana tabiat mereka. Dengan tiga bar, paling banyak satu perempat daripada mereka melebihi anda; dengan lima bar, paling banyak 1 daripada 20. Mereka menggunakan TTWrapped dan memilih untuk berkongsi, jadi mereka tidak mewakili semua orang. Setiap gabungan dua tabiat membentuk satu personaliti, {titles} semuanya, dan dua tabiat terkuat anda menentukan yang mana satu milik anda. Berapa banyak dan bila anda menonton tidak diambil kira.",
   "method_scroll_animal": "<strong>Haiwan skrol.</strong> Haiwan ini dipilih berdasarkan perkara yang paling menonjol dalam fail anda.",
 
   "image_title_card": "Kad anda",
@@ -144,7 +144,7 @@
   "no_story_empty_text": "TikTok membiarkan sesuatu bahagian kosong apabila tiada apa-apa untuk dieksport. Jika anda menjangkakan data di situ, minta eksport baharu daripada TikTok.",
   "no_story_dashboard": "Papan pemuka masih menunjukkan setiap bahagian eksport anda yang dapat dibaca.",
 
-  "friend_bar_heading_title": "Gelaran skrol kawan anda: {title}. Anda pula?",
+  "friend_bar_heading_title": "Personaliti TikTok kawan anda: {title}. Anda pula?",
   "friend_bar_heading": "Seorang kawan menghantar angkanya kepada anda. Anda pula?",
   "friend_bar_text": "Buka fail anda sendiri untuk melihat kedua-duanya sebelah-menyebelah. Jika anda perlu mendapatkannya daripada TikTok dahulu, buka semula pautan kawan anda apabila fail sudah ada.",
   "friend_bar_damaged": "Pautan daripada kawan ini tidak lengkap. Minta dia menghantarnya sekali lagi."

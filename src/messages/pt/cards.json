@@ -24,7 +24,7 @@
   "friend_table_caption": "Seus números e os do seu amigo",
   "friend_table_you": "Você",
   "friend_table_friend": "Amigo",
-  "friend_scroll_title": "Título do scroll",
+  "friend_scroll_title": "Personalidade no TikTok",
   "friend_scroll_animal": "Bicho do scroll",
   "friend_link_text": "Envie um link com alguns dos seus números. Seu amigo abre o link, depois o arquivo dele, e vê tudo lado a lado. Além do idioma desta página, isto é tudo o que o link diz sobre você:",
   "friend_link_text_answer": "Envie um link de volta, para seu amigo também ver os números dos dois. Ele abre o link, depois o arquivo dele, e vê tudo lado a lado. Além do idioma desta página, isto é tudo o que o link diz sobre você:",
@@ -37,8 +37,8 @@
   "friend_link_copy_failed": "Este navegador não permite copiar.",
 
   "share_habits_heading": "Será que tem gente que vai mais longe?",
-  "share_habits_text": "O TTWrapped ainda não sabe. Quando bastante gente tiver compartilhado até onde vai em cada hábito, em faixas aproximadas e sem o nome, as barras do título do scroll vão poder comparar quem compartilhou.",
-  "share_habits_text_compared": "As barras do título do scroll comparam você com {people, plural, one {# pessoa que compartilhou até onde vai} many {# de pessoas que compartilharam até onde vão} other {# pessoas que compartilharam até onde vão}} em cada hábito. Quanto mais gente compartilha, melhor fica a comparação.",
+  "share_habits_text": "O TTWrapped ainda não sabe. Quando bastante gente tiver compartilhado até onde vai em cada hábito, em faixas aproximadas e sem o nome, as barras da sua personalidade no TikTok vão poder comparar quem compartilhou.",
+  "share_habits_text_compared": "As barras da sua personalidade no TikTok comparam você com {people, plural, one {# pessoa que compartilhou até onde vai} many {# de pessoas que compartilharam até onde vão} other {# pessoas que compartilharam até onde vão}} em cada hábito. Quanto mais gente compartilha, melhor fica a comparação.",
   "share_habits_open": "Ver o que eu compartilharia",
   "share_habits_title": "Compartilhar até onde você vai?",
   "share_habits_lines": "O TTWrapped contaria você uma vez em cada uma destas linhas:",
@@ -102,8 +102,8 @@
   "method_hearts": "<strong>Corações.</strong> “{ratio}” conta cada vídeo uma vez, não importa quantas vezes ele apareceu, e só as curtidas do mesmo período.",
   "method_study": "<strong>O estudo.</strong> {people} pessoas deram a pesquisadores o mesmo arquivo que você abriu aqui. Um quarto delas tinha menos de 41 vídeos por dia, metade, menos de 90, e três quartos, menos de cerca de 170. Elas entraram no estudo no começo de 2022, por causa de um tuíte ou de um anúncio, e foram pagas, por isso não representam todo mundo. <link>Leia o estudo (em inglês)</link>",
   "method_creators": "<strong>Criadores e sons.</strong> O arquivo do TikTok lista os vídeos do seu feed por número, sem dizer quem fez cada um nem sobre o que era. Para descobrir, seria preciso contar a alguém o que apareceu no seu feed, por isso o TTWrapped não faz isso.",
-  "method_scroll_title": "<strong>Título do scroll.</strong> Cada hábito tem limites fixos: um coração a cada 10 vídeos dá três barras em “{phrase}”, 4 a cada 10 dão cinco. Ou seja, as barras dizem até onde você vai, não se outras pessoas vão mais longe. Cada dupla de hábitos tem um título próprio, {titles} no total, e os seus dois mais fortes decidem qual é o seu. Quanto e quando você usa o TikTok não conta.",
-  "method_scroll_title_compared": "<strong>Título do scroll.</strong> As barras comparam você com {people, plural, one {# pessoa que compartilhou até onde vai} many {# de pessoas que compartilharam até onde vão} other {# pessoas que compartilharam até onde vão}}. Com três barras, no máximo um quarto delas vai mais longe que você; com cinco, no máximo 1 em cada 20. São pessoas que usam o TTWrapped e quiseram compartilhar, por isso não representam todo mundo. Cada dupla de hábitos tem um título próprio, {titles} no total, e os seus dois mais fortes decidem qual é o seu. Quanto e quando você usa o TikTok não conta.",
+  "method_scroll_title": "<strong>Personalidade no TikTok.</strong> Cada hábito tem limites fixos: um coração a cada 10 vídeos dá três barras em “{phrase}”, 4 a cada 10 dão cinco. Ou seja, as barras dizem até onde você vai, não se outras pessoas vão mais longe. Cada dupla de hábitos forma uma personalidade diferente, {titles} no total, e os seus dois mais fortes decidem qual é a sua. Quanto e quando você usa o TikTok não conta.",
+  "method_scroll_title_compared": "<strong>Personalidade no TikTok.</strong> As barras comparam você com {people, plural, one {# pessoa que compartilhou até onde vai} many {# de pessoas que compartilharam até onde vão} other {# pessoas que compartilharam até onde vão}}. Com três barras, no máximo um quarto delas vai mais longe que você; com cinco, no máximo 1 em cada 20. São pessoas que usam o TTWrapped e quiseram compartilhar, por isso não representam todo mundo. Cada dupla de hábitos forma uma personalidade diferente, {titles} no total, e os seus dois mais fortes decidem qual é a sua. Quanto e quando você usa o TikTok não conta.",
   "method_scroll_animal": "<strong>Bicho do scroll.</strong> Ele vem do que mais se destaca no seu arquivo.",
 
   "image_title_card": "Seu card",
@@ -144,7 +144,7 @@
   "no_story_empty_text": "O TikTok deixa uma parte vazia quando não tem nada para exportar nela. Se você esperava dados ali, peça uma nova exportação ao TikTok.",
   "no_story_dashboard": "O painel ainda mostra todas as partes da sua exportação que puderam ser lidas.",
 
-  "friend_bar_heading_title": "O título do scroll do seu amigo: {title}. E o seu?",
+  "friend_bar_heading_title": "A personalidade do seu amigo no TikTok: {title}. E a sua?",
   "friend_bar_heading": "Um amigo mandou os números dele. E os seus?",
   "friend_bar_text": "Abra o seu arquivo para ver tudo lado a lado. Se ainda precisar pedir o seu ao TikTok, abra o link do seu amigo de novo quando o arquivo chegar.",
   "friend_bar_damaged": "Este link de um amigo está incompleto. Peça para ele enviar de novo."

@@ -24,7 +24,7 @@
   "friend_table_caption": "Takwimu zako na za rafiki yako",
   "friend_table_you": "Wewe",
   "friend_table_friend": "Rafiki",
-  "friend_scroll_title": "Cheo cha kuperuzi",
+  "friend_scroll_title": "Haiba ya TikTok",
   "friend_scroll_animal": "Mnyama wa kuperuzi",
   "friend_link_text": "Tuma kiungo chenye baadhi ya takwimu zako. Rafiki yako anakifungua, kisha anafungua faili yake mwenyewe, na anaona takwimu zenu wote wawili kwa pamoja. Mbali na lugha ya ukurasa huu, haya ndiyo yote ambayo kiungo kinasema kukuhusu:",
   "friend_link_text_answer": "Mrudishie rafiki yako kiungo, ili naye aone takwimu zenu wote wawili. Rafiki yako anakifungua, kisha anafungua faili yake mwenyewe, na anaziona kwa pamoja. Mbali na lugha ya ukurasa huu, haya ndiyo yote ambayo kiungo kinasema kukuhusu:",
@@ -37,8 +37,8 @@
   "friend_link_copy_failed": "Kivinjari hiki hakiruhusu kunakili.",
 
   "share_habits_heading": "Je, wengine wanakuzidi?",
-  "share_habits_text": "TTWrapped bado haiwezi kujua. Watu wa kutosha wakishashiriki viwango vyao kwa kila tabia, kwa makadirio na bila majina yao, pau za cheo cha kuperuzi zitaweza kuwalinganisha.",
-  "share_habits_text_compared": "Pau za cheo cha kuperuzi zinakulinganisha na watu {people} walioshiriki viwango vyao kwa kila tabia. Kadiri watu wengi zaidi wanavyoshiriki, ndivyo ulinganisho unavyokuwa bora.",
+  "share_habits_text": "TTWrapped bado haiwezi kujua. Watu wa kutosha wakishashiriki viwango vyao kwa kila tabia, kwa makadirio na bila majina yao, pau za haiba yako ya TikTok zitaweza kuwalinganisha.",
+  "share_habits_text_compared": "Pau za haiba yako ya TikTok zinakulinganisha na watu {people} walioshiriki viwango vyao kwa kila tabia. Kadiri watu wengi zaidi wanavyoshiriki, ndivyo ulinganisho unavyokuwa bora.",
   "share_habits_open": "Ona nitakachoshiriki",
   "share_habits_title": "Ungependa kushiriki viwango vyako?",
   "share_habits_lines": "Ukishiriki, TTWrapped itakuhesabu mara moja kwenye kila mmoja wa mistari hii:",
@@ -102,8 +102,8 @@
   "method_hearts": "<strong>Mioyo.</strong> “{ratio}” huhesabu kila video mara moja, hata kama ilitokea mara nyingi, na likes za kipindi hicho hicho tu.",
   "method_study": "<strong>Utafiti.</strong> Watu {people} waliwapa watafiti faili kama hii uliyofungua hapa. Robo yao walikuwa na chini ya video 41 kwa siku, nusu chini ya 90, na robo tatu chini ya takriban 170. Walijiunga mwanzoni mwa 2022, baada ya kuona tweet au tangazo, na walilipwa, kwa hiyo hawawakilishi watu wote. <link>Soma utafiti</link>",
   "method_creators": "<strong>Watayarishi na sauti.</strong> Faili ya TikTok huorodhesha video za mpasho wako kwa namba tu, bila kusema nani alizitengeneza au zilihusu nini. Kuzitafuta kungemaanisha kumwambia mtu mwingine kilichotokea kwenye mpasho wako, kwa hiyo TTWrapped haifanyi hivyo.",
-  "method_scroll_title": "<strong>Cheo cha kuperuzi.</strong> Kila tabia ina mipaka isiyobadilika: moyo kwa video 1 kati ya 10 ni pau tatu za “{phrase}”, kwa 4 kati ya 10 ni pau tano. Kwa hiyo pau zinasema unafika kiwango gani, lakini hazisemi kama wengine wanakuzidi. Kila tabia mbili zina cheo chake, jumla ni vyeo {titles}, na mbili zako zenye nguvu zaidi ndizo zinazoamua chako. Kiasi unachotazama na wakati unapotazama havihesabiwi.",
-  "method_scroll_title_compared": "<strong>Cheo cha kuperuzi.</strong> Pau zinakulinganisha na watu {people} walioshiriki viwango vyao. Ukiwa na pau tatu, wanaokuzidi ni robo yao au pungufu; ukiwa na tano, ni 1 kati ya 20 au pungufu. Ni watu wanaotumia TTWrapped na waliochagua kushiriki, kwa hiyo hawawakilishi watu wote. Kila tabia mbili zina cheo chake, jumla ni vyeo {titles}, na mbili zako zenye nguvu zaidi ndizo zinazoamua chako. Kiasi unachotazama na wakati unapotazama havihesabiwi.",
+  "method_scroll_title": "<strong>Haiba ya TikTok.</strong> Kila tabia ina mipaka isiyobadilika: moyo kwa video 1 kati ya 10 ni pau tatu za “{phrase}”, kwa 4 kati ya 10 ni pau tano. Kwa hiyo pau zinasema unafika kiwango gani, lakini hazisemi kama wengine wanakuzidi. Kila tabia mbili zinaunda haiba tofauti, jumla ni haiba {titles}, na mbili zako zenye nguvu zaidi ndizo zinazoamua yako. Kiasi unachotazama na wakati unapotazama havihesabiwi.",
+  "method_scroll_title_compared": "<strong>Haiba ya TikTok.</strong> Pau zinakulinganisha na watu {people} walioshiriki viwango vyao. Ukiwa na pau tatu, wanaokuzidi ni robo yao au pungufu; ukiwa na tano, ni 1 kati ya 20 au pungufu. Ni watu wanaotumia TTWrapped na waliochagua kushiriki, kwa hiyo hawawakilishi watu wote. Kila tabia mbili zinaunda haiba tofauti, jumla ni haiba {titles}, na mbili zako zenye nguvu zaidi ndizo zinazoamua yako. Kiasi unachotazama na wakati unapotazama havihesabiwi.",
   "method_scroll_animal": "<strong>Mnyama wa kuperuzi.</strong> Anatokana na kile kinachojitokeza zaidi kwenye faili yako.",
 
   "image_title_card": "Kadi yako",
@@ -144,7 +144,7 @@
   "no_story_empty_text": "TikTok huacha sehemu tupu inapokuwa haina cha kuweka humo. Kama ulitarajia data hapo, omba faili mpya kutoka TikTok.",
   "no_story_dashboard": "Dashibodi bado inaonyesha kila sehemu ya faili yako iliyoweza kusomwa.",
 
-  "friend_bar_heading_title": "Cheo cha kuperuzi cha rafiki yako: {title}. Na chako je?",
+  "friend_bar_heading_title": "Haiba ya TikTok ya rafiki yako: {title}. Na yako je?",
   "friend_bar_heading": "Rafiki amekutumia takwimu zake. Na zako je?",
   "friend_bar_text": "Fungua faili yako mwenyewe ili uone takwimu zenu wote wawili kwa pamoja. Kama unahitaji kuipata kutoka TikTok kwanza, fungua tena kiungo cha rafiki yako ukishaipata.",
   "friend_bar_damaged": "Kiungo hiki kutoka kwa rafiki hakijakamilika. Mwombe akitume tena."

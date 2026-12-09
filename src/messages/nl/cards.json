@@ -24,7 +24,7 @@
   "friend_table_caption": "Jouw cijfers en die uit de link",
   "friend_table_you": "Jij",
   "friend_table_friend": "De ander",
-  "friend_scroll_title": "Scrolltitel",
+  "friend_scroll_title": "TikTok-persoonlijkheid",
   "friend_scroll_animal": "Scrolldier",
   "friend_link_text": "Stuur een link met een paar van je cijfers. Wie de link opent en daarna het eigen bestand, ziet jullie cijfers naast elkaar. Behalve de taal van deze pagina zegt de link alleen dit over jou:",
   "friend_link_text_answer": "Stuur een link terug, dan zien jullie allebei de vergelijking. Wie de link opent en daarna het eigen bestand, ziet jullie cijfers naast elkaar. Behalve de taal van deze pagina zegt de link alleen dit over jou:",
@@ -37,8 +37,8 @@
   "friend_link_copy_failed": "Kopiëren mag niet in deze browser.",
 
   "share_habits_heading": "Gaan anderen nog verder?",
-  "share_habits_text": "Dat weet TTWrapped nog niet. Zodra genoeg mensen hebben gedeeld hoe ver ze gaan met elke gewoonte, alleen in ruime categorieën en zonder hun naam, kunnen de streepjes van de scrolltitel hen met elkaar vergelijken.",
-  "share_habits_text_compared": "De streepjes van de scrolltitel vergelijken je met {people, plural, one {# persoon die heeft gedeeld hoe ver die gaat} other {# mensen die hebben gedeeld hoe ver ze gaan}} met elke gewoonte. Hoe meer mensen delen, hoe beter de vergelijking klopt.",
+  "share_habits_text": "Dat weet TTWrapped nog niet. Zodra genoeg mensen hebben gedeeld hoe ver ze gaan met elke gewoonte, alleen in ruime categorieën en zonder hun naam, kunnen de streepjes van je TikTok-persoonlijkheid hen met elkaar vergelijken.",
+  "share_habits_text_compared": "De streepjes van je TikTok-persoonlijkheid vergelijken je met {people, plural, one {# persoon die heeft gedeeld hoe ver die gaat} other {# mensen die hebben gedeeld hoe ver ze gaan}} met elke gewoonte. Hoe meer mensen delen, hoe beter de vergelijking klopt.",
   "share_habits_open": "Wat zou ik delen?",
   "share_habits_title": "Delen hoe ver je gaat?",
   "share_habits_lines": "TTWrapped zou je op elk van deze regels één keer meetellen:",
@@ -102,8 +102,8 @@
   "method_hearts": "<strong>Hartjes.</strong> “{ratio}” telt elke video één keer, hoe vaak die ook voorbijkwam, en alleen likes uit dezelfde periode.",
   "method_study": "<strong>Het onderzoek.</strong> {people} mensen gaven onderzoekers hetzelfde bestand dat jij hier hebt geopend. Bij een kwart van hen kwamen er minder dan 41 video's per dag voorbij, bij de helft minder dan 90, bij driekwart minder dan ongeveer 170. Ze deden begin 2022 mee na een tweet of een advertentie en kregen ervoor betaald, dus ze zijn niet representatief voor iedereen. <link>Lees het onderzoek (Engels)</link>",
   "method_creators": "<strong>Makers en geluiden.</strong> In het bestand van TikTok staan de video's uit je feed alleen als nummer, zonder wie ze maakte of waar ze over gingen. Om dat op te zoeken, zouden we iemand moeten vertellen wat er in je feed voorbijkwam. Dus dat doet TTWrapped niet.",
-  "method_scroll_title": "<strong>Scrolltitel.</strong> Elke gewoonte heeft vaste grenzen: een hartje voor 1 op de 10 video's is goed voor drie streepjes bij “{phrase}”, 4 op de 10 voor vijf. De streepjes zeggen dus hoe ver jij gaat, niet of anderen nog verder gaan. Elke combinatie van twee gewoontes heeft een eigen titel, {titles} in totaal, en je twee sterkste bepalen welke jij krijgt. Hoeveel en wanneer je kijkt, telt niet mee.",
-  "method_scroll_title_compared": "<strong>Scrolltitel.</strong> De streepjes vergelijken je met {people, plural, one {# persoon die heeft gedeeld hoe ver die gaat} other {# mensen die hebben gedeeld hoe ver ze gaan}}. Bij drie streepjes gaat hooguit een kwart van hen verder dan jij, bij vijf hooguit 1 op de 20. Ze gebruiken TTWrapped en kozen er zelf voor om te delen, dus ze zijn niet representatief voor iedereen. Elke combinatie van twee gewoontes heeft een eigen titel, {titles} in totaal, en je twee sterkste bepalen welke jij krijgt. Hoeveel en wanneer je kijkt, telt niet mee.",
+  "method_scroll_title": "<strong>TikTok-persoonlijkheid.</strong> Elke gewoonte heeft vaste grenzen: een hartje voor 1 op de 10 video's is goed voor drie streepjes bij “{phrase}”, 4 op de 10 voor vijf. De streepjes zeggen dus hoe ver jij gaat, niet of anderen nog verder gaan. Elke combinatie van twee gewoontes geeft een andere persoonlijkheid, {titles} in totaal, en je twee sterkste bepalen welke jij krijgt. Hoeveel en wanneer je kijkt, telt niet mee.",
+  "method_scroll_title_compared": "<strong>TikTok-persoonlijkheid.</strong> De streepjes vergelijken je met {people, plural, one {# persoon die heeft gedeeld hoe ver die gaat} other {# mensen die hebben gedeeld hoe ver ze gaan}}. Bij drie streepjes gaat hooguit een kwart van hen verder dan jij, bij vijf hooguit 1 op de 20. Ze gebruiken TTWrapped en kozen er zelf voor om te delen, dus ze zijn niet representatief voor iedereen. Elke combinatie van twee gewoontes geeft een andere persoonlijkheid, {titles} in totaal, en je twee sterkste bepalen welke jij krijgt. Hoeveel en wanneer je kijkt, telt niet mee.",
   "method_scroll_animal": "<strong>Scrolldier.</strong> Dat hoort bij wat er in je bestand het meest opvalt.",
 
   "image_title_card": "Je kaart",
@@ -144,7 +144,7 @@
   "no_story_empty_text": "TikTok laat een deel leeg als er niets te exporteren is. Had je daar wel gegevens verwacht? Vraag dan een nieuwe export aan bij TikTok.",
   "no_story_dashboard": "Het dashboard toont nog wel elk deel van je export dat gelezen kon worden.",
 
-  "friend_bar_heading_title": "Je kreeg iemands scrolltitel: {title}. En die van jou?",
+  "friend_bar_heading_title": "Je kreeg iemands TikTok-persoonlijkheid te zien: {title}. En die van jou?",
   "friend_bar_heading": "Iemand stuurde je cijfers om te vergelijken. En die van jou?",
   "friend_bar_text": "Open je eigen bestand om jullie cijfers naast elkaar te zien. Moet je het eerst nog bij TikTok ophalen? Open deze link dan opnieuw als je het hebt.",
   "friend_bar_damaged": "Deze link om te vergelijken is niet compleet. Vraag of je hem nog een keer kunt krijgen."

@@ -11,7 +11,7 @@
   "next_slide": "다음 슬라이드",
   "search_term": "{term}, {count, plural, other {총 #일}}",
   "see_cards": "내 카드 보기",
-  "card_label_title": "나의 TikTok 스크롤 칭호",
+  "card_label_title": "나의 TikTok 유형",
   "card_label_animal": "나의 TikTok 스크롤 동물",
   "card_animal": "{animal}: {habits}"
 }

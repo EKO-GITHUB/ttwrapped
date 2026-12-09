@@ -24,7 +24,7 @@
   "friend_table_caption": "Angka kamu dan angka teman kamu",
   "friend_table_you": "Kamu",
   "friend_table_friend": "Teman",
-  "friend_scroll_title": "Gelar scroll",
+  "friend_scroll_title": "Kepribadian TikTok",
   "friend_scroll_animal": "Hewan scroll",
   "friend_link_text": "Kirim link berisi beberapa angka kamu. Teman kamu membukanya, lalu membuka filenya sendiri, dan melihat angka kalian berdampingan. Selain bahasa halaman ini, hanya ini yang ada di link itu tentang kamu:",
   "friend_link_text_answer": "Kirim link balasan supaya teman kamu juga bisa melihat angka kalian berdua. Teman kamu membukanya, lalu membuka filenya sendiri, dan melihat semuanya berdampingan. Selain bahasa halaman ini, hanya ini yang ada di link itu tentang kamu:",
@@ -37,8 +37,8 @@
   "friend_link_copy_failed": "Browser ini tidak mengizinkan penyalinan.",
 
   "share_habits_heading": "Ada yang melebihi kamu?",
-  "share_habits_text": "TTWrapped belum tahu. Kalau sudah cukup banyak orang membagikan seberapa kuat tiap kebiasaannya, dalam kisaran kasar dan tanpa nama, batang di gelar scroll bisa membandingkan mereka.",
-  "share_habits_text_compared": "Batang di gelar scroll membandingkan kamu dengan {people, plural, other {# orang}} yang membagikan seberapa kuat tiap kebiasaannya. Makin banyak yang berbagi, makin pas perbandingannya.",
+  "share_habits_text": "TTWrapped belum tahu. Kalau sudah cukup banyak orang membagikan seberapa kuat tiap kebiasaannya, dalam kisaran kasar dan tanpa nama, batang di kepribadian TikTok bisa membandingkan mereka.",
+  "share_habits_text_compared": "Batang di kepribadian TikTok membandingkan kamu dengan {people, plural, other {# orang}} yang membagikan seberapa kuat tiap kebiasaannya. Makin banyak yang berbagi, makin pas perbandingannya.",
   "share_habits_open": "Lihat yang akan kubagikan",
   "share_habits_title": "Bagikan seberapa kuat kebiasaan kamu?",
   "share_habits_lines": "TTWrapped akan menghitung kamu satu kali di tiap baris ini:",
@@ -102,8 +102,8 @@
   "method_hearts": "<strong>Hati.</strong> “{ratio}” menghitung setiap video satu kali, sesering apa pun video itu muncul, dan hanya suka dari periode yang sama.",
   "method_study": "<strong>Penelitian.</strong> {people} orang memberikan jenis file yang sama dengan yang kamu buka di sini kepada peneliti. Seperempat dari mereka mendapat kurang dari 41 video per hari, separuhnya kurang dari 90, dan tiga perempatnya kurang dari sekitar 170. Mereka ikut pada awal 2022 setelah melihat tweet atau iklan, dan dibayar, jadi mereka tidak mewakili semua orang. <link>Baca penelitiannya</link>",
   "method_creators": "<strong>Kreator dan suara.</strong> File TikTok mencatat video di feed kamu berdasarkan nomor, tanpa siapa pembuatnya atau apa isinya. Mencarinya berarti memberi tahu pihak lain apa yang muncul di feed kamu, jadi TTWrapped tidak melakukannya.",
-  "method_scroll_title": "<strong>Gelar scroll.</strong> Setiap kebiasaan punya batas tetap: hati untuk 1 dari 10 video berarti tiga batang untuk “{phrase}”, 4 dari 10 berarti lima. Jadi, batangnya menunjukkan seberapa kuat kebiasaan kamu, bukan apakah orang lain melebihi kamu. Setiap pasangan kebiasaan punya gelar sendiri, totalnya {titles}, dan dua kebiasaan terkuat kamu menentukan mana yang jadi gelar kamu. Seberapa banyak dan kapan kamu menonton tidak dihitung.",
-  "method_scroll_title_compared": "<strong>Gelar scroll.</strong> Batangnya membandingkan kamu dengan {people, plural, other {# orang}} yang membagikan seberapa kuat kebiasaannya. Dengan tiga batang, paling banyak seperempat dari mereka melebihi kamu, dengan lima batang paling banyak 1 dari 20. Mereka memakai TTWrapped dan memilih untuk berbagi, jadi mereka tidak mewakili semua orang. Setiap pasangan kebiasaan punya gelar sendiri, totalnya {titles}, dan dua kebiasaan terkuat kamu menentukan mana yang jadi gelar kamu. Seberapa banyak dan kapan kamu menonton tidak dihitung.",
+  "method_scroll_title": "<strong>Kepribadian TikTok.</strong> Setiap kebiasaan punya batas tetap: hati untuk 1 dari 10 video berarti tiga batang untuk “{phrase}”, 4 dari 10 berarti lima. Jadi, batangnya menunjukkan seberapa kuat kebiasaan kamu, bukan apakah orang lain melebihi kamu. Setiap pasangan kebiasaan membentuk satu kepribadian, totalnya {titles}, dan dua kebiasaan terkuat kamu menentukan kamu dapat yang mana. Seberapa banyak dan kapan kamu menonton tidak dihitung.",
+  "method_scroll_title_compared": "<strong>Kepribadian TikTok.</strong> Batangnya membandingkan kamu dengan {people, plural, other {# orang}} yang membagikan seberapa kuat kebiasaannya. Dengan tiga batang, paling banyak seperempat dari mereka melebihi kamu, dengan lima batang paling banyak 1 dari 20. Mereka memakai TTWrapped dan memilih untuk berbagi, jadi mereka tidak mewakili semua orang. Setiap pasangan kebiasaan membentuk satu kepribadian, totalnya {titles}, dan dua kebiasaan terkuat kamu menentukan kamu dapat yang mana. Seberapa banyak dan kapan kamu menonton tidak dihitung.",
   "method_scroll_animal": "<strong>Hewan scroll.</strong> Hewannya sesuai dengan hal yang paling menonjol di file kamu.",
 
   "image_title_card": "Kartu kamu",
@@ -144,7 +144,7 @@
   "no_story_empty_text": "TikTok mengosongkan suatu bagian kalau tidak ada yang bisa diekspor untuk bagian itu. Kalau seharusnya ada datanya, minta ekspor baru dari TikTok.",
   "no_story_dashboard": "Dasbor tetap menampilkan setiap bagian ekspor kamu yang bisa dibaca.",
 
-  "friend_bar_heading_title": "Gelar scroll teman kamu: {title}. Kalau kamu?",
+  "friend_bar_heading_title": "Kepribadian TikTok teman kamu: {title}. Kalau kamu?",
   "friend_bar_heading": "Teman kamu mengirimkan angkanya. Kalau kamu?",
   "friend_bar_text": "Buka file kamu sendiri untuk melihat angka kalian berdampingan. Kalau kamu harus memintanya dulu dari TikTok, buka lagi link teman kamu setelah filenya ada.",
   "friend_bar_damaged": "Link dari teman ini tidak lengkap. Minta teman kamu mengirimnya lagi."

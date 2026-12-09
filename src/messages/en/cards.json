@@ -24,7 +24,7 @@
   "friend_table_caption": "Your numbers and your friend's",
   "friend_table_you": "You",
   "friend_table_friend": "Friend",
-  "friend_scroll_title": "Scroll title",
+  "friend_scroll_title": "TikTok personality",
   "friend_scroll_animal": "Scroll animal",
   "friend_link_text": "Send a link with a few of your numbers. Your friend opens it, then their own file, and sees both side by side. Besides the language of this page, this is all it says about you:",
   "friend_link_text_answer": "Send a link back, so your friend sees both too. Your friend opens it, then their own file, and sees both side by side. Besides the language of this page, this is all it says about you:",
@@ -37,8 +37,8 @@
   "friend_link_copy_failed": "This browser doesn't allow copying.",
 
   "share_habits_heading": "Do others go further?",
-  "share_habits_text": "TTWrapped can't tell yet. Once enough people have shared how far they go with each habit, as rough ranges and without their name, the bars of the scroll title can compare them.",
-  "share_habits_text_compared": "The bars of the scroll title compare you with {people, plural, one {# person} other {# people}} who shared how far they go with each habit. The more people share, the better it fits.",
+  "share_habits_text": "TTWrapped can't tell yet. Once enough people have shared how far they go with each habit, as rough ranges and without their name, the bars of your TikTok personality can compare them.",
+  "share_habits_text_compared": "The bars of your TikTok personality compare you with {people, plural, one {# person} other {# people}} who shared how far they go with each habit. The more people share, the better it fits.",
   "share_habits_open": "See what I'd share",
   "share_habits_title": "Share how far you go?",
   "share_habits_lines": "TTWrapped would count you once on each of these lines:",
@@ -102,8 +102,8 @@
   "method_hearts": "<strong>Hearts.</strong> “{ratio}” counts each video once, however often it came up, and only likes from the same time.",
   "method_study": "<strong>The study.</strong> {people} people gave researchers the same file you opened here. A quarter of them had under 41 videos a day, half under 90, three quarters under about 170. They joined in early 2022, after a tweet or an ad, and were paid, so they don't stand for everybody. <link>Read the study</link>",
   "method_creators": "<strong>Creators and sounds.</strong> TikTok's file lists the videos in your feed by number, without who made them or what they were about. Looking them up would mean telling someone what came up in your feed, so TTWrapped doesn't.",
-  "method_scroll_title": "<strong>Scroll title.</strong> Every habit has fixed limits: a heart for 1 in 10 videos is three bars for “{phrase}”, 4 in 10 is five. So the bars say how far you go, not whether others go further. Every two habits have their own title, {titles} in all, and your two strongest decide which one is yours. How much you watch and when don't count.",
-  "method_scroll_title_compared": "<strong>Scroll title.</strong> The bars compare you with {people, plural, one {# person} other {# people}} who shared how far they go. With three bars, at most a quarter of them go further than you, with five at most 1 in 20. They use TTWrapped and chose to share, so they don't stand for everybody. Every two habits have their own title, {titles} in all, and your two strongest decide which one is yours. How much you watch and when don't count.",
+  "method_scroll_title": "<strong>TikTok personality.</strong> Every habit has fixed limits: a heart for 1 in 10 videos is three bars for “{phrase}”, 4 in 10 is five. So the bars say how far you go, not whether others go further. Every two habits make another personality, {titles} in all, and your two strongest decide which one is yours. How much you watch and when don't count.",
+  "method_scroll_title_compared": "<strong>TikTok personality.</strong> The bars compare you with {people, plural, one {# person} other {# people}} who shared how far they go. With three bars, at most a quarter of them go further than you, with five at most 1 in 20. They use TTWrapped and chose to share, so they don't stand for everybody. Every two habits make another personality, {titles} in all, and your two strongest decide which one is yours. How much you watch and when don't count.",
   "method_scroll_animal": "<strong>Scroll animal.</strong> It belongs to what stands out most in your file.",
 
   "image_title_card": "Your card",
@@ -144,7 +144,7 @@
   "no_story_empty_text": "TikTok leaves a part empty when it has nothing to export for it. If you expected data there, request a new export from TikTok.",
   "no_story_dashboard": "The dashboard still shows every part of your export that could be read.",
 
-  "friend_bar_heading_title": "Your friend's scroll title: {title}. And yours?",
+  "friend_bar_heading_title": "Your friend's TikTok personality: {title}. And yours?",
   "friend_bar_heading": "A friend sent you their numbers. And yours?",
   "friend_bar_text": "Open your own file to see both side by side. If you have to get it from TikTok first, open your friend's link again when you have it.",
   "friend_bar_damaged": "This link from a friend is incomplete. Ask them to send it again."

@@ -299,7 +299,8 @@ The pieces, in the order data goes through them:
 To add a slide, add it to `slide_sources.ts`; TypeScript then asks for the other three.
 
 **Slides**: cover, feed, video age, time (with a guess first), hours, days, busiest day, likes (with a guess first), comeback,
-comments, searches, chats, you and others (`usage_study.ts`), animal (`character` in the code), scroll title.
+comments, searches, chats, you and others (`usage_study.ts`), animal (`character` in the code), TikTok personality (`title` and
+`scroll_title` in the code).
 
 **Numbers**
 
@@ -323,10 +324,10 @@ comments, searches, chats, you and others (`usage_study.ts`), animal (`character
 - No text may make a light or a heavy user feel bad
 
 **Animals** (`characters.ts`): 18, each from one number in the export. The story reveals the one that stands out most and
-offers up to two others. It comes before the scroll title, whose first bar would give it away. The first is never about the
+offers up to two others. It comes before the personality, whose first bar would give it away. The first is never about the
 time of day or the days opened, so nobody's nights end up on a card unless they choose that.
 
-**Scroll title** (`scroll_title.ts`): the same scores as bars from 1 to 5, and a title for the two strongest habits, like
+**TikTok personality** (`scroll_title.ts`): the same scores as bars from 1 to 5, and a title for the two strongest habits, like
 "Secret Admirer" for lots of hearts and few comments. Every two habits that can go together have one, 73 in all, so a new
 habit needs a title with each of the others (a test checks this). Other languages can have other titles, but no title twice.
 When and how much somebody watches never counts.
@@ -513,7 +514,7 @@ others, without collecting anybody's numbers.
   step they are on, never the number. "None" is a step of its own (`ANY`), because the people without any would blur the
   comparison of those who do something rarely. The edges of a scale never change (a test checks this); one with other
   edges gets another name and starts at 0, and the rest counts on. Send nothing else: a username, a date, an ID or the
-  scroll title would let somebody's steps be put together again
+  personality would let somebody's steps be put together again
 - **When TikTok changes its file**: a wrong count can't be taken back, so `get_habit_steps` (`habit_steps.ts`) is
   stricter than the story. It leaves a habit out when its list was only read in part, has a date in a form that isn't
   known, stops long before or starts long after the watch history, or (videos from friends) when chats should have

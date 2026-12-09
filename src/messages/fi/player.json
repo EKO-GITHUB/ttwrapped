@@ -11,7 +11,7 @@
   "next_slide": "Seuraava dia",
   "search_term": "{term}, {count, plural, one {# päivänä} other {# päivänä}}",
   "see_cards": "Katso korttini",
-  "card_label_title": "TikTok-skrollitittelini",
+  "card_label_title": "TikTok-persoonani",
   "card_label_animal": "TikTok-skrollieläimeni",
   "card_animal": "{animal}: {habits}"
 }

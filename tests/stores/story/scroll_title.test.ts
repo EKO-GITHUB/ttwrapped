@@ -19,7 +19,7 @@ const plain = scroll({ days: 30, per_day: 10 });
 
 afterEach(() => use_language("en"));
 
-describe("the scroll title", () => {
+describe("the TikTok personality", () => {
   test("is for the two strongest habits", () => {
     const person = { views: plain, likes: like(plain, 120), saves: moments(10), posts: moments(8) };
     const { stats, slides, say } = tell_story(person);
@@ -36,10 +36,10 @@ describe("the scroll title", () => {
     assert.deepEqual(get_scroll_title(stats), {
       title: "Scrapbooker",
       habits: ["lots of hearts", "saved videos"],
-      reason: "The title for lots of hearts and saved videos.",
+      reason: "Known for lots of hearts and saved videos.",
     });
     assert.ok(slides.includes("title"));
-    assert.match(say("title"), /^Your scroll title Scrapbooker The title for lots of hearts and saved videos\./);
+    assert.match(say("title"), /^Your TikTok personality Scrapbooker Known for lots of hearts and saved videos\./);
   });
 
   test("is the same whichever of the two is stronger", () => {
@@ -86,10 +86,10 @@ describe("the scroll title", () => {
     };
     const one = tell(60);
     assert.ok(one.ratings[0]! >= 3 && one.ratings[1]! < 3);
-    assert.deepEqual([one.habits, one.reason], [["lots of hearts"], "The title for lots of hearts above all."]);
+    assert.deepEqual([one.habits, one.reason], [["lots of hearts"], "Known for lots of hearts above all."]);
     const none = tell(15);
     assert.ok(none.ratings[0]! < 3);
-    assert.deepEqual([none.habits, none.reason], [[], "No habit stands out, so this is the title that comes closest."]);
+    assert.deepEqual([none.habits, none.reason], [[], "No habit stands out, so this is the one that comes closest."]);
   });
 
   test("needs two habits and a watch history", () => {
