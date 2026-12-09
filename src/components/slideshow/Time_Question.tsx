@@ -1,6 +1,6 @@
 "use client";
 
-import { RefObject, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Slide_Picture } from "@/components/slideshow/Slide_Picture";
 import { Slide_Text_Layer, Slide_Words, Spaced_Slot } from "@/components/slideshow/Story_Slide";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
@@ -13,7 +13,6 @@ import { Story_Stats, Time_Guess } from "@/stores/story/story_types";
 type Time_Question_Props = {
   options: number[];
   stats: Story_Stats;
-  frame_ref: RefObject<HTMLDivElement | null>;
   on_answer: (guess: Time_Guess) => void;
 };
 
@@ -26,11 +25,11 @@ const focus_class =
   "pointer-events-auto cursor-pointer rounded-full outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-current";
 
 /** The story's only question, asked before the answer is anywhere on the page. It waits as long as the person likes. */
-export function Time_Question({ options, stats, frame_ref, on_answer }: Time_Question_Props) {
+export function Time_Question({ options, stats, on_answer }: Time_Question_Props) {
   const text_ref = useRef<HTMLDivElement>(null);
   const slot_ref = useRef<HTMLDivElement>(null);
   const [takes_taps, set_takes_taps] = useState(false);
-  const { layout, has_room_for_picture } = useStory_Layout(frame_ref, text_ref, slot_ref, box_padding);
+  const { layout, has_room_for_picture } = useStory_Layout(text_ref, slot_ref, box_padding);
   const is_sideways = layout?.is_sideways ?? false;
   const { kicker, question, skip, format_option } = get_time_question();
 

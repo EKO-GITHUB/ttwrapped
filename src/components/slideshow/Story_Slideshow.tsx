@@ -16,29 +16,21 @@ import {
 import { Character_Dialog } from "@/components/slideshow/Character_Dialog";
 import { Image_Dialog } from "@/components/slideshow/Image_Dialog";
 import { MAX_FRAME_TIME } from "@/components/slideshow/Slide_Picture";
-import { Slide_Button, Slide_Link, Story_Slide } from "@/components/slideshow/Story_Slide";
-import { Time_Question } from "@/components/slideshow/Time_Question";
-import { get_tiktok_link } from "@/components/slideshow/get_tiktok_link";
+import { Story_Panel } from "@/components/slideshow/Story_Panel";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
 import { SLIDE_REGISTRY } from "@/components/slideshow/slide_registry";
+import { Direction } from "@/components/slideshow/swipe";
 import { useCharacter_Art } from "@/components/slideshow/useCharacter_Art";
-import { useCharacter, useSlide_Copy } from "@/components/slideshow/useStory";
+import { useSlide_Motion } from "@/components/slideshow/useSlide_Motion";
+import { useCharacter, useOpen_Slide } from "@/components/slideshow/useStory";
 import { useHeadline_Font } from "@/components/slideshow/useStory_Layout";
 import { is_rtl, t } from "@/i18n/texts";
 import { cn } from "@/lib/utils";
 import { get_areas_with_loss, get_empty_areas } from "@/stores/schema_drift";
 import { STAT_SLIDE_SUBSECTIONS, Slide_Id } from "@/stores/slide_sources";
-import { get_time_options } from "@/stores/story/number_text";
-import {
-  count_words,
-  get_private_texts,
-  get_search_ends_sentence,
-  get_time_question,
-  get_top_chat_sentence,
-} from "@/stores/story/slide_copy";
+import { count_words, get_time_question } from "@/stores/story/slide_copy";
 import { join_sentences } from "@/stores/story/story_text";
 import { Slide_Copy, Story_Stats, Time_Guess } from "@/stores/story/story_types";
-import { USAGE_STUDY } from "@/stores/story/usage_study";
 import { useData_store } from "@/stores/useData_store";
 import { Slideshow_Validation_Error } from "./Slideshow_Validation_Error";
 
@@ -96,6 +88,7 @@ export default function Story_Slideshow() {
 
 function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[] }) {
   const [current_index, set_current_index] = useState(0);
+  const [came_back, set_came_back] = useState(false);
   const [pause_state, set_pause_state] = useState<Pause_State>("running");
   const [is_pressed, set_is_pressed] = useState(false);
   const [is_tab_hidden, set_is_tab_hidden] = useState(false);
@@ -114,44 +107,75 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
   const set_uncovered = useData_store((state) => state.set_uncovered);
   const finish_story = useData_store((state) => state.finish_story);
   const close_story = useData_store((state) => state.close_story);
-  const is_demo_mode = useData_store((state) => state.is_demo_mode);
 
   const id = slide_ids[current_index] ?? "cover";
-  const copy = useSlide_Copy(id, stats, "you");
+  const { copy, time_options, private_texts, is_revealed, is_choice } = useOpen_Slide(id, stats);
   const { characters, character } = useCharacter(stats);
   const art = useCharacter_Art(character);
   const font_state = useHeadline_Font();
-
-  const time_options = id === "time" && time_guess === null && stats.watch ? get_time_options(stats.watch) : null;
   const is_question = time_options !== null;
-  const private_texts = copy.actions?.private ? get_private_texts(id, stats) : [];
-  const is_revealed = private_texts.length > 0 && uncovered_slides.includes(id);
-  const is_choice = private_texts.length > 0 && !is_revealed && !keeps_covered;
   const is_last = current_index === slide_ids.length - 1;
   const is_waiting = is_question || is_last;
   const is_paused = pause_state !== "running";
-  const is_stopped =
-    is_paused || is_pressed || is_tab_hidden || is_waiting || open_dialog !== null || font_state === "waiting";
   // The bars' names are as much to read as the title itself. Other pictures can be understood without theirs.
   const more_texts = id === "title" ? copy.labels : is_revealed ? private_texts : [];
   const duration = get_duration(copy, more_texts) + (is_choice ? CHOICE_TIME : 0);
-  const definition = SLIDE_REGISTRY[id];
-  const colors = get_colors(definition.controls, definition.ground);
 
   const end_hold = () => set_pause_state((previous) => (previous === "held" ? "running" : previous));
 
-  const go_to = (index: number) => {
+  const handle_answer = (guess: Time_Guess) => {
+    elapsed_ref.current = 0;
+    set_time_guess(guess);
+    end_hold();
+  };
+
+  const go = (direction: Direction) => {
+    if (direction === 1 && is_question) {
+      handle_answer("shown");
+      return;
+    }
+    if (direction === 1 && is_last) {
+      finish_story();
+      return;
+    }
     elapsed_ref.current = 0;
     end_hold();
-    set_current_index(index);
+    if (direction === -1 && current_index === 0) return;
+    leave_slide(direction);
+    set_came_back(direction === -1);
+    set_current_index(current_index + direction);
   };
 
-  const go_next = () => {
-    if (current_index < slide_ids.length - 1) go_to(current_index + 1);
-    else finish_story();
+  const get_index = (direction: Direction) => {
+    const index = current_index + direction;
+    return index < 0 || index >= slide_ids.length || (direction === 1 && is_question) ? null : index;
   };
 
-  const go_prev = () => go_to(Math.max(0, current_index - 1));
+  const { neighbor, is_touched, leave_slide } = useSlide_Motion({
+    container_ref,
+    frame_ref,
+    current_index,
+    get_index,
+    is_off: open_dialog !== null,
+    on_go: go,
+  });
+  const is_stopped =
+    is_paused ||
+    is_pressed ||
+    is_touched ||
+    is_tab_hidden ||
+    is_waiting ||
+    open_dialog !== null ||
+    font_state === "waiting";
+  const neighbor_id = neighbor && slide_ids[neighbor.index];
+  // In the order of the story, so a slide stays the same element when it becomes the current one.
+  const panels = [
+    { index: current_index, place: "current" as const, is_ahead: false },
+    ...(neighbor ? [{ index: neighbor.index, place: neighbor.side, is_ahead: neighbor.is_ahead }] : []),
+  ].sort((a, b) => a.index - b.index);
+
+  const go_next = () => go(1);
+  const go_prev = () => go(-1);
 
   const toggle_pause = () => {
     if (!is_waiting) set_pause_state((previous) => (previous === "running" ? "paused" : "running"));
@@ -160,12 +184,6 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
   const hold = useCallback(() => {
     set_pause_state((previous) => (previous === "running" ? "held" : previous));
   }, []);
-
-  const handle_answer = (guess: Time_Guess) => {
-    elapsed_ref.current = 0;
-    set_time_guess(guess);
-    end_hold();
-  };
 
   const handle_private_choice = (is_uncovered: boolean) => {
     if (is_choice) {
@@ -213,7 +231,9 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
   }, []);
 
   useEffect(() => {
-    if (document.activeElement === document.body) container_ref.current?.focus();
+    // What had the focus is gone, or on a slide that is leaving.
+    const { activeElement } = document;
+    if (activeElement === document.body || activeElement?.closest("[inert]")) container_ref.current?.focus();
   }, [current_index, time_guess, uncovered_slides, keeps_covered]);
 
   useEffect(() => {
@@ -242,12 +262,12 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
     is_question ? read_question_aloud() : copy.read_aloud,
     current_index === 0 && t("player.keys"),
   ]);
-  const shown_copy = is_revealed && id === "searches" ? { ...copy, note: undefined } : copy;
 
   return (
     <div className="h-[100dvh]">
       <div
         ref={container_ref}
+        data-story
         role="dialog"
         aria-modal="true"
         aria-label={t("player.title")}
@@ -264,7 +284,7 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
         <div
           ref={frame_ref}
           className={cn(story_frame_class, "story-frame:ring-2 story-frame:ring-white/20")}
-          style={{ ...TEXT_SIZES, backgroundColor: definition.ground } as CSSProperties}
+          style={{ ...TEXT_SIZES, backgroundColor: SLIDE_REGISTRY[id].ground } as CSSProperties}
         >
           <p
             id={text_id}
@@ -275,18 +295,19 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
             {announcement}
           </p>
 
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 grid gap-2 px-3 pt-3">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 grid gap-2 px-3 pt-3 [--disc:var(--current-disc)] [--icon:var(--current-icon)] in-data-[top=neighbor]:[--disc:var(--neighbor-disc)] in-data-[top=neighbor]:[--icon:var(--neighbor-icon)]"
+            style={{ ...get_colors("current", id), ...get_colors("neighbor", neighbor_id ?? id) } as CSSProperties}
+          >
             <Progress_Bar
               total={slide_ids.length}
               current_index={current_index}
-              color={colors.disc}
               progress_ref={progress_ref}
             />
             <div className="flex gap-2">
               {id !== "cover" && !is_question && (
                 <Control_Button
                   label={t("player.share_slide")}
-                  colors={colors}
                   on_click={() => {
                     hold();
                     set_open_dialog("image");
@@ -299,7 +320,6 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
                 {!is_waiting && (
                   <Control_Button
                     label={is_paused ? t("player.resume") : t("player.pause")}
-                    colors={colors}
                     on_click={toggle_pause}
                   >
                     {is_paused ? <Play className="size-5 fill-current" /> : <Pause className="size-5 fill-current" />}
@@ -307,7 +327,6 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
                 )}
                 <Control_Button
                   label={t("player.close")}
-                  colors={colors}
                   on_click={close_story}
                 >
                   <X className="size-6" />
@@ -325,55 +344,29 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
             on_press={set_is_pressed}
           />
 
-          {time_options ? (
-            <Time_Question
-              options={time_options}
-              stats={stats}
-              frame_ref={frame_ref}
-              on_answer={handle_answer}
-            />
-          ) : (
-            font_state !== "waiting" && (
-              <Story_Slide
-                key={id}
-                id={id}
-                definition={definition}
-                copy={shown_copy}
+          {font_state !== "waiting" &&
+            panels.map(({ index, place, is_ahead }) => (
+              <Story_Panel
+                key={slide_ids[index]}
+                id={slide_ids[index] ?? "cover"}
                 stats={stats}
-                frame_ref={frame_ref}
                 art={art}
-                terms={is_revealed && id === "searches" ? stats.searches?.top.map(({ term }) => term) : undefined}
-                is_paused={is_paused || is_pressed || is_tab_hidden}
-                starts_still={is_paused}
+                place={place}
+                is_moving={neighbor !== null}
+                is_ahead={is_ahead}
+                is_paused={place === "current" && (is_paused || is_pressed || is_tab_hidden)}
+                starts_still={is_paused || (place === "current" ? came_back : place === "before")}
                 font_state={font_state}
-                revealed={
-                  is_revealed && (
-                    <Revealed
-                      id={id}
-                      stats={stats}
-                    />
-                  )
-                }
-                action={
-                  <Slide_Action
-                    id={id}
-                    copy={copy}
-                    stats={stats}
-                    is_demo_mode={is_demo_mode}
-                    is_choice={is_choice}
-                    is_revealed={is_revealed}
-                    on_private_choice={handle_private_choice}
-                    on_finish={is_last ? finish_story : null}
-                    on_open_link={hold}
-                    on_see_others={() => {
-                      hold();
-                      set_open_dialog("character");
-                    }}
-                  />
-                }
+                on_answer={handle_answer}
+                on_private_choice={handle_private_choice}
+                on_finish={index === slide_ids.length - 1 ? finish_story : null}
+                on_open_link={hold}
+                on_see_others={() => {
+                  hold();
+                  set_open_dialog("character");
+                }}
               />
-            )
-          )}
+            ))}
         </div>
         <Side_Arrow
           leads_to="next"
@@ -397,165 +390,16 @@ function Story({ stats, slide_ids }: { stats: Story_Stats; slide_ids: Slide_Id[]
   );
 }
 
-/** What a slide lets people do: open a video of theirs or the study, show what is covered, see other characters, or go on. */
-function Slide_Action({
-  id,
-  copy,
-  stats,
-  is_demo_mode,
-  is_choice,
-  is_revealed,
-  on_private_choice,
-  on_finish,
-  on_open_link,
-  on_see_others,
-}: {
-  id: Slide_Id;
-  copy: Slide_Copy;
-  stats: Story_Stats;
-  is_demo_mode: boolean;
-  is_choice: boolean;
-  is_revealed: boolean;
-  on_private_choice: (is_uncovered: boolean) => void;
-  /** null before the last slide. */
-  on_finish: (() => void) | null;
-  on_open_link: () => void;
-  on_see_others: () => void;
-}) {
-  const color = "var(--action)";
-  const text_color = "var(--action-text)";
-  const actions = copy.actions ?? {};
-  const href = is_demo_mode && id !== "crowd" ? null : get_slide_link(id, stats);
-
-  if (actions.open && href) {
-    return (
-      <Slide_Link
-        href={href}
-        color={color}
-        text_color={text_color}
-        on_use={on_open_link}
-      >
-        {actions.open}
-      </Slide_Link>
-    );
-  }
-  if (actions.private) {
-    const { show, keep, hide } = actions.private;
-    return (
-      <div className="flex flex-wrap gap-2">
-        <Slide_Button
-          color={color}
-          text_color={text_color}
-          on_use={() => on_private_choice(!is_revealed)}
-        >
-          {is_revealed ? hide : show}
-        </Slide_Button>
-        {is_choice && (
-          <Slide_Button
-            color={PALETTE.paper}
-            text_color={PALETTE.ink}
-            on_use={() => on_private_choice(false)}
-          >
-            {keep}
-          </Slide_Button>
-        )}
-      </div>
-    );
-  }
-  if (on_finish) {
-    return (
-      <div className="flex flex-wrap gap-2">
-        <Slide_Button
-          color={color}
-          text_color={text_color}
-          on_use={on_finish}
-        >
-          {t("player.see_cards")}
-        </Slide_Button>
-        {actions.others && (
-          <Slide_Button
-            color={PALETTE.paper}
-            text_color={PALETTE.ink}
-            on_use={on_see_others}
-          >
-            {actions.others}
-          </Slide_Button>
-        )}
-      </div>
-    );
-  }
-  return null;
-}
-
-/** Names, search terms and what somebody wrote are only in the page once they asked for them. */
-function Revealed({ id, stats }: { id: Slide_Id; stats: Story_Stats }) {
-  if (id === "comments") {
-    return (
-      <div role="status">
-        {get_private_texts(id, stats).map((text, index) => (
-          <p
-            key={index}
-            className="text-pretty break-words"
-          >
-            {text}
-          </p>
-        ))}
-      </div>
-    );
-  }
-  if (id === "chats") {
-    const sentence = get_top_chat_sentence(stats);
-    return (
-      sentence && (
-        <p
-          role="status"
-          className="break-words"
-        >
-          {sentence.before}
-          <strong className="font-extrabold">{sentence.username}</strong>
-          {sentence.after}
-        </p>
-      )
-    );
-  }
-  if (id === "searches") {
-    return (
-      <>
-        <p className="break-words">{get_search_ends_sentence(stats)}</p>
-        <ol className="sr-only group-data-[has-picture=false]/slide:not-sr-only">
-          {stats.searches?.top.map(({ term, days }) => (
-            <li key={term}>{t("player.search_term", { term, count: days })}</li>
-          ))}
-        </ol>
-      </>
-    );
-  }
-  return null;
-}
-
-type Control_Colors = { disc: string; icon: string };
-
-function Control_Button({
-  label,
-  colors,
-  on_click,
-  children,
-}: {
-  label: string;
-  colors: Control_Colors;
-  on_click: () => void;
-  children: ReactNode;
-}) {
+function Control_Button({ label, on_click, children }: { label: string; on_click: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
       aria-label={label}
       onClick={on_click}
       className={cn(
-        "pointer-events-auto grid size-11 cursor-pointer place-items-center rounded-full transition-transform active:scale-95 motion-reduce:transition-none",
+        "pointer-events-auto grid size-11 cursor-pointer place-items-center rounded-full bg-(--disc) text-(--icon) transition-transform active:scale-95 motion-reduce:transition-none",
         focus_ring,
       )}
-      style={{ backgroundColor: colors.disc, color: colors.icon }}
     >
       <span aria-hidden="true">{children}</span>
     </button>
@@ -565,12 +409,10 @@ function Control_Button({
 function Progress_Bar({
   total,
   current_index,
-  color,
   progress_ref,
 }: {
   total: number;
   current_index: number;
-  color: string;
   progress_ref: Ref<HTMLDivElement>;
 }) {
   return (
@@ -581,15 +423,13 @@ function Progress_Bar({
       {Array.from({ length: total }, (_, index) => (
         <div
           key={index}
-          className="h-1 flex-1 overflow-hidden rounded-full"
-          style={{ backgroundColor: `color-mix(in srgb, ${color} 28%, transparent)` }}
+          className="h-1 flex-1 overflow-hidden rounded-full bg-(--disc)/28"
         >
           {index <= current_index && (
             <div
               key={index === current_index ? "current" : "seen"}
               ref={index === current_index ? progress_ref : undefined}
-              className="h-full origin-left rtl:origin-right"
-              style={{ backgroundColor: color }}
+              className="h-full origin-left bg-(--disc) rtl:origin-right"
             />
           )}
         </div>
@@ -708,17 +548,14 @@ function keep_focus(event: MouseEvent) {
   event.preventDefault();
 }
 
-function get_colors(controls: "ink" | "paper", ground: string): Control_Colors {
-  if (controls === "ink") return { disc: PALETTE.ink, icon: PALETTE.paper };
-  return { disc: PALETTE.paper, icon: ground === PALETTE.blue ? PALETTE.blue : PALETTE.ink };
-}
-
-function get_slide_link(id: Slide_Id, { watch, likes }: Story_Stats) {
-  if (id === "crowd") return USAGE_STUDY.link;
-  if (id === "age") return get_tiktok_link(watch?.age.oldest?.link);
-  if (id === "likes") return get_tiktok_link(likes?.oldest?.link);
-  if (id === "again") return get_tiktok_link(watch?.comeback?.link);
-  return id === "day" ? get_tiktok_link(watch?.busiest_day.first_link) : null;
+/** The controls stay in their place while slides move, and take the colors of the slide that is below them. */
+function get_colors(slide: "current" | "neighbor", id: Slide_Id) {
+  const { controls, ground } = SLIDE_REGISTRY[id];
+  const icon_on_paper = ground === PALETTE.blue ? PALETTE.blue : PALETTE.ink;
+  return {
+    [`--${slide}-disc`]: controls === "ink" ? PALETTE.ink : PALETTE.paper,
+    [`--${slide}-icon`]: controls === "ink" ? PALETTE.paper : icon_on_paper,
+  };
 }
 
 function read_question_aloud() {
@@ -733,14 +570,14 @@ function get_duration(copy: Slide_Copy, more_texts?: string[]) {
 
 /** Moves text that is longer than the slide, wherever the focus is. */
 function scroll_text(container: HTMLElement | null, direction: 1 | -1) {
-  const text = container?.querySelector("[data-scrolls='true']");
+  const text = container?.querySelector(":not([inert]) > [data-scrolls='true']");
   if (text && text !== document.activeElement) text.scrollBy({ top: direction * 60 });
 }
 
 function keep_focus_inside(container: HTMLElement, event: KeyboardEvent) {
   const focusable = Array.from(
     container.querySelectorAll<HTMLElement>("button:not([disabled]):not([tabindex='-1']), a[href], [tabindex='0']"),
-  ).filter((element) => element.offsetParent !== null);
+  ).filter((element) => element.offsetParent !== null && !element.closest("[inert]"));
   const first = focusable[0];
   const last = focusable.at(-1);
   if (!first || !last) return;

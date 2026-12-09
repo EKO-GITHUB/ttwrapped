@@ -339,6 +339,10 @@ something changes. The same function draws the slide, the tile in the finish vie
   at a question and on the last slide
 - Pointer: left third (previous), center (pause), right third (next), press and hold (stops until released). Keyboard:
   Left/Right arrows, Space, Escape. In Arabic, Hebrew and Urdu, the left third and the left arrow are next, the right ones previous
+- Swiping or scrolling up leads to the next slide, down to the previous one (`useSlide_Motion.ts`, rules in `swipe.ts`). While
+  slides move, two `Story_Panel`s are there, and only the current one can be used. The page must never take over a finger that
+  moves up or down: pulling it down would reload it, and the file would be gone
+- "Next" at a question shows the answer. Going back shows the slide finished
 - The story is a modal `role="dialog"`: it takes focus on open, keeps Tab inside, and reads each slide's `read_aloud`
   through an `aria-live` region. Dialogs without a trigger need `useReturn_Focus`
 - On screens at least 768 px wide and 640 px tall (the `story-frame` variant) the story is a centered 9:16 frame. A phone

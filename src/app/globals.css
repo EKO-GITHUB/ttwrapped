@@ -166,6 +166,11 @@
   html {
     @apply scroll-pt-16;
   }
+  /* Pulling a slide down must not load the page again: the file would be gone. */
+  html:has([data-story]),
+  html:has([data-story]) body {
+    @apply overscroll-y-none;
+  }
   body {
     @apply bg-background text-foreground;
   }

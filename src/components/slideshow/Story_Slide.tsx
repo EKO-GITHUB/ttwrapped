@@ -19,11 +19,12 @@ type Story_Slide_Props = {
   definition: Slide_Definition;
   copy: Slide_Copy;
   stats: Story_Stats;
-  frame_ref: RefObject<HTMLDivElement | null>;
   art?: HTMLImageElement;
   terms?: string[];
+  /** On screen before its turn: nothing moves or fades in yet. */
+  is_ahead: boolean;
   is_paused: boolean;
-  /** Opened while the story was paused: everything is there at once. */
+  /** Everything is there at once. */
   starts_still: boolean;
   /** Changes when the headline font arrives, so the size is measured again. */
   font_state: string;
@@ -46,9 +47,9 @@ export function Story_Slide({
   definition,
   copy,
   stats,
-  frame_ref,
   art,
   terms,
+  is_ahead,
   is_paused,
   starts_still,
   font_state,
@@ -63,7 +64,6 @@ export function Story_Slide({
   const [is_still_from_start] = useState(starts_still);
   const [was_paused, set_was_paused] = useState(starts_still);
   const { layout, has_room_for_picture } = useStory_Layout(
-    frame_ref,
     text_ref,
     slot_ref,
     definition.box_padding,
@@ -82,6 +82,10 @@ export function Story_Slide({
   const is_action_on_dark = definition.text === "paper" || (is_age && is_text_on_picture);
   const text_color = definition.text === "paper" ? PALETTE.paper : PALETTE.ink;
   const shows_all_text = was_paused || prefers_reduced_motion;
+  const get_fade = (delay: string) =>
+    shows_all_text
+      ? undefined
+      : cn("animate-in fill-mode-both fade-in transition-none duration-200", delay, is_ahead && "paused");
 
   const headline_block = (
     <div
@@ -99,9 +103,9 @@ export function Story_Slide({
         max_size={definition.max_headline * (is_sideways ? SIDEWAYS_HEADLINE : 1)}
         column_width={layout && get_column_width(layout.frame.w, layout.unit, is_overlay)}
         font_state={font_state}
-        className={get_fade(shows_all_text, "delay-[1200ms]")}
+        className={get_fade("delay-[1200ms]")}
       />
-      <div className={get_fade(shows_all_text, "delay-[1500ms]")}>
+      <div className={get_fade("delay-[1500ms]")}>
         {copy.sentences.map((sentence, index) => (
           <p
             key={index}
@@ -117,7 +121,7 @@ export function Story_Slide({
 
   const below_block = copy.below && (
     <div
-      className={cn(get_fade(shows_all_text, "delay-[1500ms]"), is_age && is_text_on_picture && "flex items-center")}
+      className={cn(get_fade("delay-[1500ms]"), is_age && is_text_on_picture && "flex items-center")}
       style={
         is_age && is_text_on_picture
           ? {
@@ -167,7 +171,7 @@ export function Story_Slide({
           art={art}
           terms={terms}
           is_still={is_still_from_start || prefers_reduced_motion}
-          is_paused={is_paused}
+          is_paused={is_paused || is_ahead}
         />
       )}
       <Slide_Text_Layer
@@ -205,7 +209,7 @@ export function Story_Slide({
               className={cn(
                 "pt-1.5 text-pretty",
                 has_note_made_way && "invisible absolute inset-x-0 bottom-0",
-                get_fade(shows_all_text, "delay-[1800ms]"),
+                get_fade("delay-[1800ms]"),
               )}
               style={{ fontSize: NOTE_SIZE }}
             >
@@ -214,7 +218,7 @@ export function Story_Slide({
           )}
           {action && (
             <div
-              className={cn("pt-2.5", get_fade(shows_all_text, "delay-[1500ms]"))}
+              className={cn("pt-2.5", get_fade("delay-[1500ms]"))}
               style={get_action_colors(is_action_on_dark)}
             >
               {action}
@@ -271,7 +275,7 @@ export function Slide_Text_Layer({
         "group/slide absolute start-0 top-[calc(var(--rem)*4.75)] bottom-0 z-10 grid grid-cols-1 font-medium",
         is_half ? "end-1/2" : "end-0",
         has_to_scroll
-          ? "overflow-y-auto outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-solid"
+          ? "pointer-events-auto overflow-y-auto outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-solid"
           : "pointer-events-none",
       )}
       style={style}
@@ -434,8 +438,4 @@ function get_rows(layout: Slide_Definition["layout"]) {
 function get_column_width(frame_width: number, unit: number, is_overlay: boolean) {
   const padding = 24 * unit;
   return is_overlay ? frame_width * 0.66 - padding : frame_width - padding * 2;
-}
-
-function get_fade(shows_all_text: boolean, delay: string) {
-  return shows_all_text ? undefined : cn("animate-in fill-mode-both fade-in transition-none duration-200", delay);
 }

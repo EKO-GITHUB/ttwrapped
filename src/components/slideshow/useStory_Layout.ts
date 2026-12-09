@@ -29,7 +29,6 @@ const SIDEWAYS_MARGIN = { top: 72, bottom: 16 };
 
 /** Measures the frame and the gap the text leaves for the picture, which gives way when the text needs more room. */
 export function useStory_Layout(
-  frame_ref: RefObject<HTMLElement | null>,
   text_ref: RefObject<HTMLElement | null>,
   slot_ref: RefObject<HTMLElement | null>,
   box_padding: number,
@@ -40,9 +39,10 @@ export function useStory_Layout(
   const is_sideways = layout?.is_sideways;
 
   useLayoutEffect(() => {
-    const frame_element = frame_ref.current;
     const text_element = text_ref.current;
     const slot_element = slot_ref.current;
+    // Moves with the text while slides change. Its own ref isn't set yet when a slide is opened.
+    const frame_element = text_element?.offsetParent;
     if (!frame_element || !text_element || !slot_element) return;
 
     const measure = () => {
@@ -78,7 +78,7 @@ export function useStory_Layout(
     if (overlay_ref?.current) observer.observe(overlay_ref.current);
     return () => observer.disconnect();
     // Turning the phone moves the text around, so the slot is another element then.
-  }, [frame_ref, text_ref, slot_ref, box_padding, note_ref, overlay_ref, is_sideways]);
+  }, [text_ref, slot_ref, box_padding, note_ref, overlay_ref, is_sideways]);
 
   const has_room_for_picture =
     layout !== null && layout.box.h >= MIN_PICTURE_HEIGHT && (layout.is_sideways || !layout.has_to_scroll);
