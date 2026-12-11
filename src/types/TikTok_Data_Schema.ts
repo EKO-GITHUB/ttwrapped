@@ -172,7 +172,13 @@ export const Group_Chat_Schema = z.object({
 export const Tako_Message_Schema = z.object({
   Date: z.string(),
   Content: z.object({
-    Tako: z.object({ Message: z.string(), "Post link": z.array(z.string()).optional() }).optional(),
+    Tako: z
+      .object({
+        Message: z.string(),
+        "Post link": z.array(z.string()).optional(),
+        Video: z.array(z.string()).optional(),
+      })
+      .optional(),
     You: z.object({ Message: z.string(), Photo: z.array(z.string()).optional() }).optional(),
   }),
 });
@@ -375,16 +381,35 @@ export const Profile_Schema = z.object({
 // TikTok Shop
 // ============================================================================
 
+export const Shop_Message_Schema = z.object({
+  send_time: z.string(),
+  shop_name: z.string(),
+  content: z.string(),
+  /**
+   * The name is a guess: the report this list is known from (issue #8) had it masked. TikTok's list of data types for its
+   * Data Portability API gives these messages as "[ConversationTimestamp] Speaker: Detailed Content".
+   */
+  speaker: z.string().optional(),
+});
+
 export const Communication_With_Shops_Schema = z.object({
-  CommunicationHistories: Unseen_Collection_Schema,
+  CommunicationHistories: z.record(z.string(), z.array(Shop_Message_Schema)),
 });
 
 export const Current_Payment_Information_Schema = z.object({
   PayCard: Unseen_Collection_Schema,
 });
 
+export const Customer_Support_Request_Schema = z.object({
+  request_date: z.string(),
+  topic: z.string(),
+  request_number: z.string(),
+  description: z.string(),
+  attachment_download_links: z.string(),
+});
+
 export const Customer_Support_History_Schema = z.object({
-  CustomerSupportHistories: Unseen_Collection_Schema,
+  CustomerSupportHistories: z.array(Customer_Support_Request_Schema),
 });
 
 export const Order_Dispute_History_Schema = z.object({
@@ -418,12 +443,35 @@ export const Product_Browsing_History_Schema = z.object({
   ProductBrowsingHistories: z.array(Product_Browsing_History_Item_Schema),
 });
 
+export const Product_Review_Schema = z.object({
+  post_date: z.string(),
+  shop_name: z.string(),
+  product_name: z.string(),
+  order_id: z.string(),
+  review: z.string(),
+  variation_name: z.string(),
+});
+
 export const Product_Reviews_Schema = z.object({
-  ProductReviewHistories: Unseen_Collection_Schema,
+  ProductReviewHistories: z.array(Product_Review_Schema),
+});
+
+export const Return_Or_Refund_Schema = z.object({
+  request_time: z.string(),
+  order_number: z.string(),
+  logistic_provider: z.string(),
+  reason: z.string(),
+  request_status: z.string(),
+  request_number: z.string(),
+  request_type: z.string(),
+  return_tracking_number: z.string(),
+  refund_amount: z.string(),
+  refund_method: z.string(),
+  customer_note: z.string(),
 });
 
 export const Returns_And_Refunds_History_Schema = z.object({
-  ReturnAndRefundHistories: Unseen_Collection_Schema,
+  ReturnAndRefundHistories: z.array(Return_Or_Refund_Schema),
 });
 
 export const Saved_Address_Item_Schema = z.object({

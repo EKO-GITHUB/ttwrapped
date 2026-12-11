@@ -5,13 +5,13 @@ import { format_timestamp } from "./format_timestamp";
 export function generate_tiktok_shop() {
   const tiktok_shop: TikTok_Data["TikTok Shop"] = {
     "Communication With Shops": {
-      CommunicationHistories: null,
+      CommunicationHistories: {},
     },
     "Current Payment Information": {
       PayCard: null,
     },
     "Customer Support History": {
-      CustomerSupportHistories: null,
+      CustomerSupportHistories: [],
     },
     "Order Dispute History": {
       OrderDisputeHistories: null,
@@ -27,10 +27,10 @@ export function generate_tiktok_shop() {
       })),
     },
     "Product Reviews": {
-      ProductReviewHistories: null,
+      ProductReviewHistories: [],
     },
     "Returns and Refunds History": {
-      ReturnAndRefundHistories: null,
+      ReturnAndRefundHistories: [],
     },
     "Saved Address Information": {
       SavedAddress: [],

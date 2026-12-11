@@ -294,7 +294,7 @@ describe("validate_sections", () => {
   test("describes contents of lists and maps the schema accepts without describing them", () => {
     const newer = to_newer_layout(create_older_export());
     newer.Post!.Story = { StoryList: [{ Date: "", Likes: 3 }, { Date: "" }] };
-    newer["TikTok Shop"]!["Product Reviews"] = { ProductReviewHistories: [{ ReviewText: "secret" }] };
+    newer["TikTok Shop"]!["Order Dispute History"] = { OrderDisputeHistories: [{ ReviewText: "secret" }] };
 
     const { schema_issues } = validate_sections(newer);
     assert.deepEqual(get_areas_with_loss(schema_issues, "all"), []);
@@ -319,7 +319,7 @@ describe("validate_sections", () => {
         ],
         [
           "undescribed",
-          ["Product Reviews", "ProductReviewHistories"],
+          ["Order Dispute History", "OrderDisputeHistories"],
           { types: ["array"], items: { types: ["object"], fields: { ReviewText: { types: ["string"] } } } },
         ],
       ],

@@ -18,8 +18,9 @@ const FORMATS_DIR = join("tests", "formats");
  * that supports the new format can't break an older one.
  *
  * 2025-11 and 2026-12 are the formats this app was built on. 2026-12-08 is 2026-12 with contents in lists that had been
- * empty in every export before, from the report in issue #6. The older ones follow the structure published in
- * hestiaAI/data-catalog (2022-08), markses/tiktokWrapped (2024-01) and william-spongberg/my-stats (2025-02) on GitHub.
+ * empty in every export before, from the report in issue #6, and 2026-12-11 is that with more of them, from issue #8. The
+ * older ones follow the structure published in hestiaAI/data-catalog (2022-08), markses/tiktokWrapped (2024-01) and
+ * william-spongberg/my-stats (2025-02) on GitHub.
  */
 const SKIPPED_SLIDES: Record<string, string[]> = {
   "2022-08": [],
@@ -28,6 +29,7 @@ const SKIPPED_SLIDES: Record<string, string[]> = {
   "2025-11": [],
   "2026-12": [],
   "2026-12-08": [],
+  "2026-12-11": [],
 };
 
 /** The same for TXT exports, which are in txt_exports.ts. */
