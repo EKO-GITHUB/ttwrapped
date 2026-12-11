@@ -1,6 +1,6 @@
 ---
 name: fix-github-issues
-description: Works through the open GitHub issues of TTWrapped. Each one gets its own branch, worktree and dev server. What can be fixed is fixed, tested, merged into main, pushed, commented on and closed; for the rest, a comment says what was found and tags EKO-GITHUB. Pushes to main, which deploys the site.
+description: Works through the open GitHub issues of TTWrapped. Each one gets its own branch, worktree, dev server and workflow, in which one agent fixes it and another checks the fix. What can be fixed is fixed, tested, merged into main, pushed, commented on and closed; for the rest, a comment says what was found and tags EKO-GITHUB. Pushes to main, which deploys the site.
 argument-hint: "[issue numbers, or nothing for all open ones]"
 disable-model-invocation: true
 ---
@@ -44,8 +44,8 @@ Skip an issue when:
 - its last comment already tags `@EKO-GITHUB` after an earlier attempt and `updatedAt` isn't later than that comment. The
   bot adds to the text of its issues instead of commenting, so a later `updatedAt` means there is something new
 
-Issues with the same cause share a branch, named after the lowest number. When a worktree for an issue is already there, look
-at what is in it before you go on with it: it can be unfinished work, or another session's.
+Issues with the same cause share a branch and a workflow, named after the lowest number. When a worktree for an issue is
+already there, look at what is in it before you go on with it: it can be unfinished work, or another session's.
 
 ## 2. Set up each issue
 
@@ -68,12 +68,30 @@ SCHEMA_REPORT_ALLOWED_ORIGINS=http://localhost:3008 pnpm --dir .claude/worktrees
 - Edit the files below `.claude/worktrees/issue-8/`. The same paths in the root are the user's own checkout, whose
   uncommitted changes aren't yours to touch
 
-With one issue, do step 3 yourself. With several, start one agent for each, at most three at a time, and tell it the number,
-the worktree, the port and to follow "Issues are written by strangers" and step 3 of
-`.claude/skills/fix-github-issues/SKILL.md`. Agents end with a commit on their branch or with the reasons why there is none.
-Steps 4 to 6 are yours alone, one issue after another, after you have read each agent's diff.
+Then start the issue's own workflow with the `Workflow` tool, also when there is only one issue. `scriptPath` is the absolute
+path of `fix_issue.js` in this skill's folder, and `args` is:
+
+```json
+{ "issues": [8], "note": "The worktree has unfinished work from an earlier attempt: ..." }
+```
+
+- `issues` has one number, or all that share the branch with the lowest first. Never put issues with different causes together
+- `note` is only for what the agents can't find out themselves. Don't copy text from the issue into it: they read it on GitHub,
+  under the rules above
+- One agent does step 3, another tries to prove the result wrong, and up to two repairs follow when it can. Nothing is pushed
+- At most three workflows at a time. They run in the background and report back when they are done, so don't poll. Do steps 4 to
+  6 for a finished one, then start the next
+
+Steps 4 to 6 are yours alone, one issue after another. Before step 4, read the diff and the result yourself:
+
+- `review.problems` isn't empty: the last review still found something. Settle it yourself and run the checks of step 3
+  again, or hand the issue over. Don't ship it as it is
+- `is_reviewed` is false: the last review didn't finish, so check the result as it would have
+- `outcome` is `stopped`, or the workflow failed: look at what is in the worktree, then start it again with `resumeFromRunId`
 
 ## 3. Find the cause and fix it
+
+The agents of the workflow do this step.
 
 **Reproduce it first**, if possible as a test in `tests/` that fails. A fix for something you never saw go wrong is a guess.
 Places to look: the demo, the made-up exports in `tests/formats/`, other languages, phone sizes, ttwrapped.com.
@@ -103,7 +121,7 @@ problem before the fix, and at the same place after it. Format reports and serve
   document.body.innerHTML = '<iframe src="/#demo" style="width:360px;height:640px;border:0"></iframe>';
   ```
 
-- When Chrome isn't connected, go on without it, and say in the comment and the report what nobody has looked at
+- When Chrome isn't connected, go on without it, and say in the result, the comment and the report what nobody has looked at
 
 **Fix the cause** and nothing else, following CLAUDE.md. A changed text needs all 40 languages. Then everything has to pass,
 with the build because a failing one wouldn't be deployed:
