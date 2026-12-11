@@ -36,6 +36,9 @@ yarn-error.log*
 # real TikTok exports for the schema:check / schema:generate scripts (personal data, never commit)
 /schema_samples/
 
+# one checkout per GitHub issue, made by the fix-github-issues skill
+/.claude/worktrees/
+
 # vercel
 .vercel
 

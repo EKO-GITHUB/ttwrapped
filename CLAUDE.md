@@ -576,7 +576,7 @@ example right after a length check). Data from the export or from HTTP input alw
 
 - Uses Next.js core web vitals and TypeScript configs
 - `@next/next/no-img-element` is off: export images are plain `<img>` on purpose (see Data Privacy)
-- Ignores: `.next/`, `out/`, `build/`, `next-env.d.ts`
+- Ignores: `.next/`, `.claude/worktrees/`, `out/`, `build/`, `next-env.d.ts`
 
 ## Development Guidelines
 
