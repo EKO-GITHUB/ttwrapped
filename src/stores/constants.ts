@@ -115,8 +115,10 @@ export const newer_layout_locations: Newer_Layout_Locations = {
     "AI-Moji": ["Profile And Settings"],
     AISelfImage: ["Profile And Settings"],
     Autofill: ["Profile And Settings"],
+    "Close Friends List": ["Profile And Settings"],
     "Profile Info": ["Profile And Settings"],
     ProfileViews: ["Profile And Settings"],
+    "User Mute List": ["Profile And Settings"],
   },
   "Tiktok Live": {
     "Go Live History": ["TikTok Live"],

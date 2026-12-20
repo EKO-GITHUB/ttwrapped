@@ -324,6 +324,15 @@ export const Autofill_Schema = z.object({
   Country: z.string(),
 });
 
+export const Close_Friend_Schema = z.object({
+  createDate: z.string(),
+  username: z.string(),
+});
+
+export const Close_Friends_List_Schema = z.object({
+  CloseFriendsList: z.array(Close_Friend_Schema),
+});
+
 export const Platform_Info_Schema = z.object({
   Description: z.string(),
   Name: z.string(),
@@ -368,13 +377,25 @@ export const Profile_Views_Schema = z.object({
   ProfileViewList: z.array(Profile_View_Item_Schema),
 });
 
+export const Muted_User_Schema = z.object({
+  createDate: z.string(),
+  username: z.string(),
+  mutedContent: z.array(z.string()),
+});
+
+export const User_Mute_List_Schema = z.object({
+  UserMuteList: z.array(Muted_User_Schema),
+});
+
 export const Profile_Schema = z.object({
   "AI-Moji": AI_Moji_Schema,
   AISelfImage: z.record(z.string(), z.unknown()),
   Autofill: Autofill_Schema,
   "Profile Info": Profile_Info_Schema,
-  /** Added by newer exports; the app doesn't read it. */
+  /** Newer exports add the lists below. The app doesn't display them. */
+  "Close Friends List": Close_Friends_List_Schema.optional(),
   ProfileViews: Profile_Views_Schema.optional(),
+  "User Mute List": User_Mute_List_Schema.optional(),
 });
 
 // ============================================================================

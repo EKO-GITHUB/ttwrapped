@@ -268,7 +268,11 @@ describe("validate_sections", () => {
     });
     newer["Income+ Wallet"]!["Coin Purchase History"] = { CoinPurchaseHistoryList: null };
     newer.Post!.Story = {};
-    newer["Profile And Settings"]!.ProfileViews = { ProfileViewList: [{ Date: "", Username: "" }] };
+    Object.assign(newer["Profile And Settings"]!, {
+      "Close Friends List": { CloseFriendsList: null },
+      ProfileViews: { ProfileViewList: [{ Date: "", Username: "" }] },
+      "User Mute List": { UserMuteList: [{ createDate: "", username: "", mutedContent: null }] },
+    });
     newer["TikTok Shop"]!.TikTokFavoriteItem = { TikTokFavoriteItemResult: { TikTokFavoriteItemList: null } };
     Object.assign(newer["Your Activity"]!, {
       "Ads Visit History": { AdsVisitHistoryList: [{ CreateTime: "", AdTitle: "", AdLink: "" }] },
