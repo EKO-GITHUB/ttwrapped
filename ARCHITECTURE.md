@@ -276,6 +276,100 @@ Environment variables (values belong in Vercel or an untracked `.env.local`, nev
 - `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA`, `VERCEL_URL`, `VERCEL_BRANCH_URL`: Vercel system variables (mode, build ID
   shown in issues, preview origins)
 
+## Private feedback (`/api/feedback`)
+
+The footer and story finish open the same dialog. Only Send posts a message, an optional reply address and one
+optional screenshot. The form has no access to the export. `pnpm dev` validates locally without using AWS or Blob.
+Previews and unconfigured production builds hide the form and reject submissions.
+
+### Send feedback directly to an existing inbox
+
+This setup works with any mailbox provider. Keep your incoming mail and MX records as they are. For example,
+visitors see `help@example.org` on your legal pages, and the form sends from `notes@example.org` to a private
+`inbox+support@example.net`. Replace all sample values with your own.
+
+1. Choose an AWS region with SES and Rekognition. In SES, verify your sending domain and publish the Easy DKIM
+   records in DNS. In the SES sandbox, also verify the destination mailbox in that region. A single verified
+   destination can receive feedback in the sandbox. Sending replies through SES to unverified users requires
+   production access in that region. Configure bounce and complaint handling and enable account suppression.
+2. In your Vercel project, enable [OIDC with the team issuer](https://vercel.com/docs/oidc/aws). Connect a private
+   Blob store (`BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN`). The app also uses this connection to enable habit
+   sharing. Set a Vercel Firewall rate limit on `POST /api/feedback`, for example three requests per IP per ten minutes.
+3. In CloudFormation in the same AWS region, create a stack from [contact_mail.yaml](scripts/contact_mail.yaml).
+   Set `Domain=example.org`, `FeedbackUser=notes`, `Mailbox=inbox+support@example.net` and your `VercelTeam` and
+   `VercelProject` slugs. Leave `RuleSetName` blank. Set `ExistingProvider=Yes` only if a provider for this team
+   issuer already exists outside this stack. Review and acknowledge IAM creation. This creates a production-only
+   role scoped to the project's OIDC subject, moderation in this region and the configured SES sender and recipient.
+   Direct delivery needs no S3 bucket, Lambda, SES receiving rules or SMTP credentials.
+4. Set these **Production** environment variables in Vercel before building. Use the stack outputs for the role
+   and sender. Only `CONTACT_EMAIL` belongs on public pages. Keep the others server-side and out of version control.
+
+   ```dotenv
+   CONTACT_EMAIL=help@example.org
+   FEEDBACK_FROM_EMAIL=notes@example.org
+   FEEDBACK_TO_EMAIL=inbox+support@example.net
+   FEEDBACK_AWS_ROLE_ARN=arn:aws:iam::123456789012:role/your-stack-role
+   FEEDBACK_AWS_REGION=us-east-1
+   FEEDBACK_ALLOWED_ORIGINS=https://example.org,https://www.example.org
+   ```
+
+   `FeedbackRoleArn` and `FeedbackFromEmail` must match the stack. The region defaults to `eu-west-1`. List
+   exact HTTPS origins without paths or trailing slashes. If omitted, the form uses an explicitly configured
+   `SCHEMA_REPORT_ALLOWED_ORIGINS`. Configure that setting separately for your other APIs. Set exactly one of
+   `FEEDBACK_TO_EMAIL` (direct) or `FEEDBACK_RELAY_EMAIL` (forwarded). The sender and destination must differ.
+
+5. Update the operator details in [operator.ts](src/lib/operator.ts) and review the privacy and retention statements
+   for your deployment. Redeploy after configuration changes. Test a message with a harmless screenshot and a reply
+   address you control. Check the recipient, ZIP and Reply-To. An anonymous message has no visitor reply address.
+   No automatic reply is sent. Check the From address before replying to avoid disclosing a private inbox.
+
+### Optional forwarding for a public address
+
+A relay is a mail forwarder. Use it if you want AWS to receive mail for an address such as `help@example.org`,
+filter it and pass it to your existing inbox. You can also deploy forwarding alone by leaving both Vercel slugs
+empty. The stack never changes DNS.
+
+1. Choose a region supporting [SES receiving](https://docs.aws.amazon.com/ses/latest/dg/regions.html) and verify
+   the domain there. Enable DKIM and publish a DMARC policy. Check existing DNS and mail routes before any change.
+   Receiving requires the domain's MX to point to the regional SES inbound endpoint. Changing MX affects **all**
+   recipients on the domain. Use a dedicated subdomain if another provider handles the domain's mail.
+2. Create and activate an SES receipt rule set if you have none. Otherwise use the existing active set and preserve
+   unrelated rules. Supply its name as `RuleSetName` in the stack, a unique `RuleName`, `ContactUser=help`,
+   `RelayUser=forwarder` and `Stage=Test`. Keep the contact, test, forwarding and form addresses distinct. Use a
+   destination `Mailbox` that cannot forward back to this rule. AWS administrators can see it in resource settings.
+3. Check that the receipt rule runs before any matching catch-all. Send from another account to the stack's
+   `ActiveAddress` (`help-test@example.org`). Verify delivery, Reply-To and cleanup in `TemporaryInbox`. If using
+   the form with this stack, replace `FEEDBACK_TO_EMAIL` with `FEEDBACK_RELAY_EMAIL` set to `ActiveAddress`.
+   This also enables the S3 privacy notice. The form role can send only to the active address.
+4. After testing, change `Stage` to `Live`, check the rule order again, update `FEEDBACK_RELAY_EMAIL` to the new
+   `ActiveAddress` (`help@example.org`) and redeploy. Test ordinary contact mail and feedback again. To roll back,
+   restore the previous route, switch the stack back to Test and update the form destination accordingly.
+5. To reply as your public address, use your provider's verified alias feature or a mail client with a separate
+   sending identity. If it supports custom SMTP, use the SES SMTP endpoint for the region, STARTTLS on port 587
+   and dedicated regional SMTP credentials restricted to `ses:SendRawEmail` from the public address. Keep these
+   credentials out of the app. Verify the alias, select it as From and check the received reply in another inbox.
+
+**Existing stacks** that used the old `Gmail` parameter must explicitly set `Mailbox`, `Domain`, the existing
+`RuleSetName`, `RuleName`, `Stage`, sender names and any existing Vercel team and project when updating.
+Keep ownership of an OIDC provider created by the stack. Review the change set before applying it, especially
+any rule or provider deletions. Leaving the rule set blank disables forwarding.
+
+### Screening, limits and storage
+
+- The browser converts a JPEG, PNG or WebP of up to 10 MiB to a still JPEG. The server validates and re-encodes
+  the JPEG without metadata. Any Rekognition moderation label at 40% confidence or higher, missing results or
+  errors block the submission. Visitors can retry without the image. Only the screened bytes go in the ZIP to
+  avoid automatic previews. Screening can miss content. Without an [AI services opt-out policy](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_ai-opt-out.html),
+  [AWS may retain and use images to improve its AI services](https://aws.amazon.com/rekognition/faqs/).
+- The private Blob file `feedback/limit.json` holds the UTC minute and aggregate counts. The shared cap is three
+  attempts per minute and twenty per UTC day, including failed screenings. A conflicting write stops the request.
+  The route does not log submission contents or provider errors.
+- With forwarding enabled, Lambda requires passing spam and virus scans and rejects DMARC failures. It converts
+  incoming mail to plain text and strips attachments except the screenshot ZIP from the configured form sender
+  with passing DKIM and DMARC. It deletes the private S3 copy on rejection or after SES accepts the forward.
+  Processing failures leave the copy for retries. A one-day lifecycle rule expires leftovers, including failed
+  deletions. The bucket is retained on stack deletion. Check Lambda error metrics if delivery fails.
+
 ## Comparing Habits (`/api/habit-counts`)
 
 Opt-in "Do others go further?" in the finish view. It collects what is needed to say how far somebody goes compared with

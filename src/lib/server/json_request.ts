@@ -8,12 +8,16 @@ type Rejection = {
 };
 
 /**
- * The JSON body of a POST from the site itself, or why it isn't accepted. The app's bodies are plain ASCII. Never reads
+ * The JSON body of a POST from the site itself, or why it isn't accepted. Only feedback needs UTF-8. Never reads
  * IP or user-agent headers.
  */
 export async function read_json_request(
   request: Request,
-  { max_bytes, allowed_origins }: { max_bytes: number; allowed_origins: ReadonlySet<string> },
+  {
+    max_bytes,
+    allowed_origins,
+    allow_utf8 = false,
+  }: { max_bytes: number; allowed_origins: ReadonlySet<string>; allow_utf8?: boolean },
 ): Promise<{ json: unknown } | Rejection> {
   if (!is_json_content_type(request.headers.get("content-type"))) {
     return { status: 415, error: "unsupported_media_type", code: "bad_content_type" };
@@ -33,7 +37,8 @@ export async function read_json_request(
   const body = await read_limited_body(request, max_bytes);
   if (body === "too_large") return { status: 413, error: "too_large", code: "too_large" };
   if (body === "unreadable") return { status: 400, error: "bad_request", code: "unreadable_body" };
-  if (!body.every((byte) => byte < 0x80)) return { status: 400, error: "bad_request", code: "non_ascii" };
+  if (!allow_utf8 && !body.every((byte) => byte < 0x80))
+    return { status: 400, error: "bad_request", code: "non_ascii" };
 
   const json = parse_json(body);
   return json === undefined ? { status: 400, error: "bad_request", code: "bad_json" } : { json };

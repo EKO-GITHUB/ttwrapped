@@ -1,0 +1,380 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: TTWrapped feedback via SES with optional inbound forwarding. Does not change DNS.
+Parameters:
+  Domain:
+    Type: String
+    Description: Domain verified for sending in this SES region.
+    AllowedPattern: '(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}'
+    MaxLength: 180
+  Mailbox:
+    Type: String
+    NoEcho: true
+    AllowedPattern: '[a-zA-Z0-9_+%-]+(?:\.[a-zA-Z0-9_+%-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}'
+    MaxLength: 254
+    Description: Destination mailbox at any provider. Must not forward back to this relay. Visible to AWS administrators.
+  FeedbackUser:
+    Type: String
+    Default: feedback
+    AllowedPattern: '[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*'
+    MaxLength: 64
+    Description: Local part of FEEDBACK_FROM_EMAIL on Domain.
+  RuleSetName:
+    Type: String
+    Default: ""
+    AllowedPattern: "[a-zA-Z0-9_-]*"
+    MaxLength: 64
+    Description: Leave blank for direct delivery. Set to an existing SES receipt rule set to enable inbound forwarding.
+  RuleName:
+    Type: String
+    Default: ttwrapped-contact
+    AllowedPattern: "[a-zA-Z0-9_-]+"
+    MaxLength: 64
+  ContactUser:
+    Type: String
+    Default: contact
+    AllowedPattern: '[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*'
+    MaxLength: 59
+    Description: Local part of the public forwarding address on Domain.
+  RelayUser:
+    Type: String
+    Default: relay
+    AllowedPattern: '[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*'
+    MaxLength: 64
+  Stage:
+    Type: String
+    Default: Test
+    AllowedValues: [Test, Live]
+    Description: Forwarding only. Test appends -test to ContactUser. Live routes the public address.
+  VercelTeam:
+    Type: String
+    Default: ""
+    AllowedPattern: "[a-z0-9-]*"
+    Description: Vercel team slug for the team OIDC issuer. Leave blank for forwarding only.
+  VercelProject:
+    Type: String
+    Default: ""
+    AllowedPattern: "[a-z0-9_-]*"
+    Description: Vercel project slug. Required with VercelTeam.
+  ExistingProvider:
+    Type: String
+    Default: "No"
+    AllowedValues: ["Yes", "No"]
+    Description: Use Yes if this AWS account already has an OIDC provider for the team issuer.
+
+Rules:
+  ChooseServices:
+    Assertions:
+      - Assert: !Not [!And [!Equals [!Ref RuleSetName, ""], !Equals [!Ref VercelTeam, ""]]]
+        AssertDescription: Supply RuleSetName for forwarding or VercelTeam and VercelProject for feedback.
+      - Assert: !Or
+          - !And [!Equals [!Ref VercelTeam, ""], !Equals [!Ref VercelProject, ""]]
+          - !And [!Not [!Equals [!Ref VercelTeam, ""]], !Not [!Equals [!Ref VercelProject, ""]]]
+        AssertDescription: Set the Vercel team and project together.
+  DistinctForwardingAddresses:
+    RuleCondition: !Not [!Equals [!Ref RuleSetName, ""]]
+    Assertions:
+      - Assert:
+          !Not [
+            !Or [
+              !Equals [!Ref ContactUser, !Ref FeedbackUser],
+              !Equals [!Ref ContactUser, !Ref RelayUser],
+              !Equals [!Ref FeedbackUser, !Ref RelayUser],
+            ],
+          ]
+        AssertDescription: Use distinct contact, relay and feedback senders.
+
+Conditions:
+  Forwarding: !Not [!Equals [!Ref RuleSetName, ""]]
+  Live: !Equals [!Ref Stage, Live]
+  Feedback: !Not [!Equals [!Ref VercelTeam, ""]]
+  CreateProvider: !And [!Condition Feedback, !Equals [!Ref ExistingProvider, "No"]]
+
+Resources:
+  Inbox:
+    Condition: Forwarding
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireUnprocessedMail
+            ExpirationInDays: 1
+            Status: Enabled
+
+  WriteMail:
+    Condition: Forwarding
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Inbox
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ses.amazonaws.com
+            Action: s3:PutObject
+            Resource: !Sub "${Inbox.Arn}/incoming/*"
+            Condition:
+              StringEquals:
+                AWS:SourceAccount: !Ref AWS::AccountId
+                AWS:SourceArn: !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:receipt-rule-set/${RuleSetName}:receipt-rule/${RuleName}"
+
+  RelayRole:
+    Condition: Forwarding
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ContactOnly
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:DeleteObject]
+                Resource: !Sub "${Inbox.Arn}/incoming/*"
+              - Effect: Allow
+                Action: ses:SendRawEmail
+                Resource: !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${Domain}"
+                Condition:
+                  StringEquals:
+                    ses:FromAddress: !Sub "${RelayUser}@${Domain}"
+                  ForAllValues:StringEquals:
+                    ses:Recipients: [!Ref Mailbox]
+
+  Relay:
+    Condition: Forwarding
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.13
+      Handler: index.forward
+      Timeout: 45
+      MemorySize: 512
+      Role: !GetAtt RelayRole.Arn
+      Environment:
+        Variables:
+          BUCKET: !Ref Inbox
+          MAILBOX: !Ref Mailbox
+          CONTACT: !If [Live, !Sub "${ContactUser}@${Domain}", !Sub "${ContactUser}-test@${Domain}"]
+          RELAY: !Sub "${RelayUser}@${Domain}"
+          FEEDBACK: !Sub "${FeedbackUser}@${Domain}"
+      Code:
+        ZipFile: |
+          import os, re, boto3
+          from botocore.exceptions import BotoCoreError, ClientError
+          from email import policy
+          from email.message import EmailMessage
+          from email.parser import BytesParser
+          from html.parser import HTMLParser
+
+          class Text(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.lines = []
+                  self.hidden = False
+
+              def handle_starttag(self, tag, attrs):
+                  if tag in ('style', 'script', 'head'):
+                      self.hidden = True
+                  if tag == 'br':
+                      self.lines.append('\n')
+
+              def handle_endtag(self, tag):
+                  if tag in ('style', 'script', 'head'):
+                      self.hidden = False
+                  if tag in ('p', 'div', 'tr', 'li'):
+                      self.lines.append('\n')
+
+              def handle_data(self, data):
+                  if not self.hidden:
+                      self.lines.append(data)
+
+          def single_address(msg, name):
+              fields = msg.get_all(name, [])
+              if len(fields) != 1 or len(fields[0].addresses) != 1:
+                  return None
+              address = fields[0].addresses[0].addr_spec
+              if re.fullmatch(r"[a-zA-Z0-9._%+'-]+@[a-zA-Z0-9.-]+", address):
+                  return address
+
+          def forward(event, context):
+              record = event['Records'][0]['ses']
+              s3 = boto3.client('s3')
+              location = dict(Bucket=os.environ['BUCKET'], Key='incoming/' + record['mail']['messageId'])
+              # Processing errors propagate so Lambda can retry while the original is still available.
+              process(record['receipt'], s3, location)
+              try:
+                  s3.delete_object(**location)
+              except (BotoCoreError, ClientError):
+                  # Let lifecycle expiration clean up. Retrying the whole event would send another copy.
+                  return
+
+          def process(receipt, s3, location):
+              if any(receipt.get(k, {}).get('status') != 'PASS' for k in ('spamVerdict', 'virusVerdict')):
+                  return
+              dmarc = receipt.get('dmarcVerdict', {}).get('status')
+              if dmarc == 'FAIL':
+                  return
+              raw = s3.get_object(**location)['Body'].read()
+              src = BytesParser(policy=policy.default).parsebytes(raw)
+              if src.get('X-TTWrapped-Relay'):
+                  return
+              sender = single_address(src, 'From')
+              reply = single_address(src, 'Reply-To')
+              is_form = (sender == os.environ['FEEDBACK'] and dmarc == 'PASS'
+                         and receipt.get('dkimVerdict', {}).get('status') == 'PASS')
+              out = EmailMessage(policy=policy.SMTP)
+              out['From'] = f"TTWrapped inbox <{os.environ['RELAY']}>"
+              # Keep the private mailbox out of headers so clients can reply from the public alias.
+              out['To'] = os.environ['CONTACT']
+              out['X-TTWrapped-Relay'] = '1'
+              if reply or (sender and not is_form):
+                  out['Reply-To'] = reply or sender
+              subject = ' '.join(str(src.get('Subject', '')).split())[:180]
+              out['Subject'] = ('[Feedback] ' if is_form else '[Contact] ') + subject
+              body = src.get_body(preferencelist=('plain', 'html'))
+              text = ''
+              if body:
+                  data = body.get_payload(decode=True) or b''
+                  try:
+                      text = data[:250000].decode(body.get_content_charset() or 'utf-8', 'replace')
+                  except (LookupError, UnicodeError):
+                      text = data[:250000].decode('utf-8', 'replace')
+                  if body.get_content_type() == 'text/html':
+                      parser = Text()
+                      parser.feed(text)
+                      text = ''.join(parser.lines)
+
+              # Direct mail never renders HTML or media. Only the authenticated form's ZIP can pass through.
+              archive = None
+              if is_form:
+                  for part in src.iter_attachments():
+                      if part.get_filename() == 'screenshot.zip' and part.get_content_type() == 'application/zip':
+                          archive = part.get_payload(decode=True)
+                          break
+              sender_note = sender or 'unreadable sender'
+              # Mail clients quote this body in replies. Keep storage details inside the relay.
+              out.set_content(f'From: {sender_note}\n\n{text}', cte='base64')
+              if archive and len(archive) <= 4000000:
+                  out.add_attachment(archive, maintype='application', subtype='zip', filename='screenshot.zip')
+              boto3.client('ses').send_raw_email(Source=os.environ['RELAY'],
+                  Destinations=[os.environ['MAILBOX']], RawMessage={'Data': out.as_bytes()})
+
+  InvokeRelay:
+    Condition: Forwarding
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Relay
+      Action: lambda:InvokeFunction
+      Principal: ses.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:receipt-rule-set/${RuleSetName}:receipt-rule/${RuleName}"
+
+  ContactRule:
+    Condition: Forwarding
+    Type: AWS::SES::ReceiptRule
+    DependsOn: [WriteMail, InvokeRelay]
+    Properties:
+      RuleSetName: !Ref RuleSetName
+      Rule:
+        Name: !Ref RuleName
+        Enabled: true
+        ScanEnabled: true
+        Recipients:
+          - !If [Live, !Sub "${ContactUser}@${Domain}", !Sub "${ContactUser}-test@${Domain}"]
+        Actions:
+          - S3Action:
+              BucketName: !Ref Inbox
+              ObjectKeyPrefix: incoming/
+          - LambdaAction:
+              FunctionArn: !GetAtt Relay.Arn
+              InvocationType: Event
+          - StopAction:
+              Scope: RuleSet
+
+  VercelProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateProvider
+    Properties:
+      Url: !Sub "https://oidc.vercel.com/${VercelTeam}"
+      ClientIdList:
+        - !Sub "https://vercel.com/${VercelTeam}"
+
+  FeedbackRole:
+    Type: AWS::IAM::Role
+    Condition: Feedback
+    Properties:
+      AssumeRolePolicyDocument: !Sub
+        - |
+          {
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Effect": "Allow",
+              "Principal": {"Federated": "${Issuer}"},
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "oidc.vercel.com/${VercelTeam}:aud": "https://vercel.com/${VercelTeam}",
+                  "oidc.vercel.com/${VercelTeam}:sub": "owner:${VercelTeam}:project:${VercelProject}:environment:production"
+                }
+              }
+            }]
+          }
+        - Issuer:
+            !If [
+              CreateProvider,
+              !Ref VercelProvider,
+              !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/oidc.vercel.com/${VercelTeam}",
+            ]
+      Policies:
+        - PolicyName: ScreenAndSend
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: rekognition:DetectModerationLabels
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    aws:RequestedRegion: !Ref AWS::Region
+              - Effect: Allow
+                Action: ses:SendEmail
+                Resource: !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${Domain}"
+                Condition:
+                  StringEquals:
+                    ses:FromAddress: !Sub "${FeedbackUser}@${Domain}"
+                  ForAllValues:StringEquals:
+                    ses:Recipients:
+                      - !If
+                        - Forwarding
+                        - !If [Live, !Sub "${ContactUser}@${Domain}", !Sub "${ContactUser}-test@${Domain}"]
+                        - !Ref Mailbox
+
+Outputs:
+  ActiveAddress:
+    Condition: Forwarding
+    Value: !If [Live, !Sub "${ContactUser}@${Domain}", !Sub "${ContactUser}-test@${Domain}"]
+  TemporaryInbox:
+    Condition: Forwarding
+    Value: !Ref Inbox
+  FeedbackFromEmail:
+    Condition: Feedback
+    Value: !Sub "${FeedbackUser}@${Domain}"
+  FeedbackRoleArn:
+    Condition: Feedback
+    Value: !GetAtt FeedbackRole.Arn

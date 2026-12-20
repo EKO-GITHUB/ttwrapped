@@ -1,8 +1,10 @@
 import type { NextConfig } from "next";
+import { get_feedback_config } from "./src/lib/feedback/config";
 import { has_store } from "./src/lib/habit_counts/has_store";
 
 const nextConfig: NextConfig = {
   env: {
+    FEEDBACK_MODE: get_feedback_config(process.env).mode,
     SCHEMA_REPORT_BUILD_TIME: new Date().toISOString(),
     /** The browser can't see whether there is a store, and nobody should be asked to share without one. */
     HAS_HABIT_STORE: has_store(process.env) ? "1" : "",

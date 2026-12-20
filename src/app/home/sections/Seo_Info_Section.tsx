@@ -31,6 +31,7 @@ export async function Seo_Info_Section({ language }: { language: Language }) {
 
         <Info_Topic title={t("long.about_privacy_title")}>
           <p>{t("long.about_privacy_text")}</p>
+          {process.env.FEEDBACK_MODE !== "off" && <p>{t("page.feedback_privacy")}</p>}
         </Info_Topic>
 
         <Info_Topic title={t("long.about_how_title")}>

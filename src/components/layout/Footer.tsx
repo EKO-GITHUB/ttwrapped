@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { GitHub_Icon } from "@/components/custom/Brand_Icons";
+import { Feedback } from "@/components/custom/Feedback";
 import Language_Links from "@/components/layout/Language_Links";
 import { get_texts } from "@/i18n/get_texts";
 import { Language, localize_path } from "@/i18n/languages";
@@ -37,6 +38,7 @@ export default async function Footer({ language }: { language: Language }) {
         <div className="flex flex-col items-start gap-3 md:items-end lg:shrink-0">
           <Author_Link photo_text={t("page.footer_author")} />
           <div className="flex flex-wrap items-center gap-x-4 text-sm text-foreground md:justify-end">
+            <Feedback />
             <Link
               href={localize_path(language, "/terms")}
               className={legal_link_class}

@@ -17,8 +17,8 @@ Your export is analyzed entirely in your browser and is never uploaded to any se
 
 ### Prerequisites
 
-- Node.js 20 or higher
-- npm, pnpm, or yarn
+- Node.js 24.x
+- pnpm 12.26.0
 
 ### Installation
 
@@ -27,7 +27,7 @@ Clone the repository and install dependencies:
 ```bash
 git clone https://github.com/EKO-GITHUB/ttwrapped.git
 cd ttwrapped
-npm install
+pnpm install
 ```
 
 ### Running the App
@@ -35,7 +35,7 @@ npm install
 Start the development server:
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -43,9 +43,15 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### Building for Production
 
 ```bash
-npm run build
-npm start
+pnpm build
+pnpm start
 ```
+
+### Contact and feedback on your own deployment
+
+Set `CONTACT_EMAIL` to the **public** address for your site and update the operator name and postal address in [operator.ts](src/lib/operator.ts). Otherwise the legal pages show the original project's details.
+
+The feedback form runs locally without sending mail. Production builds hide it until configured. The simplest setup sends feedback through Amazon SES to an inbox at any provider. You can keep your current email hosting and MX records. Forwarding mail for a custom address through AWS is optional. Follow the [feedback setup](ARCHITECTURE.md#private-feedback-apifeedback) for the Vercel and AWS settings, screenshot screening and reply options.
 
 ## How to Use
 
@@ -81,6 +87,8 @@ Your TikTok export is analyzed entirely in your browser and is never uploaded to
 - hands a link to the app you pick when you compare with a friend. Besides the language of the page, it contains only your TikTok personality and the few numbers listed above the button, after the `#`, which browsers don't send to any server;
 - sends a format report, only if you click "Report to developer" and confirm. A report lists the TikTok sections and fields that didn't match, the data types it found, whether the app could still show the part, where it found known ones that TikTok moved (naming only places TTWrapped knows) and whether they still have the expected format, and the fields and sections that are new to TTWrapped, with the names and data types of the fields inside them. New names use only the words listed in [`src/stores/field_names.ts`](src/stores/field_names.ts) and the words of fields TTWrapped already knows; any other word is sent as "?". Reports never include values from your export and are published as public issues in this repository; see `src/lib/schema_report/report_wire_schema.ts` and `src/app/api/schema-report/route.ts` for exactly what the server accepts;
 - sends how far you go with each habit, only if you open the list at the end of the story and click "Share". Every line is a range, such as a heart for 1 in 8 to 12 videos, or "none" instead of an exact number, and there is no username, date, video or text with it. The server adds one to the month's count of people in each range and never saves one person's ranges together. The totals are published in this repository once at least 500 people are counted on every line, and comparing you with them happens in your browser; see [`src/lib/habit_counts/scales.ts`](src/lib/habit_counts/scales.ts) for every range and `src/app/api/habit-counts/route.ts` for what the server does with them.
+
+When feedback is enabled, you can send a private message, an optional reply address and one optional screenshot. Nothing from your export is attached automatically. Pressing Send submits the form to the site on Vercel. Amazon Rekognition screens the screenshot before Amazon SES emails the feedback to the site operator. AWS may retain screenshots and use them to improve its AI services. Sites using the optional AWS mail forwarder delete the temporary private S3 copy after filtering or forwarding. A one-day expiration rule covers failed processing or cleanup. Leave personal information out of your message and screenshot. Vercel Blob stores only aggregate counts for rate limiting.
 
 Your browser also keeps the date you went to TikTok's download page from here or said that you've requested your file, for two weeks or until you open your file, so the page can ask whether it is ready. The date never leaves your browser.
 

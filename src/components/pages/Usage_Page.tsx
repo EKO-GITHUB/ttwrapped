@@ -131,7 +131,10 @@ function get_sections({ t, t_rich, language }: Translator<"page" | "long">): Pro
       id: "privacy-and-analytics",
       title: t("long.usage_privacy_title"),
       content: (
-        <p>{t_rich("long.usage_privacy_text", { privacy_link: link_to(localize_path(language, "/#privacy")) })}</p>
+        <>
+          <p>{t_rich("long.usage_privacy_text", { privacy_link: link_to(localize_path(language, "/#privacy")) })}</p>
+          {process.env.FEEDBACK_MODE !== "off" && <p>{t("page.feedback_privacy")}</p>}
+        </>
       ),
     },
     {

@@ -77,6 +77,8 @@ function get_sections({ t, t_rich, language }: Translator<"page" | "long">): Pro
             })}
           </p>
           <p>{t_rich("long.terms_privacy_habits", { strong, people: MIN_PEOPLE })}</p>
+          {process.env.FEEDBACK_MODE !== "off" && <p>{t("page.feedback_privacy")}</p>}
+          {process.env.FEEDBACK_MODE !== "off" && <p>{t("page.feedback_image_privacy")}</p>}
           <p>{t_rich("long.terms_privacy_analytics", { strong })}</p>
           <p>
             {t_rich("long.terms_privacy_contact", {

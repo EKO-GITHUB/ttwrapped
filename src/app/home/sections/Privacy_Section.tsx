@@ -83,6 +83,16 @@ export default async function Privacy_Section({ language }: { language: Language
 
         <Info_Topic title={t("long.privacy_visits_title")}>
           <p>{t("long.privacy_visits_text")}</p>
+          {process.env.FEEDBACK_MODE !== "off" && (
+            <>
+              <p>{t("page.feedback_privacy")}</p>
+              <p>{t("page.feedback_image_privacy")}</p>
+              <p>{t("long.privacy_feedback")}</p>
+              {process.env.FEEDBACK_MODE === "live" && process.env.FEEDBACK_RELAY_EMAIL?.trim() && (
+                <p>{t("long.privacy_feedback_relay")}</p>
+              )}
+            </>
+          )}
           <p>{t("long.privacy_visits_basis")}</p>
           <p>{t("long.privacy_visits_transfer")}</p>
         </Info_Topic>

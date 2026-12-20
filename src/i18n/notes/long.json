@@ -62,6 +62,8 @@
   "privacy_analytics_title": "Title of the paragraph that says what statistics about visits we collect. \"Disclaimer\" means a note here.",
   "privacy_analytics_text": "A page view is one visit to one page. The address is the web address, such as ttwrapped.com/de. \"This helps us\" is about the statistics.",
   "privacy_visits_title": "Title of a paragraph about the data we handle about visitors besides their export.",
+  "privacy_feedback": "Follows feedback_privacy from page.json. We store counts in Vercel Blob for rate limiting, and the message reaches our mailbox.",
+  "privacy_feedback_relay": "Only for deployments that forward feedback through SES inbound mail. The temporary copy is of the email, including any attached screenshot.",
   "privacy_visits_text": "Use the same words for \"request logs\" and \"host\" as in privacy_habits_text. \"A code\": a hash, a row of letters and digits that doesn't say who it belongs to.",
   "privacy_visits_basis": "\"Legal basis\", \"legitimate interest\" and \"consent\" are terms of data protection law: use those of the law in your language. \"All this\": everything in this and the paragraph before.",
   "privacy_visits_transfer": "The EU-U.S. Data Privacy Framework is the name of an agreement. Keep the English name, with the usual translation beside it if there is one.",

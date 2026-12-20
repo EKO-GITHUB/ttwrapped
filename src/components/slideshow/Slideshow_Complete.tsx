@@ -2,6 +2,7 @@
 
 import { BarChart3, Download, RotateCcw, Share, SlidersHorizontal, Upload, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Feedback } from "@/components/custom/Feedback";
 import Schema_Drift_Notice from "@/components/custom/Schema_Drift_Notice";
 import { Character_Dialog } from "@/components/slideshow/Character_Dialog";
 import { Friend_Section } from "@/components/slideshow/Friend_Section";
@@ -130,6 +131,7 @@ function Finish_View({ stats }: { stats: Story_Stats }) {
               </Story_Button>
             )}
           </div>
+          <Feedback after_story />
         </section>
 
         <Friend_Section context={context} />

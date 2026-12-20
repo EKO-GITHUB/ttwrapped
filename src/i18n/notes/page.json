@@ -1,4 +1,11 @@
 {
+  "feedback_image_privacy": "Shown with the selected screenshot before Send and in the privacy information. AWS may use it even if screening blocks the email.",
+  "feedback": "Short footer button and dialog title. Private feedback to the developer, unrelated to format reports.",
+  "feedback_question": "Small invitation after the story and label for the only required field.",
+  "feedback_reply": "Unchecked by default. Checking it reveals the email field.",
+  "feedback_image": "Button to attach one screenshot. The image is optional.",
+  "feedback_test": "Development only. The server validated the message without forwarding it.",
+  "feedback_privacy": "In the dialog, privacy section, about, terms and usage. Keep the two service names. The image is checked only when the visitor presses Send.",
   "home_title": "Title of the browser tab and in search results: at most about 60 characters. \"Wrapped\" is Spotify's yearly recap, which people know by that name.",
   "home_description": "Shown under the title in search results: at most about 160 characters if possible. A \"data export\" is the file with all their data that people can request from TikTok. The \"TikTok personality\" is the playful type the app gives somebody for their habits: use the same term as in story.json.",
   "terms_title": "Title of the browser tab and in search results.",
