@@ -23,7 +23,7 @@ export function Feedback({ after_story = false }: { after_story?: boolean }) {
     <Dialog>
       <DialogTrigger
         className={cn(
-          "inline-flex min-h-11 items-center gap-2 rounded-sm text-start underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2",
+          "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm text-start underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2",
           after_story && "font-medium",
         )}
       >
