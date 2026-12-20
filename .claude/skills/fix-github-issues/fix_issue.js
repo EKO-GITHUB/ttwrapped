@@ -9,7 +9,7 @@ export const meta = {
 };
 
 const MAX_REPAIRS = 2;
-const SKILL = ".claude/skills/fix-github-issues/SKILL.md";
+const SKILL = ".agents/skills/fix-github-issues/SKILL.md";
 
 const RESULT_SCHEMA = {
   type: "object",
@@ -46,7 +46,7 @@ if (!Array.isArray(issues) || !issues.length || !issues.every(Number.isInteger))
 }
 
 const [number] = issues;
-const worktree = `.claude/worktrees/issue-${number}`;
+const worktree = `.worktrees/issue-${number}`;
 const names = issues.map((issue) => `#${issue}`).join(" and ");
 
 const setting = `This is about GitHub issue ${names} of this repository. Its branch is issue-${number}, its worktree ${worktree}
@@ -107,7 +107,7 @@ the issue and at "git -C ${worktree} diff origin/main...HEAD" before you read th
 - Is it the cause, or does the problem still happen in another place, language, screen size or export format?
 - What worked before and doesn't now?
 - Does a test fail without the fix? If there is none, is there a good reason?
-- Is there anything in it that the issue doesn't need, that breaks a rule of CLAUDE.md, or that has to be handed over?
+- Is there anything in it that the issue doesn't need, that breaks a rule of AGENTS.md, or that has to be handed over?
 - Do all the checks of step 3 pass when you run them? For something people see, look at it in Chrome yourself`
     : `Another agent says that there is nothing to fix or that it can't be fixed. Try to prove that wrong: reproduce it yourself,
 look for the cause, and check each reason against the list in step 3. If it is said to be fixed already, check that on main.`;

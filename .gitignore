@@ -37,6 +37,7 @@ yarn-error.log*
 /schema_samples/
 
 # one checkout per GitHub issue, made by the fix-github-issues skill
+/.worktrees/
 /.claude/worktrees/
 
 # vercel
