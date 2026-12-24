@@ -47,7 +47,7 @@ describe("build_report", () => {
       {
         kind: "invalid_subsection",
         section: "TikTok Shop",
-        path: ["Current Payment Information", "PayCard"],
+        path: ["Order Dispute History", "OrderDisputeHistories"],
         received: "string",
         loss: "none",
       },
@@ -88,7 +88,7 @@ describe("build_report", () => {
       [
         "Comment: section missing (got array)",
         "Direct Message > Direct Messages > ChatHistory > * > [] > Content: expected string, got number in some items",
-        "TikTok Shop > Current Payment Information > PayCard: expected array | object | null, got string",
+        "TikTok Shop > Order Dispute History > OrderDisputeHistories: expected array | object | null, got string",
         "Your Activity > Follower > FollowerGroups: new field",
         "    { *: { Username: string }[] }",
         "Your Activity > Follower > New?: 2 new fields, string | number",
@@ -340,7 +340,7 @@ function create_drifted_export() {
   follower.NewZorble = 1;
   follower.NewAlice = "x";
   follower.FollowerGroups = { alice: [{ Username: "secret" }], bob: [{ Username: "secret" }] };
-  get_object_at(data, "TikTok Shop", "Current Payment Information").PayCard = "card";
+  get_object_at(data, "TikTok Shop", "Order Dispute History").OrderDisputeHistories = "text";
   const chats = get_object_at(data, "Direct Message", "Direct Messages", "ChatHistory");
   const [first_chat] = Object.keys(chats);
   assert.ok(first_chat !== undefined, "the demo export has a chat");

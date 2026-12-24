@@ -308,7 +308,7 @@ export const Post_Schema = z.object({
 
 export const AI_Moji_Schema = z.object({
   CreateDate: z.string(),
-  AIMojiList: Unseen_Collection_Schema,
+  AIMojiList: z.array(z.string()),
 });
 
 export const Autofill_Schema = z.object({
@@ -417,8 +417,20 @@ export const Communication_With_Shops_Schema = z.object({
   CommunicationHistories: z.record(z.string(), z.array(Shop_Message_Schema)),
 });
 
+export const Pay_Card_Schema = z.object({
+  CardType: z.string(),
+  MaskedCardNumber: z.string(),
+  ExpireDate: z.string(),
+  CardOwnerName: z.string(),
+  /**
+   * The name is a guess: the report this list is known from (issue #10) had its first word masked. TikTok's list of data
+   * types for its Data Portability API has a "Linked date" here.
+   */
+  BindDate: z.string().optional(),
+});
+
 export const Current_Payment_Information_Schema = z.object({
-  PayCard: Unseen_Collection_Schema,
+  PayCard: z.array(Pay_Card_Schema),
 });
 
 export const Customer_Support_Request_Schema = z.object({

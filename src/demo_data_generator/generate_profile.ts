@@ -6,7 +6,7 @@ export function generate_profile() {
   const profile: TikTok_Data["Profile"] = {
     "AI-Moji": {
       CreateDate: "",
-      AIMojiList: null,
+      AIMojiList: [],
     },
     AISelfImage: {},
     Autofill: {

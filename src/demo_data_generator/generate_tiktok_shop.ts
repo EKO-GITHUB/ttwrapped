@@ -8,7 +8,7 @@ export function generate_tiktok_shop() {
       CommunicationHistories: {},
     },
     "Current Payment Information": {
-      PayCard: null,
+      PayCard: [],
     },
     "Customer Support History": {
       CustomerSupportHistories: [],

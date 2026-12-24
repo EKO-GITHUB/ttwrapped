@@ -54,9 +54,9 @@ describe("schema walker", () => {
   });
 
   test("describes expected types in a fixed order", () => {
-    const pay_card = resolve_path("TikTok Shop", ["Current Payment Information", "PayCard"]);
-    assert.ok(pay_card);
-    assert.equal(describe_expected(pay_card), "array | object | null");
+    const disputes = resolve_path("TikTok Shop", ["Order Dispute History", "OrderDisputeHistories"]);
+    assert.ok(disputes);
+    assert.equal(describe_expected(disputes), "array | object | null");
     const date = resolve_path("Your Activity", ["Watch History", "VideoList", "[]", "Date"]);
     assert.ok(date);
     assert.equal(describe_expected(date), "string");
@@ -74,11 +74,11 @@ describe("check_report_item accepts real drift", () => {
     assert.equal(check_report_item(item, fp), "valid");
   });
 
-  test("TikTok Shop > Current Payment Information > PayCard, received string", () => {
+  test("TikTok Shop > Order Dispute History > OrderDisputeHistories, received string", () => {
     const item: Report_Item = {
       kind: "invalid_subsection",
       section: "TikTok Shop",
-      path: ["Current Payment Information", "PayCard"],
+      path: ["Order Dispute History", "OrderDisputeHistories"],
       received: "string",
     };
     assert.equal(check_report_item(item, fp), "valid");
@@ -152,14 +152,19 @@ describe("check_report_item rejects forged paths", () => {
     ],
     [
       "unknown_key under a union of collections",
-      { kind: "unknown_key", section: "TikTok Shop", path: ["Current Payment Information", "PayCard"], count: 1 },
+      {
+        kind: "unknown_key",
+        section: "TikTok Shop",
+        path: ["Order Dispute History", "OrderDisputeHistories"],
+        count: 1,
+      },
     ],
     [
       "into a union without a matching option",
       {
         kind: "invalid_subsection",
         section: "TikTok Shop",
-        path: ["Current Payment Information", "PayCard", "Number"],
+        path: ["Order Dispute History", "OrderDisputeHistories", "Number"],
         received: "string",
       },
     ],
