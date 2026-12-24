@@ -1,10 +1,12 @@
 import { Check, Lock } from "lucide-react";
 import React from "react";
+import Ad_Privacy from "@/components/layout/Ad_Privacy";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import Operator_Address from "@/components/layout/Operator_Address";
 import { Translation_Note, email_link } from "@/components/layout/Prose_Page";
 import { get_texts } from "@/i18n/get_texts";
 import { Language } from "@/i18n/languages";
+import { get_ad_unit } from "@/lib/adsense";
 import { MIN_PEOPLE } from "@/lib/habit_counts/scales";
 import { EMAIL, OPERATOR } from "@/lib/operator";
 import { WORD_LIST_URL } from "@/lib/schema_report/report_constants";
@@ -31,7 +33,9 @@ export default async function Privacy_Section({ language }: { language: Language
           <ul className="grid gap-2 text-foreground">
             <Summary_Item>{t("long.privacy_summary_in_browser")}</Summary_Item>
             <Summary_Item>{t("long.privacy_summary_never_uploaded")}</Summary_Item>
-            <Summary_Item>{t("long.privacy_summary_check")}</Summary_Item>
+            <Summary_Item>
+              {get_ad_unit(process.env) ? t("page.private_analysis") : t("long.privacy_summary_check")}
+            </Summary_Item>
             <Summary_Item>{t("long.privacy_summary_choices")}</Summary_Item>
           </ul>
 
@@ -79,6 +83,7 @@ export default async function Privacy_Section({ language }: { language: Language
 
         <Info_Topic title={t("long.privacy_analytics_title")}>
           <p>{t("long.privacy_analytics_text")}</p>
+          <Ad_Privacy language={language} />
         </Info_Topic>
 
         <Info_Topic title={t("long.privacy_visits_title")}>

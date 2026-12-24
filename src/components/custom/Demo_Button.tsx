@@ -2,6 +2,7 @@
 
 import { Loader2, Play, Sparkles } from "lucide-react";
 import Image from "next/image";
+import { private_address, useLanding } from "@/components/layout/Landing_Page";
 import { Button } from "@/components/ui/button";
 import { useTexts } from "@/i18n/Texts_Provider";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,11 @@ export default function Demo_Button() {
   const is_loading = useData_store((state) => state.is_loading);
   const is_demo_loading = useData_store((state) => state.is_loading && state.upload_phase === null);
   const load_demo_data = useData_store((state) => state.load_demo_data);
+  const landing = useLanding();
+  const handle_demo = () => {
+    if (landing) window.location.assign(private_address(language) + "#demo");
+    else void load_demo_data();
+  };
 
   return (
     <>
@@ -39,7 +45,7 @@ export default function Demo_Button() {
         type="button"
         aria-hidden
         tabIndex={-1}
-        onClick={load_demo_data}
+        onClick={handle_demo}
         disabled={is_loading}
         className="group/pictures relative -mt-2 flex w-full max-w-4xl cursor-pointer items-center justify-center gap-2 justify-self-center disabled:cursor-wait max-sm:max-w-[min(100%,52svh)] max-sm:group-not-has-data-bar/start:-order-1 max-sm:group-not-has-data-bar/start:mt-0 sm:gap-4"
       >
@@ -72,7 +78,7 @@ export default function Demo_Button() {
         <Button
           variant="outline"
           size="lg"
-          onClick={load_demo_data}
+          onClick={handle_demo}
           disabled={is_loading}
           className="gap-2 pointer-coarse:h-11"
         >

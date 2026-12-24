@@ -59,6 +59,7 @@
   "privacy_reports_text": "A format report tells the developer that TikTok changed how its export is built. \"Report to developer\" and \"Send report\" are the labels of two buttons: use exactly the words of open_report and dialog_send in reports.json. \"Section\" and \"field\" are parts of the export file, \"values\" is what somebody's file has in them. \"Schema version\": the version of TTWrapped's description of the format. Request logs are the server's list of everything it was asked for. Keep \"?\" as it is.",
   "privacy_habits_title": "Title of a paragraph. privacy_intro also names it in quotation marks. Call habit ranges the same everywhere (see terms_privacy_habits).",
   "privacy_habits_text": "\"Share\" is the label of a button: use exactly the word of share_habits_confirm in cards.json. \"They are kept in a file\": the counts. {people} is always 500. Request logs are the server's list of everything it was asked for.",
+  "ad_privacy": "In privacy, terms, usage and about when ads are enabled. The data link explains how Google uses data, the settings link opens My Ad Center.",
   "privacy_analytics_title": "Title of the paragraph that says what statistics about visits we collect. \"Disclaimer\" means a note here.",
   "privacy_analytics_text": "A page view is one visit to one page. The address is the web address, such as ttwrapped.com/de. \"This helps us\" is about the statistics.",
   "privacy_visits_title": "Title of a paragraph about the data we handle about visitors besides their export.",

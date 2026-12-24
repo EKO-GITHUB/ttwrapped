@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { GitHub_Icon } from "@/components/custom/Brand_Icons";
 import { Feedback } from "@/components/custom/Feedback";
+import { Ad_Choices, Footer_Link } from "@/components/layout/Landing_Page";
 import Language_Links from "@/components/layout/Language_Links";
 import { get_texts } from "@/i18n/get_texts";
 import { Language, localize_path } from "@/i18n/languages";
@@ -39,24 +40,25 @@ export default async function Footer({ language }: { language: Language }) {
           <Author_Link photo_text={t("page.footer_author")} />
           <div className="flex flex-wrap items-center gap-x-4 text-sm text-foreground md:justify-end">
             <Feedback />
-            <Link
+            <Ad_Choices className={legal_link_class} />
+            <Footer_Link
               href={localize_path(language, "/terms")}
               className={legal_link_class}
             >
               {t("page.footer_terms")}
-            </Link>
-            <Link
+            </Footer_Link>
+            <Footer_Link
               href={localize_path(language, "/usage")}
               className={legal_link_class}
             >
               {t("page.footer_usage")}
-            </Link>
-            <Link
+            </Footer_Link>
+            <Footer_Link
               href={localize_path(language, "/impressum")}
               className={legal_link_class}
             >
               {t("page.footer_impressum")}
-            </Link>
+            </Footer_Link>
           </div>
           <p className="text-xs text-muted-foreground">
             {t("page.footer_rights", { year: String(new Date().getFullYear()) })}

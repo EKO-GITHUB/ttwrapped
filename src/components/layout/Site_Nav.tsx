@@ -18,7 +18,7 @@ export default function Site_Nav() {
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
-      <div className={cn(page_container, "flex h-14 items-center gap-3")}>
+      <div className={cn(page_container, "flex min-h-14 flex-wrap items-center gap-x-3")}>
         <Link
           href={localize_path(language, "/")}
           className="flex items-center gap-2"

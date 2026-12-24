@@ -53,6 +53,17 @@ Set `CONTACT_EMAIL` to the **public** address for your site and update the opera
 
 The feedback form runs locally without sending mail. Production builds hide it until configured. The simplest setup sends feedback through Amazon SES to an inbox at any provider. You can keep your current email hosting and MX records. Forwarding mail for a custom address through AWS is optional. Follow the [feedback setup](ARCHITECTURE.md#private-feedback-apifeedback) for the Vercel and AWS settings, screenshot screening and reply options.
 
+### Optional Google AdSense
+
+Leave the three AdSense variables unset on your own deployment unless you have your own publisher account.
+On Vercel, set `ADSENSE_PUBLISHER_ID` in Production to your `pub-` ID. A deployment then serves `/ads.txt`
+for verification even while ads are off. Set `ADSENSE_SLOT_ID` to the ten digits of a responsive display unit.
+The public page checks the canonical origin in [site_url.ts](src/lib/site_url.ts).
+
+Keep Auto ads off. Configure Google’s consent and opt-out messages for your site in Privacy & messaging, including
+a refusal option and a link to the privacy section at `/terms#section-4`. Check the disclosures for your deployment.
+After approval, set `ADSENSE_ENABLED=1` in Production and redeploy. Set it to `0` and redeploy to stop serving ads.
+
 ## How to Use
 
 ### Step 1: Get Your TikTok Data
@@ -79,7 +90,13 @@ The app will:
 
 ## Privacy
 
-Your TikTok export is analyzed entirely in your browser and is never uploaded to any server. Besides loading the site itself (hosted on Vercel, including its self-hosted fonts), your browser only:
+Your TikTok export is analyzed entirely in your browser and is never uploaded to any server.
+When ads are enabled, only the public landing page uses Google AdSense. Google and its partners may use cookies,
+your IP address and visits to this and other sites to measure and personalize ads. Where consent is required,
+you can change it in the footer. The analyzer opens in a separate document before you can choose a file.
+Google ad scripts never load in the analyzer, demo, comparison links or results.
+
+Besides loading the site itself (hosted on Vercel, including its self-hosted fonts) and the optional advertising described above, your browser only:
 
 - sends anonymous page-view statistics to Vercel Web Analytics. The language of a page is part of its address (such as `/de`), so page views include it;
 - loads images referenced in your export, such as your profile photo and post covers, straight from TikTok's servers (their URLs never reach Vercel), and opens links you click;

@@ -1,3 +1,4 @@
+import Ad_Privacy from "@/components/layout/Ad_Privacy";
 import { get_texts } from "@/i18n/get_texts";
 import { LANGUAGE_CODES, Language } from "@/i18n/languages";
 import { STAT_SLIDE_SOURCES } from "@/stores/slide_sources";
@@ -31,6 +32,7 @@ export async function Seo_Info_Section({ language }: { language: Language }) {
 
         <Info_Topic title={t("long.about_privacy_title")}>
           <p>{t("long.about_privacy_text")}</p>
+          <Ad_Privacy language={language} />
           {process.env.FEEDBACK_MODE !== "off" && <p>{t("page.feedback_privacy")}</p>}
         </Info_Topic>
 

@@ -1,3 +1,4 @@
+import Ad_Privacy from "@/components/layout/Ad_Privacy";
 import Prose_Page, { type Prose_Section, email_link, link_to, strong } from "@/components/layout/Prose_Page";
 import { Translator } from "@/i18n/create_translator";
 import { get_texts } from "@/i18n/get_texts";
@@ -80,6 +81,7 @@ function get_sections({ t, t_rich, language }: Translator<"page" | "long">): Pro
           {process.env.FEEDBACK_MODE !== "off" && <p>{t("page.feedback_privacy")}</p>}
           {process.env.FEEDBACK_MODE !== "off" && <p>{t("page.feedback_image_privacy")}</p>}
           <p>{t_rich("long.terms_privacy_analytics", { strong })}</p>
+          <Ad_Privacy language={language} />
           <p>
             {t_rich("long.terms_privacy_contact", {
               privacy_link: link_to(localize_path(language, "/#privacy")),

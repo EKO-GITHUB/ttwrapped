@@ -2,11 +2,11 @@
 
 import { Check, Copy, Share } from "lucide-react";
 import { useId, useState } from "react";
+import { useAnalyzer_Address } from "@/components/layout/Landing_Page";
 import { Story_Button } from "@/components/slideshow/Story_Button";
 import { copy_text } from "@/components/slideshow/share_image";
 import { Image_Context } from "@/components/slideshow/story_images";
-import { localize_path } from "@/i18n/languages";
-import { get_language, t } from "@/i18n/texts";
+import { t } from "@/i18n/texts";
 import { SITE_URL } from "@/lib/site_url";
 import { get_character_name } from "@/stores/story/characters";
 import { Friend_Numbers, create_friend_hash, get_friend_numbers, list_numbers } from "@/stores/story/friend_numbers";
@@ -119,7 +119,7 @@ function Send_Link({ context, is_answer }: { context: Image_Context; is_answer: 
   const [status, set_status] = useState<Link_Status>("idle");
   const list_id = useId();
   const numbers = get_friend_numbers(context, has_how_much);
-  const link = `${SITE_URL}${localize_path(get_language(), "/")}${create_friend_hash(numbers)}`;
+  const link = `${SITE_URL}${useAnalyzer_Address()}${create_friend_hash(numbers)}`;
   const can_share = typeof navigator.share === "function";
   const items = [
     ...(numbers.title

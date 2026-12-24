@@ -18,6 +18,7 @@ import File_Upload from "@/components/custom/File_Upload";
 import { In_App_Browser_Hint } from "@/components/custom/In_App_Browser_Hint";
 import Request_Bar from "@/components/custom/Request_Bar";
 import Resume_Bar from "@/components/custom/Resume_Bar";
+import { useLanding } from "@/components/layout/Landing_Page";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { useBack_Button } from "@/hooks/useBack_Button";
@@ -29,12 +30,13 @@ import { is_connection_error } from "@/stores/load_error";
 import { read_friend_hash } from "@/stores/story/friend_numbers";
 import { has_results, useData_store } from "@/stores/useData_store";
 import Header from "./Header";
+import Home_Ad from "./Home_Ad";
 import Instructions_Section from "./sections/Instructions_Section";
 
 const view_container = cn(page_container, "grid grid-cols-1 gap-4 py-8");
 
 /** As wide as a card needs to be for 65ch of text: that plus its padding and borders, so the text fills the card. */
-const info_column = "mx-auto grid w-full max-w-[calc(65ch+3.125rem)] gap-4";
+const info_column = "mx-auto grid w-full max-w-[calc(65ch+3.125rem)] grid-cols-1 gap-4";
 
 const PRIVACY_CARD = "privacy";
 /** ttwrapped.com/#demo opens the demo at once, for links from elsewhere. */
@@ -48,7 +50,12 @@ type TTWrapped_Props = {
   about: ReactNode;
 };
 
-export default function TTWrapped({ info_cards, about }: TTWrapped_Props) {
+export default function TTWrapped(props: TTWrapped_Props) {
+  const landing = useLanding();
+  return landing ? <Start {...props} /> : <Private_App {...props} />;
+}
+
+function Private_App(props: TTWrapped_Props) {
   const error = useData_store((state) => state.error);
   const view_state = useData_store((state) => state.view_state);
   const is_loading = useData_store((state) => state.is_loading);
@@ -56,8 +63,6 @@ export default function TTWrapped({ info_cards, about }: TTWrapped_Props) {
   const set_friend = useData_store((state) => state.set_friend);
   const location_hash = useLocation_Hash();
   const shown_view = useRef(view_state);
-  const [card_choice, set_card_choice] = useState<Card_Choice | null>(null);
-  const open_card = card_choice?.hash === location_hash ? card_choice.value : card_for_hash(location_hash);
 
   const is_story_shown = view_state === "slideshow";
   const story = useView(load_slideshow, is_story_shown, is_loading);
@@ -134,20 +139,43 @@ export default function TTWrapped({ info_cards, about }: TTWrapped_Props) {
     );
   }
 
+  return <Start {...props} />;
+}
+
+function Start({ info_cards, about }: TTWrapped_Props) {
+  const landing = useLanding();
+  const location_hash = useLocation_Hash();
+  const [card_choice, set_card_choice] = useState<Card_Choice | null>(null);
+  const open_card = card_choice?.hash === location_hash ? card_choice.value : card_for_hash(location_hash);
+
   return (
-    <div className={cn(page_container, "grid grid-cols-1 gap-12 py-8 md:gap-16")}>
+    <div className={cn(page_container, "grid grid-cols-1 gap-12 py-8 wrap-anywhere md:gap-16")}>
       <section className="group/start grid grid-cols-1 gap-6 max-sm:gap-5">
         <Header
           variant="hero"
           className="max-sm:-order-2"
         />
         <In_App_Browser_Hint />
-        <Friend_Link />
-        <Resume_Bar />
-        <Request_Bar />
+        {!landing && (
+          <>
+            <Friend_Link />
+            <Resume_Bar />
+            <Request_Bar />
+          </>
+        )}
         <File_Upload />
         <Demo_Button />
       </section>
+
+      {landing &&
+        (landing.ready ? (
+          <Home_Ad unit={landing.unit} />
+        ) : (
+          <div
+            aria-hidden
+            className="h-25 sm:h-24"
+          />
+        ))}
 
       <div className={info_column}>
         <Instructions_Section />

@@ -2,6 +2,7 @@
 
 import { CheckCircle2, LoaderCircle, MessageCircle, Paperclip, X } from "lucide-react";
 import { ChangeEvent, SubmitEvent, useRef, useState } from "react";
+import { useLanding } from "@/components/layout/Landing_Page";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils";
 
 export function Feedback({ after_story = false }: { after_story?: boolean }) {
   const { t } = useTexts();
+  if (useLanding()) return null;
   if (process.env.FEEDBACK_MODE !== "live" && process.env.FEEDBACK_MODE !== "dry_run") return null;
   return (
     <Dialog>

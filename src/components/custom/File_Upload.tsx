@@ -2,6 +2,7 @@
 
 import { Loader2, Upload } from "lucide-react";
 import React, { MouseEvent, useEffect, useId, useRef, useState } from "react";
+import { private_address, useLanding } from "@/components/layout/Landing_Page";
 import { buttonVariants } from "@/components/ui/button";
 import { useTexts } from "@/i18n/Texts_Provider";
 import type { Text_Key } from "@/i18n/messages";
@@ -13,6 +14,28 @@ import type { Chosen_File, Upload_Phase } from "@/stores/types";
 import { useData_store } from "@/stores/useData_store";
 
 export default function File_Upload() {
+  const { t, language } = useTexts();
+  if (!useLanding()) return <File_Picker />;
+
+  return (
+    <div className="mx-auto grid w-full max-w-md gap-3 text-center">
+      <Get_File_Link is_button />
+      <a
+        href={private_address(language)}
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          "h-auto min-h-12 text-base whitespace-normal sm:bg-primary sm:text-primary-foreground sm:hover:bg-primary-hover sm:hover:text-primary-foreground",
+        )}
+      >
+        {t("page.open_analyzer")}
+      </a>
+      <p className="text-sm text-pretty text-muted-foreground">{t("page.private_analysis")}</p>
+      <Get_File_Link />
+    </div>
+  );
+}
+
+function File_Picker() {
   const { t } = useTexts();
   const [is_dragging, set_is_dragging] = useState(false);
   const [file_name, set_file_name] = useState<string | null>(null);

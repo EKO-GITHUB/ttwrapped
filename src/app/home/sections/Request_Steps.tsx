@@ -3,6 +3,7 @@
 import { CalendarPlus, Check, ExternalLink, FileUp } from "lucide-react";
 import { ChangeEvent, ReactNode, useRef, useState } from "react";
 import { TikTok_Path } from "@/components/custom/TikTok_Path";
+import { private_address, useLanding } from "@/components/layout/Landing_Page";
 import { Button } from "@/components/ui/button";
 import { useTexts } from "@/i18n/Texts_Provider";
 import type { Text_Key } from "@/i18n/messages";
@@ -23,7 +24,8 @@ const REMINDERS: { label: Text_Key<"page">; wait: Reminder_Wait }[] = [
 
 /** The short way to the export, for everyone who doesn't need a picture of every screen. */
 export function Request_Steps() {
-  const { t } = useTexts();
+  const { t, language } = useTexts();
+  const landing = useLanding();
   const tiktok_names = get_tiktok_names(t);
   const friend = useData_store((state) => state.friend);
   const is_loading = useData_store((state) => state.is_loading);
@@ -50,8 +52,8 @@ export function Request_Steps() {
   };
 
   return (
-    <div className="grid gap-6">
-      <ol className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
+      <ol className="grid grid-cols-1 gap-6">
         <Step
           number={1}
           title={t("page.instructions_request_title")}
@@ -98,23 +100,35 @@ export function Request_Steps() {
           title={t("page.instructions_return_title")}
         >
           <p>{t("page.instructions_return_text", tiktok_names)}</p>
-          <Button
-            variant="outline"
-            onClick={() => input_ref.current?.click()}
-            disabled={is_loading}
-            className="h-auto min-h-11 max-w-full whitespace-normal text-foreground"
-          >
-            <FileUp aria-hidden />
-            {t("page.choose_file")}
-          </Button>
-          <input
-            ref={input_ref}
-            type="file"
-            accept=".zip,.json,.txt"
-            multiple
-            onChange={handle_input_change}
-            className="hidden"
-          />
+          {landing ? (
+            <Button
+              asChild
+              variant="outline"
+              className="h-auto min-h-11 max-w-full whitespace-normal text-foreground"
+            >
+              <a href={private_address(language)}>{t("page.open_analyzer")}</a>
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => input_ref.current?.click()}
+                disabled={is_loading}
+                className="h-auto min-h-11 max-w-full whitespace-normal text-foreground"
+              >
+                <FileUp aria-hidden />
+                {t("page.choose_file")}
+              </Button>
+              <input
+                ref={input_ref}
+                type="file"
+                accept=".zip,.json,.txt"
+                multiple
+                onChange={handle_input_change}
+                className="hidden"
+              />
+            </>
+          )}
           <p
             role="status"
             className="font-medium text-foreground empty:hidden"
@@ -141,7 +155,7 @@ export function Request_Steps() {
                 key={label}
                 variant="outline"
                 onClick={() => handle_remind(wait)}
-                className="h-11"
+                className="h-auto min-h-11 max-w-full whitespace-normal"
               >
                 {t(label)}
               </Button>
