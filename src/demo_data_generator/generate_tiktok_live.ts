@@ -27,7 +27,7 @@ export function generate_tiktok_live() {
 
     watch_live_map[live_id] = {
       Comments: comments,
-      Questions: null,
+      Questions: [],
       WatchTime: format_timestamp(watch_time),
       Link: "",
     };

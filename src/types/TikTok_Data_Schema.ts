@@ -617,9 +617,15 @@ export const Watch_Live_Comment_Item_Schema = z.object({
   RawTime: z.number(),
 });
 
+export const Watch_Live_Question_Item_Schema = z.object({
+  QuestionTime: z.string(),
+  QuestionContent: z.string(),
+  RawTime: z.number(),
+});
+
 export const Watch_Live_History_Item_Schema = z.object({
   Comments: z.array(Watch_Live_Comment_Item_Schema),
-  Questions: Unseen_Collection_Schema,
+  Questions: z.array(Watch_Live_Question_Item_Schema),
   WatchTime: z.string(),
   Link: z.string(),
 });
