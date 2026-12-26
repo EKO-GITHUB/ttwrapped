@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ReactNode, createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { useTexts } from "@/i18n/Texts_Provider";
 import { Language, localize_path } from "@/i18n/languages";
-import { Ad_Unit, is_public_entry } from "@/lib/adsense";
+import { Ad_Unit, Consent_Window, is_public_entry, watch_consent } from "@/lib/adsense";
 import { get_file_request } from "@/lib/file_request";
 
 type Landing = { unit: Ad_Unit; ready: boolean };
@@ -64,13 +64,6 @@ export function Footer_Link(props: { children: ReactNode; className: string; hre
   return useLanding() ? <a {...props} /> : <Link {...props} />;
 }
 
-type Consent_Window = Window & {
-  googlefc?: {
-    callbackQueue?: { CONSENT_API_READY: () => void }[];
-    showRevocationMessage?: () => void;
-  };
-};
-
 export function Ad_Choices({ className }: { className: string }) {
   const { t } = useTexts();
   const landing = useLanding();
@@ -78,22 +71,12 @@ export function Ad_Choices({ className }: { className: string }) {
 
   useEffect(() => {
     if (!landing?.ready) return;
-    const browser: Consent_Window = window;
-    browser.googlefc ??= {};
-    const queue = (browser.googlefc.callbackQueue ??= []);
-    let active = true;
-    queue.push({
-      CONSENT_API_READY: () => {
-        if (active && browser.googlefc?.showRevocationMessage) set_available(true);
-      },
-    });
-    return () => {
-      active = false;
-    };
+    const browser: Window & Consent_Window = window;
+    return watch_consent(browser, set_available);
   }, [landing?.ready]);
 
   if (!available) return null;
-  const handle_choices = () => (window as Consent_Window).googlefc?.showRevocationMessage?.();
+  const handle_choices = () => (window as Window & Consent_Window).googlefc?.showRevocationMessage?.();
   return (
     <button
       type="button"

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { GET } from "@/app/ads.txt/route";
 import { LANGUAGE_CODES, localize_path } from "@/i18n/languages";
-import { get_ad_unit, is_public_entry } from "@/lib/adsense";
+import { Consent_Window, get_ad_unit, is_public_entry, watch_consent } from "@/lib/adsense";
 import { SITE_URL } from "@/lib/site_url";
 
 const enabled = {
@@ -42,6 +42,27 @@ describe("AdSense", () => {
     for (const value of ["", "0", "true", undefined]) {
       assert.equal(get_ad_unit({ ...enabled, ADSENSE_ENABLED: value }), null);
       assert.equal(get_ad_unit({ ...enabled, ADSENSE_SLOT_ID: value }), null);
+    }
+  });
+
+  test("visitors can change their consent, although Google defines the function for it after the callback", () => {
+    for (const gdprApplies of [true, false]) {
+      const browser: Consent_Window = {};
+      const changes: boolean[] = [];
+      const stop = watch_consent(browser, (has_consent_choice) => changes.push(has_consent_choice));
+
+      const listeners: ((data: { gdprApplies?: boolean } | null, did_work: boolean) => void)[] = [];
+      browser.__tcfapi = (_command, _version, listener) => listeners.push(listener);
+      assert.equal(browser.googlefc?.showRevocationMessage, undefined);
+      for (const item of browser.googlefc?.callbackQueue ?? []) item.CONSENT_API_READY();
+
+      for (const listener of listeners) listener({ gdprApplies }, true);
+      for (const listener of listeners) listener(null, false);
+      assert.deepEqual(changes, [gdprApplies, false]);
+
+      stop();
+      for (const listener of listeners) listener({ gdprApplies }, true);
+      assert.equal(changes.length, 2);
     }
   });
 
