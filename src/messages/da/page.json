@@ -52,6 +52,7 @@
   "open_analyzer": "Åbn analyseværktøjet",
   "private_analysis": "Din fil bliver på denne enhed. Analysen er reklamefri og kræver ingen konto.",
   "ad_choices": "Privatliv og annoncer",
+  "ad_label": "Annonce",
   "upload_promise": "Din fil bliver på denne enhed. Ingen reklamer, ingen konto.",
   "upload_no_file": "Har du ingen fil endnu? <link>Hent den hos TikTok</link>",
   "upload_file_count": "{count, plural, one {# fil} other {# filer}}",

@@ -52,6 +52,7 @@
   "open_analyzer": "Otwórz narzędzie do analizy",
   "private_analysis": "Plik zostaje na tym urządzeniu. Analiza jest bez reklam i nie wymaga konta.",
   "ad_choices": "Prywatność reklam",
+  "ad_label": "Reklama",
   "upload_promise": "Plik zostaje na tym urządzeniu. Bez reklam, bez konta.",
   "upload_no_file": "Nie masz jeszcze pliku? <link>Pobierz go z TikToka</link>",
   "upload_file_count": "{count, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}}",

@@ -52,6 +52,7 @@
   "open_analyzer": "Otvori alat za analizu",
   "private_analysis": "Datoteka ostaje na ovom uređaju. Analiza je bez oglasa i ne traži račun.",
   "ad_choices": "Privatnost oglasa",
+  "ad_label": "Oglas",
   "upload_promise": "Tvoja datoteka ostaje na ovom uređaju. Bez oglasa i bez računa.",
   "upload_no_file": "Još nemaš datoteku? <link>Nabavi je na TikToku</link>",
   "upload_file_count": "{count, plural, one {# datoteka} few {# datoteke} other {# datoteka}}",

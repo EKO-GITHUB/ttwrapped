@@ -52,6 +52,7 @@
   "open_analyzer": "Fungua zana ya uchanganuzi",
   "private_analysis": "Faili yako inabaki kwenye kifaa hiki. Zana ya uchanganuzi haina matangazo na haihitaji akaunti.",
   "ad_choices": "Faragha ya matangazo",
+  "ad_label": "Tangazo",
   "upload_promise": "Faili yako inabaki kwenye kifaa hiki. Hakuna matangazo, hakuna akaunti.",
   "upload_no_file": "Bado huna faili? <link>Ipate kutoka TikTok</link>",
   "upload_file_count": "faili {count}",

@@ -52,6 +52,7 @@
   "open_analyzer": "Analyse öffnen",
   "private_analysis": "Deine Datei bleibt auf diesem Gerät. Die Analyse ist werbefrei und erfordert kein Konto.",
   "ad_choices": "Datenschutz für Werbung",
+  "ad_label": "Anzeige",
   "upload_promise": "Deine Datei bleibt auf diesem Gerät. Keine Werbung, kein Konto.",
   "upload_no_file": "Noch keine Datei? <link>Hol sie dir von TikTok</link>",
   "upload_file_count": "{count, plural, one {# Datei} other {# Dateien}}",

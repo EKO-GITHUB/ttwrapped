@@ -60,7 +60,11 @@ On Vercel, set `ADSENSE_PUBLISHER_ID` in Production to your `pub-` ID. A deploym
 for verification even while ads are off. Set `ADSENSE_SLOT_ID` to the ten digits of a responsive display unit.
 The public page checks the canonical origin in [site_url.ts](src/lib/site_url.ts).
 
-Keep Auto ads off. Configure Google’s consent and opt-out messages for your site in Privacy & messaging, including
+In Auto ads, turn on only anchor ads, at the bottom, without dynamic anchors and not on wide screens. Vignettes would cover
+the way into the analyzer. Auto optimize can turn other formats on by itself, so turn it off or block those experiments.
+All of this only affects the public page, because Google's script is loaded nowhere else.
+
+Configure Google’s consent and opt-out messages for your site in Privacy & messaging, including
 a refusal option and a link to the privacy section at `/terms#section-4`. Check the disclosures for your deployment.
 After approval, set `ADSENSE_ENABLED=1` in Production and redeploy. Set it to `0` and redeploy to stop serving ads.
 

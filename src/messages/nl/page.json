@@ -52,6 +52,7 @@
   "open_analyzer": "Analyse openen",
   "private_analysis": "Je bestand blijft op dit apparaat. De analyse is reclamevrij en je hebt geen account nodig.",
   "ad_choices": "Advertentieprivacy",
+  "ad_label": "Advertentie",
   "upload_promise": "Je bestand blijft op dit apparaat. Geen advertenties, geen account.",
   "upload_no_file": "Nog geen bestand? <link>Haal het op bij TikTok</link>",
   "upload_file_count": "{count, plural, one {# bestand} other {# bestanden}}",

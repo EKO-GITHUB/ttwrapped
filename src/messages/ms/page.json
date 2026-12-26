@@ -52,6 +52,7 @@
   "open_analyzer": "Buka alat analisis",
   "private_analysis": "Fail anda kekal pada peranti ini. Alat analisis bebas iklan dan tidak memerlukan akaun.",
   "ad_choices": "Privasi iklan",
+  "ad_label": "Iklan",
   "upload_promise": "Fail anda kekal pada peranti ini. Tiada iklan, tiada akaun.",
   "upload_no_file": "Belum ada fail? <link>Dapatkannya daripada TikTok</link>",
   "upload_file_count": "{count, plural, other {# fail}}",

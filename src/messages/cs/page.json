@@ -52,6 +52,7 @@
   "open_analyzer": "Otevřít nástroj pro analýzu",
   "private_analysis": "Soubor zůstane na tomto zařízení. Analýza je bez reklam a nevyžaduje účet.",
   "ad_choices": "Soukromí u reklam",
+  "ad_label": "Reklama",
   "upload_promise": "Tvůj soubor zůstane v tomhle zařízení. Bez reklam, bez účtu.",
   "upload_no_file": "Ještě nemáš soubor? <link>Získej ho z TikToku</link>",
   "upload_file_count": "{count, plural, one {# soubor} few {# soubory} many {# souboru} other {# souborů}}",

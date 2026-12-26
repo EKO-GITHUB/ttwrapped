@@ -149,7 +149,7 @@ function Start({ info_cards, about }: TTWrapped_Props) {
   const open_card = card_choice?.hash === location_hash ? card_choice.value : card_for_hash(location_hash);
 
   return (
-    <div className={cn(page_container, "grid grid-cols-1 gap-12 py-8 wrap-anywhere md:gap-16")}>
+    <div className={cn(page_container, "group/home grid grid-cols-1 gap-12 py-8 wrap-anywhere md:gap-16")}>
       <section className="group/start grid grid-cols-1 gap-6 max-sm:gap-5">
         <Header
           variant="hero"
@@ -167,15 +167,7 @@ function Start({ info_cards, about }: TTWrapped_Props) {
         <Demo_Button />
       </section>
 
-      {landing &&
-        (landing.ready ? (
-          <Home_Ad unit={landing.unit} />
-        ) : (
-          <div
-            aria-hidden
-            className="h-25 sm:h-24"
-          />
-        ))}
+      <Home_Ad shape="banner" />
 
       <div className={info_column}>
         <Instructions_Section />

@@ -52,6 +52,7 @@
   "open_analyzer": "Buksan ang pagsusuri",
   "private_analysis": "Mananatili sa device na ito ang file mo. Walang ad sa pagsusuri at hindi kailangan ng account.",
   "ad_choices": "Privacy ng mga ad",
+  "ad_label": "Advertisement",
   "upload_promise": "Mananatili sa device na ito ang file mo. Walang ads, walang account.",
   "upload_no_file": "Wala ka pang file? <link>Kunin ito sa TikTok</link>",
   "upload_file_count": "{count, plural, one {# file} other {# na file}}",

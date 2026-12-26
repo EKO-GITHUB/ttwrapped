@@ -52,6 +52,7 @@
   "open_analyzer": "Open analyzer",
   "private_analysis": "Your file stays on this device. The analyzer is ad-free and requires no account.",
   "ad_choices": "Ad privacy settings",
+  "ad_label": "Advertisements",
   "upload_promise": "Your file stays on this device. No ads, no account.",
   "upload_no_file": "No file yet? <link>Get it from TikTok</link>",
   "upload_file_count": "{count, plural, one {# file} other {# files}}",

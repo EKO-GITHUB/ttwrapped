@@ -18,6 +18,7 @@ import { useTexts } from "@/i18n/Texts_Provider";
 import { LANGUAGES } from "@/i18n/languages";
 import { INSTRUCTIONS_ID } from "@/lib/show_instructions";
 import { get_tiktok_names } from "@/lib/tiktok_names";
+import Home_Ad from "../Home_Ad";
 import { Request_Steps } from "./Request_Steps";
 
 /** In the order of the pictures, usage-guide-step-1.jpg and so on. */
@@ -109,11 +110,18 @@ export default function Instructions_Section() {
     <section
       id={INSTRUCTIONS_ID}
       tabIndex={-1}
-      className="rounded-xl border border-border bg-card p-4 outline-none sm:p-6"
+      // On phones, the way here stops at the ad above, which would never be seen otherwise.
+      className="rounded-xl border border-border bg-card p-4 outline-none max-sm:group-has-[[data-ad=banner]_ins:not([data-ad-status=unfilled])]/home:scroll-mt-37 sm:p-6"
     >
       <h2 className="mb-6 text-xl font-semibold text-foreground">{t("page.instructions_title")}</h2>
 
       <Request_Steps />
+
+      <Home_Ad
+        shape="rectangle"
+        is_labelled
+        className="-mx-4 mt-8 sm:mx-0"
+      />
 
       <div className="mt-8 mb-4 grid gap-1 border-t border-border pt-6">
         <h3 className="text-lg font-semibold text-foreground">{t("page.steps_title")}</h3>

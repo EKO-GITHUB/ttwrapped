@@ -52,6 +52,7 @@
   "open_analyzer": "Deschide instrumentul de analiză",
   "private_analysis": "Fișierul rămâne pe acest dispozitiv. Analiza nu are reclame și nu necesită cont.",
   "ad_choices": "Confidențialitatea anunțurilor",
+  "ad_label": "Publicitate",
   "upload_promise": "Fișierul rămâne pe dispozitivul tău. Fără reclame, fără cont.",
   "upload_no_file": "Încă n-ai fișierul? <link>Ia-l de pe TikTok</link>",
   "upload_file_count": "{count, plural, one {# fișier} few {# fișiere} other {# de fișiere}}",

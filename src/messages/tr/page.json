@@ -52,6 +52,7 @@
   "open_analyzer": "Analiz aracını aç",
   "private_analysis": "Dosyan bu cihazda kalır. Analiz aracında reklam yoktur ve hesap gerekmez.",
   "ad_choices": "Reklam gizliliği",
+  "ad_label": "Reklam",
   "upload_promise": "Dosyan bu cihazda kalır. Reklam yok, hesap yok.",
   "upload_no_file": "Henüz dosyan yok mu? <link>TikTok'tan al</link>",
   "upload_file_count": "{count, plural, one {# dosya} other {# dosya}}",

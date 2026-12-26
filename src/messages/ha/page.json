@@ -52,6 +52,7 @@
   "open_analyzer": "Buɗe manhajar nazari",
   "private_analysis": "Fayil ɗinka yana nan a wannan na’urar. Babu talla a manhajar nazari kuma ba sai an buɗe asusu ba.",
   "ad_choices": "Sirrin bayanan talla",
+  "ad_label": "Talla",
   "upload_promise": "Fayil ɗinku yana zama a wannan na'urar. Babu talla, babu buɗe asusu.",
   "upload_no_file": "Ba ku da fayil tukuna? <link>Ku karɓo shi daga TikTok</link>",
   "upload_file_count": "{count, plural, one {fayil #} other {fayiloli #}}",

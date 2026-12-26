@@ -52,6 +52,7 @@
   "open_analyzer": "Elemző megnyitása",
   "private_analysis": "A fájl ezen az eszközön marad. Az elemzés reklámmentes, és nem kell hozzá fiók.",
   "ad_choices": "Hirdetések adatvédelmi beállításai",
+  "ad_label": "Hirdetés",
   "upload_promise": "A fájlod ezen az eszközön marad. Nincs reklám, nem kell fiók.",
   "upload_no_file": "Nincs még fájlod? <link>Kérd el a TikToktól</link>",
   "upload_file_count": "{count, plural, one {# fájl} other {# fájl}}",

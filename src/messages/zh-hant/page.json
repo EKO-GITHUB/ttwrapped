@@ -52,6 +52,7 @@
   "open_analyzer": "開啟分析工具",
   "private_analysis": "檔案會留在這部裝置上。分析工具沒有廣告，也不需要帳號。",
   "ad_choices": "廣告隱私權設定",
+  "ad_label": "廣告",
   "upload_promise": "檔案不會離開這台裝置。沒有廣告，不用註冊。",
   "upload_no_file": "還沒有檔案？<link>去 TikTok 拿</link>",
   "upload_file_count": "{count, plural, other {# 個檔案}}",

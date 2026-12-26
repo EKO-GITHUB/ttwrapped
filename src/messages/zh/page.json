@@ -52,6 +52,7 @@
   "open_analyzer": "打开分析工具",
   "private_analysis": "文件保留在此设备上。分析工具没有广告，也无需账号。",
   "ad_choices": "广告隐私设置",
+  "ad_label": "广告",
   "upload_promise": "文件不会离开这台设备。没有广告，无需账号。",
   "upload_no_file": "还没有文件？<link>去 TikTok 获取</link>",
   "upload_file_count": "{count, plural, other {# 个文件}}",

@@ -44,6 +44,7 @@
   "open_analyzer": "Opens a separate page before people choose a file. This button does not itself open a file picker.",
   "private_analysis": "Below the button. The public home page may show ads. The analyzer includes file selection, the story and results.",
   "ad_choices": "Footer button to change or withdraw advertising consent.",
+  "ad_label": "Small, above an ad between two parts of the instructions, so nobody takes it for a step. The word websites in your language put above ads.",
   "upload_drop": "Under the button \"Choose a file\", on computers only. It goes on from the button.",
   "upload_no_file": "The link leads to the instructions further down. On phones, it is a wide button with the question above it, so the link must be last.",
   "upload_file_count": "Stands in place of a file name while several files are being read.",

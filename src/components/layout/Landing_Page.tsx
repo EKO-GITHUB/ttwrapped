@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Script from "next/script";
 import { ReactNode, createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { useTexts } from "@/i18n/Texts_Provider";
 import { Language, localize_path } from "@/i18n/languages";
 import { Ad_Unit, Consent_Window, is_public_entry, watch_consent } from "@/lib/adsense";
 import { get_file_request } from "@/lib/file_request";
 
-type Landing = { unit: Ad_Unit; ready: boolean };
+type Landing = { unit: Ad_Unit; ready: boolean; is_blocked: boolean };
 const Landing_Context = createContext<Landing | "private" | null>(null);
 
 // Removing a script does not unload it. Keep the document's role fixed across Next navigation,
@@ -20,7 +21,8 @@ export function Landing_Page({ unit, language, children }: { unit: Ad_Unit; lang
     () => is_public_document(language),
     () => undefined,
   );
-  const landing = is_public === false ? "private" : { unit, ready: is_public === true };
+  const [is_blocked, set_is_blocked] = useState(false);
+  const landing = is_public === false ? "private" : { unit, ready: is_public === true, is_blocked };
   useEffect(() => {
     if (!is_public) return;
     // Older links can also be pasted into a tab that already has the public page open.
@@ -34,7 +36,19 @@ export function Landing_Page({ unit, language, children }: { unit: Ad_Unit; lang
     handle_hash();
     return () => window.removeEventListener("hashchange", handle_hash);
   }, [is_public, language]);
-  return <Landing_Context value={landing}>{children}</Landing_Context>;
+  return (
+    <Landing_Context value={landing}>
+      {children}
+      {is_public && (
+        <Script
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${unit.client}`}
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+          onError={() => set_is_blocked(true)}
+        />
+      )}
+    </Landing_Context>
+  );
 }
 
 function is_public_document(language: Language) {

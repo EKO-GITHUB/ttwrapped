@@ -52,6 +52,7 @@
   "open_analyzer": "Öppna analysverktyget",
   "private_analysis": "Din fil stannar på den här enheten. Analysen är reklamfri och kräver inget konto.",
   "ad_choices": "Integritet för annonser",
+  "ad_label": "Annons",
   "upload_promise": "Filen stannar på den här enheten. Inga annonser, inget konto.",
   "upload_no_file": "Ingen fil än? <link>Hämta den från TikTok</link>",
   "upload_file_count": "{count, plural, one {# fil} other {# filer}}",

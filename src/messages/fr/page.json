@@ -52,6 +52,7 @@
   "open_analyzer": "Ouvrir l’outil d’analyse",
   "private_analysis": "Ton fichier reste sur cet appareil. L’analyse se fait sans publicité et sans compte.",
   "ad_choices": "Confidentialité des annonces",
+  "ad_label": "Publicité",
   "upload_promise": "Ton fichier reste sur cet appareil. Sans pub, sans compte.",
   "upload_no_file": "Pas encore de fichier ? <link>Demande-le à TikTok</link>",
   "upload_file_count": "{count, plural, one {# fichier} many {# de fichiers} other {# fichiers}}",

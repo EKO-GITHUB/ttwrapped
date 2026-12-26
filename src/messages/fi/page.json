@@ -52,6 +52,7 @@
   "open_analyzer": "Avaa analyysityökalu",
   "private_analysis": "Tiedostosi pysyy tällä laitteella. Analyysissä ei ole mainoksia eikä tiliä tarvita.",
   "ad_choices": "Mainosten tietosuoja",
+  "ad_label": "Mainos",
   "upload_promise": "Tiedostosi pysyy tällä laitteella. Ei mainoksia, ei tiliä.",
   "upload_no_file": "Eikö sinulla ole vielä tiedostoa? <link>Hae se TikTokista</link>",
   "upload_file_count": "{count, plural, one {# tiedosto} other {# tiedostoa}}",

@@ -52,6 +52,7 @@
   "open_analyzer": "分析ツールを開く",
   "private_analysis": "ファイルはこの端末に残ります。分析ツールに広告はなく、アカウントも不要です。",
   "ad_choices": "広告のプライバシー設定",
+  "ad_label": "広告",
   "upload_promise": "ファイルはこの端末から外に出ません。広告なし、登録なし。",
   "upload_no_file": "ファイルがまだない？<link>TikTokからもらう方法</link>",
   "upload_file_count": "{count, plural, other {#個のファイル}}",

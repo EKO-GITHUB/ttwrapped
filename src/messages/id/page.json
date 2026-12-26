@@ -52,6 +52,7 @@
   "open_analyzer": "Buka alat analisis",
   "private_analysis": "File tetap di perangkat ini. Alat analisis bebas iklan dan tidak memerlukan akun.",
   "ad_choices": "Privasi iklan",
+  "ad_label": "Iklan",
   "upload_promise": "File kamu tetap di perangkat ini. Tanpa iklan, tanpa akun.",
   "upload_no_file": "Belum punya filenya? <link>Minta dari TikTok</link>",
   "upload_file_count": "{count, plural, other {# file}}",

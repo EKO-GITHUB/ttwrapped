@@ -52,6 +52,7 @@
   "open_analyzer": "Mở công cụ phân tích",
   "private_analysis": "Tệp của bạn vẫn ở trên thiết bị này. Công cụ phân tích không có quảng cáo và không cần tài khoản.",
   "ad_choices": "Quyền riêng tư về quảng cáo",
+  "ad_label": "Quảng cáo",
   "upload_promise": "File của bạn ở yên trên thiết bị này. Không quảng cáo, không cần tài khoản.",
   "upload_no_file": "Chưa có file? <link>Lấy từ TikTok</link>",
   "upload_file_count": "{count, plural, other {# file}}",
