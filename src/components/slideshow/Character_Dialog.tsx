@@ -1,10 +1,11 @@
 "use client";
 
+import { get_art_url } from "@/components/slideshow/pictures/animal_art";
 import { PALETTE } from "@/components/slideshow/pictures/palette";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useReturn_Focus } from "@/hooks/useReturn_Focus";
 import { t } from "@/i18n/texts";
-import { Character_Id, get_art_url, get_character_copy } from "@/stores/story/characters";
+import { Character_Id, get_character_copy } from "@/stores/story/characters";
 import { Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
 

@@ -181,7 +181,8 @@ that point somewhere, `follow_reading_direction` for pictures that are read from
 `follow_page_direction` for two values in a row ("47% / 53%").
 
 To add a language, add it to `LANGUAGES`, give it a font in `src/lib/fonts.ts` if TikTok Sans lacks its letters, write its ten
-files and save its pictures for the home page (see Assets). Look at its dates first, also in the day search.
+files, copy `results.ts` (it puts the texts of the results into one download) and save its pictures for the home page (see
+Assets). Look at its dates first, also in the day search.
 
 The fonts for Chinese, Japanese and Korean (`src/fonts/`) only have the letters of our own messages. Run `scripts/subset_fonts.py` when
 those change.
@@ -364,8 +365,9 @@ import { TikTok_Data } from "@/types/TikTok_Data_Schema";
 
 ### Assets
 
-- `/public/animals/`: the 18 animals, one SVG per id in `characters.ts`, in the colors of `pictures/palette.ts`. Each fills
-  its square, because it is shown in a circle
+- `src/components/slideshow/pictures/animal_art.ts`: the 18 animals as SVG, one per id in `characters.ts`, in the colors of
+  `pictures/palette.ts`. Each fills its square, because it is shown in a circle. They are in the code because every visitor
+  loads them in advance, and Vercel charges for each request
 - `/public/story_preview/<language>/`: pictures of the demo's story on the home page, 480×693 from the middle of the
   pictures to share, and `link.jpg` (1200×630), which apps show for a link to the site. Save them again, in every language,
   when those slides or their texts change

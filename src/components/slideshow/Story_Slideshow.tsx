@@ -34,6 +34,9 @@ import { Guess, Slide_Copy, Story_Stats } from "@/stores/story/story_types";
 import { useData_store } from "@/stores/useData_store";
 import { Slideshow_Validation_Error } from "./Slideshow_Validation_Error";
 
+/** `preload_app` needs it too, and a file of its own would be one more request for every visitor. */
+export { load_story_fonts } from "@/components/slideshow/pictures/picture_fonts";
+
 /** "held" is a pause by using something on a slide; it ends with the next slide. "paused" is the person's choice. */
 type Pause_State = "running" | "held" | "paused";
 type Open_Dialog = "image" | "character" | null;

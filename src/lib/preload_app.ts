@@ -2,8 +2,6 @@ import { load_result_texts } from "@/i18n/texts";
 
 type Load_Part = () => Promise<unknown>;
 
-const IMAGES_AT_ONCE = 6;
-
 export const load_slideshow = () => with_texts(() => import("@/components/slideshow/Story_Slideshow"));
 export const load_complete = () => with_texts(() => import("@/components/slideshow/Slideshow_Complete"));
 export const load_friend_bar = () => with_texts(() => import("@/components/custom/Friend_Bar"));
@@ -19,8 +17,7 @@ const PARTS: Load_Part[] = [
   load_slideshow,
   load_complete,
   load_dashboard,
-  async () => (await import("@/components/slideshow/pictures/picture_fonts")).load_story_fonts(),
-  load_story_images,
+  async () => (await load_slideshow()).load_story_fonts(),
 ];
 
 let has_started = false;
@@ -55,15 +52,6 @@ async function load_when_online(load_part: Load_Part): Promise<void> {
     if (navigator.onLine) return;
     await new Promise((resolve) => window.addEventListener("online", resolve, { once: true }));
     await load_part().catch(() => {});
-  }
-}
-
-/** Puts the images in the browser's cache, which keeps them because of their Cache-Control header in next.config.ts. */
-async function load_story_images(): Promise<void> {
-  const { STORY_IMAGES } = await import("@/lib/story_images");
-  for (let start = 0; start < STORY_IMAGES.length; start += IMAGES_AT_ONCE) {
-    const images = STORY_IMAGES.slice(start, start + IMAGES_AT_ONCE);
-    await Promise.all(images.map(async (url) => (await fetch(url, { priority: "low" })).blob()));
   }
 }
 

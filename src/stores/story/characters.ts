@@ -219,10 +219,6 @@ export function is_fact_a_total(id: Character_Id) {
   return CHARACTERS[id].axis === "neutral";
 }
 
-export function get_art_url(id: Character_Id) {
-  return `/animals/${id}.svg`;
-}
-
 export function get_character_name(id: Character_Id) {
   return t(`story.${id}_name`);
 }

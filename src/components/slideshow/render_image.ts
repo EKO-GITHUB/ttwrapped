@@ -1,3 +1,4 @@
+import { get_art_url } from "@/components/slideshow/pictures/animal_art";
 import { draw_character_fan, fit_rays, has_rays } from "@/components/slideshow/pictures/draw_character";
 import {
   IMAGE_EDGE,
@@ -24,7 +25,7 @@ import { SLIDE_REGISTRY } from "@/components/slideshow/slide_registry";
 import { is_rtl, t } from "@/i18n/texts";
 import { format_list } from "@/lib/format";
 import { Slide_Id } from "@/stores/slide_sources";
-import { CHARACTERS, Character_Id, get_art_url } from "@/stores/story/characters";
+import { Character_Id } from "@/stores/story/characters";
 import { Card_Fact, Character_Copy, Scroll_Title_Copy, Slide_Copy, Story_Stats } from "@/stores/story/story_types";
 
 export const IMAGE_WIDTH = 1080;
@@ -91,13 +92,7 @@ function wait_for_fonts() {
 
 const character_art = new Map<Character_Id, Promise<HTMLImageElement>>();
 
-/** Asks for every animal at once, so the server can't tell which one somebody got. */
 export function load_character_art(id: Character_Id): Promise<HTMLImageElement> {
-  for (const other of Object.keys(CHARACTERS) as Character_Id[]) void load_art(other).catch(() => undefined);
-  return load_art(id);
-}
-
-function load_art(id: Character_Id): Promise<HTMLImageElement> {
   const known = character_art.get(id);
   if (known) return known;
 

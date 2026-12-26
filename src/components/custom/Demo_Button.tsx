@@ -57,7 +57,10 @@ export default function Demo_Button() {
             width={480}
             height={693}
             unoptimized
-            loading="eager"
+            // Browsers never load a lazy picture that is hidden, as these two are on phones.
+            loading={is_extra ? "lazy" : "eager"}
+            // The largest picture on the first screen, which otherwise waits for the scripts.
+            fetchPriority={name === "card" ? "high" : undefined}
             className={cn(
               "h-auto w-0 min-w-0 flex-1 rounded-lg sm:rounded-xl",
               name === "card" && "flex-[1.2]",

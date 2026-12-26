@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { list_message_choices, list_message_names } from "@/i18n/format_message";
 import { LANGUAGES, LANGUAGE_CODES } from "@/i18n/languages";
+import { RESULT_FILES } from "@/i18n/messages";
 import { read_messages } from "../use_language";
 
 type Files = Record<string, Record<string, string>>;
@@ -48,6 +49,12 @@ describe("translations", () => {
         }
       }
       assert.deepEqual(problems, []);
+    });
+
+    test(`${LANGUAGES[language].name} loads every text of the results`, async () => {
+      const files = read_messages(language) as Files;
+      const { default: results } = (await import(`@/messages/${language}/results.ts`)) as { default: Files };
+      assert.deepEqual(results, Object.fromEntries(RESULT_FILES.map((file) => [file, files[file]])));
     });
   }
 });

@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Rich_Values, Translator, create_translator } from "./create_translator";
 import { Message_Values } from "./format_message";
 import { LANGUAGES, Language, find_locale } from "./languages";
-import { Message_File, Messages, RESULT_FILES, Text_Key } from "./messages";
+import { Message_File, Messages, Result_File, Text_Key } from "./messages";
 
 /**
  * The texts of the page that is open, for everything that only runs in the browser: the store, the story, the canvas and
@@ -67,13 +67,10 @@ export function load_result_texts(): Promise<void> {
 }
 
 async function import_result_texts() {
-  const files = await Promise.all(
-    RESULT_FILES.map(async (file) => [file, await import_texts(language, file)] as const),
-  );
-  set_texts(language, Object.fromEntries(files) as Partial<Messages>);
+  set_texts(language, await import_texts(language));
 }
 
 /** The language has to be an argument: Turbopack takes the variable above for a constant and bundles only English. */
-async function import_texts(from: Language, file: Message_File): Promise<unknown> {
-  return ((await import(`@/messages/${from}/${file}.json`)) as { default: unknown }).default;
+async function import_texts(from: Language): Promise<Pick<Messages, Result_File>> {
+  return ((await import(`@/messages/${from}/results.ts`)) as { default: Pick<Messages, Result_File> }).default;
 }

@@ -136,7 +136,6 @@ export default function Instructions_Section() {
                 >
                   <Image
                     src={step.image}
-                    preload={index === 0}
                     alt={step.picture_text}
                     sizes="(min-width: 640px) 280px, 160px"
                     fill

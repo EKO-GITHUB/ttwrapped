@@ -21,10 +21,20 @@ const nextConfig: NextConfig = {
   experimental: {
     /** There is a root layout for English and one for the other languages, so a 404 page needs its own document. */
     globalNotFound: true,
+    /**
+     * Vercel charges for each request, and most visitors see one page: few large files instead of many small ones. The
+     * whole app is loaded in advance anyway (see preload_app.ts).
+     */
+    turbopackChunking: {
+      minChunkSize: 300_000,
+      maxMergeChunkSize: 1_000_000,
+      maxChunkCountPerGroup: 2,
+      maxChunkSize: 0,
+    },
   },
-  /** Lets the browser keep the images the app shows, so it still has them without a connection (see preload_app.ts). */
+  /** Lets the browser keep these images, so a second visit doesn't ask for them and the logo is there without a connection. */
   headers: async () =>
-    ["/logo.svg", "/animals/:path*"].map((source) => ({
+    ["/logo.svg", "/story_preview/:path*"].map((source) => ({
       source,
       headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
     })),

@@ -136,7 +136,7 @@ list on the page everything it holds.
 in CSS, use Tailwind's `motion-safe:` / `motion-reduce:` variants.
 
 **Without a connection** (`src/lib/preload_app.ts`): everything loaded on demand is fetched once the page is idle. Add new
-`import()` calls there (a test checks it) and new story images to `src/lib/story_images.ts`.
+`import()` calls there (a test checks it).
 
 ## Dashboard
 
@@ -196,9 +196,10 @@ Browsers that translate a page replace its text nodes, which makes React throw w
 `preload_app` (`src/lib/preload_app.ts`) loads everything that is loaded on demand in the background once the page is
 idle, unless the browser asks to save data, so upload, story, image export and dashboard work when the connection drops.
 
-- Add a new `import()` to its `PARTS` (a test checks this), and new story images to `src/lib/story_images.ts` and to the
-  Cache-Control headers in `next.config.ts`. Left out on purpose: the demo, which is large, and `Friend_Bar`, which is only
-  needed at once or never
+- Add a new `import()` to its `PARTS` (a test checks this). Left out on purpose: the demo, which is large, and
+  `Friend_Bar`, which is only needed at once or never
+- Every file loaded in advance is a request for each visitor, and Vercel charges for those. Put small pictures into the
+  code, like the animals
 - Code that can't be loaded throws a `ChunkLoadError`. Check for it with `is_connection_error` and blame the connection,
   not the file
 - `TTWrapped.tsx` loads its views with `useView` instead of `next/dynamic`, which never tries again after a failure
