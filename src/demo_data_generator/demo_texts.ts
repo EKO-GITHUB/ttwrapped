@@ -4,9 +4,9 @@ export const DEMO_USER_NAME = "demo.danny";
 
 /** How much of the year each chat is active, how long it goes on a day, and how much of it the demo person writes. */
 export const DEMO_CHATS = [
-  { name: "demo.maya", days_share: 0.62, messages_a_day: 5, sent_share: 0.52 },
-  { name: "demo.theo", days_share: 0.3, messages_a_day: 4, sent_share: 0.45 },
-  { name: "demo.priya", days_share: 0.2, messages_a_day: 3, sent_share: 0.55 },
+  { name: "demo.maya", days_share: 0.8, messages_a_day: 15, sent_share: 0.35 },
+  { name: "demo.theo", days_share: 0.6, messages_a_day: 10, sent_share: 0.35 },
+  { name: "demo.priya", days_share: 0.4, messages_a_day: 8, sent_share: 0.4 },
   { name: "demo.sam", days_share: 0.08, messages_a_day: 3, sent_share: 0.4 },
   { name: "demo.deals", days_share: 0.5, messages_a_day: 1, sent_share: 0 },
 ];

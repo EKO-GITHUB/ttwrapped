@@ -194,8 +194,8 @@ describe("what the slides say", () => {
     ],
     [
       "title",
-      "Your TikTok personality Straight Talker Known for many comments above all.",
-      "My TikTok personality Straight Talker Known for many comments above all.",
+      "Your TikTok personality Talk Show Host Known for many comments above all.",
+      "My TikTok personality Talk Show Host Known for many comments above all.",
     ],
   ];
 

@@ -231,7 +231,7 @@
   "cheetah_word": "See koala_word. For somebody who swipes on quickly.",
   "cheetah_phrase": "See koala_phrase. The same habit as in cheetah_word.",
   "elephant_name": "For somebody who stays on videos for long. The joke: elephants are calm and never in a hurry. Nothing about weight or size.",
-  "elephant_fact_you": "Half of the videos were on the screen for at least {seconds} seconds each (15 or more) before the person swiped on.",
+  "elephant_fact_you": "Half of the videos were on the screen for at least {seconds} seconds each (12 or more) before the person swiped on.",
   "elephant_line_you": "The joke: see elephant_name.",
   "elephant_word": "See koala_word. For somebody who stays with each video for a while.",
   "elephant_phrase": "See koala_phrase. The same habit as in elephant_word.",

@@ -175,7 +175,7 @@ function create_messages(
     const count = 1 + Math.floor(random.next() * chat.messages_a_day * 2);
     for (let index = 0; index < count; index += 1) {
       const is_mine = random.next() < chat.sent_share;
-      const shared_video = random.next() < 0.3 ? random.pick(views) : undefined;
+      const shared_video = random.next() < (is_mine ? 0.1 : 0.75) ? random.pick(views) : undefined;
       messages.push({
         time,
         from: is_mine ? user_name : chat.name,

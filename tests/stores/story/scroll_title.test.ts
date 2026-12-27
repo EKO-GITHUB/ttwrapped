@@ -29,7 +29,7 @@ describe("the TikTok personality", () => {
         ["koala", 5],
         ["squirrel", 4],
         ["bee", 3],
-        ["cheetah", 1],
+        ["elephant", 2],
       ],
     );
     assert.equal(find_scroll_title(stats)?.id, "koala_squirrel");

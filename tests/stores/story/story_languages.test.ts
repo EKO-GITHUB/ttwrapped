@@ -62,6 +62,7 @@ const rare_people: Person[] = [
   { views: plain.filter(({ time }) => new Date(time).getDay() !== 1) },
   { views: [...scroll({ until: [2026, 9, 30], days: 61 }), ...scroll({ until: [2026, 12, 3], days: 33 })] },
   { views: plain, searches: moments(60).map((time, index) => ({ time, term: index < 30 ? "a" : "b" })) },
+  { views: scroll({ days: 30, per_day: 10 }), searches: moments(600).map((time) => ({ time, term: "a" })) },
   { username: "mia.k", views: plain, chats: { ann: only_received } },
   ...["whatsapp", "copy", "sms", "email"].flatMap((by) =>
     [share(12, by), [...share(12, by), ...share(3, "discord")]].map((shares) => ({

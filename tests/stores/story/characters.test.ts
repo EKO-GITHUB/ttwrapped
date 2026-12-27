@@ -62,10 +62,10 @@ describe("each character", () => {
     },
     {
       id: "elephant",
-      fits: { views: scroll({ seconds: 15 }) },
-      just_misses: { views: scroll({ seconds: 14 }) },
-      you: "Half your feed got 15 seconds or more.",
-      me: "Half my feed got 15 seconds or more.",
+      fits: { views: scroll({ seconds: 13 }) },
+      just_misses: { views: scroll({ seconds: 12 }) },
+      you: "Half your feed got 13 seconds or more.",
+      me: "Half my feed got 13 seconds or more.",
     },
     {
       id: "hedgehog",
@@ -111,10 +111,10 @@ describe("each character", () => {
     },
     {
       id: "octopus",
-      fits: { username: "me", views: plain, chats: receive(20) },
-      just_misses: { username: "me", views: plain, chats: receive(19) },
-      you: "20 videos landed in your inbox.",
-      me: "20 videos landed in my inbox.",
+      fits: { username: "me", views: plain, chats: receive(236) },
+      just_misses: { username: "me", views: plain, chats: receive(235) },
+      you: "236 videos landed in your inbox.",
+      me: "236 videos landed in my inbox.",
     },
     {
       id: "squirrel",
@@ -139,10 +139,10 @@ describe("each character", () => {
     },
     {
       id: "raccoon",
-      fits: { views: plain, searches: search(45) },
-      just_misses: { views: plain, searches: search(44) },
-      you: "You searched 45 times.",
-      me: "I searched 45 times.",
+      fits: { views: plain, searches: search(540) },
+      just_misses: { views: plain, searches: search(539) },
+      you: "You searched 540 times.",
+      me: "I searched 540 times.",
     },
     {
       id: "bee",
@@ -239,8 +239,8 @@ describe("the choice", () => {
         shares: some(),
         posts: some(),
         comments: comment(some().length),
-        searches: search(some().length),
-        chats: receive(random.pick([0, 20, 60])!),
+        searches: search(random.pick([0, 20, 200, 800])!),
+        chats: receive(random.pick([0, 60, 400])!),
       };
       if (!person.views && person.likes!.length + person.saves!.length === 0) continue;
 

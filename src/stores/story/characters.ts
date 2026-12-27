@@ -24,7 +24,10 @@ type Character = {
   axis: Axis;
   /** The trait, or null when the file says too little about it. */
   get_value: (stats: Story_Stats) => number | null;
-  /** Where a trait starts to stand out, and where it couldn't be much stronger, unless it is compared with other people. */
+  /**
+   * Where a trait starts to stand out, and where it couldn't be much stronger, unless it is compared with other people. Those
+   * of elephant, octopus and raccoon are rough, from the first people who shared their habits: about a quarter stand out.
+   */
   at: number;
   full: number;
   get_fact: (stats: Story_Stats) => Message_Values;
@@ -68,7 +71,7 @@ export const CHARACTERS = {
     habit: { scale: "pace", end: "more" },
     axis: "pace",
     get_value: get_pace,
-    at: 15,
+    at: 12.5,
     full: 45,
     get_fact: ({ watch }) => ({ seconds: Math.max(1, Math.floor(watch?.seconds_per_video ?? 0)) }),
   },
@@ -123,8 +126,8 @@ export const CHARACTERS = {
     axis: "sending",
     get_value: ({ chats, period }) =>
       chats && chats.videos_received >= 20 ? chats.videos_received / (period.days / 7) : null,
-    at: 2,
-    full: 40,
+    at: 55,
+    full: 125,
     get_fact: ({ chats }) => ({ count: chats?.videos_received ?? 0 }),
   },
   squirrel: {
@@ -155,8 +158,8 @@ export const CHARACTERS = {
     habit: { scale: "searches", end: "more" },
     axis: "searches",
     get_value: (stats) => get_searches_per_day(stats, 20),
-    at: 1.5,
-    full: 20,
+    at: 18,
+    full: 35,
     get_fact: ({ searches }) => ({ count: searches?.count ?? 0 }),
   },
   bee: {
