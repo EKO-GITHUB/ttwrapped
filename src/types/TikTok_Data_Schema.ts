@@ -701,8 +701,13 @@ export const Favorite_Drama_Schema = z.object({
   FavoriteDramaList: z.array(z.object({ DramaTitle: z.string() })),
 });
 
+export const Favorite_Hashtags_Item_Schema = z.object({
+  Date: z.string(),
+  Link: z.string(),
+});
+
 export const Favorite_Hashtags_Schema = z.object({
-  FavoriteHashtagList: z.array(z.unknown()),
+  FavoriteHashtagList: z.array(Favorite_Hashtags_Item_Schema),
 });
 
 export const Favorite_Location_Schema = z.object({
