@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Niciun hashtag găsit",
   "hashtags_empty_text": "N-ai hashtaguri favorite sau ele nu au fost incluse în exportul tău de date TikTok.",
   "hashtags_favorites": "Hashtaguri favorite",
+  "hashtags_saved_on": "Hashtag salvat pe {date}",
   "hashtags_all": "Toate hashtagurile",
   "hashtags_csv_hashtag": "Hashtag"
 }

@@ -174,6 +174,7 @@
   "hashtags_empty_title": "Hakuna hashtag zilizopatikana",
   "hashtags_empty_text": "Huna hashtag kwenye vipendwa, au hazikuwekwa kwenye faili yako ya data ya TikTok.",
   "hashtags_favorites": "Hashtag kwenye vipendwa",
+  "hashtags_saved_on": "Hashtag iliyohifadhiwa {date}",
   "hashtags_all": "Hashtag zote",
   "hashtags_csv_hashtag": "Hashtag"
 }

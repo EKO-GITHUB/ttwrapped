@@ -167,6 +167,7 @@
   "hashtags_empty_title": "ไม่พบแฮชแท็ก",
   "hashtags_empty_text": "คุณไม่มีแฮชแท็กโปรด หรือไฟล์ข้อมูล TikTok ของคุณไม่มีแฮชแท็ก",
   "hashtags_favorites": "แฮชแท็กโปรด",
+  "hashtags_saved_on": "แฮชแท็กที่เซฟไว้เมื่อ {date}",
   "hashtags_all": "แฮชแท็กทั้งหมด",
   "hashtags_csv_hashtag": "แฮชแท็ก"
 }

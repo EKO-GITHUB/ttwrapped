@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Keine Hashtags gefunden",
   "hashtags_empty_text": "Du hast keine Hashtags in den Favoriten, oder sie waren nicht in deinem TikTok-Datenexport.",
   "hashtags_favorites": "Hashtags in den Favoriten",
+  "hashtags_saved_on": "Hashtag, gespeichert am {date}",
   "hashtags_all": "Alle Hashtags",
   "hashtags_csv_hashtag": "Hashtag"
 }

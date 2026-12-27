@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Brak hashtagów",
   "hashtags_empty_text": "Nie masz ulubionych hashtagów albo nie ma ich w twoim eksporcie danych z TikToka.",
   "hashtags_favorites": "Ulubione hashtagi",
+  "hashtags_saved_on": "Hashtag zapisany {date}",
   "hashtags_all": "Wszystkie hashtagi",
   "hashtags_csv_hashtag": "Hashtag"
 }

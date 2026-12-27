@@ -167,6 +167,7 @@
   "hashtags_empty_title": "해시태그 없음",
   "hashtags_empty_text": "즐겨찾기한 해시태그가 없거나, TikTok 데이터 파일에 해시태그가 들어 있지 않아요.",
   "hashtags_favorites": "즐겨찾기한 해시태그",
+  "hashtags_saved_on": "즐겨찾기한 해시태그: {date}",
   "hashtags_all": "모든 해시태그",
   "hashtags_csv_hashtag": "해시태그"
 }

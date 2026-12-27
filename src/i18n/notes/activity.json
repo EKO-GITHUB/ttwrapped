@@ -150,5 +150,6 @@
 
   "hashtags_title": "Title of a dashboard section.",
   "hashtags_favorites": "Hashtags saved as favorites on TikTok.",
-  "hashtags_csv_hashtag": "Column of a saved file: the name of the hashtag."
+  "hashtags_saved_on": "Link to a favorite hashtag, in place of \"#moss\", when TikTok's file doesn't have its name. The date is the day somebody saved it, like \"Oct 24, 2021\".",
+  "hashtags_csv_hashtag": "Column of a saved file: the name of the hashtag. Also the link to a favorite hashtag without a name or a date."
 }

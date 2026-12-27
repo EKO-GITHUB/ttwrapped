@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Ba a samu hashtags ba",
   "hashtags_empty_text": "Ba ku da hashtags a Favorites, ko kuma ba a saka su a fayil ɗin bayananku na TikTok ba.",
   "hashtags_favorites": "Hashtags na Favorites",
+  "hashtags_saved_on": "Hashtag da kuka ajiye ranar {date}",
   "hashtags_all": "Duk hashtags",
   "hashtags_csv_hashtag": "Hashtag"
 }

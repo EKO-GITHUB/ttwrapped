@@ -167,6 +167,7 @@
   "hashtags_empty_title": "हॅशटॅग सापडले नाहीत",
   "hashtags_empty_text": "तुमचे फेव्हरेट हॅशटॅग नाहीत, किंवा ते TikTok डेटा एक्सपोर्टमध्ये नव्हते.",
   "hashtags_favorites": "फेव्हरेट हॅशटॅग",
+  "hashtags_saved_on": "सेव्ह केलेला हॅशटॅग: {date}",
   "hashtags_all": "सगळे हॅशटॅग",
   "hashtags_csv_hashtag": "हॅशटॅग"
 }

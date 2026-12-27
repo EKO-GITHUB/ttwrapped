@@ -174,6 +174,7 @@
   "hashtags_empty_title": "Tiada tanda pagar ditemui",
   "hashtags_empty_text": "Anda tiada tanda pagar kegemaran, atau tanda pagar anda tidak disertakan dalam eksport data TikTok anda.",
   "hashtags_favorites": "Tanda pagar kegemaran",
+  "hashtags_saved_on": "Tanda pagar disimpan {date}",
   "hashtags_all": "Semua tanda pagar",
   "hashtags_csv_hashtag": "Tanda pagar"
 }

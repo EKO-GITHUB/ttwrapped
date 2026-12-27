@@ -174,6 +174,7 @@
   "hashtags_empty_title": "Δεν βρέθηκαν hashtag",
   "hashtags_empty_text": "Δεν έχεις αγαπημένα hashtag, ή δεν μπήκαν στο αρχείο σου από το TikTok.",
   "hashtags_favorites": "Αγαπημένα hashtag",
+  "hashtags_saved_on": "Αποθηκευμένο hashtag: {date}",
   "hashtags_all": "Όλα τα hashtag",
   "hashtags_csv_hashtag": "Hashtag"
 }

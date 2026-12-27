@@ -6,8 +6,8 @@ import Save_Csv_Button from "@/components/analytics/shared/Save_Csv_Button";
 import Subsection_Heading from "@/components/analytics/shared/Subsection_Heading";
 import { t } from "@/i18n/texts";
 import type { Csv_Column } from "@/lib/dashboard/csv";
+import { type Hashtag, unique_hashtags } from "@/lib/dashboard/hashtags";
 import { useData_store } from "@/stores/useData_store";
-import type { Your_Activity } from "@/types/App_Data_Schema";
 
 export default function Regular_Hashtags_Section() {
   const heading_id = useId();
@@ -70,17 +70,7 @@ export default function Regular_Hashtags_Section() {
   );
 }
 
-export const hashtag_csv_columns: Csv_Column<{ name: string; link: string }>[] = [
+export const hashtag_csv_columns: Csv_Column<Hashtag>[] = [
   { header: t("activity.hashtags_csv_hashtag"), value: (row) => row.name },
   { header: t("shared.csv_link"), value: (row) => row.link },
 ];
-
-export function unique_hashtags(hashtags: Your_Activity["Hashtag"]["HashtagList"]) {
-  const by_name = new Map<string, { name: string; link: string }>();
-  for (const hashtag of hashtags) {
-    const name = hashtag.HashtagName.trim().replace(/^#/, "");
-    if (!name || by_name.has(name)) continue;
-    by_name.set(name, { name, link: hashtag.HashtagLink.trim() });
-  }
-  return Array.from(by_name.values());
-}

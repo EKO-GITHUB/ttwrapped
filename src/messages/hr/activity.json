@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Nema hashtagova",
   "hashtags_empty_text": "Ili nemaš omiljenih hashtagova ili ih nema u podacima preuzetima s TikToka.",
   "hashtags_favorites": "Omiljeni hashtagovi",
+  "hashtags_saved_on": "Hashtag spremljen {date}",
   "hashtags_all": "Svi hashtagovi",
   "hashtags_csv_hashtag": "Hashtag"
 }

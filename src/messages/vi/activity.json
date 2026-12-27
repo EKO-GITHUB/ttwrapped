@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Không tìm thấy hashtag",
   "hashtags_empty_text": "Bạn không có hashtag Yêu thích nào, hoặc hashtag không có trong file dữ liệu TikTok của bạn.",
   "hashtags_favorites": "Hashtag Yêu thích",
+  "hashtags_saved_on": "Hashtag đã lưu ngày {date}",
   "hashtags_all": "Tất cả hashtag",
   "hashtags_csv_hashtag": "Hashtag"
 }

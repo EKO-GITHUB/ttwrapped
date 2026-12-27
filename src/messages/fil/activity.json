@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Walang nakitang hashtag",
   "hashtags_empty_text": "Wala kang paboritong hashtag, o hindi isinama ang mga ito sa TikTok data export mo.",
   "hashtags_favorites": "Mga paboritong hashtag",
+  "hashtags_saved_on": "Hashtag na na-save noong {date}",
   "hashtags_all": "Lahat ng hashtag",
   "hashtags_csv_hashtag": "Hashtag"
 }

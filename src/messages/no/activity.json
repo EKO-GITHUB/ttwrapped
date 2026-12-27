@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Fant ingen emneknagger",
   "hashtags_empty_text": "Du har ingen favorittemneknagger, eller de var ikke med i datafilen fra TikTok.",
   "hashtags_favorites": "Favorittemneknagger",
+  "hashtags_saved_on": "Emneknagg lagret {date}",
   "hashtags_all": "Alle emneknagger",
   "hashtags_csv_hashtag": "Emneknagg"
 }

@@ -174,6 +174,7 @@
   "hashtags_empty_title": "Geen hashtags gevonden",
   "hashtags_empty_text": "Je hebt geen favoriete hashtags, of ze zaten niet in je TikTok-export.",
   "hashtags_favorites": "Favoriete hashtags",
+  "hashtags_saved_on": "Hashtag opgeslagen op {date}",
   "hashtags_all": "Alle hashtags",
   "hashtags_csv_hashtag": "Hashtag"
 }

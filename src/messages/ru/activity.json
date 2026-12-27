@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Хештегов не найдено",
   "hashtags_empty_text": "Хештегов в избранном нет, или TikTok не включил их в экспорт данных.",
   "hashtags_favorites": "Хештеги в избранном",
+  "hashtags_saved_on": "Хештег сохранён {date}",
   "hashtags_all": "Все хештеги",
   "hashtags_csv_hashtag": "Хештег"
 }

@@ -167,6 +167,7 @@
   "hashtags_empty_title": "کوئی ہیش ٹیگ نہیں ملا",
   "hashtags_empty_text": "آپ کا کوئی پسندیدہ ہیش ٹیگ نہیں، یا وہ آپ کے TikTok ڈیٹا ایکسپورٹ میں شامل نہیں تھے۔",
   "hashtags_favorites": "پسندیدہ ہیش ٹیگز",
+  "hashtags_saved_on": "محفوظ کیا گیا ہیش ٹیگ: {date}",
   "hashtags_all": "سارے ہیش ٹیگز",
   "hashtags_csv_hashtag": "ہیش ٹیگ"
 }

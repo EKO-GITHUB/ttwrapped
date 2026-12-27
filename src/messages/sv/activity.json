@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Inga hashtaggar hittades",
   "hashtags_empty_text": "Du har inga favorithashtaggar, eller så var de inte med i din dataexport från TikTok.",
   "hashtags_favorites": "Favorithashtaggar",
+  "hashtags_saved_on": "Hashtagg sparad {date}",
   "hashtags_all": "Alla hashtaggar",
   "hashtags_csv_hashtag": "Hashtagg"
 }

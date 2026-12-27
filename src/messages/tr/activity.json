@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Hashtag bulunamadı",
   "hashtags_empty_text": "Favori hashtag'in yok ya da favorilerin TikTok veri dosyana eklenmemiş.",
   "hashtags_favorites": "Favori hashtag'ler",
+  "hashtags_saved_on": "Kaydedilen hashtag: {date}",
   "hashtags_all": "Tüm hashtag'ler",
   "hashtags_csv_hashtag": "Hashtag"
 }

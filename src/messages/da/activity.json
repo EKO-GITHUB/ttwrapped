@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Ingen hashtags fundet",
   "hashtags_empty_text": "Du har ingen favorithashtags, eller også er de ikke med i din TikTok-dataeksport.",
   "hashtags_favorites": "Favorithashtags",
+  "hashtags_saved_on": "Hashtag gemt {date}",
   "hashtags_all": "Alle hashtags",
   "hashtags_csv_hashtag": "Hashtag"
 }

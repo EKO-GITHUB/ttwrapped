@@ -167,6 +167,7 @@
   "hashtags_empty_title": "ハッシュタグが見つかりません",
   "hashtags_empty_text": "セーブしたハッシュタグがないか、TikTokのデータに含まれていません。",
   "hashtags_favorites": "セーブしたハッシュタグ",
+  "hashtags_saved_on": "{date}にセーブしたハッシュタグ",
   "hashtags_all": "すべてのハッシュタグ",
   "hashtags_csv_hashtag": "ハッシュタグ"
 }

@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Nincsenek hashtagek",
   "hashtags_empty_text": "Nincsenek kedvenc hashtageid, vagy nem kerültek be a TikTok-exportodba.",
   "hashtags_favorites": "Kedvenc hashtagek",
+  "hashtags_saved_on": "Mentett hashtag: {date}",
   "hashtags_all": "Összes hashtag",
   "hashtags_csv_hashtag": "Hashtag"
 }

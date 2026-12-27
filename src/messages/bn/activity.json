@@ -167,6 +167,7 @@
   "hashtags_empty_title": "কোনো হ্যাশট্যাগ পাওয়া যায়নি",
   "hashtags_empty_text": "আপনার কোনো ফেভারিট হ্যাশট্যাগ নেই, অথবা আপনার TikTok ডেটা এক্সপোর্টে সেগুলো ছিল না।",
   "hashtags_favorites": "ফেভারিট হ্যাশট্যাগ",
+  "hashtags_saved_on": "হ্যাশট্যাগ সেভ করা হয়েছে {date}",
   "hashtags_all": "সব হ্যাশট্যাগ",
   "hashtags_csv_hashtag": "হ্যাশট্যাগ"
 }

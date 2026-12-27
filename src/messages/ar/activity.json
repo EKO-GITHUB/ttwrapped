@@ -167,6 +167,7 @@
   "hashtags_empty_title": "لا توجد هاشتاجات",
   "hashtags_empty_text": "لا هاشتاجات في مفضلاتك، أو أنها غير موجودة في ملف بياناتك من TikTok.",
   "hashtags_favorites": "الهاشتاجات المفضلة",
+  "hashtags_saved_on": "هاشتاج حُفظ في {date}",
   "hashtags_all": "كل الهاشتاجات",
   "hashtags_csv_hashtag": "الهاشتاج"
 }

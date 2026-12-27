@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Nessun hashtag trovato",
   "hashtags_empty_text": "Non hai hashtag nei Preferiti, oppure non erano inclusi nella tua esportazione di dati TikTok.",
   "hashtags_favorites": "Hashtag nei Preferiti",
+  "hashtags_saved_on": "Hashtag salvato il {date}",
   "hashtags_all": "Tutti gli hashtag",
   "hashtags_csv_hashtag": "Hashtag"
 }

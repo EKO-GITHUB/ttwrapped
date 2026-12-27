@@ -167,6 +167,7 @@
   "hashtags_empty_title": "没有找到话题标签",
   "hashtags_empty_text": "你没有收藏过话题标签，或者你的 TikTok 数据文件不包含话题标签。",
   "hashtags_favorites": "收藏的话题标签",
+  "hashtags_saved_on": "{date}收藏的话题标签",
   "hashtags_all": "全部话题标签",
   "hashtags_csv_hashtag": "话题标签"
 }

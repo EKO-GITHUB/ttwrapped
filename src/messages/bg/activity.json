@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Няма хаштагове",
   "hashtags_empty_text": "Или нямаш любими хаштагове, или те не са включени във файла ти от TikTok.",
   "hashtags_favorites": "Любими хаштагове",
+  "hashtags_saved_on": "Запазен хаштаг: {date}",
   "hashtags_all": "Всички хаштагове",
   "hashtags_csv_hashtag": "Хаштаг"
 }

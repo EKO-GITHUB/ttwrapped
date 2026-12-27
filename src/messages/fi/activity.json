@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Hashtageja ei löytynyt",
   "hashtags_empty_text": "Sinulla ei ole suosikkihashtageja, tai niitä ei ollut mukana TikTok-tiedostossasi.",
   "hashtags_favorites": "Suosikkihashtagit",
+  "hashtags_saved_on": "Hashtag tallennettu {date}",
   "hashtags_all": "Kaikki hashtagit",
   "hashtags_csv_hashtag": "Hashtag"
 }

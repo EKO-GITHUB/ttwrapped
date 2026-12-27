@@ -167,6 +167,7 @@
   "hashtags_empty_title": "Žádné hashtagy",
   "hashtags_empty_text": "Nemáš žádné oblíbené hashtagy, nebo nejsou součástí tvého exportu dat z TikToku.",
   "hashtags_favorites": "Oblíbené hashtagy",
+  "hashtags_saved_on": "Hashtag uložený {date}",
   "hashtags_all": "Všechny hashtagy",
   "hashtags_csv_hashtag": "Hashtag"
 }

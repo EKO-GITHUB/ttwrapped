@@ -167,6 +167,7 @@
   "hashtags_empty_title": "לא נמצאו האשטאגים",
   "hashtags_empty_text": "אין לך האשטאגים מועדפים, או שהם לא נכללו בקובץ הנתונים מ-TikTok.",
   "hashtags_favorites": "האשטאגים מועדפים",
+  "hashtags_saved_on": "האשטאג שנשמר ב-{date}",
   "hashtags_all": "כל ההאשטאגים",
   "hashtags_csv_hashtag": "האשטאג"
 }

@@ -5,9 +5,10 @@ import { Section_Body } from "@/components/analytics/shared/Subsection_Heading";
 import Empty_State from "@/components/custom/Empty_State";
 import Data_Section_Card from "@/components/layout/Data_Section_Card";
 import { t } from "@/i18n/texts";
+import { get_hashtag_key, unique_favorite_hashtags, unique_hashtags } from "@/lib/dashboard/hashtags";
 import { useData_store } from "@/stores/useData_store";
-import Favorite_Hashtags_Section, { unique_favorite_hashtags } from "./components/Favorite_Hashtags_Section";
-import Regular_Hashtags_Section, { unique_hashtags } from "./components/Regular_Hashtags_Section";
+import Favorite_Hashtags_Section from "./components/Favorite_Hashtags_Section";
+import Regular_Hashtags_Section from "./components/Regular_Hashtags_Section";
 
 export default function Hashtag_List() {
   const your_activity_is_valid = useData_store((state) => state.your_activity_is_valid);
@@ -29,11 +30,10 @@ export default function Hashtag_List() {
     );
   }
 
-  const names = [
-    ...unique_hashtags(your_activity?.Hashtag.HashtagList ?? []),
-    ...unique_favorite_hashtags(your_activity?.["Favorite Hashtags"].FavoriteHashtagList ?? []),
-  ].map(({ name }) => name);
-  const count = new Set(names).size;
+  const listed = your_activity?.Hashtag.HashtagList ?? [];
+  const favorites = your_activity?.["Favorite Hashtags"].FavoriteHashtagList ?? [];
+  const hashtags = [...unique_hashtags(listed), ...unique_favorite_hashtags(favorites, listed)];
+  const count = new Set(hashtags.map(get_hashtag_key)).size;
 
   return (
     <Data_Section_Card
