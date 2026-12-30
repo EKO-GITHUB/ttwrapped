@@ -177,7 +177,8 @@ describe("issue document", () => {
   });
 
   test("caps: one report's worth of new rows per write, 100 rows with eviction, rows not shown, body size", () => {
-    const items = all_unknown_key_items();
+    // Fewer than MAX_HIDDEN_ROWS over the limit, however long the schema gets: from there on, the body says "or more".
+    const items = all_unknown_key_items().slice(0, MAX_ROWS + MAX_NEW_ROWS_PER_WRITE);
     assert.ok(items.length > MAX_ROWS + 30);
 
     let state = merge_state(null, ["your-activity"], items, "2026-12-01", "abc1234");

@@ -8,6 +8,9 @@ import { z } from "zod";
 // pnpm schema:check and format reports list their structure: replace this with it.
 const Unseen_Collection_Schema = z.union([z.array(z.unknown()), z.record(z.string(), z.unknown())]).nullable();
 
+// Newer exports also hold the data of the person's Lemon8 account, next to the same kind of data from TikTok. The app
+// doesn't read it. The "8" in these names is a guess: the report they are known from (issue #13) had it masked.
+
 // ============================================================================
 // Ads and data
 // ============================================================================
@@ -140,8 +143,15 @@ export const Comments_Schema = z.object({
   CommentsList: z.array(Comment_Item_Schema),
 });
 
+export const Lemon8_Comments_Schema = z.object({
+  App: z.number(),
+  Lemon8CommentsList: z.array(z.unknown()),
+});
+
 export const Comment_Schema = z.object({
   Comments: Comments_Schema,
+  /** Added by newer exports; the app doesn't read it. */
+  "Lemon8 Comments": Lemon8_Comments_Schema.optional(),
 });
 
 // ============================================================================
@@ -192,12 +202,18 @@ export const Tako_Chat_History_Schema = z.object({
   TakoChatHistoryList: z.array(Tako_Chat_Schema),
 });
 
+export const Lemon8_Chat_History_Schema = z.object({
+  App: z.number(),
+  Lemon8ChatHistoryList: z.array(z.unknown()),
+});
+
 export const Direct_Message_Schema = z.object({
   "Direct Messages": Direct_Messages_Schema,
   /** Newer exports add the subsections below; the app doesn't read them. */
   AiReplySetting: AI_Reply_Setting_Schema.optional(),
   BusinessInstantReplySetting: Unseen_Collection_Schema.optional(),
   "Group Chat": Group_Chat_Schema.optional(),
+  "Lemon8 Chat History": Lemon8_Chat_History_Schema.optional(),
   "Tako Chat History": Tako_Chat_History_Schema.optional(),
 });
 
@@ -295,10 +311,22 @@ export const Recently_Deleted_Posts_Schema = z.object({
   PostList: z.array(Recently_Deleted_Post_Item_Schema),
 });
 
+export const Lemon8_Deleted_Posts_Schema = z.object({
+  App: z.number(),
+  Lemon8PostsDeletedList: Unseen_Collection_Schema,
+});
+
+export const Lemon8_Posts_Schema = z.object({
+  App: z.number(),
+  Lemon8PostsList: Unseen_Collection_Schema,
+});
+
 export const Post_Schema = z.object({
   Posts: Posts_Schema,
   "Recently Deleted Posts": Recently_Deleted_Posts_Schema,
-  /** Added by newer exports; the app doesn't read it. Seen only empty. */
+  /** Newer exports add the subsections below; the app doesn't read them. Seen only empty. */
+  "Lemon8 Deleted PostsList": Lemon8_Deleted_Posts_Schema.optional(),
+  "Lemon8 PostsList": Lemon8_Posts_Schema.optional(),
   Story: z.record(z.string(), z.unknown()).optional(),
 });
 
@@ -387,13 +415,44 @@ export const User_Mute_List_Schema = z.object({
   UserMuteList: z.array(Muted_User_Schema),
 });
 
+export const Lemon8_Profile_Info_Schema = z.object({
+  App: z.number(),
+  ProfileMap: z.object({
+    PlatformInfo: z.array(z.unknown()),
+    bioDescription: z.string(),
+    birthDate: z.string(),
+    emailAddress: z.string(),
+    likesReceived: z.string(),
+    profilePhoto: z.string(),
+    telephoneNumber: z.string(),
+    userName: z.string(),
+  }),
+});
+
+export const Lemon8_Settings_Schema = z.object({
+  App: z.number(),
+  Settings: z.object({
+    PrivateAccount: z.string(),
+    Friends: z.string(),
+    PotentialConnections: z.string(),
+    Others: z.string(),
+    Interactions: z.string(),
+    SuggestedPost: z.string(),
+    NewFollowingPost: z.string(),
+    DirectMessages: z.string(),
+  }),
+});
+
 export const Profile_Schema = z.object({
   "AI-Moji": AI_Moji_Schema,
   AISelfImage: z.record(z.string(), z.unknown()),
   Autofill: Autofill_Schema,
   "Profile Info": Profile_Info_Schema,
-  /** Newer exports add the lists below. The app doesn't display them. */
+  /** Newer exports add the subsections below. The app doesn't display them. */
   "Close Friends List": Close_Friends_List_Schema.optional(),
+  "Lemon8 Block List": Block_List_Schema.optional(),
+  "Lemon8 Profile Info": Lemon8_Profile_Info_Schema.optional(),
+  "Lemon8 Settings": Lemon8_Settings_Schema.optional(),
   ProfileViews: Profile_Views_Schema.optional(),
   "User Mute List": User_Mute_List_Schema.optional(),
 });
@@ -915,6 +974,40 @@ export const Favorite_Playlists_Schema = z.object({
   FavoritePlaylistList: z.array(z.unknown()),
 });
 
+export const Lemon8_Followed_Hashtags_Schema = z.object({
+  FollowedHashtagList: z.array(z.unknown()),
+});
+
+export const Lemon8_Follower_Schema = z.object({
+  App: z.number(),
+  Lemon8FollowersList: z.array(Follower_Item_Schema),
+});
+
+export const Lemon8_Following_Schema = z.object({
+  App: z.number(),
+  Lemon8Following: z.array(Following_Item_Schema),
+});
+
+export const Lemon8_Post_Link_Schema = z.object({
+  Date: z.string(),
+  Link: z.string(),
+});
+
+export const Lemon8_Like_List_Schema = z.object({
+  App: z.number(),
+  Lemon8LikeListList: z.array(Lemon8_Post_Link_Schema),
+});
+
+export const Lemon8_Saved_Places_Schema = z.object({
+  App: z.number(),
+  Lemon8SavedPlacesList: Unseen_Collection_Schema,
+});
+
+export const Lemon8_Saved_Posts_Schema = z.object({
+  App: z.number(),
+  Lemon8SavedPostsList: z.array(Lemon8_Post_Link_Schema),
+});
+
 export const Your_Activity_Schema = z.object({
   /** Left out of some newer exports. */
   "Activity Summary": Activity_Summary_Schema.optional(),
@@ -945,6 +1038,12 @@ export const Your_Activity_Schema = z.object({
   "Favorite Drama": Favorite_Drama_Schema.optional(),
   "Favorite Movies and TV": Favorite_Movies_And_TV_Schema.optional(),
   "Favorite Playlists": Favorite_Playlists_Schema.optional(),
+  "Lemon8 Followed Hashtags": Lemon8_Followed_Hashtags_Schema.optional(),
+  "Lemon8 Follower": Lemon8_Follower_Schema.optional(),
+  "Lemon8 Following": Lemon8_Following_Schema.optional(),
+  "Lemon8 Like List": Lemon8_Like_List_Schema.optional(),
+  "Lemon8 Saved Places": Lemon8_Saved_Places_Schema.optional(),
+  "Lemon8 Saved Posts": Lemon8_Saved_Posts_Schema.optional(),
   "Mini Drama Watch History": Mini_Drama_Watch_History_Schema.optional(),
   Reposts: Reposts_Schema.optional(),
   Stickers: Stickers_Schema.optional(),
