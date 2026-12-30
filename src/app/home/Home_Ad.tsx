@@ -3,11 +3,10 @@
 import { useEffect, useRef } from "react";
 import { useLanding } from "@/components/layout/Landing_Page";
 import { useTexts } from "@/i18n/Texts_Provider";
-import { Ad_Unit } from "@/lib/adsense";
+import { Ad_Shape, Ad_Units } from "@/lib/adsense";
 import { cn } from "@/lib/utils";
 
 type Ad_Window = Window & { adsbygoogle?: Record<string, never>[] };
-type Shape = "banner" | "rectangle";
 
 const SHAPES = {
   banner: {
@@ -20,15 +19,7 @@ const SHAPES = {
 };
 
 /** Keeps its place free until Google answers and gives it up when there is no ad. */
-export default function Home_Ad({
-  shape,
-  is_labelled = false,
-  className,
-}: {
-  shape: Shape;
-  is_labelled?: boolean;
-  className?: string;
-}) {
+export default function Home_Ad({ shape, className }: { shape: Ad_Shape; className?: string }) {
   const { t } = useTexts();
   const landing = useLanding();
   if (!landing || landing.is_blocked) return null;
@@ -38,11 +29,11 @@ export default function Home_Ad({
       data-ad={shape}
       className={cn("min-w-0 has-[[data-ad-status=unfilled]]:hidden", className)}
     >
-      {is_labelled && <p className="mb-1 text-center text-xs text-muted-foreground">{t("page.ad_label")}</p>}
+      <p className="mb-1 text-center text-xs text-muted-foreground">{t("page.ad_label")}</p>
       <div className={SHAPES[shape].height}>
         {landing.ready && (
           <Ad_Slot
-            unit={landing.unit}
+            units={landing.units}
             shape={shape}
           />
         )}
@@ -51,7 +42,7 @@ export default function Home_Ad({
   );
 }
 
-function Ad_Slot({ unit, shape }: { unit: Ad_Unit; shape: Shape }) {
+function Ad_Slot({ units, shape }: { units: Ad_Units; shape: Ad_Shape }) {
   const is_requested = useRef(false);
 
   // Google's script answers one request per slot, also those from before it was loaded. `onReady` of next/script can't do
@@ -66,8 +57,8 @@ function Ad_Slot({ unit, shape }: { unit: Ad_Unit; shape: Shape }) {
   return (
     <ins
       className={cn("adsbygoogle block", SHAPES[shape].size)}
-      data-ad-client={unit.client}
-      data-ad-slot={unit.slot}
+      data-ad-client={units.client}
+      data-ad-slot={units.slots[shape]}
       {...SHAPES[shape].format}
     />
   );

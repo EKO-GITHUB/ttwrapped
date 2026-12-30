@@ -6,7 +6,7 @@ import Operator_Address from "@/components/layout/Operator_Address";
 import { Translation_Note, email_link } from "@/components/layout/Prose_Page";
 import { get_texts } from "@/i18n/get_texts";
 import { Language } from "@/i18n/languages";
-import { get_ad_unit } from "@/lib/adsense";
+import { get_ad_units } from "@/lib/adsense";
 import { MIN_PEOPLE } from "@/lib/habit_counts/scales";
 import { EMAIL, OPERATOR } from "@/lib/operator";
 import { WORD_LIST_URL } from "@/lib/schema_report/report_constants";
@@ -34,7 +34,7 @@ export default async function Privacy_Section({ language }: { language: Language
             <Summary_Item>{t("long.privacy_summary_in_browser")}</Summary_Item>
             <Summary_Item>{t("long.privacy_summary_never_uploaded")}</Summary_Item>
             <Summary_Item>
-              {get_ad_unit(process.env) ? t("page.private_analysis") : t("long.privacy_summary_check")}
+              {get_ad_units(process.env) ? t("page.private_analysis") : t("long.privacy_summary_check")}
             </Summary_Item>
             <Summary_Item>{t("long.privacy_summary_choices")}</Summary_Item>
           </ul>

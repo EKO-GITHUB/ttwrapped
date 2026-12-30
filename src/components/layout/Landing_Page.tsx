@@ -5,24 +5,32 @@ import Script from "next/script";
 import { ReactNode, createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { useTexts } from "@/i18n/Texts_Provider";
 import { Language, localize_path } from "@/i18n/languages";
-import { Ad_Unit, Consent_Window, is_public_entry, watch_consent } from "@/lib/adsense";
+import { Ad_Units, Consent_Window, is_public_entry, watch_consent } from "@/lib/adsense";
 import { get_file_request } from "@/lib/file_request";
 
-type Landing = { unit: Ad_Unit; ready: boolean; is_blocked: boolean };
+type Landing = { units: Ad_Units; ready: boolean; is_blocked: boolean };
 const Landing_Context = createContext<Landing | "private" | null>(null);
 
 // Removing a script does not unload it. Keep the document's role fixed across Next navigation,
 // hash changes and Back. The server renders the public controls without a script until hydration.
 let public_document: boolean | undefined;
 
-export function Landing_Page({ unit, language, children }: { unit: Ad_Unit; language: Language; children: ReactNode }) {
+export function Landing_Page({
+  units,
+  language,
+  children,
+}: {
+  units: Ad_Units;
+  language: Language;
+  children: ReactNode;
+}) {
   const is_public = useSyncExternalStore(
     subscribe,
     () => is_public_document(language),
     () => undefined,
   );
   const [is_blocked, set_is_blocked] = useState(false);
-  const landing = is_public === false ? "private" : { unit, ready: is_public === true, is_blocked };
+  const landing = is_public === false ? "private" : { units, ready: is_public === true, is_blocked };
   useEffect(() => {
     if (!is_public) return;
     // Older links can also be pasted into a tab that already has the public page open.
@@ -41,7 +49,7 @@ export function Landing_Page({ unit, language, children }: { unit: Ad_Unit; lang
       {children}
       {is_public && (
         <Script
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${unit.client}`}
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${units.client}`}
           crossOrigin="anonymous"
           strategy="afterInteractive"
           onError={() => set_is_blocked(true)}

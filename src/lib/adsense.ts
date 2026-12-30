@@ -1,7 +1,10 @@
 import { Language, localize_path } from "@/i18n/languages";
 import { SITE_URL } from "@/lib/site_url";
 
-export type Ad_Unit = { client: string; slot: string };
+export type Ad_Shape = "banner" | "rectangle";
+
+/** Each ad has a unit of its own, so that AdSense reports them apart. */
+export type Ad_Units = { client: string; slots: Record<Ad_Shape, string> };
 
 export type Consent_Window = {
   googlefc?: {
@@ -20,11 +23,17 @@ export function get_publisher(env: NodeJS.ProcessEnv) {
   return env.VERCEL_ENV === "production" && publisher && /^pub-\d{16}$/.test(publisher) ? publisher : null;
 }
 
-export function get_ad_unit(env: NodeJS.ProcessEnv): Ad_Unit | null {
+export function get_ad_units(env: NodeJS.ProcessEnv): Ad_Units | null {
   const publisher = get_publisher(env);
-  const slot = env.ADSENSE_SLOT_ID?.trim();
-  if (!publisher || env.ADSENSE_ENABLED !== "1" || !slot || !/^\d{10}$/.test(slot)) return null;
-  return { client: `ca-${publisher}`, slot };
+  const banner = read_slot(env.ADSENSE_SLOT_ID);
+  const rectangle = read_slot(env.ADSENSE_RECTANGLE_SLOT_ID);
+  if (!publisher || env.ADSENSE_ENABLED !== "1" || !banner || !rectangle) return null;
+  return { client: `ca-${publisher}`, slots: { banner, rectangle } };
+}
+
+function read_slot(value: string | undefined) {
+  const slot = value?.trim();
+  return slot && /^\d{10}$/.test(slot) ? slot : null;
 }
 
 export function supports_ads(language: Language) {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { GET } from "@/app/ads.txt/route";
 import { LANGUAGE_CODES, localize_path } from "@/i18n/languages";
-import { Consent_Window, get_ad_unit, is_public_entry, watch_consent } from "@/lib/adsense";
+import { Consent_Window, get_ad_units, is_public_entry, watch_consent } from "@/lib/adsense";
 import { SITE_URL } from "@/lib/site_url";
 
 const enabled = {
@@ -11,13 +11,14 @@ const enabled = {
   ADSENSE_ENABLED: "1",
   ADSENSE_PUBLISHER_ID: "pub-1234567890123456",
   ADSENSE_SLOT_ID: "1234567890",
+  ADSENSE_RECTANGLE_SLOT_ID: "0987654321",
 } as const;
 
 describe("AdSense", () => {
   test("verification remains available with advertising off, but never for an unconfigured fork or preview", async () => {
     const original = process.env;
     try {
-      process.env = { ...enabled, ADSENSE_ENABLED: "0", ADSENSE_SLOT_ID: "" };
+      process.env = { ...enabled, ADSENSE_ENABLED: "0", ADSENSE_SLOT_ID: "", ADSENSE_RECTANGLE_SLOT_ID: "" };
       const file = GET();
       assert.equal(file.status, 200);
       assert.match(file.headers.get("content-type") ?? "", /^text\/plain/);
@@ -30,18 +31,22 @@ describe("AdSense", () => {
       ]) {
         process.env = { ...enabled, ...overrides };
         assert.equal(GET().status, 404);
-        assert.equal(get_ad_unit(process.env), null);
+        assert.equal(get_ad_units(process.env), null);
       }
     } finally {
       process.env = original;
     }
   });
 
-  test("only the production switch and two valid identifiers enable a slot", () => {
-    assert.deepEqual(get_ad_unit(enabled), { client: "ca-pub-1234567890123456", slot: "1234567890" });
+  test("only the production switch, a publisher and a valid unit for each ad enable ads", () => {
+    assert.deepEqual(get_ad_units(enabled), {
+      client: "ca-pub-1234567890123456",
+      slots: { banner: "1234567890", rectangle: "0987654321" },
+    });
     for (const value of ["", "0", "true", undefined]) {
-      assert.equal(get_ad_unit({ ...enabled, ADSENSE_ENABLED: value }), null);
-      assert.equal(get_ad_unit({ ...enabled, ADSENSE_SLOT_ID: value }), null);
+      assert.equal(get_ad_units({ ...enabled, ADSENSE_ENABLED: value }), null);
+      assert.equal(get_ad_units({ ...enabled, ADSENSE_SLOT_ID: value }), null);
+      assert.equal(get_ad_units({ ...enabled, ADSENSE_RECTANGLE_SLOT_ID: value }), null);
     }
   });
 

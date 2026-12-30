@@ -110,8 +110,7 @@ export default function Instructions_Section() {
     <section
       id={INSTRUCTIONS_ID}
       tabIndex={-1}
-      // On phones, the way here stops at the ad above, which would never be seen otherwise.
-      className="rounded-xl border border-border bg-card p-4 outline-none max-sm:group-has-[[data-ad=banner]_ins:not([data-ad-status=unfilled])]/home:scroll-mt-37 sm:p-6"
+      className="rounded-xl border border-border bg-card p-4 outline-none sm:p-6"
     >
       <h2 className="mb-6 text-xl font-semibold text-foreground">{t("page.instructions_title")}</h2>
 
@@ -119,7 +118,6 @@ export default function Instructions_Section() {
 
       <Home_Ad
         shape="rectangle"
-        is_labelled
         className="-mx-4 mt-8 sm:mx-0"
       />
 
