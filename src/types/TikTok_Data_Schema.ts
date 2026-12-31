@@ -89,7 +89,8 @@ export const Settings_Map_Schema = z.object({
   "Family Content Preferences": z.record(z.string(), z.unknown()),
   "Filter Comments": z.string(),
   Interests: z.string(),
-  "Personalized Ads": z.string(),
+  /** Left out of some newer exports, with nothing in its place (issue #14). */
+  "Personalized Ads": z.string().optional(),
   "Private Account": z.string(),
   "Push Notification": Push_Notification_Schema,
   "Suggest your account to Facebook friends": z.string(),
@@ -652,6 +653,10 @@ export const Go_Live_History_Schema = z.object({
   GoLiveList: z.array(Go_Live_Item_Schema),
 });
 
+export const Live_Moderator_Schema = z.object({
+  Name: z.string(),
+});
+
 export const Go_Live_Settings_Map_Schema = z.object({
   "Allow agencies to find and invite you": z.string(),
   "Allow others to invite you to co-host in LIVE": z.string(),
@@ -662,7 +667,7 @@ export const Go_Live_Settings_Map_Schema = z.object({
   "Allow viewers to send you gifts during your LIVE": z.string(),
   "Hide comments that contain the following keywords from your LIVE": z.array(z.string()),
   "Hide potential spam or offensive comments from your LIVE": z.string(),
-  "People you assigned to moderate your LIVE": Unseen_Collection_Schema,
+  "People you assigned to moderate your LIVE": z.array(Live_Moderator_Schema),
   "Show your username and gift information in features with ranking lists": z.string(),
 });
 

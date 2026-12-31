@@ -142,6 +142,22 @@ describe("what one odd field costs", () => {
     assert.deepEqual(your_activity?.["Watch History"].VideoList, videos);
   });
 
+  test("personalized ads are left out when the export doesn't have them, and reported when unreadable", () => {
+    const data = generate_demo_data();
+    const settings = data["App Settings"].Settings.SettingsMap;
+    Reflect.deleteProperty(settings, "Personalized Ads");
+
+    const without = validate_sections(data);
+    assert.deepEqual(without.schema_issues, []);
+    assert.equal(without.app_settings?.Settings.SettingsMap["Personalized Ads"], undefined);
+    assert.equal(without.app_settings?.Settings.SettingsMap["App Language"], settings["App Language"]);
+
+    Reflect.set(settings, "Personalized Ads", 1);
+    const unreadable = validate_sections(data);
+    assert.deepEqual(unreadable.schema_issues.map(get_issue_loss), ["some"]);
+    assert.equal(unreadable.app_settings?.Settings.SettingsMap["Personalized Ads"], undefined);
+  });
+
   test("a date renamed beyond recognition loses the list, and only that", () => {
     const data = generate_demo_data();
     const renamed = data["Your Activity"]["Watch History"].VideoList.map(({ Date, Link }) => ({ SeenAt: Date, Link }));

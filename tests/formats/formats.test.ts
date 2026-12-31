@@ -22,6 +22,7 @@ const FORMATS_DIR = join("tests", "formats");
  * 2026-12-19 adds the close friends and muted users from issue #9, 2026-12-24 the AI-Mojis and payment cards from issue
  * #10, and 2026-12-24-live-questions the questions asked in a LIVE from issue #11, which was reported on the same day.
  * 2026-12-26 adds the favorite hashtags from issue #12, and 2026-12-30 the data of a Lemon8 account from issue #13.
+ * 2026-12-31 has the LIVE moderators from issue #14 and, like the export reported there, no "Personalized Ads".
  * The older ones follow the structure published in hestiaAI/data-catalog (2022-08), markses/tiktokWrapped (2024-01) and
  * william-spongberg/my-stats (2025-02) on GitHub.
  */
@@ -38,6 +39,7 @@ const SKIPPED_SLIDES: Record<string, string[]> = {
   "2026-12-24-live-questions": [],
   "2026-12-26": [],
   "2026-12-30": [],
+  "2026-12-31": [],
 };
 
 /** The same for TXT exports, which are in txt_exports.ts. */

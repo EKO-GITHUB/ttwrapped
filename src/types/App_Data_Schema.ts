@@ -33,7 +33,7 @@ const Settings_Map_Schema = z.object({
       "Keyword filters for videos in For You feed": [],
     })),
   "Filter Comments": text,
-  "Personalized Ads": text,
+  "Personalized Ads": z.string().optional(),
   "Private Account": text,
   "Suggest your account to Facebook friends": text,
   "Suggest your account to contacts": text,

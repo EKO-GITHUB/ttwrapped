@@ -48,7 +48,7 @@ export function generate_tiktok_live() {
         "Allow viewers to send you gifts during your LIVE": "N/A",
         "Hide comments that contain the following keywords from your LIVE": [],
         "Hide potential spam or offensive comments from your LIVE": "N/A",
-        "People you assigned to moderate your LIVE": null,
+        "People you assigned to moderate your LIVE": [],
         "Show your username and gift information in features with ranking lists": "On",
       },
     },
